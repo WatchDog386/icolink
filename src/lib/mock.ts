@@ -39,8 +39,8 @@ export function formatMoney(minor: number, currency = "KES") {
   })}`;
 }
 
-const providers: Provider[] = ["mpesa", "airtel", "card"];
-const statuses: PaymentStatus[] = [
+const providers = ["mpesa", "airtel", "card"] as const satisfies readonly Provider[];
+const statuses = [
   "SUCCESS",
   "SUCCESS",
   "SUCCESS",
@@ -49,7 +49,14 @@ const statuses: PaymentStatus[] = [
   "PROCESSING",
   "REFUNDED",
   "EXPIRED",
-];
+] as const satisfies readonly PaymentStatus[];
+const emails = [
+  "wanjiku@example.co.ke",
+  "otieno@example.co.ke",
+  "achieng@example.co.ke",
+  "mutiso@example.co.ke",
+  "kiplagat@example.co.ke",
+] as const;
 
 export const payments: Payment[] = Array.from({ length: 24 }, (_, i) => {
   const amount = (1250 + i * 731) * 100;
