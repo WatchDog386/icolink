@@ -65,19 +65,13 @@ export const payments: Payment[] = Array.from({ length: 24 }, (_, i) => {
     id: `pay_01J${(920371 + i).toString(36).toUpperCase()}`,
     reference: `ORDER-${10234 + i}`,
     provider_reference: i % 5 === 3 ? null : `QHK${(72910 + i * 37).toString(36).toUpperCase()}`,
-    customer: [
-      "wanjiku@example.co.ke",
-      "otieno@example.co.ke",
-      "achieng@example.co.ke",
-      "mutiso@example.co.ke",
-      "kiplagat@example.co.ke",
-    ][i % 5],
+    customer: emails[i % emails.length]!,
     amount,
     currency: "KES" as const,
     fee_amount: fee,
     net_amount: amount - fee,
-    provider: providers[i % 3],
-    status: statuses[i % statuses.length],
+    provider: providers[i % providers.length]!,
+    status: statuses[i % statuses.length]!,
     created_at: new Date(Date.UTC(2026, 8, 17, 9, 0) - i * 3.4e6).toISOString(),
   };
 });
