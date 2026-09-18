@@ -9,50 +9,353 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
+import { Route as MerchantRouteImport } from './routes/_merchant'
+import { Route as MerchantIndexRouteImport } from './routes/_merchant.index'
+import { Route as MerchantCustomersRouteImport } from './routes/_merchant.customers'
+import { Route as MerchantDevelopersRouteImport } from './routes/_merchant.developers'
+import { Route as MerchantPaymentLinksRouteImport } from './routes/_merchant.payment-links'
+import { Route as MerchantPaymentsRouteImport } from './routes/_merchant.payments'
+import { Route as MerchantPayoutsRouteImport } from './routes/_merchant.payouts'
+import { Route as MerchantRefundsRouteImport } from './routes/_merchant.refunds'
+import { Route as MerchantReportsRouteImport } from './routes/_merchant.reports'
+import { Route as MerchantSettingsRouteImport } from './routes/_merchant.settings'
+import { Route as MerchantSettlementsRouteImport } from './routes/_merchant.settlements'
+import { Route as MerchantTeamRouteImport } from './routes/_merchant.team'
+import { Route as MerchantTransactionsRouteImport } from './routes/_merchant.transactions'
+import { Route as MerchantWebhooksRouteImport } from './routes/_merchant.webhooks'
+import { Route as PayReferenceRouteImport } from './routes/pay.$reference'
 
-const IndexRoute = IndexRouteImport.update({
+const MerchantRoute = MerchantRouteImport.update({
+  id: '/_merchant',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MerchantIndexRoute = MerchantIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => MerchantRoute,
+} as any)
+const MerchantCustomersRoute = MerchantCustomersRouteImport.update({
+  id: '/customers',
+  path: '/customers',
+  getParentRoute: () => MerchantRoute,
+} as any)
+const MerchantDevelopersRoute = MerchantDevelopersRouteImport.update({
+  id: '/developers',
+  path: '/developers',
+  getParentRoute: () => MerchantRoute,
+} as any)
+const MerchantPaymentLinksRoute = MerchantPaymentLinksRouteImport.update({
+  id: '/payment-links',
+  path: '/payment-links',
+  getParentRoute: () => MerchantRoute,
+} as any)
+const MerchantPaymentsRoute = MerchantPaymentsRouteImport.update({
+  id: '/payments',
+  path: '/payments',
+  getParentRoute: () => MerchantRoute,
+} as any)
+const MerchantPayoutsRoute = MerchantPayoutsRouteImport.update({
+  id: '/payouts',
+  path: '/payouts',
+  getParentRoute: () => MerchantRoute,
+} as any)
+const MerchantRefundsRoute = MerchantRefundsRouteImport.update({
+  id: '/refunds',
+  path: '/refunds',
+  getParentRoute: () => MerchantRoute,
+} as any)
+const MerchantReportsRoute = MerchantReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => MerchantRoute,
+} as any)
+const MerchantSettingsRoute = MerchantSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => MerchantRoute,
+} as any)
+const MerchantSettlementsRoute = MerchantSettlementsRouteImport.update({
+  id: '/settlements',
+  path: '/settlements',
+  getParentRoute: () => MerchantRoute,
+} as any)
+const MerchantTeamRoute = MerchantTeamRouteImport.update({
+  id: '/team',
+  path: '/team',
+  getParentRoute: () => MerchantRoute,
+} as any)
+const MerchantTransactionsRoute = MerchantTransactionsRouteImport.update({
+  id: '/transactions',
+  path: '/transactions',
+  getParentRoute: () => MerchantRoute,
+} as any)
+const MerchantWebhooksRoute = MerchantWebhooksRouteImport.update({
+  id: '/webhooks',
+  path: '/webhooks',
+  getParentRoute: () => MerchantRoute,
+} as any)
+const PayReferenceRoute = PayReferenceRouteImport.update({
+  id: '/pay/$reference',
+  path: '/pay/$reference',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/': typeof MerchantIndexRoute
+  '/customers': typeof MerchantCustomersRoute
+  '/developers': typeof MerchantDevelopersRoute
+  '/payment-links': typeof MerchantPaymentLinksRoute
+  '/payments': typeof MerchantPaymentsRoute
+  '/payouts': typeof MerchantPayoutsRoute
+  '/refunds': typeof MerchantRefundsRoute
+  '/reports': typeof MerchantReportsRoute
+  '/settings': typeof MerchantSettingsRoute
+  '/settlements': typeof MerchantSettlementsRoute
+  '/team': typeof MerchantTeamRoute
+  '/transactions': typeof MerchantTransactionsRoute
+  '/webhooks': typeof MerchantWebhooksRoute
+  '/pay/$reference': typeof PayReferenceRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
+  '/customers': typeof MerchantCustomersRoute
+  '/developers': typeof MerchantDevelopersRoute
+  '/payment-links': typeof MerchantPaymentLinksRoute
+  '/payments': typeof MerchantPaymentsRoute
+  '/payouts': typeof MerchantPayoutsRoute
+  '/refunds': typeof MerchantRefundsRoute
+  '/reports': typeof MerchantReportsRoute
+  '/settings': typeof MerchantSettingsRoute
+  '/settlements': typeof MerchantSettlementsRoute
+  '/team': typeof MerchantTeamRoute
+  '/transactions': typeof MerchantTransactionsRoute
+  '/webhooks': typeof MerchantWebhooksRoute
+  '/pay/$reference': typeof PayReferenceRoute
+  '/': typeof MerchantIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
+  '/_merchant': typeof MerchantRouteWithChildren
+  '/_merchant/customers': typeof MerchantCustomersRoute
+  '/_merchant/developers': typeof MerchantDevelopersRoute
+  '/_merchant/payment-links': typeof MerchantPaymentLinksRoute
+  '/_merchant/payments': typeof MerchantPaymentsRoute
+  '/_merchant/payouts': typeof MerchantPayoutsRoute
+  '/_merchant/refunds': typeof MerchantRefundsRoute
+  '/_merchant/reports': typeof MerchantReportsRoute
+  '/_merchant/settings': typeof MerchantSettingsRoute
+  '/_merchant/settlements': typeof MerchantSettlementsRoute
+  '/_merchant/team': typeof MerchantTeamRoute
+  '/_merchant/transactions': typeof MerchantTransactionsRoute
+  '/_merchant/webhooks': typeof MerchantWebhooksRoute
+  '/pay/$reference': typeof PayReferenceRoute
+  '/_merchant/': typeof MerchantIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/customers'
+    | '/developers'
+    | '/payment-links'
+    | '/payments'
+    | '/payouts'
+    | '/refunds'
+    | '/reports'
+    | '/settings'
+    | '/settlements'
+    | '/team'
+    | '/transactions'
+    | '/webhooks'
+    | '/pay/$reference'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/customers'
+    | '/developers'
+    | '/payment-links'
+    | '/payments'
+    | '/payouts'
+    | '/refunds'
+    | '/reports'
+    | '/settings'
+    | '/settlements'
+    | '/team'
+    | '/transactions'
+    | '/webhooks'
+    | '/pay/$reference'
+    | '/'
+  id:
+    | '__root__'
+    | '/_merchant'
+    | '/_merchant/customers'
+    | '/_merchant/developers'
+    | '/_merchant/payment-links'
+    | '/_merchant/payments'
+    | '/_merchant/payouts'
+    | '/_merchant/refunds'
+    | '/_merchant/reports'
+    | '/_merchant/settings'
+    | '/_merchant/settlements'
+    | '/_merchant/team'
+    | '/_merchant/transactions'
+    | '/_merchant/webhooks'
+    | '/pay/$reference'
+    | '/_merchant/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
+  MerchantRoute: typeof MerchantRouteWithChildren
+  PayReferenceRoute: typeof PayReferenceRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
+    '/_merchant': {
+      id: '/_merchant'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof MerchantRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_merchant/': {
+      id: '/_merchant/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+      preLoaderRoute: typeof MerchantIndexRouteImport
+      parentRoute: typeof MerchantRoute
+    }
+    '/_merchant/customers': {
+      id: '/_merchant/customers'
+      path: '/customers'
+      fullPath: '/customers'
+      preLoaderRoute: typeof MerchantCustomersRouteImport
+      parentRoute: typeof MerchantRoute
+    }
+    '/_merchant/developers': {
+      id: '/_merchant/developers'
+      path: '/developers'
+      fullPath: '/developers'
+      preLoaderRoute: typeof MerchantDevelopersRouteImport
+      parentRoute: typeof MerchantRoute
+    }
+    '/_merchant/payment-links': {
+      id: '/_merchant/payment-links'
+      path: '/payment-links'
+      fullPath: '/payment-links'
+      preLoaderRoute: typeof MerchantPaymentLinksRouteImport
+      parentRoute: typeof MerchantRoute
+    }
+    '/_merchant/payments': {
+      id: '/_merchant/payments'
+      path: '/payments'
+      fullPath: '/payments'
+      preLoaderRoute: typeof MerchantPaymentsRouteImport
+      parentRoute: typeof MerchantRoute
+    }
+    '/_merchant/payouts': {
+      id: '/_merchant/payouts'
+      path: '/payouts'
+      fullPath: '/payouts'
+      preLoaderRoute: typeof MerchantPayoutsRouteImport
+      parentRoute: typeof MerchantRoute
+    }
+    '/_merchant/refunds': {
+      id: '/_merchant/refunds'
+      path: '/refunds'
+      fullPath: '/refunds'
+      preLoaderRoute: typeof MerchantRefundsRouteImport
+      parentRoute: typeof MerchantRoute
+    }
+    '/_merchant/reports': {
+      id: '/_merchant/reports'
+      path: '/reports'
+      fullPath: '/reports'
+      preLoaderRoute: typeof MerchantReportsRouteImport
+      parentRoute: typeof MerchantRoute
+    }
+    '/_merchant/settings': {
+      id: '/_merchant/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof MerchantSettingsRouteImport
+      parentRoute: typeof MerchantRoute
+    }
+    '/_merchant/settlements': {
+      id: '/_merchant/settlements'
+      path: '/settlements'
+      fullPath: '/settlements'
+      preLoaderRoute: typeof MerchantSettlementsRouteImport
+      parentRoute: typeof MerchantRoute
+    }
+    '/_merchant/team': {
+      id: '/_merchant/team'
+      path: '/team'
+      fullPath: '/team'
+      preLoaderRoute: typeof MerchantTeamRouteImport
+      parentRoute: typeof MerchantRoute
+    }
+    '/_merchant/transactions': {
+      id: '/_merchant/transactions'
+      path: '/transactions'
+      fullPath: '/transactions'
+      preLoaderRoute: typeof MerchantTransactionsRouteImport
+      parentRoute: typeof MerchantRoute
+    }
+    '/_merchant/webhooks': {
+      id: '/_merchant/webhooks'
+      path: '/webhooks'
+      fullPath: '/webhooks'
+      preLoaderRoute: typeof MerchantWebhooksRouteImport
+      parentRoute: typeof MerchantRoute
+    }
+    '/pay/$reference': {
+      id: '/pay/$reference'
+      path: '/pay/$reference'
+      fullPath: '/pay/$reference'
+      preLoaderRoute: typeof PayReferenceRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
 }
 
+interface MerchantRouteChildren {
+  MerchantCustomersRoute: typeof MerchantCustomersRoute
+  MerchantDevelopersRoute: typeof MerchantDevelopersRoute
+  MerchantPaymentLinksRoute: typeof MerchantPaymentLinksRoute
+  MerchantPaymentsRoute: typeof MerchantPaymentsRoute
+  MerchantPayoutsRoute: typeof MerchantPayoutsRoute
+  MerchantRefundsRoute: typeof MerchantRefundsRoute
+  MerchantReportsRoute: typeof MerchantReportsRoute
+  MerchantSettingsRoute: typeof MerchantSettingsRoute
+  MerchantSettlementsRoute: typeof MerchantSettlementsRoute
+  MerchantTeamRoute: typeof MerchantTeamRoute
+  MerchantTransactionsRoute: typeof MerchantTransactionsRoute
+  MerchantWebhooksRoute: typeof MerchantWebhooksRoute
+  MerchantIndexRoute: typeof MerchantIndexRoute
+}
+
+const MerchantRouteChildren: MerchantRouteChildren = {
+  MerchantCustomersRoute: MerchantCustomersRoute,
+  MerchantDevelopersRoute: MerchantDevelopersRoute,
+  MerchantPaymentLinksRoute: MerchantPaymentLinksRoute,
+  MerchantPaymentsRoute: MerchantPaymentsRoute,
+  MerchantPayoutsRoute: MerchantPayoutsRoute,
+  MerchantRefundsRoute: MerchantRefundsRoute,
+  MerchantReportsRoute: MerchantReportsRoute,
+  MerchantSettingsRoute: MerchantSettingsRoute,
+  MerchantSettlementsRoute: MerchantSettlementsRoute,
+  MerchantTeamRoute: MerchantTeamRoute,
+  MerchantTransactionsRoute: MerchantTransactionsRoute,
+  MerchantWebhooksRoute: MerchantWebhooksRoute,
+  MerchantIndexRoute: MerchantIndexRoute,
+}
+
+const MerchantRouteWithChildren = MerchantRoute._addFileChildren(
+  MerchantRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
+  MerchantRoute: MerchantRouteWithChildren,
+  PayReferenceRoute: PayReferenceRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
