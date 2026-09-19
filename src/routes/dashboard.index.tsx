@@ -137,7 +137,7 @@ function Overview() {
         description="Streamed from GET /api/v1/payments"
         actions={
           <Link
-            to="/transactions"
+            to="/dashboard/transactions"
             className="inline-flex items-center gap-1 text-xs font-semibold text-accent-foreground"
           >
             View all <ArrowRight className="size-3.5" />
