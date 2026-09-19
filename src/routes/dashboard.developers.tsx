@@ -5,7 +5,7 @@ import { PageHeader, SectionCard } from "@/components/app/PageHeader";
 import { StatusPill } from "@/components/app/StatusPill";
 import { apiKeys } from "@/lib/mock";
 
-export const Route = createFileRoute("/_merchant/developers")({
+export const Route = createFileRoute("/dashboard/developers")({
   head: () => ({
     meta: [
       { title: "API Keys & Sandbox — PesaFlow" },

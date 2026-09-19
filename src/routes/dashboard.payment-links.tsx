@@ -5,7 +5,7 @@ import { PageHeader, SectionCard } from "@/components/app/PageHeader";
 import { StatusPill } from "@/components/app/StatusPill";
 import { formatMoney, paymentLinks } from "@/lib/mock";
 
-export const Route = createFileRoute("/_merchant/payment-links")({
+export const Route = createFileRoute("/dashboard/payment-links")({
   head: () => ({
     meta: [
       { title: "Payment Links — PesaFlow" },

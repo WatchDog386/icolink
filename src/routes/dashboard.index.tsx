@@ -17,7 +17,7 @@ import { StatCard } from "@/components/app/StatCard";
 import { StatusPill } from "@/components/app/StatusPill";
 import { formatMoney, methodSplit, payments, volumeSeries, type Payment } from "@/lib/mock";
 
-export const Route = createFileRoute("/_merchant/")({
+export const Route = createFileRoute("/dashboard/")({
   head: () => ({
     meta: [
       { title: "Merchant Overview — PesaFlow Payment Gateway" },

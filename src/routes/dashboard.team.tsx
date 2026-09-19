@@ -3,7 +3,7 @@ import { DataTable, type Column } from "@/components/app/DataTable";
 import { PageHeader, SectionCard } from "@/components/app/PageHeader";
 import { StatusPill } from "@/components/app/StatusPill";
 
-export const Route = createFileRoute("/_merchant/team")({
+export const Route = createFileRoute("/dashboard/team")({
   head: () => ({
     meta: [
       { title: "Team & Roles — PesaFlow" },
