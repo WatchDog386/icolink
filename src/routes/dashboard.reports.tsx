@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Download, FileSpreadsheet, FileText } from "lucide-react";
 import { PageHeader, SectionCard } from "@/components/app/PageHeader";
 
-export const Route = createFileRoute("/_merchant/reports")({
+export const Route = createFileRoute("/dashboard/reports")({
   head: () => ({
     meta: [
       { title: "Reports — PesaFlow" },

@@ -3,7 +3,7 @@ import { DataTable, type Column } from "@/components/app/DataTable";
 import { PageHeader, SectionCard } from "@/components/app/PageHeader";
 import { customers, formatMoney } from "@/lib/mock";
 
-export const Route = createFileRoute("/_merchant/customers")({
+export const Route = createFileRoute("/dashboard/customers")({
   head: () => ({
     meta: [
       { title: "Customers — PesaFlow" },

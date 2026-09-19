@@ -4,7 +4,7 @@ import { PageHeader, SectionCard } from "@/components/app/PageHeader";
 import { StatusPill } from "@/components/app/StatusPill";
 import { webhookDeliveries } from "@/lib/mock";
 
-export const Route = createFileRoute("/_merchant/webhooks")({
+export const Route = createFileRoute("/dashboard/webhooks")({
   head: () => ({
     meta: [
       { title: "Webhooks — PesaFlow" },

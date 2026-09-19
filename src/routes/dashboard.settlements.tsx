@@ -4,7 +4,7 @@ import { PageHeader, SectionCard } from "@/components/app/PageHeader";
 import { StatusPill } from "@/components/app/StatusPill";
 import { formatMoney, settlements } from "@/lib/mock";
 
-export const Route = createFileRoute("/_merchant/settlements")({
+export const Route = createFileRoute("/dashboard/settlements")({
   head: () => ({
     meta: [
       { title: "Settlements — PesaFlow" },

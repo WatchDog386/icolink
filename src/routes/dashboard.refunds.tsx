@@ -4,7 +4,7 @@ import { PageHeader, SectionCard } from "@/components/app/PageHeader";
 import { StatusPill } from "@/components/app/StatusPill";
 import { formatMoney, refunds } from "@/lib/mock";
 
-export const Route = createFileRoute("/_merchant/refunds")({
+export const Route = createFileRoute("/dashboard/refunds")({
   head: () => ({
     meta: [
       { title: "Refunds — PesaFlow" },
