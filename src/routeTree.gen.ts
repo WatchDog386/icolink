@@ -9,90 +9,91 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as MerchantRouteImport } from './routes/_merchant'
-import { Route as MerchantIndexRouteImport } from './routes/_merchant.index'
-import { Route as MerchantCustomersRouteImport } from './routes/_merchant.customers'
-import { Route as MerchantDevelopersRouteImport } from './routes/_merchant.developers'
-import { Route as MerchantPaymentLinksRouteImport } from './routes/_merchant.payment-links'
-import { Route as MerchantPaymentsRouteImport } from './routes/_merchant.payments'
-import { Route as MerchantPayoutsRouteImport } from './routes/_merchant.payouts'
-import { Route as MerchantRefundsRouteImport } from './routes/_merchant.refunds'
-import { Route as MerchantReportsRouteImport } from './routes/_merchant.reports'
-import { Route as MerchantSettingsRouteImport } from './routes/_merchant.settings'
-import { Route as MerchantSettlementsRouteImport } from './routes/_merchant.settlements'
-import { Route as MerchantTeamRouteImport } from './routes/_merchant.team'
-import { Route as MerchantTransactionsRouteImport } from './routes/_merchant.transactions'
-import { Route as MerchantWebhooksRouteImport } from './routes/_merchant.webhooks'
+import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
+import { Route as DashboardCustomersRouteImport } from './routes/dashboard.customers'
+import { Route as DashboardDevelopersRouteImport } from './routes/dashboard.developers'
+import { Route as DashboardPaymentLinksRouteImport } from './routes/dashboard.payment-links'
+import { Route as DashboardPaymentsRouteImport } from './routes/dashboard.payments'
+import { Route as DashboardPayoutsRouteImport } from './routes/dashboard.payouts'
+import { Route as DashboardRefundsRouteImport } from './routes/dashboard.refunds'
+import { Route as DashboardReportsRouteImport } from './routes/dashboard.reports'
+import { Route as DashboardSettingsRouteImport } from './routes/dashboard.settings'
+import { Route as DashboardSettlementsRouteImport } from './routes/dashboard.settlements'
+import { Route as DashboardTeamRouteImport } from './routes/dashboard.team'
+import { Route as DashboardTransactionsRouteImport } from './routes/dashboard.transactions'
+import { Route as DashboardWebhooksRouteImport } from './routes/dashboard.webhooks'
 import { Route as PayReferenceRouteImport } from './routes/pay.$reference'
 
-const MerchantRoute = MerchantRouteImport.update({
-  id: '/_merchant',
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
-const MerchantIndexRoute = MerchantIndexRouteImport.update({
+const DashboardIndexRoute = DashboardIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => MerchantRoute,
+  getParentRoute: () => DashboardRoute,
 } as any)
-const MerchantCustomersRoute = MerchantCustomersRouteImport.update({
+const DashboardCustomersRoute = DashboardCustomersRouteImport.update({
   id: '/customers',
   path: '/customers',
-  getParentRoute: () => MerchantRoute,
+  getParentRoute: () => DashboardRoute,
 } as any)
-const MerchantDevelopersRoute = MerchantDevelopersRouteImport.update({
+const DashboardDevelopersRoute = DashboardDevelopersRouteImport.update({
   id: '/developers',
   path: '/developers',
-  getParentRoute: () => MerchantRoute,
+  getParentRoute: () => DashboardRoute,
 } as any)
-const MerchantPaymentLinksRoute = MerchantPaymentLinksRouteImport.update({
+const DashboardPaymentLinksRoute = DashboardPaymentLinksRouteImport.update({
   id: '/payment-links',
   path: '/payment-links',
-  getParentRoute: () => MerchantRoute,
+  getParentRoute: () => DashboardRoute,
 } as any)
-const MerchantPaymentsRoute = MerchantPaymentsRouteImport.update({
+const DashboardPaymentsRoute = DashboardPaymentsRouteImport.update({
   id: '/payments',
   path: '/payments',
-  getParentRoute: () => MerchantRoute,
+  getParentRoute: () => DashboardRoute,
 } as any)
-const MerchantPayoutsRoute = MerchantPayoutsRouteImport.update({
+const DashboardPayoutsRoute = DashboardPayoutsRouteImport.update({
   id: '/payouts',
   path: '/payouts',
-  getParentRoute: () => MerchantRoute,
+  getParentRoute: () => DashboardRoute,
 } as any)
-const MerchantRefundsRoute = MerchantRefundsRouteImport.update({
+const DashboardRefundsRoute = DashboardRefundsRouteImport.update({
   id: '/refunds',
   path: '/refunds',
-  getParentRoute: () => MerchantRoute,
+  getParentRoute: () => DashboardRoute,
 } as any)
-const MerchantReportsRoute = MerchantReportsRouteImport.update({
+const DashboardReportsRoute = DashboardReportsRouteImport.update({
   id: '/reports',
   path: '/reports',
-  getParentRoute: () => MerchantRoute,
+  getParentRoute: () => DashboardRoute,
 } as any)
-const MerchantSettingsRoute = MerchantSettingsRouteImport.update({
+const DashboardSettingsRoute = DashboardSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
-  getParentRoute: () => MerchantRoute,
+  getParentRoute: () => DashboardRoute,
 } as any)
-const MerchantSettlementsRoute = MerchantSettlementsRouteImport.update({
+const DashboardSettlementsRoute = DashboardSettlementsRouteImport.update({
   id: '/settlements',
   path: '/settlements',
-  getParentRoute: () => MerchantRoute,
+  getParentRoute: () => DashboardRoute,
 } as any)
-const MerchantTeamRoute = MerchantTeamRouteImport.update({
+const DashboardTeamRoute = DashboardTeamRouteImport.update({
   id: '/team',
   path: '/team',
-  getParentRoute: () => MerchantRoute,
+  getParentRoute: () => DashboardRoute,
 } as any)
-const MerchantTransactionsRoute = MerchantTransactionsRouteImport.update({
+const DashboardTransactionsRoute = DashboardTransactionsRouteImport.update({
   id: '/transactions',
   path: '/transactions',
-  getParentRoute: () => MerchantRoute,
+  getParentRoute: () => DashboardRoute,
 } as any)
-const MerchantWebhooksRoute = MerchantWebhooksRouteImport.update({
+const DashboardWebhooksRoute = DashboardWebhooksRouteImport.update({
   id: '/webhooks',
   path: '/webhooks',
-  getParentRoute: () => MerchantRoute,
+  getParentRoute: () => DashboardRoute,
 } as any)
 const PayReferenceRoute = PayReferenceRouteImport.update({
   id: '/pay/$reference',
@@ -101,211 +102,213 @@ const PayReferenceRoute = PayReferenceRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof MerchantIndexRoute
-  '/customers': typeof MerchantCustomersRoute
-  '/developers': typeof MerchantDevelopersRoute
-  '/payment-links': typeof MerchantPaymentLinksRoute
-  '/payments': typeof MerchantPaymentsRoute
-  '/payouts': typeof MerchantPayoutsRoute
-  '/refunds': typeof MerchantRefundsRoute
-  '/reports': typeof MerchantReportsRoute
-  '/settings': typeof MerchantSettingsRoute
-  '/settlements': typeof MerchantSettlementsRoute
-  '/team': typeof MerchantTeamRoute
-  '/transactions': typeof MerchantTransactionsRoute
-  '/webhooks': typeof MerchantWebhooksRoute
+  '/dashboard': typeof DashboardRouteWithChildren
+  '/dashboard/customers': typeof DashboardCustomersRoute
+  '/dashboard/developers': typeof DashboardDevelopersRoute
+  '/dashboard/payment-links': typeof DashboardPaymentLinksRoute
+  '/dashboard/payments': typeof DashboardPaymentsRoute
+  '/dashboard/payouts': typeof DashboardPayoutsRoute
+  '/dashboard/refunds': typeof DashboardRefundsRoute
+  '/dashboard/reports': typeof DashboardReportsRoute
+  '/dashboard/settings': typeof DashboardSettingsRoute
+  '/dashboard/settlements': typeof DashboardSettlementsRoute
+  '/dashboard/team': typeof DashboardTeamRoute
+  '/dashboard/transactions': typeof DashboardTransactionsRoute
+  '/dashboard/webhooks': typeof DashboardWebhooksRoute
   '/pay/$reference': typeof PayReferenceRoute
+  '/dashboard/': typeof DashboardIndexRoute
 }
 export interface FileRoutesByTo {
-  '/customers': typeof MerchantCustomersRoute
-  '/developers': typeof MerchantDevelopersRoute
-  '/payment-links': typeof MerchantPaymentLinksRoute
-  '/payments': typeof MerchantPaymentsRoute
-  '/payouts': typeof MerchantPayoutsRoute
-  '/refunds': typeof MerchantRefundsRoute
-  '/reports': typeof MerchantReportsRoute
-  '/settings': typeof MerchantSettingsRoute
-  '/settlements': typeof MerchantSettlementsRoute
-  '/team': typeof MerchantTeamRoute
-  '/transactions': typeof MerchantTransactionsRoute
-  '/webhooks': typeof MerchantWebhooksRoute
+  '/dashboard/customers': typeof DashboardCustomersRoute
+  '/dashboard/developers': typeof DashboardDevelopersRoute
+  '/dashboard/payment-links': typeof DashboardPaymentLinksRoute
+  '/dashboard/payments': typeof DashboardPaymentsRoute
+  '/dashboard/payouts': typeof DashboardPayoutsRoute
+  '/dashboard/refunds': typeof DashboardRefundsRoute
+  '/dashboard/reports': typeof DashboardReportsRoute
+  '/dashboard/settings': typeof DashboardSettingsRoute
+  '/dashboard/settlements': typeof DashboardSettlementsRoute
+  '/dashboard/team': typeof DashboardTeamRoute
+  '/dashboard/transactions': typeof DashboardTransactionsRoute
+  '/dashboard/webhooks': typeof DashboardWebhooksRoute
   '/pay/$reference': typeof PayReferenceRoute
-  '/': typeof MerchantIndexRoute
+  '/dashboard': typeof DashboardIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/_merchant': typeof MerchantRouteWithChildren
-  '/_merchant/customers': typeof MerchantCustomersRoute
-  '/_merchant/developers': typeof MerchantDevelopersRoute
-  '/_merchant/payment-links': typeof MerchantPaymentLinksRoute
-  '/_merchant/payments': typeof MerchantPaymentsRoute
-  '/_merchant/payouts': typeof MerchantPayoutsRoute
-  '/_merchant/refunds': typeof MerchantRefundsRoute
-  '/_merchant/reports': typeof MerchantReportsRoute
-  '/_merchant/settings': typeof MerchantSettingsRoute
-  '/_merchant/settlements': typeof MerchantSettlementsRoute
-  '/_merchant/team': typeof MerchantTeamRoute
-  '/_merchant/transactions': typeof MerchantTransactionsRoute
-  '/_merchant/webhooks': typeof MerchantWebhooksRoute
+  '/dashboard': typeof DashboardRouteWithChildren
+  '/dashboard/customers': typeof DashboardCustomersRoute
+  '/dashboard/developers': typeof DashboardDevelopersRoute
+  '/dashboard/payment-links': typeof DashboardPaymentLinksRoute
+  '/dashboard/payments': typeof DashboardPaymentsRoute
+  '/dashboard/payouts': typeof DashboardPayoutsRoute
+  '/dashboard/refunds': typeof DashboardRefundsRoute
+  '/dashboard/reports': typeof DashboardReportsRoute
+  '/dashboard/settings': typeof DashboardSettingsRoute
+  '/dashboard/settlements': typeof DashboardSettlementsRoute
+  '/dashboard/team': typeof DashboardTeamRoute
+  '/dashboard/transactions': typeof DashboardTransactionsRoute
+  '/dashboard/webhooks': typeof DashboardWebhooksRoute
   '/pay/$reference': typeof PayReferenceRoute
-  '/_merchant/': typeof MerchantIndexRoute
+  '/dashboard/': typeof DashboardIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | '/'
-    | '/customers'
-    | '/developers'
-    | '/payment-links'
-    | '/payments'
-    | '/payouts'
-    | '/refunds'
-    | '/reports'
-    | '/settings'
-    | '/settlements'
-    | '/team'
-    | '/transactions'
-    | '/webhooks'
+    | '/dashboard'
+    | '/dashboard/customers'
+    | '/dashboard/developers'
+    | '/dashboard/payment-links'
+    | '/dashboard/payments'
+    | '/dashboard/payouts'
+    | '/dashboard/refunds'
+    | '/dashboard/reports'
+    | '/dashboard/settings'
+    | '/dashboard/settlements'
+    | '/dashboard/team'
+    | '/dashboard/transactions'
+    | '/dashboard/webhooks'
     | '/pay/$reference'
+    | '/dashboard/'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/customers'
-    | '/developers'
-    | '/payment-links'
-    | '/payments'
-    | '/payouts'
-    | '/refunds'
-    | '/reports'
-    | '/settings'
-    | '/settlements'
-    | '/team'
-    | '/transactions'
-    | '/webhooks'
+    | '/dashboard/customers'
+    | '/dashboard/developers'
+    | '/dashboard/payment-links'
+    | '/dashboard/payments'
+    | '/dashboard/payouts'
+    | '/dashboard/refunds'
+    | '/dashboard/reports'
+    | '/dashboard/settings'
+    | '/dashboard/settlements'
+    | '/dashboard/team'
+    | '/dashboard/transactions'
+    | '/dashboard/webhooks'
     | '/pay/$reference'
-    | '/'
+    | '/dashboard'
   id:
     | '__root__'
-    | '/_merchant'
-    | '/_merchant/customers'
-    | '/_merchant/developers'
-    | '/_merchant/payment-links'
-    | '/_merchant/payments'
-    | '/_merchant/payouts'
-    | '/_merchant/refunds'
-    | '/_merchant/reports'
-    | '/_merchant/settings'
-    | '/_merchant/settlements'
-    | '/_merchant/team'
-    | '/_merchant/transactions'
-    | '/_merchant/webhooks'
+    | '/dashboard'
+    | '/dashboard/customers'
+    | '/dashboard/developers'
+    | '/dashboard/payment-links'
+    | '/dashboard/payments'
+    | '/dashboard/payouts'
+    | '/dashboard/refunds'
+    | '/dashboard/reports'
+    | '/dashboard/settings'
+    | '/dashboard/settlements'
+    | '/dashboard/team'
+    | '/dashboard/transactions'
+    | '/dashboard/webhooks'
     | '/pay/$reference'
-    | '/_merchant/'
+    | '/dashboard/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  MerchantRoute: typeof MerchantRouteWithChildren
+  DashboardRoute: typeof DashboardRouteWithChildren
   PayReferenceRoute: typeof PayReferenceRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/_merchant': {
-      id: '/_merchant'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof MerchantRouteImport
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_merchant/': {
-      id: '/_merchant/'
+    '/dashboard/': {
+      id: '/dashboard/'
       path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof MerchantIndexRouteImport
-      parentRoute: typeof MerchantRoute
+      fullPath: '/dashboard/'
+      preLoaderRoute: typeof DashboardIndexRouteImport
+      parentRoute: typeof DashboardRoute
     }
-    '/_merchant/customers': {
-      id: '/_merchant/customers'
+    '/dashboard/customers': {
+      id: '/dashboard/customers'
       path: '/customers'
-      fullPath: '/customers'
-      preLoaderRoute: typeof MerchantCustomersRouteImport
-      parentRoute: typeof MerchantRoute
+      fullPath: '/dashboard/customers'
+      preLoaderRoute: typeof DashboardCustomersRouteImport
+      parentRoute: typeof DashboardRoute
     }
-    '/_merchant/developers': {
-      id: '/_merchant/developers'
+    '/dashboard/developers': {
+      id: '/dashboard/developers'
       path: '/developers'
-      fullPath: '/developers'
-      preLoaderRoute: typeof MerchantDevelopersRouteImport
-      parentRoute: typeof MerchantRoute
+      fullPath: '/dashboard/developers'
+      preLoaderRoute: typeof DashboardDevelopersRouteImport
+      parentRoute: typeof DashboardRoute
     }
-    '/_merchant/payment-links': {
-      id: '/_merchant/payment-links'
+    '/dashboard/payment-links': {
+      id: '/dashboard/payment-links'
       path: '/payment-links'
-      fullPath: '/payment-links'
-      preLoaderRoute: typeof MerchantPaymentLinksRouteImport
-      parentRoute: typeof MerchantRoute
+      fullPath: '/dashboard/payment-links'
+      preLoaderRoute: typeof DashboardPaymentLinksRouteImport
+      parentRoute: typeof DashboardRoute
     }
-    '/_merchant/payments': {
-      id: '/_merchant/payments'
+    '/dashboard/payments': {
+      id: '/dashboard/payments'
       path: '/payments'
-      fullPath: '/payments'
-      preLoaderRoute: typeof MerchantPaymentsRouteImport
-      parentRoute: typeof MerchantRoute
+      fullPath: '/dashboard/payments'
+      preLoaderRoute: typeof DashboardPaymentsRouteImport
+      parentRoute: typeof DashboardRoute
     }
-    '/_merchant/payouts': {
-      id: '/_merchant/payouts'
+    '/dashboard/payouts': {
+      id: '/dashboard/payouts'
       path: '/payouts'
-      fullPath: '/payouts'
-      preLoaderRoute: typeof MerchantPayoutsRouteImport
-      parentRoute: typeof MerchantRoute
+      fullPath: '/dashboard/payouts'
+      preLoaderRoute: typeof DashboardPayoutsRouteImport
+      parentRoute: typeof DashboardRoute
     }
-    '/_merchant/refunds': {
-      id: '/_merchant/refunds'
+    '/dashboard/refunds': {
+      id: '/dashboard/refunds'
       path: '/refunds'
-      fullPath: '/refunds'
-      preLoaderRoute: typeof MerchantRefundsRouteImport
-      parentRoute: typeof MerchantRoute
+      fullPath: '/dashboard/refunds'
+      preLoaderRoute: typeof DashboardRefundsRouteImport
+      parentRoute: typeof DashboardRoute
     }
-    '/_merchant/reports': {
-      id: '/_merchant/reports'
+    '/dashboard/reports': {
+      id: '/dashboard/reports'
       path: '/reports'
-      fullPath: '/reports'
-      preLoaderRoute: typeof MerchantReportsRouteImport
-      parentRoute: typeof MerchantRoute
+      fullPath: '/dashboard/reports'
+      preLoaderRoute: typeof DashboardReportsRouteImport
+      parentRoute: typeof DashboardRoute
     }
-    '/_merchant/settings': {
-      id: '/_merchant/settings'
+    '/dashboard/settings': {
+      id: '/dashboard/settings'
       path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof MerchantSettingsRouteImport
-      parentRoute: typeof MerchantRoute
+      fullPath: '/dashboard/settings'
+      preLoaderRoute: typeof DashboardSettingsRouteImport
+      parentRoute: typeof DashboardRoute
     }
-    '/_merchant/settlements': {
-      id: '/_merchant/settlements'
+    '/dashboard/settlements': {
+      id: '/dashboard/settlements'
       path: '/settlements'
-      fullPath: '/settlements'
-      preLoaderRoute: typeof MerchantSettlementsRouteImport
-      parentRoute: typeof MerchantRoute
+      fullPath: '/dashboard/settlements'
+      preLoaderRoute: typeof DashboardSettlementsRouteImport
+      parentRoute: typeof DashboardRoute
     }
-    '/_merchant/team': {
-      id: '/_merchant/team'
+    '/dashboard/team': {
+      id: '/dashboard/team'
       path: '/team'
-      fullPath: '/team'
-      preLoaderRoute: typeof MerchantTeamRouteImport
-      parentRoute: typeof MerchantRoute
+      fullPath: '/dashboard/team'
+      preLoaderRoute: typeof DashboardTeamRouteImport
+      parentRoute: typeof DashboardRoute
     }
-    '/_merchant/transactions': {
-      id: '/_merchant/transactions'
+    '/dashboard/transactions': {
+      id: '/dashboard/transactions'
       path: '/transactions'
-      fullPath: '/transactions'
-      preLoaderRoute: typeof MerchantTransactionsRouteImport
-      parentRoute: typeof MerchantRoute
+      fullPath: '/dashboard/transactions'
+      preLoaderRoute: typeof DashboardTransactionsRouteImport
+      parentRoute: typeof DashboardRoute
     }
-    '/_merchant/webhooks': {
-      id: '/_merchant/webhooks'
+    '/dashboard/webhooks': {
+      id: '/dashboard/webhooks'
       path: '/webhooks'
-      fullPath: '/webhooks'
-      preLoaderRoute: typeof MerchantWebhooksRouteImport
-      parentRoute: typeof MerchantRoute
+      fullPath: '/dashboard/webhooks'
+      preLoaderRoute: typeof DashboardWebhooksRouteImport
+      parentRoute: typeof DashboardRoute
     }
     '/pay/$reference': {
       id: '/pay/$reference'
@@ -317,44 +320,44 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface MerchantRouteChildren {
-  MerchantCustomersRoute: typeof MerchantCustomersRoute
-  MerchantDevelopersRoute: typeof MerchantDevelopersRoute
-  MerchantPaymentLinksRoute: typeof MerchantPaymentLinksRoute
-  MerchantPaymentsRoute: typeof MerchantPaymentsRoute
-  MerchantPayoutsRoute: typeof MerchantPayoutsRoute
-  MerchantRefundsRoute: typeof MerchantRefundsRoute
-  MerchantReportsRoute: typeof MerchantReportsRoute
-  MerchantSettingsRoute: typeof MerchantSettingsRoute
-  MerchantSettlementsRoute: typeof MerchantSettlementsRoute
-  MerchantTeamRoute: typeof MerchantTeamRoute
-  MerchantTransactionsRoute: typeof MerchantTransactionsRoute
-  MerchantWebhooksRoute: typeof MerchantWebhooksRoute
-  MerchantIndexRoute: typeof MerchantIndexRoute
+interface DashboardRouteChildren {
+  DashboardCustomersRoute: typeof DashboardCustomersRoute
+  DashboardDevelopersRoute: typeof DashboardDevelopersRoute
+  DashboardPaymentLinksRoute: typeof DashboardPaymentLinksRoute
+  DashboardPaymentsRoute: typeof DashboardPaymentsRoute
+  DashboardPayoutsRoute: typeof DashboardPayoutsRoute
+  DashboardRefundsRoute: typeof DashboardRefundsRoute
+  DashboardReportsRoute: typeof DashboardReportsRoute
+  DashboardSettingsRoute: typeof DashboardSettingsRoute
+  DashboardSettlementsRoute: typeof DashboardSettlementsRoute
+  DashboardTeamRoute: typeof DashboardTeamRoute
+  DashboardTransactionsRoute: typeof DashboardTransactionsRoute
+  DashboardWebhooksRoute: typeof DashboardWebhooksRoute
+  DashboardIndexRoute: typeof DashboardIndexRoute
 }
 
-const MerchantRouteChildren: MerchantRouteChildren = {
-  MerchantCustomersRoute: MerchantCustomersRoute,
-  MerchantDevelopersRoute: MerchantDevelopersRoute,
-  MerchantPaymentLinksRoute: MerchantPaymentLinksRoute,
-  MerchantPaymentsRoute: MerchantPaymentsRoute,
-  MerchantPayoutsRoute: MerchantPayoutsRoute,
-  MerchantRefundsRoute: MerchantRefundsRoute,
-  MerchantReportsRoute: MerchantReportsRoute,
-  MerchantSettingsRoute: MerchantSettingsRoute,
-  MerchantSettlementsRoute: MerchantSettlementsRoute,
-  MerchantTeamRoute: MerchantTeamRoute,
-  MerchantTransactionsRoute: MerchantTransactionsRoute,
-  MerchantWebhooksRoute: MerchantWebhooksRoute,
-  MerchantIndexRoute: MerchantIndexRoute,
+const DashboardRouteChildren: DashboardRouteChildren = {
+  DashboardCustomersRoute: DashboardCustomersRoute,
+  DashboardDevelopersRoute: DashboardDevelopersRoute,
+  DashboardPaymentLinksRoute: DashboardPaymentLinksRoute,
+  DashboardPaymentsRoute: DashboardPaymentsRoute,
+  DashboardPayoutsRoute: DashboardPayoutsRoute,
+  DashboardRefundsRoute: DashboardRefundsRoute,
+  DashboardReportsRoute: DashboardReportsRoute,
+  DashboardSettingsRoute: DashboardSettingsRoute,
+  DashboardSettlementsRoute: DashboardSettlementsRoute,
+  DashboardTeamRoute: DashboardTeamRoute,
+  DashboardTransactionsRoute: DashboardTransactionsRoute,
+  DashboardWebhooksRoute: DashboardWebhooksRoute,
+  DashboardIndexRoute: DashboardIndexRoute,
 }
 
-const MerchantRouteWithChildren = MerchantRoute._addFileChildren(
-  MerchantRouteChildren,
+const DashboardRouteWithChildren = DashboardRoute._addFileChildren(
+  DashboardRouteChildren,
 )
 
 const rootRouteChildren: RootRouteChildren = {
-  MerchantRoute: MerchantRouteWithChildren,
+  DashboardRoute: DashboardRouteWithChildren,
   PayReferenceRoute: PayReferenceRoute,
 }
 export const routeTree = rootRouteImport

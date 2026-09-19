@@ -41,29 +41,29 @@ export const merchantNav: NavGroup[] = [
   {
     label: "Money",
     items: [
-      { to: "/", label: "Overview", icon: Gauge },
-      { to: "/transactions", label: "Transactions", icon: Activity },
-      { to: "/payments", label: "Payments", icon: CreditCard },
-      { to: "/refunds", label: "Refunds", icon: RefreshCcw },
-      { to: "/payouts", label: "Payouts", icon: Wallet },
-      { to: "/settlements", label: "Settlements", icon: Scale },
+      { to: "/dashboard", label: "Overview", icon: Gauge },
+      { to: "/dashboard/transactions", label: "Transactions", icon: Activity },
+      { to: "/dashboard/payments", label: "Payments", icon: CreditCard },
+      { to: "/dashboard/refunds", label: "Refunds", icon: RefreshCcw },
+      { to: "/dashboard/payouts", label: "Payouts", icon: Wallet },
+      { to: "/dashboard/settlements", label: "Settlements", icon: Scale },
     ],
   },
   {
     label: "Grow",
     items: [
-      { to: "/payment-links", label: "Payment links", icon: Link2 },
-      { to: "/customers", label: "Customers", icon: Users },
-      { to: "/reports", label: "Reports", icon: BarChart3 },
+      { to: "/dashboard/payment-links", label: "Payment links", icon: Link2 },
+      { to: "/dashboard/customers", label: "Customers", icon: Users },
+      { to: "/dashboard/reports", label: "Reports", icon: BarChart3 },
     ],
   },
   {
     label: "Build",
     items: [
-      { to: "/developers", label: "API keys", icon: Code2 },
-      { to: "/webhooks", label: "Webhooks", icon: Webhook },
-      { to: "/settings", label: "Settings", icon: Settings },
-      { to: "/team", label: "Team", icon: BadgeCheck },
+      { to: "/dashboard/developers", label: "API keys", icon: Code2 },
+      { to: "/dashboard/webhooks", label: "Webhooks", icon: Webhook },
+      { to: "/dashboard/settings", label: "Settings", icon: Settings },
+      { to: "/dashboard/team", label: "Team", icon: BadgeCheck },
     ],
   },
 ];
@@ -100,7 +100,7 @@ function NavLinks({ groups, onNavigate }: { groups: NavGroup[]; onNavigate?: () 
           <ul className="space-y-0.5">
             {group.items.map((item) => {
               const active =
-                item.to === "/" || item.to === "/admin"
+                item.to === "/dashboard" || item.to === "/admin"
                   ? pathname === item.to
                   : pathname.startsWith(item.to);
               return (
