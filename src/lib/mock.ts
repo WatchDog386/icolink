@@ -338,6 +338,214 @@ export const reconciliationItems = [
   },
 ];
 
+export const disputes = [
+  {
+    id: "dsp_001",
+    payment: "ORDER-10240",
+    customer: "wanjiku@example.co.ke",
+    amount: 250_000,
+    status: "NEEDS_RESPONSE",
+    reason: "Product not received",
+    created: "2026-09-17",
+  },
+  {
+    id: "dsp_002",
+    payment: "ORDER-10236",
+    customer: "otieno@example.co.ke",
+    amount: 120_000,
+    status: "UNDER_REVIEW",
+    reason: "Duplicate charge",
+    created: "2026-09-16",
+  },
+  {
+    id: "dsp_003",
+    payment: "ORDER-10229",
+    customer: "achieng@example.co.ke",
+    amount: 89_900,
+    status: "WON",
+    reason: "Fraudulent transaction",
+    created: "2026-09-15",
+  },
+];
+
+export const subaccounts = [
+  {
+    id: "sub_001",
+    name: "Duka Fresh - Nairobi",
+    email: "nairobi@dukafresh.co.ke",
+    status: "ACTIVE",
+    created: "2026-06-15",
+  },
+  {
+    id: "sub_002",
+    name: "Duka Fresh - Mombasa",
+    email: "mombasa@dukafresh.co.ke",
+    status: "ACTIVE",
+    created: "2026-07-22",
+  },
+  {
+    id: "sub_003",
+    name: "Duka Fresh - Kisumu",
+    email: "kisumu@dukafresh.co.ke",
+    status: "PENDING",
+    created: "2026-09-10",
+  },
+];
+
+export const terminals = [
+  {
+    id: "trm_001",
+    label: "Shop Counter #1",
+    location: "Nairobi CBD",
+    status: "ONLINE",
+    lastSeen: "2 min ago",
+  },
+  {
+    id: "trm_002",
+    label: "Warehouse POS",
+    location: "Industrial Area",
+    status: "OFFLINE",
+    lastSeen: "3 hours ago",
+  },
+  {
+    id: "trm_003",
+    label: "Pop-up Event",
+    location: "Westlands Mall",
+    status: "ONLINE",
+    lastSeen: "1 min ago",
+  },
+];
+
+export const subscribers = [
+  {
+    id: "sub_001",
+    customer: "wanjiku@example.co.ke",
+    email: "wanjiku@example.co.ke",
+    plan: "Monthly Retainer",
+    status: "ACTIVE",
+    nextBilling: "2026-10-01",
+  },
+  {
+    id: "sub_002",
+    customer: "otieno@example.co.ke",
+    email: "otieno@example.co.ke",
+    plan: "Quarterly Support",
+    status: "ACTIVE",
+    nextBilling: "2026-10-15",
+  },
+  {
+    id: "sub_003",
+    customer: "achieng@example.co.ke",
+    email: "achieng@example.co.ke",
+    plan: "Annual License",
+    status: "PAST_DUE",
+    nextBilling: "2026-09-28",
+  },
+];
+
+export const plans = [
+  {
+    id: "plan_001",
+    name: "Monthly Retainer",
+    amount: "KES 4,500.00",
+    interval: "monthly",
+    currency: "KES",
+    subscribers: 12,
+    status: "ACTIVE",
+  },
+  {
+    id: "plan_002",
+    name: "Quarterly Support",
+    amount: "KES 12,000.00",
+    interval: "quarterly",
+    currency: "KES",
+    subscribers: 8,
+    status: "ACTIVE",
+  },
+  {
+    id: "plan_003",
+    name: "Annual License",
+    amount: "KES 45,000.00",
+    interval: "yearly",
+    currency: "KES",
+    subscribers: 24,
+    status: "ACTIVE",
+  },
+];
+
+export const subscriptions = [
+  {
+    id: "subs_001",
+    customer: "wanjiku@example.co.ke",
+    plan: "Monthly Retainer",
+    status: "ACTIVE",
+    currentPeriodEnd: "2026-10-01",
+    cancelAt: null,
+  },
+  {
+    id: "subs_002",
+    customer: "otieno@example.co.ke",
+    plan: "Quarterly Support",
+    status: "ACTIVE",
+    currentPeriodEnd: "2026-10-15",
+    cancelAt: null,
+  },
+  {
+    id: "subs_003",
+    customer: "achieng@example.co.ke",
+    plan: "Annual License",
+    status: "PAST_DUE",
+    currentPeriodEnd: "2026-09-28",
+    cancelAt: "2026-09-28",
+  },
+];
+
+export const products = [
+  {
+    id: "prod_001",
+    name: "Website Development",
+    description: "Custom business website with CMS",
+    price: "KES 150,000.00",
+    currency: "KES",
+    active: true,
+  },
+  {
+    id: "prod_002",
+    name: "Mobile App Development",
+    description: "Cross-platform mobile application",
+    price: "KES 300,000.00",
+    currency: "KES",
+    active: true,
+  },
+  {
+    id: "prod_003",
+    name: "SEO Optimization",
+    description: "Search engine optimization package",
+    price: "KES 50,000.00",
+    currency: "KES",
+    active: false,
+  },
+];
+
+export const storefronts = [
+  {
+    id: "store_001",
+    name: "Duka Fresh Shop",
+    slug: "duka-fresh",
+    status: "LIVE",
+    products: 12,
+    created: "2026-07-15",
+  },
+  {
+    id: "store_002",
+    name: "Event Tickets",
+    slug: "events",
+    status: "DRAFT",
+    products: 3,
+    created: "2026-09-10",
+  },
+];
+
 export const auditLogs = [
   {
     id: "aud_5521",
@@ -703,6 +911,112 @@ export const apiLogs: ApiLog[] = [
     key: "sk_live_…9f2c",
   },
 ];
+
+export interface ComplianceStep {
+  id: string;
+  label: string;
+  detail?: string;
+  fields: ComplianceField[];
+}
+
+export interface ComplianceField {
+  id: string;
+  label: string;
+  type: "text" | "select" | "textarea" | "number";
+  required: boolean;
+  options?: { value: string; label: string }[];
+  placeholder?: string;
+}
+
+export interface ComplianceProfile {
+  id: string;
+  country: string;
+  industry: string;
+  category: string;
+  tradingName: string;
+  size: string;
+  annualVolume: string;
+  description: string;
+  businessType: string;
+}
+
+export const complianceSteps: ComplianceStep[] = [
+  {
+    id: "profile",
+    label: "Profile",
+    detail: "Basic business information",
+    fields: [
+      { id: "country", label: "Country", type: "select", required: true, options: [{ value: "KE", label: "Kenya" }, { value: "UG", label: "Uganda" }, { value: "TZ", label: "Tanzania" }], placeholder: "Select country" },
+      { id: "industry", label: "Industry", type: "select", required: true, options: [{ value: "digital", label: "Digital services" }, { value: "retail", label: "Retail" }, { value: "hospitality", label: "Hospitality" }, { value: "professional", label: "Professional services" }], placeholder: "Select industry" },
+      { id: "category", label: "Category", type: "text", required: true, placeholder: "e.g. Web development and programming" },
+      { id: "tradingName", label: "Trading name", type: "text", required: true, placeholder: "Business trading name" },
+      { id: "size", label: "Size", type: "select", required: true, options: [{ value: "1-5", label: "1 - 5 people" }, { value: "6-20", label: "6 - 20 people" }, { value: "21-50", label: "21 - 50 people" }, { value: "51-200", label: "51 - 200 people" }, { value: "200+", label: "200+ people" }], placeholder: "Select size" },
+      { id: "annualVolume", label: "Annual projected sales volume", type: "text", required: true, placeholder: "e.g. KES 100,000" },
+      { id: "description", label: "Description", type: "textarea", required: true, placeholder: "Describe your business activities" },
+      { id: "businessType", label: "Business type", type: "select", required: true, options: [{ value: "starter", label: "Starter Business" }, { value: "growth", label: "Growth Business" }, { value: "enterprise", label: "Enterprise" }], placeholder: "Select business type" },
+    ],
+  },
+  {
+    id: "contact",
+    label: "Contact",
+    detail: "Primary contact information",
+    fields: [
+      { id: "contactName", label: "Contact name", type: "text", required: true, placeholder: "Full name" },
+      { id: "contactEmail", label: "Email", type: "text", required: true, placeholder: "email@company.com" },
+      { id: "contactPhone", label: "Phone", type: "text", required: true, placeholder: "+254 7xx xxx xxx" },
+      { id: "address", label: "Physical address", type: "textarea", required: true, placeholder: "Street, City, County" },
+      { id: "website", label: "Website", type: "text", required: false, placeholder: "https://company.com" },
+    ],
+  },
+  {
+    id: "owner",
+    label: "Owner",
+    detail: "Beneficial owner details",
+    fields: [
+      { id: "ownerName", label: "Owner name", type: "text", required: true, placeholder: "Full legal name" },
+      { id: "ownerIdType", label: "ID type", type: "select", required: true, options: [{ value: "national_id", label: "National ID" }, { value: "passport", label: "Passport" }], placeholder: "Select ID type" },
+      { id: "ownerIdNumber", label: "ID number", type: "text", required: true, placeholder: "ID/passport number" },
+      { id: "ownerDob", label: "Date of birth", type: "text", required: true, placeholder: "YYYY-MM-DD" },
+      { id: "ownerNationality", label: "Nationality", type: "text", required: true, placeholder: "Kenyan" },
+      { id: "ownershipPercent", label: "Ownership %", type: "number", required: true, placeholder: "100" },
+    ],
+  },
+  {
+    id: "account",
+    label: "Account",
+    detail: "Bank account for settlements",
+    fields: [
+      { id: "bankName", label: "Bank name", type: "select", required: true, options: [{ value: "equity", label: "Equity Bank" }, { value: "kcb", label: "KCB" }, { value: "coop", label: "Co-operative Bank" }, { value: "abs", label: "ABSA" }, { value: "standard", label: "Standard Chartered" }], placeholder: "Select bank" },
+      { id: "accountName", label: "Account name", type: "text", required: true, placeholder: "As on bank records" },
+      { id: "accountNumber", label: "Account number", type: "text", required: true, placeholder: "Account number" },
+      { id: "branchCode", label: "Branch code", type: "text", required: true, placeholder: "Branch/sort code" },
+      { id: "accountType", label: "Account type", type: "select", required: true, options: [{ value: "current", label: "Current" }, { value: "savings", label: "Savings" }], placeholder: "Select type" },
+    ],
+  },
+  {
+    id: "agreement",
+    label: "Service agreement",
+    detail: "Terms and compliance agreements",
+    fields: [
+      { id: "termsAccepted", label: "Terms of service", type: "text", required: true, placeholder: "Accept terms" },
+      { id: "privacyAccepted", label: "Privacy policy", type: "text", required: true, placeholder: "Accept privacy policy" },
+      { id: "amlAcknowledged", label: "AML compliance", type: "text", required: true, placeholder: "Acknowledge AML obligations" },
+      { id: "dataProcessing", label: "Data processing agreement", type: "text", required: true, placeholder: "Accept DPA" },
+    ],
+  },
+];
+
+export const initialComplianceProfile: ComplianceProfile = {
+  id: "prof_001",
+  country: "KE",
+  industry: "digital",
+  category: "Web development and programming",
+  tradingName: "Invotech solutions",
+  size: "1-5",
+  annualVolume: "KES 100,000",
+  description: "Invotech Solutions is a Nairobi-based freelance digital solutions business specializing in custom website development, mobile applications, and software solutions for businesses and individuals. We help clients build modern, responsive, and scalable digital products including business websites, web applications, e-commerce platforms, and custom software systems tailored to their needs. Our services focus on delivering reliable, user-friendly, and high-performance technology solutions for startups, small businesses, and growing brands.",
+  businessType: "starter",
+};
 
 export const onboardingSteps = [
   {

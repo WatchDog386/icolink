@@ -1,5 +1,4 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Check } from "lucide-react";
 import { AuthLayout, TextField } from "@/components/app/AuthLayout";
 
 export const Route = createFileRoute("/register")({
@@ -14,39 +13,20 @@ export const Route = createFileRoute("/register")({
   component: Register,
 });
 
-const steps = ["Account", "Business", "KYC", "Review", "Go live"];
-
 function Register() {
   return (
     <AuthLayout
       title="Create your account"
-      subtitle="Step 1 of 5 — you'll add business and KYC details after verifying your email."
+      subtitle="Start testing M-Pesa, Airtel Money and card payments in sandbox."
       footer={
         <>
           Already have an account?{" "}
-          <Link to="/login" className="font-semibold text-primary">
+          <Link to="/login" className="font-semibold text-emerald-400 hover:text-emerald-300">
             Sign in
           </Link>
         </>
       }
     >
-      <ol className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide">
-        {steps.map((s, i) => (
-          <li key={s} className="flex flex-1 items-center gap-1.5">
-            <span
-              className={
-                i === 0
-                  ? "grid size-5 place-items-center rounded-full bg-primary text-primary-foreground"
-                  : "grid size-5 place-items-center rounded-full border border-border text-muted-foreground"
-              }
-            >
-              {i === 0 ? <Check className="size-3" /> : i + 1}
-            </span>
-            <span className={i === 0 ? "text-foreground" : "text-muted-foreground"}>{s}</span>
-          </li>
-        ))}
-      </ol>
-
       <TextField label="Full name" placeholder="Grace Wanjiru" />
       <TextField label="Work email" type="email" placeholder="you@business.co.ke" />
       <TextField label="Business name" placeholder="Duka Fresh Ltd" />
@@ -58,13 +38,10 @@ function Register() {
       />
       <Link
         to="/dashboard"
-        className="block h-11 rounded-lg bg-primary text-center text-sm font-semibold leading-[2.75rem] text-primary-foreground"
+        className="block h-11 rounded-full bg-emerald-500 text-center text-sm font-semibold leading-[2.75rem] text-white hover:bg-emerald-600"
       >
         Create account
       </Link>
-      <p className="text-center text-[11px] text-muted-foreground">
-        Sandbox access is immediate. Live keys are issued after compliance review.
-      </p>
     </AuthLayout>
   );
 }

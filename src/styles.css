@@ -5,16 +5,16 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * PesaFlow Gateway — Paystack-grade design system.
- * White canvas, navy ink (#011B33), Paystack green CTA (#00C48C),
- * hairline borders, soft shadows, tight Grotesk-style type.
+ * PesaFlow Gateway — Paystack dashboard design system.
+ * Canvas #F5F6FA, white cards, navy ink (#011B33), Paystack green (#00B87A),
+ * hairline #E4E9F0 borders, 8px radius, Graphik/Inter type.
  * Never hardcode colors in components — use these tokens.
  */
 
 @theme inline {
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Plus Jakarta Sans", "DM Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -63,65 +63,66 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  --shadow-card: 0 1px 2px rgb(1 27 51 / 0.06), 0 1px 3px rgb(1 27 51 / 0.04);
-  --shadow-pop: 0 12px 32px rgb(1 27 51 / 0.12), 0 2px 8px rgb(1 27 51 / 0.08);
-  --shadow-hero: 0 24px 64px rgb(1 27 51 / 0.14), 0 4px 16px rgb(1 27 51 / 0.08);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04);
+  --shadow-pop: 0 4px 12px rgb(0 0 0 / 0.06);
+  --shadow-hero: 0 8px 24px rgb(0 0 0 / 0.06);
 }
 
 :root {
-  --radius: 0.625rem;
+  --radius: 0.5rem;
 
-  /* Paystack canvas: soft blue-grey app bg, pure-white cards */
-  --background: oklch(0.968 0.004 250);
-  --foreground: #011b33;
+  /* Reference look: pure white canvas, gray-800 type, hairline gray-200
+     dividers, quiet grays — no navy ink, no saturated green, no blur. */
+  --background: #ffffff;
+  --foreground: #1f2937;
 
   --card: #ffffff;
-  --card-foreground: #011b33;
+  --card-foreground: #1f2937;
   --popover: #ffffff;
-  --popover-foreground: #011b33;
+  --popover-foreground: #1f2937;
 
-  /* Paystack green CTA */
+  /* Quiet dark-navy CTA like the reference SUPPORT button */
   --primary: #00b87a;
   --primary-foreground: #ffffff;
 
-  --secondary: #eef2f7;
-  --secondary-foreground: #011b33;
+  --secondary: #f3f4f6;
+  --secondary-foreground: #1f2937;
 
-  --muted: #f1f5f9;
-  --muted-foreground: #5b6b82;
+  --muted: #f9fafb;
+  --muted-foreground: #6b7280;
 
-  /* deep navy for dark sections */
-  --accent: #011b33;
-  --accent-foreground: #ffffff;
+  /* neutral hover tint */
+  --accent: #f3f4f6;
+  --accent-foreground: #1f2937;
 
-  --destructive: #c81e1e;
+  --destructive: #dc2626;
   --destructive-foreground: #ffffff;
-  --success: #0a8a5c;
+  --success: #047857;
   --success-foreground: #ffffff;
-  --warning: #b7791f;
-  --warning-foreground: #5c3d0a;
-  --info: #0a7ea4;
+  --warning: #92400e;
+  --warning-foreground: #fef3c7;
+  --info: #0369a1;
   --info-foreground: #ffffff;
 
-  --border: #e3e9f1;
-  --input: #dbe2ec;
-  --ring: #00b87a;
+  --border: #e5e7eb;
+  --input: #d1d5db;
+  --ring: #9ca3af;
 
-  --chart-1: #00b87a;
-  --chart-2: #0a9cc6;
-  --chart-3: #f0a22e;
-  --chart-4: #c81e1e;
-  --chart-5: #011b33;
+  --chart-1: #6b7280;
+  --chart-2: #9ca3af;
+  --chart-3: #d1d5db;
+  --chart-4: #e5e7eb;
+  --chart-5: #0b1329;
 
-  /* Paystack dashboard chrome: white sidebar, navy ink */
-  --sidebar: #ffffff;
-  --sidebar-foreground: #3c4d64;
-  --sidebar-primary: #00b87a;
+  /* Sidebar tokens mirror the reference rail (handled inline in Shell) */
+  --sidebar: #0b1329;
+  --sidebar-foreground: #9ca3af;
+  --sidebar-primary: #00c3f7;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e9fdf3;
-  --sidebar-accent-foreground: #065f40;
-  --sidebar-border: #e3e9f1;
-  --sidebar-ring: #00b87a;
+  --sidebar-accent: #14223f;
+  --sidebar-accent-foreground: #e5e7eb;
+  --sidebar-border: #1a253c;
+  --sidebar-ring: #00c3f7;
 }
 
 .dark {
@@ -165,11 +166,19 @@
     border-color: var(--color-border);
   }
 
+  html {
+    font-size: 14px;
+  }
+
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    font-weight: 400;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
   }
 
@@ -177,42 +186,39 @@
   h2,
   h3,
   h4 {
-    font-family: var(--font-display);
-    letter-spacing: -0.03em;
-    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    letter-spacing: -0.01em;
+    font-weight: 500;
+    color: #111827;
   }
 
   ::selection {
-    background: rgb(0 184 122 / 0.18);
+    background: rgb(0 0 0 / 0.08);
   }
 }
 
 @utility surface {
-  background-color: var(--color-card);
-  border: 1px solid var(--color-border);
+  background-color: #fafafa;
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
 }
 
 @utility ink-panel {
-  background-color: #011b33;
-  color: #dbe7f3;
+  background-color: #0b1329;
+  color: #d1d5db;
 }
 
 @utility numeric {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
+  font-feature-settings: "tnum" 1;
+  letter-spacing: -0.011em;
 }
 
 @utility hero-gradient {
-  background:
-    radial-gradient(48rem 26rem at 88% -10%, rgb(0 184 122 / 0.14), transparent 62%),
-    radial-gradient(40rem 24rem at -10% 108%, rgb(10 156 198 / 0.12), transparent 60%),
-    linear-gradient(180deg, #ffffff 0%, #f3f7fb 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #fafafa 100%);
 }
 
 @utility hero-dots {
-  background-image: radial-gradient(rgb(1 27 51 / 0.12) 1px, transparent 1px);
+  background-image: radial-gradient(rgb(0 0 0 / 0.06) 1px, transparent 1px);
   background-size: 18px 18px;
 }

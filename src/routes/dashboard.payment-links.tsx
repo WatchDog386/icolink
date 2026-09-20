@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Copy, Plus } from "lucide-react";
+import { Copy, Plus, FolderX } from "lucide-react";
 import { DataTable, type Column } from "@/components/app/DataTable";
 import { PageHeader, SectionCard } from "@/components/app/PageHeader";
 import { StatusPill } from "@/components/app/StatusPill";
@@ -26,7 +26,7 @@ const columns: Column<PaymentLink>[] = [
     cell: (r) => (
       <div>
         <p className="font-medium">{r.title}</p>
-        <p className="numeric text-xs text-muted-foreground">pay.pesaflow.io/link/{r.id.slice(4)}</p>
+        <p className="numeric text-xs text-gray-500">pay.pesaflow.io/link/{r.id.slice(4)}</p>
       </div>
     ),
   },
@@ -39,8 +39,8 @@ const columns: Column<PaymentLink>[] = [
     header: "",
     align: "right",
     cell: () => (
-      <button className="inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1 text-xs font-medium hover:bg-muted">
-        <Copy className="size-3.5" /> Copy
+      <button className="inline-flex items-center gap-1.5 rounded-md border border-gray-300 px-2.5 py-1 text-xs font-medium hover:bg-gray-50">
+        <Copy size={14} /> Copy
       </button>
     ),
   },
@@ -48,7 +48,7 @@ const columns: Column<PaymentLink>[] = [
 
 function PaymentLinks() {
   return (
-    <>
+    <div className="flex flex-col h-full bg-white p-6">
       <PageHeader
         title="Payment links"
         description="Each link resolves to the hosted checkout page. No merchant secret ever reaches the browser."
@@ -57,19 +57,39 @@ function PaymentLinks() {
             <Link
               to="/pay/$reference"
               params={{ reference: "demo-link" }}
-              className="rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium"
+              className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50"
             >
               Preview checkout
             </Link>
-            <button className="inline-flex items-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground">
-              <Plus className="size-4" /> New link
+            <button className="bg-[#00b87a] hover:bg-[#00a36d] text-white px-4 py-2 rounded text-sm font-medium flex items-center transition-colors focus:outline-none focus:ring-2 focus:ring-[#00b87a] focus:ring-offset-1">
+              <Plus size={14} className="mr-2" />
+              New Link
             </button>
           </>
         }
       />
-      <SectionCard padded={false} title="Active and expired links">
-        <DataTable columns={columns} rows={paymentLinks} caption="Payment links" />
-      </SectionCard>
-    </>
+
+      {paymentLinks.length > 0 ? (
+        <SectionCard padded={false} title="Active and expired links">
+          <DataTable columns={columns} rows={paymentLinks} caption="Payment links" />
+        </SectionCard>
+      ) : (
+        <div className="flex-1 flex flex-col items-center justify-center max-w-md mx-auto text-center py-16">
+          <div className="text-[#00b87a] mb-6">
+            <FolderX size={72} strokeWidth={1.5} />
+          </div>
+          <h2 className="text-2xl font-medium text-gray-800 mb-3 tracking-tight">
+            No payment links found
+          </h2>
+          <p className="text-gray-500 text-sm leading-relaxed mb-8">
+            Create hosted checkout links with amount, reference and expiry — no integration required.
+          </p>
+          <button className="bg-[#00b87a] hover:bg-[#00a36d] text-white px-5 py-2.5 rounded text-sm font-medium flex items-center transition-colors focus:outline-none focus:ring-2 focus:ring-[#00b87a] focus:ring-offset-2 shadow-sm mx-auto">
+            <Plus size={14} className="mr-2" />
+            New Link
+          </button>
+        </div>
+      )}
+    </div>
   );
 }

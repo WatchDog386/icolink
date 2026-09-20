@@ -21,7 +21,7 @@ function Login() {
       footer={
         <>
           New to PesaFlow?{" "}
-          <Link to="/register" className="font-semibold text-primary">
+          <Link to="/register" className="font-semibold text-emerald-400 hover:text-emerald-300">
             Create an account
           </Link>
         </>
@@ -30,22 +30,19 @@ function Login() {
       <TextField label="Work email" type="email" placeholder="you@business.co.ke" />
       <TextField label="Password" type="password" placeholder="••••••••" />
       <div className="flex items-center justify-between text-xs">
-        <label className="inline-flex items-center gap-2 text-muted-foreground">
-          <input type="checkbox" className="size-3.5 rounded border-input" /> Keep me signed in
+        <label className="inline-flex items-center gap-2 text-white/80">
+          <input type="checkbox" className="size-4 rounded-lg border-white/30 bg-white/10 text-emerald-500 focus:ring-emerald-400" /> Keep me signed in
         </label>
-        <Link to="/forgot-password" className="font-semibold text-primary">
+        <Link to="/forgot-password" className="font-semibold text-emerald-400 hover:text-emerald-300">
           Forgot password?
         </Link>
       </div>
       <Link
         to="/dashboard"
-        className="block h-11 rounded-lg bg-primary text-center text-sm font-semibold leading-[2.75rem] text-primary-foreground"
+        className="block h-11 rounded-full bg-emerald-500 text-center text-sm font-semibold leading-[2.75rem] text-white hover:bg-emerald-600"
       >
         Sign in
       </Link>
-      <p className="text-center text-[11px] text-muted-foreground">
-        Two-factor authentication is enforced for admin and payout-approver roles.
-      </p>
     </AuthLayout>
   );
 }

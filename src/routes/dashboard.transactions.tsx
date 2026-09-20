@@ -40,40 +40,40 @@ const columns: Column<Payment>[] = [
     header: "Reference",
     cell: (r) => (
       <span>
-        <span className="numeric block text-[13px] font-bold">{r.reference}</span>
-        <span className="numeric block text-[11px] text-[#8a9bb0]">{r.id}</span>
+        <span className="numeric block text-[13px] font-medium text-gray-800">{r.reference}</span>
+        <span className="numeric block text-[11px] text-gray-500">{r.id}</span>
       </span>
     ),
   },
   {
     key: "customer",
     header: "Customer",
-    cell: (r) => <span className="text-[13px]">{r.customer}</span>,
+    cell: (r) => <span className="text-[13px] text-gray-600">{r.customer}</span>,
   },
   {
     key: "prov",
     header: "Provider ref",
     cell: (r) => (
-      <span className="numeric text-xs text-muted-foreground">{r.provider_reference ?? "—"}</span>
+      <span className="numeric text-xs text-gray-500">{r.provider_reference ?? "—"}</span>
     ),
   },
   {
     key: "method",
     header: "Method",
-    cell: (r) => <span className="capitalize">{r.provider}</span>,
+    cell: (r) => <span className="capitalize text-gray-600">{r.provider}</span>,
   },
   { key: "status", header: "Status", cell: (r) => <StatusPill status={r.status} /> },
   {
     key: "fee",
     header: "Fee",
     align: "right",
-    cell: (r) => <span className="numeric text-xs">{formatMoney(r.fee_amount)}</span>,
+    cell: (r) => <span className="numeric text-xs text-gray-600">{formatMoney(r.fee_amount)}</span>,
   },
   {
     key: "net",
     header: "Net",
     align: "right",
-    cell: (r) => <span className="numeric font-medium">{formatMoney(r.net_amount)}</span>,
+    cell: (r) => <span className="numeric font-medium text-gray-900">{formatMoney(r.net_amount)}</span>,
   },
 ];
 
@@ -89,12 +89,12 @@ function FilterSelect({
   options: string[];
 }) {
   return (
-    <label className="flex items-center gap-2 rounded-lg border border-[#e3e9f1] bg-white px-3 py-2 transition-colors focus-within:border-[#00b87a]">
-      <span className="text-[11px] font-bold uppercase tracking-wide text-[#8a9bb0]">{label}</span>
+    <label className="flex items-center gap-2 rounded-md border border-gray-200 bg-white px-3 py-2 transition-colors focus-within:border-gray-400">
+      <span className="text-[11px] font-medium uppercase tracking-wide text-gray-500">{label}</span>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="bg-transparent text-[13px] font-bold text-[#011b33] outline-none"
+        className="bg-transparent text-[13px] font-medium text-gray-800 outline-none"
       >
         {options.map((o) => (
           <option key={o} value={o}>
@@ -163,30 +163,30 @@ function Transactions() {
         description="Every attempt recorded against the double-entry ledger. Filters map 1:1 to API query parameters."
         actions={
           <>
-            <button className="inline-flex h-10 items-center gap-2 rounded-lg border border-[#e3e9f1] bg-white px-4 text-sm font-bold text-[#011b33] shadow-sm transition-colors hover:border-[#00b87a]">
+            <button className="inline-flex h-9 items-center gap-2 rounded-md border border-gray-200 bg-white px-4 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50">
               <CalendarRange className="size-4" />{" "}
               {range === "7d" ? "Last 7 days" : range === "24h" ? "Last 24 hours" : "Last 30 days"}
             </button>
-            <button className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#011b33] px-4 text-sm font-bold text-white transition-colors hover:bg-[#00a36d]">
+            <button className="inline-flex h-9 items-center gap-2 rounded-md bg-[#0b1329] px-4 text-sm font-medium text-white transition-colors hover:bg-[#1a253c]">
               <Download className="size-4" /> Export CSV
             </button>
           </>
         }
       />
 
-      <div className="rounded-xl border border-[#e3e9f1] bg-white p-3 shadow-[0_1px_2px_rgb(1_27_51/0.05)]">
+      <div className="rounded-md border border-gray-200 bg-white p-3">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex h-10 min-w-[220px] flex-1 items-center gap-2 rounded-lg bg-[#f1f5f9] px-3">
-            <Search className="size-4 shrink-0 text-[#8a9bb0]" />
+          <div className="flex h-10 min-w-[220px] flex-1 items-center gap-2 rounded-md bg-gray-100 px-3">
+            <Search className="size-4 shrink-0 text-gray-400" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search reference, customer, provider ref…"
-              className="w-full bg-transparent text-[13.5px] text-[#011b33] outline-none placeholder:text-[#8a9bb0]"
+              className="w-full bg-transparent text-sm text-gray-800 outline-none placeholder:text-gray-400"
             />
             {query ? (
               <button onClick={() => setQuery("")} aria-label="Clear search">
-                <X className="size-4 text-[#8a9bb0]" />
+                <X className="size-4 text-gray-400" />
               </button>
             ) : null}
           </div>
@@ -202,14 +202,14 @@ function Transactions() {
             onChange={setMethod}
             options={["All methods", "Mpesa", "Airtel", "Card"]}
           />
-          <div className="flex rounded-lg bg-[#f1f5f9] p-0.5">
+          <div className="flex rounded-md bg-gray-100 p-0.5">
             {["24h", "7d", "30d"].map((r) => (
               <button
                 key={r}
                 onClick={() => setRange(r)}
                 className={cn(
-                  "rounded-md px-2.5 py-1.5 text-xs font-bold",
-                  range === r ? "bg-white text-[#011b33] shadow-sm" : "text-[#8a9bb0]",
+                  "rounded px-2.5 py-1.5 text-xs font-medium",
+                  range === r ? "bg-white text-gray-900 shadow-sm" : "text-gray-500",
                 )}
               >
                 {r}
@@ -217,20 +217,20 @@ function Transactions() {
             ))}
           </div>
         </div>
-        <div className="mt-2.5 flex flex-wrap items-center gap-2 border-t border-[#eef2f7] pt-2.5">
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#8a9bb0]">
+        <div className="mt-2.5 flex flex-wrap items-center gap-2 border-t border-gray-100 pt-2.5">
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-500">
             <SlidersHorizontal className="size-3.5" /> {rows.length} of {payments.length} results
           </span>
           {activeChips.map((c) => (
             <button
               key={c.label}
               onClick={c.clear}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#e9fdf3] px-3 py-1 text-xs font-bold text-[#065f40] transition-colors hover:bg-[#d7f0e3]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-200"
             >
               {c.label} <X className="size-3" />
             </button>
           ))}
-          <span className="numeric ml-auto text-xs font-bold text-[#011b33]">
+          <span className="numeric ml-auto text-xs font-medium text-gray-700">
             Gross settled: {formatMoney(gross)}
           </span>
         </div>

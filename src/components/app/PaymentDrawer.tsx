@@ -83,7 +83,7 @@ export function PaymentDrawer({
                       <span
                         className={cn(
                           "mt-1 size-[11px] shrink-0 rounded-full ring-4",
-                          e.done ? "bg-[#00b87a] ring-[#e6f9f0]" : "bg-[#dbe2ec] ring-[#f1f5f9]",
+                           e.done ? "bg-[#011b33] ring-[#eef1f6]" : "bg-[#dbe2ec] ring-[#f1f5f9]",
                         )}
                       />
                       <div>
@@ -134,7 +134,7 @@ export function PaymentDrawer({
             </div>
 
             <div className="flex gap-2 border-t border-[#eef2f7] px-6 py-4">
-              <button className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-lg border border-[#e3e9f1] text-sm font-bold text-[#011b33] transition-colors hover:border-[#00b87a]">
+                <button className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-lg border border-[#e3e9f1] text-sm font-bold text-[#011b33] transition-colors hover:border-[#011b33]">
                 <RefreshCcw className="size-4" /> Refund
               </button>
               <button

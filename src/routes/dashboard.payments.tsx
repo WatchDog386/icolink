@@ -4,6 +4,7 @@ import { PageHeader, SectionCard } from "@/components/app/PageHeader";
 import { StatCard } from "@/components/app/StatCard";
 import { StatusPill } from "@/components/app/StatusPill";
 import { formatMoney, payments, type Payment } from "@/lib/mock";
+import { Plus, FolderX } from "lucide-react";
 
 export const Route = createFileRoute("/dashboard/payments")({
   head: () => ({
@@ -18,7 +19,7 @@ export const Route = createFileRoute("/dashboard/payments")({
 });
 
 const columns: Column<Payment>[] = [
-  { key: "ref", header: "Reference", cell: (r) => <span className="numeric text-xs">{r.reference}</span> },
+  { key: "ref", header: "Reference", cell: (r) => <span className="font-mono text-xs">{r.reference}</span> },
   { key: "cust", header: "Customer", cell: (r) => r.customer },
   { key: "method", header: "Method", cell: (r) => <span className="capitalize">{r.provider}</span> },
   { key: "status", header: "Status", cell: (r) => <StatusPill status={r.status} /> },
@@ -28,7 +29,7 @@ const columns: Column<Payment>[] = [
     header: "",
     align: "right",
     cell: () => (
-      <button className="rounded-md border border-border px-2.5 py-1 text-xs font-medium hover:bg-muted">
+      <button className="rounded-md border border-gray-300 px-2.5 py-1 text-xs font-medium hover:bg-gray-50">
         Verify
       </button>
     ),
@@ -37,13 +38,14 @@ const columns: Column<Payment>[] = [
 
 function Payments() {
   return (
-    <>
+    <div className="flex flex-col h-full bg-white p-6">
       <PageHeader
         title="Payments"
         description="POST /api/v1/payments requires an Idempotency-Key header. Duplicate keys return the original payment instead of charging twice."
         actions={
-          <button className="rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground">
-            New payment
+          <button className="bg-[#00b87a] hover:bg-[#00a36d] text-white px-4 py-2 rounded text-sm font-medium flex items-center transition-colors focus:outline-none focus:ring-2 focus:ring-[#00b87a] focus:ring-offset-1">
+            <Plus size={14} className="mr-2" />
+            New Payment
           </button>
         }
       />
@@ -55,9 +57,27 @@ function Payments() {
         <StatCard label="Expired" value="11" hint="Checkout session timeout" />
       </div>
 
-      <SectionCard padded={false} title="Payment log">
-        <DataTable columns={columns} rows={payments.slice(0, 14)} caption="Payment log" />
-      </SectionCard>
-    </>
+      {payments.length > 0 ? (
+        <SectionCard padded={false} title="Payment log">
+          <DataTable columns={columns} rows={payments.slice(0, 14)} caption="Payment log" />
+        </SectionCard>
+      ) : (
+        <div className="flex-1 flex flex-col items-center justify-center max-w-md mx-auto text-center py-16">
+          <div className="text-[#00b87a] mb-6">
+            <FolderX size={72} strokeWidth={1.5} />
+          </div>
+          <h2 className="text-2xl font-medium text-gray-800 mb-3 tracking-tight">
+            No payments found
+          </h2>
+          <p className="text-gray-500 text-sm leading-relaxed mb-8">
+            Payments appear here when customers complete checkout via M-Pesa, Airtel Money or card.
+          </p>
+          <button className="bg-[#00b87a] hover:bg-[#00a36d] text-white px-5 py-2.5 rounded text-sm font-medium flex items-center transition-colors focus:outline-none focus:ring-2 focus:ring-[#00b87a] focus:ring-offset-2 shadow-sm mx-auto">
+            <Plus size={14} className="mr-2" />
+            New Payment
+          </button>
+        </div>
+      )}
+    </div>
   );
 }

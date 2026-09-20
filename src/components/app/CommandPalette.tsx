@@ -136,7 +136,7 @@ export function CommandPalette() {
 
         <CommandGroup heading="Go to">
           {pages.map((p) => (
-            <CommandItem key={p.to} onSelect={() => go(p.to)}>
+            <CommandItem key={p.to} onSelect={() => go(p.to!)}>
               <p.icon className="size-4 text-[#8a9bb0]" />
               <span className="font-medium">{p.label}</span>
               <span className="numeric ml-auto text-[11px] text-[#8a9bb0]">{p.to}</span>

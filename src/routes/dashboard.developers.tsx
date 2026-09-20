@@ -7,6 +7,7 @@ import { StatusPill } from "@/components/app/StatusPill";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { apiKeys, apiLogs, testCards, type ApiLog } from "@/lib/mock";
 import { cn } from "@/lib/utils";
+import { Plus, FolderX } from "lucide-react";
 
 export const Route = createFileRoute("/dashboard/developers")({
   head: () => ({
@@ -47,7 +48,7 @@ const columns: Column<ApiKey>[] = [
   {
     key: "used",
     header: "Last used",
-    cell: (r) => <span className="text-muted-foreground">{r.lastUsed}</span>,
+    cell: (r) => <span className="text-gray-500">{r.lastUsed}</span>,
   },
   { key: "status", header: "Status", cell: (r) => <StatusPill status={r.status} /> },
   {
@@ -55,7 +56,7 @@ const columns: Column<ApiKey>[] = [
     header: "",
     align: "right",
     cell: () => (
-      <button className="rounded-md border border-border px-2.5 py-1 text-xs font-medium hover:bg-muted">
+      <button className="rounded-md border border-gray-300 px-2.5 py-1 text-xs font-medium hover:bg-gray-50">
         Rotate
       </button>
     ),
@@ -88,7 +89,7 @@ const logColumns: Column<ApiLog>[] = [
   {
     key: "key",
     header: "Key",
-    cell: (r) => <span className="numeric text-xs text-muted-foreground">{r.key}</span>,
+    cell: (r) => <span className="numeric text-xs text-gray-500">{r.key}</span>,
   },
   {
     key: "code",
@@ -114,7 +115,7 @@ const logColumns: Column<ApiLog>[] = [
     key: "at",
     header: "At",
     align: "right",
-    cell: (r) => <span className="numeric text-xs text-muted-foreground">{r.at}</span>,
+    cell: (r) => <span className="numeric text-xs text-gray-500">{r.at}</span>,
   },
 ];
 
@@ -144,30 +145,30 @@ function CopyButton({ text }: { text: string }) {
           /* noop */
         }
       }}
-      className="grid size-7 place-items-center rounded-md text-[#8a9bb0] hover:bg-[#f1f5f9] hover:text-[#011b33]"
+      className="grid size-7 place-items-center rounded-md text-gray-400 hover:bg-gray-100 hover:text-gray-600"
       aria-label="Copy"
     >
-      {ok ? <Check className="size-3.5 text-[#00a36d]" /> : <Copy className="size-3.5" />}
+      {ok ? <Check className="size-3.5 text-gray-500" /> : <Copy className="size-3.5" />}
     </button>
   );
 }
 
 function Developers() {
   return (
-    <>
+    <div className="flex flex-col h-full bg-white p-6">
       <PageHeader
         title="Developers"
         description="Sandbox keys never move real money. Secret keys are stored as hashes — copy them at creation time."
         actions={
-          <button className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground">
+          <button className="inline-flex h-9 items-center gap-2 rounded-md bg-[#0b1329] px-4 text-sm font-medium text-white hover:bg-[#1a253c]">
             <KeyRound className="size-4" /> Create key
           </button>
         }
       />
 
-      <div className="surface flex items-start gap-3 border-warning/40 bg-warning/10 p-4">
-        <ShieldAlert className="mt-0.5 size-4 text-warning-foreground" />
-        <p className="text-xs text-warning-foreground">
+      <div className="rounded-md border border-amber-200 bg-amber-50 p-4 flex items-start gap-3">
+        <ShieldAlert className="mt-0.5 size-4 text-amber-700" />
+        <p className="text-xs text-amber-700">
           Secret keys belong on your server only. Never ship{" "}
           <span className="numeric">sk_live_</span> keys, Daraja credentials or webhook secrets to a
           browser bundle.
@@ -175,14 +176,14 @@ function Developers() {
       </div>
 
       <Tabs defaultValue="keys" className="space-y-4">
-        <TabsList className="inline-flex rounded-xl bg-[#eef2f7] p-1">
-          <TabsTrigger value="keys" className="rounded-lg px-4 text-[13px] font-bold">
+        <TabsList className="inline-flex rounded-md bg-gray-100 p-1">
+          <TabsTrigger value="keys" className="rounded px-4 text-[13px] font-medium">
             API keys
           </TabsTrigger>
-          <TabsTrigger value="test" className="rounded-lg px-4 text-[13px] font-bold">
+          <TabsTrigger value="test" className="rounded px-4 text-[13px] font-medium">
             Test data
           </TabsTrigger>
-          <TabsTrigger value="logs" className="rounded-lg px-4 text-[13px] font-bold">
+          <TabsTrigger value="logs" className="rounded px-4 text-[13px] font-medium">
             API logs
           </TabsTrigger>
         </TabsList>
@@ -196,7 +197,7 @@ function Developers() {
             description="POST /api/v1/payments"
             actions={<CopyButton text={snippet} />}
           >
-            <pre className="numeric overflow-x-auto rounded-lg bg-sidebar p-4 text-[11px] leading-relaxed text-sidebar-foreground">
+            <pre className="numeric overflow-x-auto rounded-lg bg-gray-900 p-4 text-[11px] leading-relaxed text-green-100/90">
               {snippet}
             </pre>
           </SectionCard>
@@ -209,23 +210,18 @@ function Developers() {
           >
             <div className="grid gap-3 sm:grid-cols-2">
               {testCards.map((c) => (
-                <div key={c.number} className="rounded-xl border border-[#e3e9f1] p-4">
+                <div key={c.number} className="rounded-md border border-gray-200 p-4">
                   <div className="flex items-center justify-between">
-                    <p className="text-[13.5px] font-extrabold text-[#011b33]">{c.brand}</p>
+                    <p className="text-sm font-medium text-gray-800">{c.brand}</p>
                     <CopyButton text={c.number} />
                   </div>
-                  <p className="numeric mt-1.5 text-[15px] font-bold tracking-wide">{c.number}</p>
-                  <p className="numeric mt-1 text-xs text-[#8a9bb0]">
+                  <p className="numeric mt-1.5 text-[15px] font-medium tracking-wide text-gray-900">{c.number}</p>
+                  <p className="numeric mt-1 text-xs text-gray-500">
                     Exp {c.expiry} · CVC {c.cvc}
                   </p>
                   <p
                     className={cn(
-                      "mt-2.5 inline-block rounded-full px-2.5 py-1 text-[11px] font-bold",
-                      c.result.includes("succeed")
-                        ? "bg-[#e6f9f0] text-[#0a7a55]"
-                        : c.result.includes("decline")
-                          ? "bg-[#fdecec] text-[#b42318]"
-                          : "bg-[#e6f6fb] text-[#0a7ea4]",
+                      "mt-2.5 inline-block rounded-full border border-gray-200 bg-gray-50 px-2.5 py-1 text-[11px] font-medium text-gray-600",
                     )}
                   >
                     {c.result}
@@ -238,13 +234,13 @@ function Developers() {
             title="STK simulator"
             description="Trigger sandbox M-Pesa prompts without a real phone"
           >
-            <ol className="list-decimal space-y-1.5 pl-5 text-[13.5px] text-[#3c4d64]">
+            <ol className="list-decimal space-y-1.5 pl-5 text-sm text-gray-600">
               <li>
-                Send <span className="numeric font-bold">254708374149</span> as the phone number.
+                Send <span className="numeric font-medium">254708374149</span> as the phone number.
               </li>
               <li>The prompt auto-approves after 5 seconds in test mode.</li>
               <li>
-                Use <span className="numeric font-bold">254700000000</span> to simulate a timeout.
+                Use <span className="numeric font-medium">254700000000</span> to simulate a timeout.
               </li>
             </ol>
           </SectionCard>
@@ -256,8 +252,8 @@ function Developers() {
             title="API logs"
             description="Every request with status, latency and key prefix — retained 30 days"
             actions={
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#0a7a55]">
-                <span className="size-1.5 animate-pulse rounded-full bg-[#00b87a]" /> Tailing
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-gray-500">
+                <span className="size-1.5 rounded-full bg-gray-300" /> Tailing
               </span>
             }
           >
@@ -265,6 +261,6 @@ function Developers() {
           </SectionCard>
         </TabsContent>
       </Tabs>
-    </>
+    </div>
   );
 }

@@ -76,12 +76,12 @@ const steps = [
 
 function TopBanner() {
   return (
-    <div className="bg-[#011b33] text-center text-[13px] text-white/90">
+    <div className="bg-[#0b1329] text-center text-sm text-white/90">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-2.5 gap-y-1 px-4 py-2.5">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-400/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#00b87a]/15 px-2.5 py-0.5 text-xs font-bold text-[#00b87a]">
           <span className="relative flex size-1.5">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex size-1.5 rounded-full bg-emerald-400" />
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#00b87a] opacity-75" />
+            <span className="relative inline-flex size-1.5 rounded-full bg-[#00b87a]" />
           </span>
           New
         </span>
@@ -90,7 +90,7 @@ function TopBanner() {
         </span>
         <Link
           to="/register"
-          className="font-bold text-emerald-300 transition-colors hover:text-emerald-200"
+          className="font-bold text-[#00b87a] transition-colors hover:text-[#00a36d]"
         >
           Explore sandbox →
         </Link>
@@ -127,47 +127,47 @@ function SiteHeader() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 bg-transparent">
-      <div className="mx-auto flex h-20 max-w-7xl items-center gap-6 px-4 lg:px-8">
+    <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-sm border-b border-gray-100">
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 lg:px-8">
         <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label="PesaFlow home">
           <LogoMark />
-          <span className="font-display text-[20px] font-extrabold leading-none tracking-[-0.02em]">
-            <span className="text-[#011b33]">Pesa</span>
-            <span className="text-[#3f8f6e]">Flow</span>
+          <span className="font-bold text-xl leading-none tracking-tight">
+            <span className="text-gray-900">Pesa</span>
+            <span className="text-[#00b87a]">Flow</span>
           </span>
         </Link>
 
-        <nav className="ml-auto hidden items-center gap-1 text-[14.5px] font-medium text-[#3c4d64] xl:flex">
+        <nav className="ml-auto hidden items-center gap-1 text-sm font-medium text-gray-600 xl:flex">
           <div className="group relative">
-            <button className="flex items-center gap-1 rounded-lg px-3.5 py-2.5 transition-colors hover:bg-[#f1f5f9] hover:text-[#011b33]">
+            <button className="flex items-center gap-1 rounded-lg px-3.5 py-2 transition-colors hover:bg-gray-100 hover:text-gray-900">
               Why PesaFlow{" "}
               <ChevronDown className="size-3.5 transition-transform group-hover:rotate-180" />
             </button>
             <div className="invisible absolute left-0 top-full w-[560px] translate-y-2 pt-2 opacity-0 transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
-              <div className="grid grid-cols-2 gap-1 rounded-2xl border border-[#e3e9f1] bg-white p-3 shadow-[0_24px_64px_rgb(1_27_51/0.16)]">
+              <div className="grid grid-cols-2 gap-1 rounded-xl border border-gray-200 bg-white p-3 shadow-lg">
                 <div>
                   {whyMenu.map((m) => (
                     <a
                       key={m.title}
                       href="#why"
-                      className="flex gap-3 rounded-xl p-3 transition-colors hover:bg-[#f8fafc]"
+                      className="flex gap-3 rounded-lg p-3 transition-colors hover:bg-gray-50"
                     >
-                      <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-emerald-50 text-[#00a36d]">
+                      <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-[#00b87a]/10 text-[#00b87a]">
                         <m.icon className="size-5" />
                       </span>
                       <span>
-                        <span className="block text-[14px] font-bold text-[#011b33]">
+                        <span className="block text-sm font-bold text-gray-900">
                           {m.title}
                         </span>
-                        <span className="mt-0.5 block text-[12.5px] leading-snug text-[#8a9bb0]">
+                        <span className="mt-0.5 block text-xs leading-snug text-gray-500">
                           {m.body}
                         </span>
                       </span>
                     </a>
                   ))}
                 </div>
-                <div className="rounded-xl bg-[#f8fafc] p-4">
-                  <p className="px-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#8a9bb0]">
+                <div className="rounded-lg bg-gray-50 p-4">
+                  <p className="px-1 text-xs font-bold uppercase tracking-wide text-gray-500">
                     Your growth stage
                   </p>
                   {[
@@ -179,9 +179,9 @@ function SiteHeader() {
                     <a
                       key={s.label}
                       href="#customers"
-                      className="mt-1 flex items-center gap-2.5 rounded-lg px-2 py-2 text-[13.5px] font-semibold text-[#011b33] transition-colors hover:bg-white hover:shadow-sm"
+                      className="mt-1 flex items-center gap-2.5 rounded-lg px-2 py-2 text-sm font-semibold text-gray-900 transition-colors hover:bg-white hover:shadow-sm"
                     >
-                      <s.icon className="size-4 text-[#00a36d]" /> {s.label}
+                      <s.icon className="size-4 text-[#00b87a]" /> {s.label}
                     </a>
                   ))}
                 </div>
@@ -191,29 +191,29 @@ function SiteHeader() {
 
           <a
             href="#customers"
-            className="rounded-lg px-3.5 py-2.5 transition-colors hover:bg-[#f1f5f9] hover:text-[#011b33]"
+            className="rounded-lg px-3.5 py-2 transition-colors hover:bg-gray-100 hover:text-gray-900"
           >
             Customers
           </a>
 
           <div className="group relative">
-            <button className="flex items-center gap-1 rounded-lg px-3.5 py-2.5 transition-colors hover:bg-[#f1f5f9] hover:text-[#011b33]">
+            <button className="flex items-center gap-1 rounded-lg px-3.5 py-2 transition-colors hover:bg-gray-100 hover:text-gray-900">
               Learn <ChevronDown className="size-3.5 transition-transform group-hover:rotate-180" />
             </button>
             <div className="invisible absolute left-0 top-full w-[340px] translate-y-2 pt-2 opacity-0 transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
-              <div className="rounded-2xl border border-[#e3e9f1] bg-white p-2 shadow-[0_24px_64px_rgb(1_27_51/0.16)]">
+              <div className="rounded-xl border border-gray-200 bg-white p-2 shadow-lg">
                 {learnMenu.map((m) => (
                   <a
                     key={m.title}
                     href="#why"
-                    className="flex gap-3 rounded-xl p-3 transition-colors hover:bg-[#f8fafc]"
+                    className="flex gap-3 rounded-xl p-3 transition-colors hover:bg-gray-50"
                   >
-                    <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-sky-50 text-sky-600">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-sky-100 text-sky-600">
                       <m.icon className="size-5" />
                     </span>
                     <span>
-                      <span className="block text-[14px] font-bold text-[#011b33]">{m.title}</span>
-                      <span className="mt-0.5 block text-[12.5px] leading-snug text-[#8a9bb0]">
+                      <span className="block text-sm font-bold text-gray-900">{m.title}</span>
+                      <span className="mt-0.5 block text-xs leading-snug text-gray-500">
                         {m.body}
                       </span>
                     </span>
@@ -225,37 +225,37 @@ function SiteHeader() {
 
           <a
             href="#developers"
-            className="rounded-lg px-3.5 py-2.5 transition-colors hover:bg-[#f1f5f9] hover:text-[#011b33]"
+            className="rounded-lg px-3.5 py-2 transition-colors hover:bg-gray-100 hover:text-gray-900"
           >
             Developers
           </a>
           <a
             href="#flow"
-            className="rounded-lg px-3.5 py-2.5 transition-colors hover:bg-[#f1f5f9] hover:text-[#011b33]"
+            className="rounded-lg px-3.5 py-2 transition-colors hover:bg-gray-100 hover:text-gray-900"
           >
             How it works
           </a>
         </nav>
 
         <div className="flex items-center gap-2">
-          <button className="hidden items-center gap-1.5 rounded-lg border border-[#e3e9f1] px-2.5 py-2 text-[13px] font-bold text-[#011b33] transition-colors hover:border-[#00b87a] md:inline-flex">
-            <Globe className="size-4 text-[#5b6b82]" /> KE
-            <ChevronDown className="size-3.5 text-[#8a9bb0]" />
+          <button className="hidden items-center gap-1.5 rounded-lg border border-gray-200 px-2.5 py-2 text-sm font-bold text-gray-700 transition-colors hover:border-[#00b87a] md:inline-flex">
+            <Globe className="size-4 text-gray-400" /> KE
+            <ChevronDown className="size-3.5 text-gray-400" />
           </button>
           <Link
             to="/login"
-            className="hidden rounded-lg px-4 py-2.5 text-[14.5px] font-bold text-[#011b33] transition-colors hover:bg-[#f1f5f9] sm:inline"
+            className="hidden rounded-lg px-4 py-2.5 text-sm font-bold text-gray-700 transition-colors hover:bg-gray-100 sm:inline"
           >
             Login
           </Link>
           <Link
             to="/register"
-            className="hidden items-center gap-1.5 rounded-[4px] bg-[#3f8f6e] px-5 py-2.5 text-[14.5px] font-bold text-white transition-colors hover:bg-[#357a5e] sm:inline-flex"
+            className="hidden items-center gap-1.5 rounded-lg bg-[#00b87a] px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#00a36d] sm:inline-flex"
           >
             Create free account
           </Link>
           <button
-            className="grid size-10 place-items-center rounded-lg border border-[#e3e9f1] text-[#011b33] xl:hidden"
+            className="grid size-10 place-items-center rounded-lg border border-gray-200 text-gray-700 xl:hidden"
             onClick={() => setMobileOpen((v) => !v)}
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
           >
@@ -265,8 +265,8 @@ function SiteHeader() {
       </div>
 
       {mobileOpen ? (
-        <div className="border-t border-[#eef2f7] bg-white px-4 pb-6 pt-3 xl:hidden">
-          <nav className="grid gap-1 text-[15px] font-semibold text-[#011b33]">
+        <div className="border-t border-gray-100 bg-white px-4 pb-6 pt-3 xl:hidden">
+          <nav className="grid gap-1 text-base font-semibold text-gray-900">
             {[
               ["Why PesaFlow", "#why"],
               ["Customers", "#customers"],
@@ -278,7 +278,7 @@ function SiteHeader() {
                 key={label}
                 href={href}
                 onClick={() => setMobileOpen(false)}
-                className="rounded-lg px-3 py-2.5 transition-colors hover:bg-[#f1f5f9]"
+                className="rounded-lg px-3 py-2.5 transition-colors hover:bg-gray-100"
               >
                 {label}
               </a>
@@ -288,14 +288,14 @@ function SiteHeader() {
             <Link
               to="/register"
               onClick={() => setMobileOpen(false)}
-              className="rounded-[4px] bg-[#3f8f6e] py-3 text-center text-[15px] font-bold text-white"
+              className="rounded-lg bg-[#00b87a] py-3 text-center text-base font-bold text-white"
             >
               Create free account
             </Link>
             <Link
               to="/login"
               onClick={() => setMobileOpen(false)}
-              className="rounded-lg border border-[#e3e9f1] py-3 text-center text-[15px] font-bold text-[#011b33]"
+              className="rounded-lg border border-gray-200 py-3 text-center text-base font-bold text-gray-700"
             >
               Login
             </Link>
@@ -310,8 +310,6 @@ function Hero() {
   const region = "africa" as const;
   return (
     <section className="relative overflow-hidden bg-white">
-      {/* Same treatment as paystack.com: world map cropped in a circle on the
-          right — frozen on Africa, map colors untouched. */}
       <div className="pointer-events-none absolute inset-0" aria-hidden>
         <div className="absolute inset-x-[-30%] top-[-48%] h-[66%] overflow-hidden rounded-[50%] sm:inset-x-[-20%] lg:inset-x-auto lg:left-[44%] lg:top-0 lg:h-full lg:w-[56%] lg:rounded-full">
           <PaystackHeroMap region={region} />
@@ -320,7 +318,7 @@ function Hero() {
       </div>
       <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pb-16 pt-14 lg:min-h-[660px] lg:grid-cols-2 lg:px-8 lg:pb-24 lg:pt-20">
         <div>
-          <h1 className="max-w-xl text-[34px] font-semibold leading-[1.08] tracking-[-0.02em] text-[#011b33] sm:text-[46px]">
+          <h1 className="max-w-xl text-4xl font-semibold leading-tight tracking-tight text-gray-900 sm:text-5xl">
             Modern online and offline payments{" "}
             <span className="relative whitespace-nowrap">
               for Kenya
@@ -341,42 +339,42 @@ function Hero() {
               </svg>
             </span>
           </h1>
-          <p className="mt-5 max-w-lg text-[16px] leading-relaxed text-[#5b6b82]">
+          <p className="mt-5 max-w-lg text-base leading-relaxed text-gray-600">
             PesaFlow helps businesses get paid by anyone, anywhere in the world. One integration for
             M-Pesa, Airtel Money and cards — with reconciliation, payouts and fraud tools built in.
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-x-5 gap-y-3">
             <Link
               to="/register"
-              className="inline-flex h-[50px] items-center rounded-[4px] bg-[#3f8f6e] px-7 text-[15.5px] font-bold text-white transition-colors hover:bg-[#357a5e]"
+              className="inline-flex h-12 items-center rounded-lg bg-[#00b87a] px-7 text-base font-bold text-white transition-colors hover:bg-[#00a36d]"
             >
               Create a free account
             </Link>
-            <Link to="/dashboard" className="group text-[15.5px] font-bold text-[#011b33]">
+            <Link to="/dashboard" className="group text-base font-bold text-gray-900">
               or Contact Sales
               <span className="mt-0.5 block h-0.5 max-w-0 bg-[#00b87a] transition-all duration-300 group-hover:max-w-full" />
             </Link>
           </div>
-          <dl className="mt-10 grid max-w-lg grid-cols-3 divide-x divide-white/15 rounded-[4px] bg-[#011b33] py-4">
+          <dl className="mt-10 grid max-w-lg grid-cols-3 divide-x divide-gray-200 rounded-lg bg-gray-900 py-4">
             {[
               ["99.95%", "Uptime target"],
               ["< 3s", "STK dispatch"],
               ["T+1", "Settlement"],
             ].map(([k, v]) => (
               <div key={v} className="px-5">
-                <dt className="numeric text-[22px] font-semibold tracking-tight text-white">{k}</dt>
-                <dd className="mt-0.5 text-[12px] font-medium text-white/60">{v}</dd>
+                <dt className="numeric text-2xl font-semibold tracking-tight text-white">{k}</dt>
+                <dd className="mt-0.5 text-sm font-medium text-white/60">{v}</dd>
               </div>
             ))}
           </dl>
         </div>
 
         <div className="relative hidden min-h-[440px] lg:block" aria-hidden>
-          <div className="absolute bottom-8 left-0 w-[250px] rounded-xl border border-[#0b2b4b]/10 bg-white p-4 shadow-[0_12px_32px_rgb(1_27_51/0.14)]">
-            <p className="text-[13px] font-extrabold text-[#011b33]">
-              Nairobi <span className="text-[#00a36d]">● Live</span>
+          <div className="absolute bottom-8 left-0 w-[250px] rounded-xl border border-gray-200 bg-white p-4 shadow-lg">
+            <p className="text-sm font-bold text-gray-900">
+              Nairobi <span className="text-[#00b87a]">● Live</span>
             </p>
-            <p className="mt-1 text-[12.5px] leading-snug text-[#5b6b82]">
+            <p className="mt-1 text-sm leading-snug text-gray-500">
               M-Pesa STK + Airtel Money live
             </p>
           </div>
@@ -389,60 +387,59 @@ function Hero() {
 function FeatureRows() {
   return (
     <section id="why" className="bg-white">
-      <div className="mx-auto max-w-7xl px-4 py-20 lg:px-8 lg:py-28">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <div>
-            <p className="flex items-center gap-3 text-[12px] font-bold uppercase tracking-[0.18em] text-[#3f8f6e]">
-              <span className="h-px w-8 bg-[#3f8f6e]" /> Why PesaFlow
-            </p>
-            <h2 className="mt-4 max-w-xl text-[34px] font-extrabold leading-[1.08] tracking-[-0.02em] text-[#011b33] sm:text-[44px]">
-              Infrastructure, not a wrapper
-            </h2>
-          </div>
-          <p className="max-w-sm text-[15px] leading-relaxed text-[#5b6b82]">
-            Ledger integrity, reconciliation and payouts live in the core — not bolted on
-            afterwards.
-          </p>
-        </div>
-
-        <div className="mt-16">
-          <div className="grid gap-10 py-12 lg:grid-cols-[72px_minmax(0,5fr)_minmax(0,6fr)] lg:py-16">
-            <span className="numeric text-[13px] font-bold text-[#8a9bb0]">01</span>
+      <div className="mx-auto max-w-7xl px-4 py-16 lg:px-8 lg:py-20">
+<div className="flex flex-wrap items-end justify-between gap-6">
             <div>
-              <h3 className="text-[24px] font-extrabold tracking-tight text-[#011b33]">
+              <p className="flex items-center gap-3 text-xs font-bold uppercase tracking-wider text-[#00b87a]">
+                <span className="h-px w-8 bg-[#00b87a]" /> Why PesaFlow
+              </p>
+              <h2 className="mt-4 max-w-xl text-4xl font-semibold leading-tight tracking-tight text-gray-900 sm:text-5xl">
+                Infrastructure, not a wrapper
+              </h2>
+            </div>
+            <p className="max-w-sm text-base leading-relaxed text-gray-600">
+              Ledger integrity, reconciliation and payouts live in the core — not bolted on afterwards.
+            </p>
+          </div>
+
+        <div className="mt-12">
+          <div className="grid gap-10 py-8 lg:grid-cols-[72px_minmax(0,5fr)_minmax(0,6fr)] lg:py-12">
+            <span className="numeric text-sm font-bold text-gray-400">01</span>
+            <div>
+              <h3 className="text-2xl font-extrabold tracking-tight text-gray-900">
                 Checkout customers love
               </h3>
-              <p className="mt-3 max-w-md text-[15px] leading-relaxed text-[#5b6b82]">
+              <p className="mt-3 max-w-md text-base leading-relaxed text-gray-600">
                 One integration, every rail. Branded STK push, Airtel Money and cards — tuned for
                 conversion, with smart retries and provider routing built in.
               </p>
-              <p className="mt-5 text-[13.5px] font-bold leading-loose text-[#011b33]">
+              <p className="mt-5 text-sm font-bold leading-loose text-gray-900">
                 {methodChips.join("  ·  ")}
               </p>
               <Link
                 to="/pay/$reference"
                 params={{ reference: "ORDER-12345" }}
-                className="mt-5 inline-flex items-center gap-1 text-[14px] font-bold text-[#3f8f6e]"
+                className="mt-5 inline-flex items-center gap-1 text-sm font-bold text-[#00b87a]"
               >
                 Try the live checkout <ChevronRight className="size-4" />
               </Link>
             </div>
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#8a9bb0]">
+              <p className="text-xs font-bold uppercase tracking-wider text-gray-400">
                 Checkout conversion
               </p>
               <div className="mt-4 max-w-sm space-y-4">
                 {[
-                  ["M-Pesa STK", 92, "#3f8f6e"],
-                  ["Airtel Money", 78, "#0a9cc6"],
-                  ["Card", 71, "#011b33"],
+                  ["M-Pesa STK", 92, "#00b87a"],
+                  ["Airtel Money", 78, "#0aa5c2"],
+                  ["Card", 71, "#6b7280"],
                 ].map(([label, v, color]) => (
                   <div key={label as string}>
-                    <div className="mb-1.5 flex justify-between text-[13px] font-bold text-[#011b33]">
+                    <div className="mb-1.5 flex justify-between text-sm font-bold text-gray-900">
                       <span>{label}</span>
                       <span className="numeric">{v}%</span>
                     </div>
-                    <div className="h-2 overflow-hidden rounded-full bg-[#eef2f7]">
+                    <div className="h-2 overflow-hidden rounded-full bg-gray-100">
                       <div
                         className="h-full rounded-full"
                         style={{ width: `${v}%`, background: color as string }}
@@ -454,66 +451,66 @@ function FeatureRows() {
             </div>
           </div>
 
-          <div className="grid gap-10 py-12 lg:grid-cols-[72px_minmax(0,5fr)_minmax(0,6fr)] lg:py-16">
-            <span className="numeric text-[13px] font-bold text-[#8a9bb0]">02</span>
+          <div className="grid gap-10 py-8 lg:grid-cols-[72px_minmax(0,5fr)_minmax(0,6fr)] lg:py-12">
+            <span className="numeric text-sm font-bold text-gray-400">02</span>
             <div>
-              <h3 className="text-[24px] font-extrabold tracking-tight text-[#011b33]">
+              <h3 className="text-2xl font-extrabold tracking-tight text-gray-900">
                 Developer-first
               </h3>
-              <p className="mt-3 max-w-md text-[15px] leading-relaxed text-[#5b6b82]">
+              <p className="mt-3 max-w-md text-base leading-relaxed text-gray-600">
                 Predictable REST, typed SDKs and a sandbox that behaves like production — from
                 weekend projects to products serving hundreds of thousands.
               </p>
-              <ul className="mt-6 space-y-2.5 text-[14.5px] text-[#011b33]">
+              <ul className="mt-6 space-y-2.5 text-base text-gray-900">
                 {[
                   "Sandbox keys that never move real money",
                   "Idempotency-Key on every mutation",
                   "Webhook replays from the dashboard",
                 ].map((t) => (
                   <li key={t} className="flex gap-2.5">
-                    <Check className="mt-0.5 size-5 shrink-0 text-[#3f8f6e]" strokeWidth={3} /> {t}
+                    <Check className="mt-0.5 size-5 shrink-0 text-[#00b87a]" strokeWidth={3} /> {t}
                   </li>
                 ))}
               </ul>
               <Link
                 to="/dashboard/developers"
-                className="mt-6 inline-flex items-center gap-1 text-[14px] font-bold text-[#3f8f6e]"
+                className="mt-6 inline-flex items-center gap-1 text-sm font-bold text-[#00b87a]"
               >
                 API quickstart <ChevronRight className="size-4" />
               </Link>
             </div>
             <div>
-              <pre className="numeric max-w-md overflow-x-auto rounded-lg bg-[#011b33] p-5 text-[12px] leading-relaxed text-emerald-100/90">
+              <pre className="numeric max-w-md overflow-x-auto rounded-lg bg-gray-900 p-5 text-sm leading-relaxed text-green-100/90">
                 {`POST /api/v1/payments
 → 201 Created
 → checkout_url + PENDING`}
               </pre>
-              <p className="mt-3 max-w-md text-[12.5px] text-[#8a9bb0]">
+              <p className="mt-3 max-w-md text-sm text-gray-500">
                 Returns a checkout URL plus a payment in PENDING state. Verify by polling or webhook
                 — your choice.
               </p>
             </div>
           </div>
 
-          <div className="grid gap-10 py-12 lg:grid-cols-[72px_minmax(0,5fr)_minmax(0,6fr)] lg:py-16">
-            <span className="numeric text-[13px] font-bold text-[#8a9bb0]">03</span>
+          <div className="grid gap-10 py-8 lg:grid-cols-[72px_minmax(0,5fr)_minmax(0,6fr)] lg:py-12">
+            <span className="numeric text-sm font-bold text-gray-400">03</span>
             <div>
-              <h3 className="text-[24px] font-extrabold tracking-tight text-[#011b33]">
+              <h3 className="text-2xl font-extrabold tracking-tight text-gray-900">
                 Money you can prove
               </h3>
-              <p className="mt-3 max-w-md text-[15px] leading-relaxed text-[#5b6b82]">
+              <p className="mt-3 max-w-md text-base leading-relaxed text-gray-600">
                 Every shilling posts as a balanced double-entry. Balances derive from immutable
                 journal lines — never a SUM over transactions — and retries are safe by
                 construction.
               </p>
-              <p className="numeric mt-5 text-[13px] font-bold text-[#3f8f6e]">
+              <p className="numeric mt-5 text-sm font-bold text-[#00b87a]">
                 Idempotency-Key: ORDER-12345
               </p>
-              <p className="mt-1.5 text-[13px] text-[#5b6b82]">
+              <p className="mt-1.5 text-sm text-gray-500">
                 Sent 3×, charged 1×. A retried request returns the original payment.
               </p>
             </div>
-            <div className="numeric max-w-md text-[12.5px]">
+            <div className="numeric max-w-md text-sm">
               {[
                 ["Dr Clearing", "5,000.00"],
                 ["Cr M-Pesa suspense", "5,000.00"],
@@ -521,55 +518,55 @@ function FeatureRows() {
                 ["Cr Revenue – fees", "85.00"],
               ].map(([k, v]) => (
                 <p key={k} className="flex justify-between py-2.5">
-                  <span className="text-[#8a9bb0]">{k}</span>
-                  <span className="font-bold text-[#011b33]">{v}</span>
+                  <span className="text-gray-500">{k}</span>
+                  <span className="font-bold text-gray-900">{v}</span>
                 </p>
               ))}
-              <p className="mt-3 inline-flex items-center gap-1.5 text-[12.5px] font-bold text-[#3f8f6e]">
+              <p className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-[#00b87a]">
                 <Check className="size-4" strokeWidth={3.5} /> Balanced · immutable
               </p>
             </div>
           </div>
 
-          <div className="grid gap-10 py-12 lg:grid-cols-[72px_minmax(0,5fr)_minmax(0,6fr)] lg:py-16">
-            <span className="numeric text-[13px] font-bold text-[#8a9bb0]">04</span>
+          <div className="grid gap-10 py-8 lg:grid-cols-[72px_minmax(0,5fr)_minmax(0,6fr)] lg:py-12">
+            <span className="numeric text-sm font-bold text-gray-400">04</span>
             <div>
-              <h3 className="text-[24px] font-extrabold tracking-tight text-[#011b33]">
-                Delivery &amp; defense
+              <h3 className="text-2xl font-extrabold tracking-tight text-gray-900">
+                Delivery & defense
               </h3>
-              <p className="mt-3 max-w-md text-[15px] leading-relaxed text-[#5b6b82]">
+              <p className="mt-3 max-w-md text-base leading-relaxed text-gray-600">
                 Signed, timestamped webhooks with exponential-backoff retries — and velocity, device
                 and blocklist signals scoring every payment before money moves.
               </p>
               <div className="mt-6 max-w-md">
                 <div className="flex items-baseline justify-between">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#8a9bb0]">
+                  <p className="text-xs font-bold uppercase tracking-wider text-gray-500">
                     Portfolio risk
                   </p>
-                  <p className="numeric text-[13px] font-extrabold text-[#0a7a55]">12/100 · Low</p>
+                  <p className="numeric text-sm font-extrabold text-[#00b87a]">12/100 · Low</p>
                 </div>
-                <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-[#eef2f7]">
-                  <div className="h-full w-[12%] rounded-full bg-[#3f8f6e]" />
+                <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-gray-100">
+                  <div className="h-full w-[12%] rounded-full bg-[#00b87a]" />
                 </div>
-                <p className="mt-2.5 text-[12.5px] text-[#5b6b82]">
+                <p className="mt-2.5 text-sm text-gray-500">
                   312 attempts blocked this week · zero chargebacks on M-Pesa rails.
                 </p>
               </div>
             </div>
-            <div className="numeric max-w-md text-[12.5px]">
+            <div className="numeric max-w-md text-sm">
               {[
                 ["payment.success", "200 · 1 try", true],
                 ["payout.success", "200 · 1 try", true],
                 ["payment.failed", "500 · retry 2/5", false],
               ].map(([e, s, ok]) => (
                 <p key={e as string} className="flex items-center justify-between py-2.5">
-                  <span className="font-bold text-[#011b33]">{e}</span>
-                  <span className={ok ? "font-bold text-[#0a7a55]" : "font-bold text-[#b7791f]"}>
+                  <span className="font-bold text-gray-900">{e}</span>
+                  <span className={ok ? "font-bold text-[#00b87a]" : "font-bold text-amber-600"}>
                     {s}
                   </span>
                 </p>
               ))}
-              <p className="mt-3 text-[12.5px] text-[#8a9bb0]">
+              <p className="mt-3 text-sm text-gray-500">
                 Full delivery log with one-click replay in the dashboard.
               </p>
             </div>
@@ -582,19 +579,19 @@ function FeatureRows() {
 
 function FlowAndPricing() {
   return (
-    <section id="flow" className="bg-[#f8fafc]">
-      <div className="mx-auto max-w-7xl px-4 py-20 lg:px-8">
-        <h2 className="text-[30px] font-extrabold text-[#011b33]">The payment lifecycle</h2>
-        <p className="mt-2 max-w-2xl text-[15px] text-[#5b6b82]">
+    <section id="flow" className="bg-gray-50">
+      <div className="mx-auto max-w-7xl px-4 py-16 lg:px-8">
+        <h2 className="text-4xl font-semibold leading-tight tracking-tight text-gray-900 sm:text-5xl">The payment lifecycle</h2>
+        <p className="mt-5 max-w-2xl text-base leading-relaxed text-gray-600">
           Every state transition is validated by a state machine and written to an immutable audit
           trail.
         </p>
         <ol className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-5 lg:gap-6">
           {steps.map((s) => (
             <li key={s.n}>
-              <span className="numeric text-xs font-extrabold text-[#3f8f6e]">{s.n}</span>
-              <h3 className="mt-2 text-[15px] font-bold text-[#011b33]">{s.title}</h3>
-              <p className="mt-1.5 text-[13px] leading-relaxed text-[#5b6b82]">{s.body}</p>
+              <span className="numeric text-xs font-extrabold text-[#00b87a]">{s.n}</span>
+              <h3 className="mt-2 text-base font-bold text-gray-900">{s.title}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-gray-600">{s.body}</p>
             </li>
           ))}
         </ol>
@@ -604,20 +601,20 @@ function FlowAndPricing() {
 }
 function Developers() {
   return (
-    <section id="developers" className="bg-[#011b33]">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-20 lg:grid-cols-2 lg:items-center lg:px-8 lg:py-24">
+    <section id="developers" className="bg-gray-900">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 lg:grid-cols-2 lg:items-center lg:px-8 lg:py-20">
         <div>
-          <p className="text-[12px] font-bold uppercase tracking-[0.18em] text-emerald-300">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#00b87a]">
             Developers
           </p>
-          <h2 className="mt-3 text-[30px] font-extrabold leading-tight text-white sm:text-[36px]">
+          <h2 className="mt-3 text-4xl font-semibold leading-tight text-white sm:text-5xl">
             Built for developers, trusted by finance teams
           </h2>
-          <p className="mt-4 max-w-md text-[15px] leading-relaxed text-white/70">
+          <p className="mt-4 max-w-md text-base leading-relaxed text-white/70">
             Versioned REST API, consistent envelopes with request IDs, sandbox keys, signed webhooks
             and OpenAPI docs. Merchant-scoped data — no cross-tenant access, ever.
           </p>
-          <ul className="mt-7 space-y-3 text-[14.5px] text-white/85">
+          <ul className="mt-7 space-y-3 text-base text-white/85">
             {[
               "pk_test / sk_test sandbox keys that never move real money",
               "Idempotency-Key on every mutating endpoint",
@@ -625,7 +622,7 @@ function Developers() {
               "Test STK push simulator — no real phone needed",
             ].map((t) => (
               <li key={t} className="flex gap-2.5">
-                <Check className="mt-0.5 size-5 shrink-0 text-emerald-400" strokeWidth={3} /> {t}
+                <Check className="mt-0.5 size-5 shrink-0 text-[#00b87a]" strokeWidth={3} /> {t}
               </li>
             ))}
           </ul>
@@ -645,11 +642,21 @@ function Developers() {
             </Link>
           </div>
         </div>
-        <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0a2540] shadow-[0_24px_64px_rgb(0_0_0/0.35)]">
-          <div className="flex items-center gap-2 border-b border-white/10 px-5 py-3.5 text-[12px] font-bold uppercase tracking-[0.12em] text-white/50">
-            <Lock className="size-3.5" /> Response envelope
+        <div className="overflow-hidden rounded-xl border border-white/10 bg-[#0d1117] shadow-[0_8px_32px_rgb(0_0_0/0.4)]">
+          <div className="flex items-center gap-1.5 border-b border-white/10 px-4 py-3">
+            <div className="flex gap-1.5">
+              <span className="size-3 rounded-full bg-red-500/80" />
+              <span className="size-3 rounded-full bg-yellow-500/80" />
+              <span className="size-3 rounded-full bg-green-500/80" />
+            </div>
+            <span className="text-xs font-medium text-white/50">Response envelope</span>
+            <span className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-xs font-medium text-white/60 hover:bg-white/5 hover:text-white hover:border-white/20 transition-colors">
+              <Copy className="size-3.5" />
+              Copy
+            </span>
           </div>
-          <pre className="numeric overflow-x-auto p-6 text-[12.5px] leading-relaxed text-emerald-100/90">{`{
+          <pre className="font-mono max-h-[280px] overflow-auto p-6 text-sm leading-relaxed text-gray-100">
+            {highlightCode(`{
   "status": true,
   "message": "Payment initialized",
   "data": {
@@ -659,13 +666,14 @@ function Developers() {
     "checkout_url": "https://pay.pesaflow.io/ORDER-12345"
   },
   "request_id": "req_7f21c9a"
-}`}</pre>
+}`, "json")}
+          </pre>
           <div className="flex items-center justify-between border-t border-white/10 px-6 py-4">
             <span className="numeric text-xs text-white/50">
-              99.95% uptime · &lt; 3s STK dispatch
+              99.95% uptime · {"<"} 3s STK dispatch
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-400/15 px-3 py-1 text-xs font-bold text-emerald-300">
-              <span className="size-1.5 rounded-full bg-emerald-400" /> All systems live
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#00b87a]/15 px-3 py-1 text-xs font-bold text-[#00b87a]">
+              <span className="size-1.5 rounded-full bg-[#00b87a]" /> All systems live
             </span>
           </div>
         </div>
@@ -678,7 +686,7 @@ function PhotoAvatar({ src, alt, initials }: { src: string; alt: string; initial
   const [failed, setFailed] = useState(false);
   if (failed) {
     return (
-      <span className="grid size-12 shrink-0 place-items-center rounded-full bg-[#011b33] text-xs font-bold text-white">
+      <span className="grid size-12 shrink-0 place-items-center rounded-full bg-gray-900 text-xs font-bold text-white">
         {initials}
       </span>
     );
@@ -697,8 +705,8 @@ function PhotoAvatar({ src, alt, initials }: { src: string; alt: string; initial
 function MarketBand() {
   return (
     <section className="bg-white">
-      <div className="mx-auto max-w-7xl px-4 pb-20 lg:px-8">
-        <div className="relative overflow-hidden rounded-[4px]">
+      <div className="mx-auto max-w-7xl px-4 pb-16 lg:px-8">
+        <div className="relative overflow-hidden rounded-xl">
           <img
             src="https://images.unsplash.com/photo-1726137569854-ce11cc10cf67?auto=format&fit=crop&w=1800&q=70"
             alt="A customer paying by card at a market stall"
@@ -709,17 +717,17 @@ function MarketBand() {
             className="absolute inset-0"
             style={{
               background:
-                "linear-gradient(100deg, rgb(1 27 51 / 0.88) 20%, rgb(1 27 51 / 0.45) 55%, transparent 80%)",
+                "linear-gradient(100deg, rgb(0 0 0 / 0.88) 20%, rgb(0 0 0 / 0.45) 55%, transparent 80%)",
             }}
           />
           <div className="absolute inset-0 flex flex-col justify-center p-8 sm:p-12 lg:p-16">
-            <p className="text-[12px] font-bold uppercase tracking-[0.18em] text-emerald-300">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#00b87a]">
               Built for Kenya
             </p>
-            <h2 className="mt-3 max-w-md text-[30px] font-extrabold leading-tight tracking-[-0.02em] text-white sm:text-[38px]">
+            <h2 className="mt-3 max-w-md text-4xl font-semibold leading-tight tracking-tight text-white sm:text-5xl">
               From market stalls to nationwide chains
             </h2>
-            <p className="mt-3 max-w-md text-[15px] leading-relaxed text-white/70">
+            <p className="mt-3 max-w-md text-base leading-relaxed text-white/70">
               Kiosks, dukas and enterprises collect side by side — same API, same dashboard, same
               T+1 settlement.
             </p>
@@ -730,8 +738,8 @@ function MarketBand() {
                 ["99.95%", "payment success"],
               ].map(([k, v]) => (
                 <div key={v}>
-                  <p className="numeric text-[26px] font-extrabold text-white">{k}</p>
-                  <p className="mt-0.5 text-[12.5px] text-white/60">{v}</p>
+                  <p className="numeric text-2xl font-extrabold text-white">{k}</p>
+                  <p className="mt-0.5 text-sm text-white/60">{v}</p>
                 </div>
               ))}
             </div>
@@ -745,11 +753,11 @@ function MarketBand() {
 function SocialProof() {
   return (
     <section id="customers" className="bg-white">
-      <div className="mx-auto max-w-7xl px-4 py-20 lg:px-8">
-        <h2 className="text-center text-[30px] font-extrabold text-[#011b33]">
+      <div className="mx-auto max-w-7xl px-4 py-16 lg:px-8">
+        <h2 className="text-center text-4xl font-semibold leading-tight tracking-tight text-gray-900 sm:text-5xl">
           Powering growth for amazing businesses
         </h2>
-        <p className="mx-auto mt-2 max-w-xl text-center text-[15px] text-[#5b6b82]">
+        <p className="mx-auto mt-5 max-w-xl text-center text-base leading-relaxed text-gray-600">
           From kiosks going online to enterprises reconciling millions — teams trust PesaFlow to get
           them paid.
         </p>
@@ -782,16 +790,16 @@ function SocialProof() {
           ].map((t) => (
             <figure
               key={t.name}
-              className="flex flex-col rounded-2xl border border-[#e3e9f1] bg-[#f8fafc] p-6"
+              className="flex flex-col rounded-xl border border-gray-200 bg-gray-50 p-6"
             >
-              <blockquote className="flex-1 text-[14.5px] leading-relaxed text-[#011b33]">
-                “{t.quote}”
+              <blockquote className="flex-1 text-base leading-relaxed text-gray-900">
+                "{t.quote}"
               </blockquote>
-              <figcaption className="mt-5 flex items-center gap-3 border-t border-[#e3e9f1] pt-4">
+              <figcaption className="mt-5 flex items-center gap-3 border-t border-gray-200 pt-4">
                 <PhotoAvatar src={t.img} alt={t.name} initials={t.initials} />
                 <span>
-                  <span className="block text-sm font-bold text-[#011b33]">{t.name}</span>
-                  <span className="block text-[13px] text-[#8a9bb0]">{t.role}</span>
+                  <span className="block text-sm font-bold text-gray-900">{t.name}</span>
+                  <span className="block text-sm text-gray-500">{t.role}</span>
                 </span>
               </figcaption>
             </figure>
@@ -804,19 +812,19 @@ function SocialProof() {
 
 function FinalCta() {
   return (
-    <section className="bg-[#f8fafc]">
-      <div className="mx-auto max-w-7xl px-4 py-16 text-center lg:px-8">
-        <h2 className="text-[32px] font-extrabold text-[#011b33]">Try PesaFlow now</h2>
-        <p className="mx-auto mt-2 max-w-md text-[15px] text-[#5b6b82]">
+    <section className="bg-gray-50">
+      <div className="mx-auto max-w-7xl px-4 py-12 text-center lg:px-8">
+        <h2 className="text-4xl font-semibold leading-tight tracking-tight text-gray-900 sm:text-5xl">Try PesaFlow now</h2>
+        <p className="mx-auto mt-5 max-w-md text-base leading-relaxed text-gray-600">
           Start accepting M-Pesa, Airtel Money and cards in just 30 minutes.
         </p>
         <Link
           to="/register"
-          className="mt-7 inline-flex h-[48px] items-center gap-2 rounded-lg bg-[#00b87a] px-8 text-[15px] font-bold text-white shadow-[0_6px_16px_rgb(0_184_122/0.35)] transition-all hover:-translate-y-px hover:bg-[#00a36d]"
+          className="mt-7 inline-flex h-11 items-center gap-2 rounded-lg bg-[#00b87a] px-8 text-base font-bold text-white shadow-lg transition-all hover:-translate-y-px hover:bg-[#00a36d]"
         >
           Create a free account <ArrowRight className="size-4" />
         </Link>
-        <p className="mt-4 text-[13px] text-[#8a9bb0]">Free in sandbox · No card required</p>
+        <p className="mt-4 text-sm text-gray-500">Free in sandbox · No card required</p>
       </div>
     </section>
   );
@@ -834,26 +842,26 @@ function SiteFooter() {
     { title: "Company", links: ["About", "Careers", "Media kit", "Privacy & Terms"] },
   ];
   return (
-    <footer className="bg-[#011b33]">
-      <div className="mx-auto max-w-7xl px-4 py-14 lg:px-8">
+    <footer className="bg-gray-900">
+      <div className="mx-auto max-w-7xl px-4 py-12 lg:px-8">
         <div className="grid gap-10 md:grid-cols-[1.2fr_repeat(5,1fr)]">
           <div>
             <span className="flex items-center gap-2">
               <LogoMark />
-              <span className="font-display text-[17px] font-extrabold text-white">PesaFlow</span>
+              <span className="font-bold text-xl text-white">PesaFlow</span>
             </span>
-            <p className="mt-4 max-w-[220px] text-[13.5px] leading-relaxed text-white/60">
+            <p className="mt-4 max-w-[220px] text-sm leading-relaxed text-white/60">
               Modern payments for Kenya. The Pavilion, Lower Kabete Road, Westlands, Nairobi.
             </p>
-            <p className="mt-4 text-[13px] font-semibold text-white">hello@pesaflow.io</p>
+            <p className="mt-4 text-sm font-semibold text-white">hello@pesaflow.io</p>
           </div>
           {cols.map((c) => (
             <div key={c.title}>
-              <p className="text-[13px] font-bold text-white">{c.title}</p>
+              <p className="text-sm font-bold text-white">{c.title}</p>
               <ul className="mt-3.5 space-y-2.5">
                 {c.links.map((l) => (
                   <li key={l}>
-                    <a href="#top" className="text-[13.5px] text-white/60 hover:text-emerald-300">
+                    <a href="#top" className="text-sm text-white/60 hover:text-[#00b87a]">
                       {l}
                     </a>
                   </li>
@@ -862,7 +870,7 @@ function SiteFooter() {
             </div>
           ))}
         </div>
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-[13px] text-white/50">
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-sm text-white/50">
           <p>© 2026 PesaFlow Technologies Ltd · Nairobi, Kenya</p>
           <nav className="flex flex-wrap gap-5">
             <Link to="/dashboard" className="hover:text-white">
@@ -884,15 +892,15 @@ function SiteFooter() {
 function GlobalSection() {
   return (
     <section className="bg-white">
-      <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-20 lg:grid-cols-2 lg:px-8 lg:py-24">
+      <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 lg:grid-cols-2 lg:px-8 lg:py-20">
         <div>
-          <p className="text-[12px] font-bold uppercase tracking-[0.18em] text-[#00a36d]">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#00b87a]">
             Global by default
           </p>
-          <h2 className="mt-3 text-[30px] font-extrabold leading-tight sm:text-[38px]">
+          <h2 className="mt-3 text-4xl font-semibold leading-tight sm:text-5xl">
             One account. Hold, convert and pay out like a local.
           </h2>
-          <p className="mt-4 max-w-md text-[15.5px] leading-relaxed text-[#5b6b82]">
+          <p className="mt-4 max-w-md text-base leading-relaxed text-gray-600">
             Airwallex-grade multi-currency wallets with mid-market FX. Collect in Nairobi, hold
             dollars, pay suppliers in London — without a bank in either city.
           </p>
@@ -900,12 +908,12 @@ function GlobalSection() {
             {balances.map((b) => (
               <div
                 key={b.currency}
-                className="flex items-center gap-2.5 rounded-xl border border-[#e3e9f1] px-3.5 py-3"
+                className="flex items-center gap-2.5 rounded-xl border border-gray-200 px-3.5 py-3"
               >
                 <CurrencyBadge code={b.currency} size="sm" />
                 <div>
-                  <p className="text-[13px] font-extrabold">{b.currency}</p>
-                  <p className="numeric text-[11.5px] text-[#8a9bb0]">
+                  <p className="text-sm font-extrabold">{b.currency}</p>
+                  <p className="numeric text-xs text-gray-500">
                     {formatMoney(b.available, b.currency)}
                   </p>
                 </div>
@@ -924,21 +932,20 @@ function GlobalSection() {
             ].map((c) => (
               <span
                 key={c}
-                className="rounded-full bg-[#f1f5f9] px-3 py-1.5 text-[12.5px] font-semibold text-[#3c4d64]"
+                className="rounded-full bg-gray-100 px-3 py-1.5 text-sm font-semibold text-gray-700"
               >
                 {c}
               </span>
             ))}
           </div>
         </div>
-        <div className="overflow-hidden rounded-2xl border border-[#e3e9f1] shadow-[0_12px_32px_rgb(1_27_51/0.08)]">
-          <div className="flex items-center justify-between border-b border-[#eef2f7] bg-[#f8fafc] px-5 py-3.5">
-            <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#8a9bb0]">
+        <div className="overflow-hidden rounded-xl border border-gray-200 shadow-lg">
+          <div className="flex items-center justify-between border-b border-gray-100 bg-gray-50 px-5 py-3.5">
+            <p className="text-xs font-bold uppercase tracking-wider text-gray-500">
               Live FX board
             </p>
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#0a7a55]">
-              <span className="size-1.5 animate-pulse rounded-full bg-[#00b87a]" /> Mid-market +
-              0.5%
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#00b87a]">
+              <span className="size-1.5 rounded-full bg-[#00b87a]" /> Mid-market + 0.5%
             </span>
           </div>
           <table className="w-full text-sm">
@@ -946,21 +953,21 @@ function GlobalSection() {
               {fxRates.map((r) => (
                 <tr
                   key={r.pair}
-                  className="border-b border-[#eef2f7] last:border-0 hover:bg-[#f8fafc]"
+                  className="border-b border-gray-100 last:border-0 hover:bg-gray-50"
                 >
                   <td className="px-5 py-3.5">
                     <span className="flex items-center gap-2.5">
                       <CurrencyBadge code={r.from} size="sm" />
-                      <span className="numeric text-[13.5px] font-extrabold">{r.pair}</span>
+                      <span className="numeric text-base font-extrabold">{r.pair}</span>
                     </span>
                   </td>
-                  <td className="numeric px-5 py-3.5 text-right text-[13.5px] font-bold">
+                  <td className="numeric px-5 py-3.5 text-right text-base font-bold">
                     {r.rate}
                   </td>
                   <td
                     className={cn(
-                      "px-5 py-3.5 text-right text-[12.5px] font-bold",
-                      r.change >= 0 ? "text-[#0a7a55]" : "text-[#b42318]",
+                      "px-5 py-3.5 text-right text-sm font-bold",
+                      r.change >= 0 ? "text-[#00b87a]" : "text-red-600",
                     )}
                   >
                     {r.change >= 0 ? "+" : ""}
@@ -973,7 +980,7 @@ function GlobalSection() {
           <div className="px-5 py-3.5">
             <Link
               to="/register"
-              className="block rounded-lg bg-[#011b33] py-3 text-center text-sm font-bold text-white transition-colors hover:bg-[#00a36d]"
+              className="block rounded-lg bg-gray-900 py-3 text-center text-sm font-bold text-white transition-colors hover:bg-gray-700"
             >
               Open a global account
             </Link>
@@ -1042,24 +1049,91 @@ print(payment.checkout_url)
   }'`,
 };
 
+function highlightCode(code: string, lang: string) {
+  const tokens = code.split(/(\s+)/);
+  return (
+    <>
+      {tokens.map((token, i) => {
+        if (!token.trim()) return <span key={i}>{token}</span>;
+
+        const isKeyword = /^(import|from|const|let|var|function|return|if|else|for|while|async|await|try|catch|new|class|extends|super|this|typeof|instanceof|in|of|public|private|protected|static|export|default|interface|type|enum|then|finally|throw|switch|case|break|continue|do|yield|delete|void|with|debugger)\b/.test(token);
+        const isString = /^('.*?'|".*?"|`.*?`)$/.test(token);
+        const isNumber = /^\d+(\.\d+)?$/.test(token);
+        const isComment = /^\/\/.*$/.test(token) || /^\/\*/.test(token) || /\*\/$/.test(token);
+        const isFunction = /^[a-zA-Z_$][\w$]*(?=\s*\()/.test(token);
+        const isDecorator = /^@\w+/.test(token);
+        const isOperator = /^[=+\-*/%<>!&|^~?:]+$/.test(token);
+        const isPunctuation = /^[{}()\[\],.;]+$/.test(token);
+        const isVariable = /^\$\w+/.test(token);
+        const isImport = /^import|from$/.test(token);
+        const isArrow = /^=>$/.test(token);
+
+        let colorClass = "text-gray-100";
+        if (isComment) colorClass = "text-gray-500 italic";
+        else if (isString) colorClass = "text-green-300";
+        else if (isNumber) colorClass = "text-yellow-300";
+        else if (isKeyword) colorClass = "text-pink-300";
+        else if (isFunction) colorClass = "text-blue-300";
+        else if (isDecorator) colorClass = "text-purple-300";
+        else if (isOperator) colorClass = "text-gray-300";
+        else if (isPunctuation) colorClass = "text-gray-400";
+        else if (isVariable) colorClass = "text-cyan-300";
+        else if (isImport) colorClass = "text-pink-300";
+        else if (isArrow) colorClass = "text-gray-300";
+
+        // Special handling for specific languages
+        if (lang === "curl") {
+          if (/^-H|^-d|^curl/.test(token)) colorClass = "text-pink-300";
+          else if (/^https?:\/\//.test(token)) colorClass = "text-green-300";
+          else if (/^\$/.test(token)) colorClass = "text-cyan-300";
+          else if (/^\{|\}$|\[|\]/.test(token)) colorClass = "text-gray-400";
+          else if (/^"[^"]*":/.test(token)) colorClass = "text-blue-300";
+          else if (/^"[^"]*"$/.test(token)) colorClass = "text-green-300";
+        }
+
+        if (lang === "php") {
+          if (/^\$[\w_]+/.test(token)) colorClass = "text-cyan-300";
+          if (/^->/.test(token)) colorClass = "text-gray-300";
+          if (/^::/.test(token)) colorClass = "text-gray-300";
+        }
+
+        if (lang === "python") {
+          if (/^self\b/.test(token)) colorClass = "text-cyan-300";
+          if (/^def|^class|^import|^from|^as|^with|^lambda|^yield|^global|^nonlocal/.test(token)) colorClass = "text-pink-300";
+        }
+
+        if (lang === "json") {
+          if (/^"[^"]*":/.test(token)) colorClass = "text-blue-300";
+          else if (/^"[^"]*"$/.test(token)) colorClass = "text-green-300";
+          else if (/^(true|false|null)\b/.test(token)) colorClass = "text-pink-300";
+          else if (/^\d+(\.\d+)?$/.test(token)) colorClass = "text-yellow-300";
+          else if (/^[{}[\],:]+$/.test(token)) colorClass = "text-gray-400";
+        }
+
+        return <span key={i} className={colorClass}>{token}</span>;
+      })}
+    </>
+  );
+}
+
 function CodeSection() {
   const [tab, setTab] = useState<(typeof CODE_TABS)[number]>("node");
   const [copied, setCopied] = useState(false);
   return (
-    <section className="bg-[#f8fafc]">
-      <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-20 lg:grid-cols-2 lg:px-8 lg:py-24">
+    <section className="bg-gray-50">
+      <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 lg:grid-cols-2 lg:px-8 lg:py-20">
         <div>
-          <p className="text-[12px] font-bold uppercase tracking-[0.18em] text-[#00a36d]">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#00b87a]">
             Developer experience
           </p>
-          <h2 className="mt-3 text-[30px] font-extrabold leading-tight sm:text-[38px]">
+          <h2 className="mt-3 text-4xl font-semibold leading-tight sm:text-5xl">
             Stripe-grade SDKs, Paystack-simple integration.
           </h2>
-          <p className="mt-4 max-w-md text-[15.5px] leading-relaxed text-[#5b6b82]">
+          <p className="mt-4 max-w-md text-base leading-relaxed text-gray-600">
             Idiomatic libraries in four languages, type-safe webhooks and an idempotency-first API.
             Most teams ship their first live payment in an afternoon.
           </p>
-          <ul className="mt-7 space-y-3 text-[14.5px]">
+          <ul className="mt-7 space-y-3 text-base">
             {[
               ["Typed SDKs", "Node, PHP, Python + OpenAPI spec for the rest"],
               ["Sandbox that behaves", "STK simulator, test cards, webhook replays"],
@@ -1070,22 +1144,27 @@ function CodeSection() {
                   <Check className="size-3.5" strokeWidth={3.5} />
                 </span>
                 <span>
-                  <span className="font-bold text-[#011b33]">{t} — </span>
-                  <span className="text-[#5b6b82]">{b}</span>
+                  <span className="font-bold text-gray-900">{t} — </span>
+                  <span className="text-gray-600">{b}</span>
                 </span>
               </li>
             ))}
           </ul>
         </div>
-        <div className="overflow-hidden rounded-2xl border border-[#0b2b4b]/20 bg-[#011b33] shadow-[0_24px_64px_rgb(1_27_51/0.3)]">
-          <div className="flex items-center gap-1 border-b border-white/10 px-4 pt-3">
+        <div className="overflow-hidden rounded-xl border border-white/10 bg-[#0d1117] shadow-[0_8px_32px_rgb(0_0_0/0.4)]">
+          <div className="flex items-center gap-1.5 border-b border-white/10 px-4 py-3">
+            <div className="flex gap-1.5">
+              <span className="size-3 rounded-full bg-red-500/80" />
+              <span className="size-3 rounded-full bg-yellow-500/80" />
+              <span className="size-3 rounded-full bg-green-500/80" />
+            </div>
             {CODE_TABS.map((t) => (
               <button
                 key={t}
                 onClick={() => setTab(t)}
                 className={cn(
-                  "rounded-t-lg px-4 py-2.5 font-mono text-[12.5px] font-bold transition-colors",
-                  tab === t ? "bg-white/[0.08] text-white" : "text-white/45 hover:text-white/80",
+                  "rounded-lg px-3 py-1.5 font-mono text-xs font-medium transition-colors",
+                  tab === t ? "bg-white/10 text-white" : "text-white/50 hover:text-white/80 hover:bg-white/5",
                 )}
               >
                 {t}
@@ -1101,18 +1180,18 @@ function CodeSection() {
                   /* noop */
                 }
               }}
-              className="ml-auto mb-2 inline-flex items-center gap-1.5 rounded-md border border-white/15 px-2.5 py-1.5 text-[11.5px] font-bold text-white/70 hover:bg-white/10 hover:text-white"
+              className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-xs font-medium text-white/60 hover:bg-white/5 hover:text-white hover:border-white/20 transition-colors"
             >
               {copied ? (
-                <Check className="size-3.5 text-emerald-300" />
+                <Check className="size-3.5 text-[#00b87a]" />
               ) : (
                 <Copy className="size-3.5" />
               )}
               {copied ? "Copied" : "Copy"}
             </button>
           </div>
-          <pre className="numeric max-h-[380px] overflow-auto p-5 text-[12.5px] leading-relaxed text-emerald-100/90">
-            {CODE_SNIPPETS[tab]}
+          <pre className="font-mono max-h-[420px] overflow-auto p-6 text-sm leading-relaxed text-gray-100">
+            {highlightCode(CODE_SNIPPETS[tab], tab)}
           </pre>
         </div>
       </div>
@@ -1122,7 +1201,7 @@ function CodeSection() {
 
 function Home() {
   return (
-    <div id="top" className="min-h-screen bg-white text-[#011b33]">
+    <div id="top" className="min-h-screen bg-white text-gray-900">
       <TopBanner />
       <SiteHeader />
       <main>

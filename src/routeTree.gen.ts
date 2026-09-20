@@ -15,16 +15,25 @@ import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
+import { Route as DashboardAuditLogsRouteImport } from './routes/dashboard.audit-logs'
 import { Route as DashboardCustomersRouteImport } from './routes/dashboard.customers'
 import { Route as DashboardDevelopersRouteImport } from './routes/dashboard.developers'
+import { Route as DashboardDisputesRouteImport } from './routes/dashboard.disputes'
 import { Route as DashboardPaymentLinksRouteImport } from './routes/dashboard.payment-links'
 import { Route as DashboardPaymentsRouteImport } from './routes/dashboard.payments'
 import { Route as DashboardPayoutsRouteImport } from './routes/dashboard.payouts'
+import { Route as DashboardPlansRouteImport } from './routes/dashboard.plans'
+import { Route as DashboardProductsRouteImport } from './routes/dashboard.products'
 import { Route as DashboardRefundsRouteImport } from './routes/dashboard.refunds'
 import { Route as DashboardReportsRouteImport } from './routes/dashboard.reports'
 import { Route as DashboardSettingsRouteImport } from './routes/dashboard.settings'
 import { Route as DashboardSettlementsRouteImport } from './routes/dashboard.settlements'
+import { Route as DashboardStorefrontsRouteImport } from './routes/dashboard.storefronts'
+import { Route as DashboardSubaccountsRouteImport } from './routes/dashboard.subaccounts'
+import { Route as DashboardSubscribersRouteImport } from './routes/dashboard.subscribers'
+import { Route as DashboardSubscriptionsRouteImport } from './routes/dashboard.subscriptions'
 import { Route as DashboardTeamRouteImport } from './routes/dashboard.team'
+import { Route as DashboardTerminalsRouteImport } from './routes/dashboard.terminals'
 import { Route as DashboardTransactionsRouteImport } from './routes/dashboard.transactions'
 import { Route as DashboardWebhooksRouteImport } from './routes/dashboard.webhooks'
 import { Route as PayReferenceRouteImport } from './routes/pay.$reference'
@@ -59,6 +68,11 @@ const DashboardIndexRoute = DashboardIndexRouteImport.update({
   path: '/',
   getParentRoute: () => DashboardRoute,
 } as any)
+const DashboardAuditLogsRoute = DashboardAuditLogsRouteImport.update({
+  id: '/audit-logs',
+  path: '/audit-logs',
+  getParentRoute: () => DashboardRoute,
+} as any)
 const DashboardCustomersRoute = DashboardCustomersRouteImport.update({
   id: '/customers',
   path: '/customers',
@@ -67,6 +81,11 @@ const DashboardCustomersRoute = DashboardCustomersRouteImport.update({
 const DashboardDevelopersRoute = DashboardDevelopersRouteImport.update({
   id: '/developers',
   path: '/developers',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardDisputesRoute = DashboardDisputesRouteImport.update({
+  id: '/disputes',
+  path: '/disputes',
   getParentRoute: () => DashboardRoute,
 } as any)
 const DashboardPaymentLinksRoute = DashboardPaymentLinksRouteImport.update({
@@ -82,6 +101,16 @@ const DashboardPaymentsRoute = DashboardPaymentsRouteImport.update({
 const DashboardPayoutsRoute = DashboardPayoutsRouteImport.update({
   id: '/payouts',
   path: '/payouts',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardPlansRoute = DashboardPlansRouteImport.update({
+  id: '/plans',
+  path: '/plans',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardProductsRoute = DashboardProductsRouteImport.update({
+  id: '/products',
+  path: '/products',
   getParentRoute: () => DashboardRoute,
 } as any)
 const DashboardRefundsRoute = DashboardRefundsRouteImport.update({
@@ -104,9 +133,34 @@ const DashboardSettlementsRoute = DashboardSettlementsRouteImport.update({
   path: '/settlements',
   getParentRoute: () => DashboardRoute,
 } as any)
+const DashboardStorefrontsRoute = DashboardStorefrontsRouteImport.update({
+  id: '/storefronts',
+  path: '/storefronts',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardSubaccountsRoute = DashboardSubaccountsRouteImport.update({
+  id: '/subaccounts',
+  path: '/subaccounts',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardSubscribersRoute = DashboardSubscribersRouteImport.update({
+  id: '/subscribers',
+  path: '/subscribers',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardSubscriptionsRoute = DashboardSubscriptionsRouteImport.update({
+  id: '/subscriptions',
+  path: '/subscriptions',
+  getParentRoute: () => DashboardRoute,
+} as any)
 const DashboardTeamRoute = DashboardTeamRouteImport.update({
   id: '/team',
   path: '/team',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardTerminalsRoute = DashboardTerminalsRouteImport.update({
+  id: '/terminals',
+  path: '/terminals',
   getParentRoute: () => DashboardRoute,
 } as any)
 const DashboardTransactionsRoute = DashboardTransactionsRouteImport.update({
@@ -131,16 +185,25 @@ export interface FileRoutesByFullPath {
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/dashboard/audit-logs': typeof DashboardAuditLogsRoute
   '/dashboard/customers': typeof DashboardCustomersRoute
   '/dashboard/developers': typeof DashboardDevelopersRoute
+  '/dashboard/disputes': typeof DashboardDisputesRoute
   '/dashboard/payment-links': typeof DashboardPaymentLinksRoute
   '/dashboard/payments': typeof DashboardPaymentsRoute
   '/dashboard/payouts': typeof DashboardPayoutsRoute
+  '/dashboard/plans': typeof DashboardPlansRoute
+  '/dashboard/products': typeof DashboardProductsRoute
   '/dashboard/refunds': typeof DashboardRefundsRoute
   '/dashboard/reports': typeof DashboardReportsRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
   '/dashboard/settlements': typeof DashboardSettlementsRoute
+  '/dashboard/storefronts': typeof DashboardStorefrontsRoute
+  '/dashboard/subaccounts': typeof DashboardSubaccountsRoute
+  '/dashboard/subscribers': typeof DashboardSubscribersRoute
+  '/dashboard/subscriptions': typeof DashboardSubscriptionsRoute
   '/dashboard/team': typeof DashboardTeamRoute
+  '/dashboard/terminals': typeof DashboardTerminalsRoute
   '/dashboard/transactions': typeof DashboardTransactionsRoute
   '/dashboard/webhooks': typeof DashboardWebhooksRoute
   '/pay/$reference': typeof PayReferenceRoute
@@ -151,16 +214,25 @@ export interface FileRoutesByTo {
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/dashboard/audit-logs': typeof DashboardAuditLogsRoute
   '/dashboard/customers': typeof DashboardCustomersRoute
   '/dashboard/developers': typeof DashboardDevelopersRoute
+  '/dashboard/disputes': typeof DashboardDisputesRoute
   '/dashboard/payment-links': typeof DashboardPaymentLinksRoute
   '/dashboard/payments': typeof DashboardPaymentsRoute
   '/dashboard/payouts': typeof DashboardPayoutsRoute
+  '/dashboard/plans': typeof DashboardPlansRoute
+  '/dashboard/products': typeof DashboardProductsRoute
   '/dashboard/refunds': typeof DashboardRefundsRoute
   '/dashboard/reports': typeof DashboardReportsRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
   '/dashboard/settlements': typeof DashboardSettlementsRoute
+  '/dashboard/storefronts': typeof DashboardStorefrontsRoute
+  '/dashboard/subaccounts': typeof DashboardSubaccountsRoute
+  '/dashboard/subscribers': typeof DashboardSubscribersRoute
+  '/dashboard/subscriptions': typeof DashboardSubscriptionsRoute
   '/dashboard/team': typeof DashboardTeamRoute
+  '/dashboard/terminals': typeof DashboardTerminalsRoute
   '/dashboard/transactions': typeof DashboardTransactionsRoute
   '/dashboard/webhooks': typeof DashboardWebhooksRoute
   '/pay/$reference': typeof PayReferenceRoute
@@ -173,16 +245,25 @@ export interface FileRoutesById {
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/dashboard/audit-logs': typeof DashboardAuditLogsRoute
   '/dashboard/customers': typeof DashboardCustomersRoute
   '/dashboard/developers': typeof DashboardDevelopersRoute
+  '/dashboard/disputes': typeof DashboardDisputesRoute
   '/dashboard/payment-links': typeof DashboardPaymentLinksRoute
   '/dashboard/payments': typeof DashboardPaymentsRoute
   '/dashboard/payouts': typeof DashboardPayoutsRoute
+  '/dashboard/plans': typeof DashboardPlansRoute
+  '/dashboard/products': typeof DashboardProductsRoute
   '/dashboard/refunds': typeof DashboardRefundsRoute
   '/dashboard/reports': typeof DashboardReportsRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
   '/dashboard/settlements': typeof DashboardSettlementsRoute
+  '/dashboard/storefronts': typeof DashboardStorefrontsRoute
+  '/dashboard/subaccounts': typeof DashboardSubaccountsRoute
+  '/dashboard/subscribers': typeof DashboardSubscribersRoute
+  '/dashboard/subscriptions': typeof DashboardSubscriptionsRoute
   '/dashboard/team': typeof DashboardTeamRoute
+  '/dashboard/terminals': typeof DashboardTerminalsRoute
   '/dashboard/transactions': typeof DashboardTransactionsRoute
   '/dashboard/webhooks': typeof DashboardWebhooksRoute
   '/pay/$reference': typeof PayReferenceRoute
@@ -196,16 +277,25 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/login'
     | '/register'
+    | '/dashboard/audit-logs'
     | '/dashboard/customers'
     | '/dashboard/developers'
+    | '/dashboard/disputes'
     | '/dashboard/payment-links'
     | '/dashboard/payments'
     | '/dashboard/payouts'
+    | '/dashboard/plans'
+    | '/dashboard/products'
     | '/dashboard/refunds'
     | '/dashboard/reports'
     | '/dashboard/settings'
     | '/dashboard/settlements'
+    | '/dashboard/storefronts'
+    | '/dashboard/subaccounts'
+    | '/dashboard/subscribers'
+    | '/dashboard/subscriptions'
     | '/dashboard/team'
+    | '/dashboard/terminals'
     | '/dashboard/transactions'
     | '/dashboard/webhooks'
     | '/pay/$reference'
@@ -216,16 +306,25 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/login'
     | '/register'
+    | '/dashboard/audit-logs'
     | '/dashboard/customers'
     | '/dashboard/developers'
+    | '/dashboard/disputes'
     | '/dashboard/payment-links'
     | '/dashboard/payments'
     | '/dashboard/payouts'
+    | '/dashboard/plans'
+    | '/dashboard/products'
     | '/dashboard/refunds'
     | '/dashboard/reports'
     | '/dashboard/settings'
     | '/dashboard/settlements'
+    | '/dashboard/storefronts'
+    | '/dashboard/subaccounts'
+    | '/dashboard/subscribers'
+    | '/dashboard/subscriptions'
     | '/dashboard/team'
+    | '/dashboard/terminals'
     | '/dashboard/transactions'
     | '/dashboard/webhooks'
     | '/pay/$reference'
@@ -237,16 +336,25 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/login'
     | '/register'
+    | '/dashboard/audit-logs'
     | '/dashboard/customers'
     | '/dashboard/developers'
+    | '/dashboard/disputes'
     | '/dashboard/payment-links'
     | '/dashboard/payments'
     | '/dashboard/payouts'
+    | '/dashboard/plans'
+    | '/dashboard/products'
     | '/dashboard/refunds'
     | '/dashboard/reports'
     | '/dashboard/settings'
     | '/dashboard/settlements'
+    | '/dashboard/storefronts'
+    | '/dashboard/subaccounts'
+    | '/dashboard/subscribers'
+    | '/dashboard/subscriptions'
     | '/dashboard/team'
+    | '/dashboard/terminals'
     | '/dashboard/transactions'
     | '/dashboard/webhooks'
     | '/pay/$reference'
@@ -306,6 +414,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardIndexRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/audit-logs': {
+      id: '/dashboard/audit-logs'
+      path: '/audit-logs'
+      fullPath: '/dashboard/audit-logs'
+      preLoaderRoute: typeof DashboardAuditLogsRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/dashboard/customers': {
       id: '/dashboard/customers'
       path: '/customers'
@@ -318,6 +433,13 @@ declare module '@tanstack/react-router' {
       path: '/developers'
       fullPath: '/dashboard/developers'
       preLoaderRoute: typeof DashboardDevelopersRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/disputes': {
+      id: '/dashboard/disputes'
+      path: '/disputes'
+      fullPath: '/dashboard/disputes'
+      preLoaderRoute: typeof DashboardDisputesRouteImport
       parentRoute: typeof DashboardRoute
     }
     '/dashboard/payment-links': {
@@ -339,6 +461,20 @@ declare module '@tanstack/react-router' {
       path: '/payouts'
       fullPath: '/dashboard/payouts'
       preLoaderRoute: typeof DashboardPayoutsRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/plans': {
+      id: '/dashboard/plans'
+      path: '/plans'
+      fullPath: '/dashboard/plans'
+      preLoaderRoute: typeof DashboardPlansRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/products': {
+      id: '/dashboard/products'
+      path: '/products'
+      fullPath: '/dashboard/products'
+      preLoaderRoute: typeof DashboardProductsRouteImport
       parentRoute: typeof DashboardRoute
     }
     '/dashboard/refunds': {
@@ -369,11 +505,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardSettlementsRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/storefronts': {
+      id: '/dashboard/storefronts'
+      path: '/storefronts'
+      fullPath: '/dashboard/storefronts'
+      preLoaderRoute: typeof DashboardStorefrontsRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/subaccounts': {
+      id: '/dashboard/subaccounts'
+      path: '/subaccounts'
+      fullPath: '/dashboard/subaccounts'
+      preLoaderRoute: typeof DashboardSubaccountsRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/subscribers': {
+      id: '/dashboard/subscribers'
+      path: '/subscribers'
+      fullPath: '/dashboard/subscribers'
+      preLoaderRoute: typeof DashboardSubscribersRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/subscriptions': {
+      id: '/dashboard/subscriptions'
+      path: '/subscriptions'
+      fullPath: '/dashboard/subscriptions'
+      preLoaderRoute: typeof DashboardSubscriptionsRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/dashboard/team': {
       id: '/dashboard/team'
       path: '/team'
       fullPath: '/dashboard/team'
       preLoaderRoute: typeof DashboardTeamRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/terminals': {
+      id: '/dashboard/terminals'
+      path: '/terminals'
+      fullPath: '/dashboard/terminals'
+      preLoaderRoute: typeof DashboardTerminalsRouteImport
       parentRoute: typeof DashboardRoute
     }
     '/dashboard/transactions': {
@@ -401,32 +572,50 @@ declare module '@tanstack/react-router' {
 }
 
 interface DashboardRouteChildren {
+  DashboardAuditLogsRoute: typeof DashboardAuditLogsRoute
   DashboardCustomersRoute: typeof DashboardCustomersRoute
   DashboardDevelopersRoute: typeof DashboardDevelopersRoute
+  DashboardDisputesRoute: typeof DashboardDisputesRoute
   DashboardPaymentLinksRoute: typeof DashboardPaymentLinksRoute
   DashboardPaymentsRoute: typeof DashboardPaymentsRoute
   DashboardPayoutsRoute: typeof DashboardPayoutsRoute
+  DashboardPlansRoute: typeof DashboardPlansRoute
+  DashboardProductsRoute: typeof DashboardProductsRoute
   DashboardRefundsRoute: typeof DashboardRefundsRoute
   DashboardReportsRoute: typeof DashboardReportsRoute
   DashboardSettingsRoute: typeof DashboardSettingsRoute
   DashboardSettlementsRoute: typeof DashboardSettlementsRoute
+  DashboardStorefrontsRoute: typeof DashboardStorefrontsRoute
+  DashboardSubaccountsRoute: typeof DashboardSubaccountsRoute
+  DashboardSubscribersRoute: typeof DashboardSubscribersRoute
+  DashboardSubscriptionsRoute: typeof DashboardSubscriptionsRoute
   DashboardTeamRoute: typeof DashboardTeamRoute
+  DashboardTerminalsRoute: typeof DashboardTerminalsRoute
   DashboardTransactionsRoute: typeof DashboardTransactionsRoute
   DashboardWebhooksRoute: typeof DashboardWebhooksRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
 }
 
 const DashboardRouteChildren: DashboardRouteChildren = {
+  DashboardAuditLogsRoute: DashboardAuditLogsRoute,
   DashboardCustomersRoute: DashboardCustomersRoute,
   DashboardDevelopersRoute: DashboardDevelopersRoute,
+  DashboardDisputesRoute: DashboardDisputesRoute,
   DashboardPaymentLinksRoute: DashboardPaymentLinksRoute,
   DashboardPaymentsRoute: DashboardPaymentsRoute,
   DashboardPayoutsRoute: DashboardPayoutsRoute,
+  DashboardPlansRoute: DashboardPlansRoute,
+  DashboardProductsRoute: DashboardProductsRoute,
   DashboardRefundsRoute: DashboardRefundsRoute,
   DashboardReportsRoute: DashboardReportsRoute,
   DashboardSettingsRoute: DashboardSettingsRoute,
   DashboardSettlementsRoute: DashboardSettlementsRoute,
+  DashboardStorefrontsRoute: DashboardStorefrontsRoute,
+  DashboardSubaccountsRoute: DashboardSubaccountsRoute,
+  DashboardSubscribersRoute: DashboardSubscribersRoute,
+  DashboardSubscriptionsRoute: DashboardSubscriptionsRoute,
   DashboardTeamRoute: DashboardTeamRoute,
+  DashboardTerminalsRoute: DashboardTerminalsRoute,
   DashboardTransactionsRoute: DashboardTransactionsRoute,
   DashboardWebhooksRoute: DashboardWebhooksRoute,
   DashboardIndexRoute: DashboardIndexRoute,

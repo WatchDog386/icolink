@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader, SectionCard } from "@/components/app/PageHeader";
+import { Plus, FolderX } from "lucide-react";
 
 export const Route = createFileRoute("/dashboard/settings")({
   head: () => ({
@@ -20,10 +21,10 @@ export const Route = createFileRoute("/dashboard/settings")({
 function Field({ label, value }: { label: string; value: string }) {
   return (
     <label className="block">
-      <span className="text-xs font-medium text-muted-foreground">{label}</span>
+      <span className="text-xs font-medium text-gray-500">{label}</span>
       <input
         defaultValue={value}
-        className="mt-1.5 h-10 w-full rounded-lg border border-input bg-card px-3 text-sm outline-none focus:ring-2 focus:ring-ring/40"
+        className="mt-1.5 h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm outline-none focus:ring-2 focus:ring-[#00b87a]/40"
       />
     </label>
   );
@@ -31,12 +32,13 @@ function Field({ label, value }: { label: string; value: string }) {
 
 function Settings() {
   return (
-    <>
+    <div className="flex flex-col h-full bg-white p-6">
       <PageHeader
         title="Settings"
         description="Profile and payment configuration. All changes are written to the audit log with actor, IP and user agent."
         actions={
-          <button className="rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground">
+          <button className="bg-[#00b87a] hover:bg-[#00a36d] text-white px-4 py-2 rounded text-sm font-medium flex items-center transition-colors focus:outline-none focus:ring-2 focus:ring-[#00b87a] focus:ring-offset-1">
+            <Plus size={14} className="mr-2" />
             Save changes
           </button>
         }
@@ -63,21 +65,21 @@ function Settings() {
 
         <SectionCard title="Fee plan" description="Fees are database-driven, never hardcoded">
           <ul className="space-y-2 text-sm">
-            <li className="flex justify-between border-b border-border pb-2">
+            <li className="flex justify-between border-b border-gray-200 pb-2">
               <span>M-Pesa collection</span>
-              <span className="numeric">1.5% + KES 10.00</span>
+              <span className="numeric font-medium">1.5% + KES 10.00</span>
             </li>
-            <li className="flex justify-between border-b border-border pb-2">
+            <li className="flex justify-between border-b border-gray-200 pb-2">
               <span>Airtel Money collection</span>
-              <span className="numeric">1.6% + KES 10.00</span>
+              <span className="numeric font-medium">1.6% + KES 10.00</span>
             </li>
-            <li className="flex justify-between border-b border-border pb-2">
+            <li className="flex justify-between border-b border-gray-200 pb-2">
               <span>Card (local)</span>
-              <span className="numeric">2.9% + KES 15.00</span>
+              <span className="numeric font-medium">2.9% + KES 15.00</span>
             </li>
             <li className="flex justify-between">
               <span>Payout (M-Pesa B2C)</span>
-              <span className="numeric">KES 30.00 flat</span>
+              <span className="numeric font-medium">KES 30.00 flat</span>
             </li>
           </ul>
         </SectionCard>
@@ -92,20 +94,20 @@ function Settings() {
             ].map(([title, desc]) => (
               <li
                 key={title}
-                className="flex items-center justify-between gap-4 rounded-lg border border-border px-3 py-2.5"
+                className="flex items-center justify-between gap-4 rounded-lg border border-gray-200 px-3 py-2.5"
               >
                 <span>
-                  <span className="block font-medium">{title}</span>
-                  <span className="block text-xs text-muted-foreground">{desc}</span>
+                  <span className="block font-medium text-gray-800">{title}</span>
+                  <span className="block text-xs text-gray-500">{desc}</span>
                 </span>
-                <span className="h-5 w-9 rounded-full bg-primary/30 p-0.5">
-                  <span className="block size-4 translate-x-4 rounded-full bg-primary" />
+                <span className="h-5 w-9 rounded-full bg-[#00b87a]/30 p-0.5">
+                  <span className="block size-4 translate-x-4 rounded-full bg-[#00b87a]" />
                 </span>
               </li>
             ))}
           </ul>
         </SectionCard>
       </div>
-    </>
+    </div>
   );
 }

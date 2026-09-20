@@ -34,12 +34,13 @@ const TONE_BY_STATUS: Record<string, Tone> = {
   LOW: "success",
 };
 
+/* Quiet pills — soft gray tints, medium weight, no saturated fills */
 const toneClass: Record<Tone, string> = {
-  success: "border-[#bfe9d4] bg-[#e6f9f0] text-[#0a7a55]",
-  warning: "border-[#f5dfa8] bg-[#fef6e0] text-[#8a6100]",
-  danger: "border-[#f5c6c6] bg-[#fdecec] text-[#b42318]",
-  info: "border-[#bfe6f2] bg-[#e6f6fb] text-[#0a7ea4]",
-  neutral: "border-[#dbe2ec] bg-[#eef2f7] text-[#5b6b82]",
+  success: "bg-[#f0fdf4] text-[#047857] border border-emerald-100",
+  warning: "bg-[#fffbeb] text-[#92400e] border border-amber-100",
+  danger: "bg-[#fef2f2] text-[#b91c1c] border border-red-100",
+  info: "bg-[#f8fafc] text-[#475569] border border-gray-200",
+  neutral: "bg-[#f9fafb] text-[#4b5563] border border-gray-200",
 };
 
 export function StatusPill({ status, className }: { status: string; className?: string }) {
@@ -47,12 +48,12 @@ export function StatusPill({ status, className }: { status: string; className?: 
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] font-bold capitalize leading-none",
+        "inline-flex items-center gap-1.5 rounded-full px-2 py-[3px] text-xs font-medium capitalize leading-4",
         toneClass[tone],
         className,
       )}
     >
-      <span className="size-1.5 rounded-full bg-current" />
+      <span className="size-1 rounded-full bg-current" />
       {status.replaceAll("_", " ").toLowerCase()}
     </span>
   );

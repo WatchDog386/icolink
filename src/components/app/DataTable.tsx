@@ -24,16 +24,16 @@ export function DataTable<T extends { id: string }>({
 }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[720px] border-collapse text-sm">
+      <table className="w-full min-w-[640px] border-collapse text-sm">
         {caption ? <caption className="sr-only">{caption}</caption> : null}
         <thead>
-          <tr className="border-b border-[#eef2f7] bg-[#f8fafc]">
+          <tr className="border-b border-gray-100">
             {columns.map((c) => (
               <th
                 key={c.key}
                 scope="col"
                 className={cn(
-                  "px-5 py-3 text-[11px] font-bold uppercase tracking-[0.1em] text-[#8a9bb0]",
+                  "whitespace-nowrap px-4 py-2.5 text-[11px] font-medium tracking-wide text-gray-500",
                   c.align === "right" ? "text-right" : "text-left",
                 )}
               >
@@ -48,7 +48,7 @@ export function DataTable<T extends { id: string }>({
               key={row.id}
               {...rowAttrs?.(row)}
               className={cn(
-                "border-b border-[#eef2f7] text-[13.5px] text-[#011b33] last:border-0 transition-colors hover:bg-[#f8fafc]",
+                "border-b border-gray-50 text-gray-800 last:border-0 transition-colors hover:bg-[#fafafa]",
                 rowAttrs && "cursor-pointer",
                 rowClassName,
               )}
@@ -57,7 +57,7 @@ export function DataTable<T extends { id: string }>({
                 <td
                   key={c.key}
                   className={cn(
-                    "px-5 py-3.5 align-middle",
+                    "whitespace-nowrap px-4 py-3 align-middle",
                     c.align === "right" ? "text-right" : "text-left",
                     c.className,
                   )}

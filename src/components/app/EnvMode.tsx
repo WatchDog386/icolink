@@ -54,13 +54,13 @@ export function EnvProvider({ children }: { children: ReactNode }) {
 
 export const useEnvMode = () => useContext(EnvContext);
 
-/** Stripe-style Test / Live segmented switch for the sidebar. */
+/** Paystack-style Test / Live segmented switch for the sidebar. */
 export function EnvToggle({ compact }: { compact?: boolean }) {
   const { mode, setMode } = useEnvMode();
   return (
     <div
       className={cn(
-        "grid grid-cols-2 rounded-xl border border-[#e3e9f1] bg-[#f1f5f9] p-1",
+        "grid grid-cols-2 rounded-md bg-[#f0f2f5] p-1",
         compact && "w-full",
       )}
       role="group"
@@ -71,18 +71,16 @@ export function EnvToggle({ compact }: { compact?: boolean }) {
           key={m}
           onClick={() => setMode(m)}
           className={cn(
-            "flex h-8 items-center justify-center gap-1.5 rounded-lg text-[13px] font-bold transition-all",
+            "flex h-8 items-center justify-center gap-1.5 rounded-[5px] text-[13px] font-semibold transition-all",
             mode === m
-              ? m === "test"
-                ? "bg-white text-[#8a6100] shadow-sm ring-1 ring-[#f5dfa8]"
-                : "bg-[#011b33] text-white shadow-sm"
-              : "text-[#8a9bb0] hover:text-[#011b33]",
+              ? "bg-white text-[#011b33] shadow-sm"
+              : "text-[#8492a6] hover:text-[#33475b]",
           )}
         >
           <span
             className={cn(
               "size-1.5 rounded-full",
-              m === "test" ? "bg-amber-500" : "bg-emerald-400",
+              m === "test" ? "bg-[#f0a22e]" : "bg-[#00b87a]",
             )}
           />
           {m === "test" ? "Test" : "Live"}
