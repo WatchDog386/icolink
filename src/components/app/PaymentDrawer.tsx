@@ -1,5 +1,6 @@
 import { Check, Copy, FileJson, RefreshCcw } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import {
   Sheet,
   SheetContent,
@@ -29,6 +30,11 @@ export function PaymentDrawer({
   onClose: () => void;
 }) {
   const [copied, setCopied] = useState(false);
+  const [refunded, setRefunded] = useState(false);
+
+  useEffect(() => {
+    if (payment) setRefunded(false);
+  }, [payment?.id]);
 
   const copy = async (text: string) => {
     try {
@@ -134,8 +140,19 @@ export function PaymentDrawer({
             </div>
 
             <div className="flex gap-2 border-t border-[#eef2f7] px-6 py-4">
-                <button className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-lg border border-[#e3e9f1] text-sm font-bold text-[#011b33] transition-colors hover:border-[#011b33]">
-                <RefreshCcw className="size-4" /> Refund
+              <button
+                disabled={refunded || payment.status === "REFUNDED"}
+                onClick={() => {
+                  if (!payment) return;
+                  setRefunded(true);
+                  toast.success(
+                    `Refund rfd_${payment.id.slice(-4)} queued for ${payment.reference} — ${formatMoney(payment.amount)}`,
+                  );
+                }}
+                className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-lg border border-[#e3e9f1] text-sm font-bold text-[#011b33] transition-colors hover:border-[#011b33] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <RefreshCcw className="size-4" />
+                {refunded || payment.status === "REFUNDED" ? "Refunded" : "Refund"}
               </button>
               <button
                 onClick={() => copy(payment.reference)}

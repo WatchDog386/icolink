@@ -18,26 +18,43 @@ function Register() {
     <AuthLayout
       title="Create your account"
       subtitle="Start testing M-Pesa, Airtel Money and card payments in sandbox."
-      footer={
-        <>
-          Already have an account?{" "}
-          <Link to="/login" className="font-semibold text-emerald-400 hover:text-emerald-300">
-            Sign in
-          </Link>
-        </>
-      }
+      footer={null}
     >
-      <TextField label="Full name" placeholder="Grace Wanjiru" />
-      <TextField label="Work email" type="email" placeholder="you@business.co.ke" />
-      <TextField label="Business name" placeholder="Duka Fresh Ltd" />
+      <div className="grid grid-cols-2 gap-4">
+        <TextField label="First name" placeholder="Grace" />
+        <TextField label="Last name" placeholder="Wanjiru" />
+      </div>
+      <TextField label="Email address" type="email" placeholder="you@business.co.ke" />
+      <label className="block">
+        <span className="text-[13px] font-semibold text-white/90">
+          What country is your business based in?
+        </span>
+        <select
+          defaultValue="KE"
+          className="mt-1.5 h-11 w-full rounded-2xl border border-white/20 bg-white px-4 text-[14px] text-[#011b33] outline-none transition-all focus:border-white/40 focus:ring-2 focus:ring-white/20"
+        >
+          <option value="KE">Kenya</option>
+          <option value="UG">Uganda</option>
+          <option value="TZ">Tanzania</option>
+          <option value="RW">Rwanda</option>
+          <option value="NG">Nigeria</option>
+          <option value="GH">Ghana</option>
+          <option value="ZA">South Africa</option>
+          <option value="CI">Côte d&apos;Ivoire</option>
+        </select>
+      </label>
       <TextField
         label="Password"
         type="password"
         placeholder="••••••••"
         hint="Minimum 12 characters. Hashed with bcrypt on the server."
       />
+      <p className="text-center text-[12px] leading-relaxed text-white/60">
+        By clicking &ldquo;Create account&rdquo;, you agree to PesaFlow&apos;s Terms of
+        Acceptable Use. Learn how we use and protect your data in our Privacy Policy.
+      </p>
       <Link
-        to="/dashboard"
+        to="/success"
         className="block h-11 rounded-full bg-emerald-500 text-center text-sm font-semibold leading-[2.75rem] text-white hover:bg-emerald-600"
       >
         Create account

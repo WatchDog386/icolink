@@ -33,6 +33,7 @@ import {
   volumeSeries,
   type Payment,
 } from "@/lib/mock";
+import { toast } from "@/lib/actions";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/dashboard/")({
@@ -57,10 +58,12 @@ export const Route = createFileRoute("/dashboard/")({
 const RANGES = ["24h", "7d", "30d"] as const;
 type Range = (typeof RANGES)[number];
 
-const gross = volumeSeries.reduce((s, d) => s + d.volume, 0);
-const net = Math.round(gross * 0.982);
-const totalCount = volumeSeries.reduce((s, d) => s + d.count, 0);
 const failedCount = payments.filter((p) => p.status === "FAILED").length;
+const successCount = payments.filter((p) => p.status === "SUCCESS").length;
+const pendingCount = payments.filter(
+  (p) => p.status === "PENDING" || p.status === "PROCESSING",
+).length;
+const successRate = Math.round((successCount / payments.length) * 100);
 
 const KIND_DOT: Record<string, string> = {
   payment: "bg-gray-300",
@@ -285,19 +288,19 @@ const columns: Column<Payment>[] = [
   {
     key: "ref",
     header: "Reference",
-    cell: (r) => <span className="font-mono text-[12px] font-medium">{r.reference}</span>,
+    cell: (r) => <span className="font-mono text-sm font-medium">{r.reference}</span>,
   },
   {
     key: "customer",
     header: "Customer",
-    cell: (r) => <span className="text-[13px] text-gray-600">{r.customer}</span>,
+    cell: (r) => <span className="text-base text-gray-600">{r.customer}</span>,
   },
   {
     key: "provider",
     header: "Channel",
     cell: (r) => (
-      <span className="inline-flex items-center gap-1.5 text-xs font-medium capitalize text-gray-600">
-        <CircleDollarSign className={cn("size-3.5", PROVIDER_TINT[r.provider])} /> {r.provider}
+      <span className="inline-flex items-center gap-1.5 text-sm font-medium capitalize text-gray-600">
+        <CircleDollarSign className={cn("size-4", PROVIDER_TINT[r.provider])} /> {r.provider}
       </span>
     ),
   },
@@ -306,70 +309,110 @@ const columns: Column<Payment>[] = [
     key: "amount",
     header: "Amount",
     align: "right",
-    cell: (r) => <span className="numeric text-[13px] font-medium text-gray-900">{formatMoney(r.amount)}</span>,
+    cell: (r) => <span className="numeric text-base font-medium text-gray-900">{formatMoney(r.amount)}</span>,
   },
 ];
 
+const PRESETS = ["30d", "7d", "24h"] as const;
+type Preset = (typeof PRESETS)[number];
+const PRESET_LABEL: Record<Preset, string> = {
+  "30d": "Last 30 days",
+  "7d": "Last 7 days",
+  "24h": "Last 24 hours",
+};
+const KES_PER_USD = 148.5;
+
 function Overview() {
-  const [selected, setSelected] = useState<Payment | null>(null);
-  const [range, setRange] = useState<Range>("7d");
-  const totalKes = balances.reduce((s, b) => s + b.available + b.pending, 0);
+  const [preset, setPreset] = useState<Preset>("30d");
+  const [currency, setCurrency] = useState<"KES" | "USD">("KES");
+
+  const series = preset === "24h" ? volumeSeries.slice(-1) : volumeSeries;
+  const gross = series.reduce((s, d) => s + d.volume, 0);
+  const net = Math.round(gross * 0.982);
+  const totalCount = series.reduce((s, d) => s + d.count, 0);
+  const grossLabel =
+    currency === "KES"
+      ? formatMoney(gross)
+      : `USD ${((gross / 100 / KES_PER_USD).toLocaleString("en-KE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }))}`;
 
   return (
-    <div className="flex flex-col h-full w-full bg-white overflow-hidden">
+    <div className="flex flex-col h-full w-full bg-white overflow-y-auto">
       {/* Top Filter Area */}
       <div className="p-6 pb-0">
-        <div className="flex items-center space-x-1 text-gray-500 cursor-pointer hover:text-gray-700 w-fit">
-          <span className="font-medium text-sm">Last 30 days</span>
-          <ChevronDown size={14} />
-        </div>
+        <button
+          onClick={() => {
+            const next = PRESETS[(PRESETS.indexOf(preset) + 1) % PRESETS.length]!;
+            setPreset(next);
+            toast.success(`Dashboard range: ${PRESET_LABEL[next]}`);
+          }}
+          className="flex items-center space-x-1.5 text-gray-500 hover:text-gray-700 w-fit"
+          title="Click to change the reporting period"
+        >
+          <span className="font-semibold text-base">{PRESET_LABEL[preset]}</span>
+          <ChevronDown size={16} />
+        </button>
       </div>
 
       {/* Revenue Section */}
       <div className="flex flex-col items-center justify-center py-12 border-b border-gray-100">
-        <div className="flex items-center space-x-1 text-gray-500 cursor-pointer hover:text-gray-700 mb-2">
-          <span className="text-sm">Revenue KES</span>
-          <ChevronDown size={14} />
+        <button
+          onClick={() => setCurrency((c) => (c === "KES" ? "USD" : "KES"))}
+          className="flex items-center space-x-1.5 text-gray-500 hover:text-gray-700 mb-3"
+          title="Click to toggle KES / USD"
+        >
+          <span className="text-base font-medium">Revenue {currency}</span>
+          <ChevronDown size={16} />
+        </button>
+        <div className="text-6xl font-semibold tracking-tight text-gray-900 leading-none mb-4">
+          {grossLabel}
         </div>
-        <div className="text-[40px] font-medium text-gray-800 leading-none mb-4">
-          {formatMoney(gross)}
-        </div>
-        <div className="text-gray-400 text-sm">
-          No activity for this period
+        <div className="text-base text-gray-500">
+          Net <span className="numeric font-semibold text-gray-700">{formatMoney(net)}</span> · {totalCount.toLocaleString("en-KE")} transactions this period
         </div>
       </div>
 
-      {/* Charts Placeholder Section */}
-      <div className="flex flex-1 border-b border-gray-100 min-h-[300px]">
-        
+      {/* Charts Section */}
+      <div className="flex flex-1 flex-col border-b border-gray-100 min-h-[320px] sm:flex-row">
+
         {/* Success Rate */}
-        <div className="flex-1 flex flex-col border-r border-gray-100 p-6">
-          <div className="flex items-center space-x-1 mb-auto">
-            <span className="text-sm font-medium text-gray-500">Success Rate</span>
-            <AlertCircle size={14} className="text-gray-400" />
+        <div className="flex-1 flex flex-col border-b border-gray-100 sm:border-b-0 sm:border-r p-6">
+          <div className="flex items-center space-x-1.5 mb-auto">
+            <span className="text-base font-semibold text-gray-600">Success Rate</span>
+            <AlertCircle size={16} className="text-gray-400" />
           </div>
-          <div className="flex items-center justify-center h-full text-center text-sm text-gray-400 pb-12">
-            This chart shows how many attempted transactions become successful
+          <div className="flex h-full flex-col items-center justify-center pb-12 text-center">
+            <p className="numeric text-5xl font-semibold tracking-tight text-gray-900">{successRate}%</p>
+            <p className="mt-2 text-base text-gray-500">
+              {successCount} of {payments.length} attempted transactions successful
+            </p>
           </div>
         </div>
 
         {/* Payment Issues */}
         <div className="flex-1 flex flex-col p-6">
-          <div className="flex items-center space-x-1 mb-auto">
-            <span className="text-sm font-medium text-gray-500">Payment Issues</span>
-            <AlertCircle size={14} className="text-gray-400" />
+          <div className="flex items-center space-x-1.5 mb-auto">
+            <span className="text-base font-semibold text-gray-600">Payment Issues</span>
+            <AlertCircle size={16} className="text-gray-400" />
           </div>
-          <div className="flex items-center justify-center h-full text-center text-sm text-gray-400 pb-12">
-            This chart breaks down the reasons why your transactions fail
+          <div className="flex h-full flex-col items-center justify-center pb-12 text-center">
+            <p className="numeric text-5xl font-semibold tracking-tight text-gray-900">{failedCount}</p>
+            <p className="mt-2 text-base text-gray-500">
+              failed payments · {pendingCount} still pending review
+            </p>
           </div>
         </div>
 
       </div>
 
       {/* Bottom Summary */}
-      <div className="py-6 flex justify-center items-center text-sm text-gray-400 space-x-1">
+      <div className="py-6 flex justify-center items-center text-base text-gray-400 space-x-1.5">
         <span>{totalCount} transactions · 0 abandoned</span>
-        <AlertCircle size={14} className="text-gray-400 cursor-pointer" />
+        <button
+          onClick={() => toast.info("Abandoned = checkout started but no payment attempt within 30 minutes")}
+          aria-label="What does abandoned mean?"
+        >
+          <AlertCircle size={16} className="text-gray-400 hover:text-gray-600" />
+        </button>
       </div>
     </div>
   );

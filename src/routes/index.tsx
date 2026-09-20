@@ -5,6 +5,7 @@ import {
   Building2,
   Check,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
   Copy,
   Globe,
@@ -128,16 +129,16 @@ function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-sm border-b border-gray-100">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 lg:px-8">
-        <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label="PesaFlow home">
-          <LogoMark />
-          <span className="font-bold text-xl leading-none tracking-tight">
+      <div className="mx-auto flex h-20 max-w-7xl items-center gap-2 px-4 lg:px-8">
+        <Link to="/" className="flex shrink-0 -translate-x-[5cm] items-center gap-2.5" aria-label="PesaFlow home">
+          <LogoMark className="h-14" />
+          <span className="font-bold text-2xl leading-none tracking-tight">
             <span className="text-gray-900">Pesa</span>
             <span className="text-[#00b87a]">Flow</span>
           </span>
         </Link>
 
-        <nav className="ml-auto hidden items-center gap-1 text-sm font-medium text-gray-600 xl:flex">
+        <nav className="ml-auto hidden items-center gap-1 text-base font-medium text-gray-600 xl:flex">
           <div className="group relative">
             <button className="flex items-center gap-1 rounded-lg px-3.5 py-2 transition-colors hover:bg-gray-100 hover:text-gray-900">
               Why PesaFlow{" "}
@@ -224,12 +225,6 @@ function SiteHeader() {
           </div>
 
           <a
-            href="#developers"
-            className="rounded-lg px-3.5 py-2 transition-colors hover:bg-gray-100 hover:text-gray-900"
-          >
-            Developers
-          </a>
-          <a
             href="#flow"
             className="rounded-lg px-3.5 py-2 transition-colors hover:bg-gray-100 hover:text-gray-900"
           >
@@ -237,20 +232,22 @@ function SiteHeader() {
           </a>
         </nav>
 
-        <div className="flex items-center gap-2">
-          <button className="hidden items-center gap-1.5 rounded-lg border border-gray-200 px-2.5 py-2 text-sm font-bold text-gray-700 transition-colors hover:border-[#00b87a] md:inline-flex">
-            <Globe className="size-4 text-gray-400" /> KE
-            <ChevronDown className="size-3.5 text-gray-400" />
-          </button>
+        <div className="flex items-center gap-0.5">
+          <a
+            href="#developers"
+            className="hidden rounded-lg px-2 py-2.5 text-base font-bold text-gray-700 transition-colors hover:bg-gray-100 sm:inline"
+          >
+            Developers
+          </a>
           <Link
             to="/login"
-            className="hidden rounded-lg px-4 py-2.5 text-sm font-bold text-gray-700 transition-colors hover:bg-gray-100 sm:inline"
+            className="hidden rounded-lg px-2 py-2.5 text-base font-bold text-gray-700 transition-colors hover:bg-gray-100 sm:inline"
           >
             Login
           </Link>
           <Link
             to="/register"
-            className="hidden items-center gap-1.5 rounded-lg bg-[#00b87a] px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#00a36d] sm:inline-flex"
+            className="hidden items-center gap-1.5 rounded-lg bg-[#00b87a] px-5 py-2.5 text-base font-bold text-white transition-colors hover:bg-[#00a36d] sm:inline-flex"
           >
             Create free account
           </Link>
@@ -355,7 +352,7 @@ function Hero() {
               <span className="mt-0.5 block h-0.5 max-w-0 bg-[#00b87a] transition-all duration-300 group-hover:max-w-full" />
             </Link>
           </div>
-          <dl className="mt-10 grid max-w-lg grid-cols-3 divide-x divide-gray-200 rounded-lg bg-gray-900 py-4">
+          <dl className="mt-14 grid max-w-lg grid-cols-3 rounded-lg bg-[#011b33] py-4">
             {[
               ["99.95%", "Uptime target"],
               ["< 3s", "STK dispatch"],
@@ -369,16 +366,7 @@ function Hero() {
           </dl>
         </div>
 
-        <div className="relative hidden min-h-[440px] lg:block" aria-hidden>
-          <div className="absolute bottom-8 left-0 w-[250px] rounded-xl border border-gray-200 bg-white p-4 shadow-lg">
-            <p className="text-sm font-bold text-gray-900">
-              Nairobi <span className="text-[#00b87a]">● Live</span>
-            </p>
-            <p className="mt-1 text-sm leading-snug text-gray-500">
-              M-Pesa STK + Airtel Money live
-            </p>
-          </div>
-        </div>
+        <div className="relative hidden min-h-[440px] lg:block" aria-hidden />
       </div>
     </section>
   );
@@ -388,28 +376,50 @@ function FeatureRows() {
   return (
     <section id="why" className="bg-white">
       <div className="mx-auto max-w-7xl px-4 py-16 lg:px-8 lg:py-20">
-<div className="flex flex-wrap items-end justify-between gap-6">
-            <div>
-              <p className="flex items-center gap-3 text-xs font-bold uppercase tracking-wider text-[#00b87a]">
-                <span className="h-px w-8 bg-[#00b87a]" /> Why PesaFlow
-              </p>
-              <h2 className="mt-4 max-w-xl text-4xl font-semibold leading-tight tracking-tight text-gray-900 sm:text-5xl">
-                Infrastructure, not a wrapper
-              </h2>
-            </div>
-            <p className="max-w-sm text-base leading-relaxed text-gray-600">
-              Ledger integrity, reconciliation and payouts live in the core — not bolted on afterwards.
+        <div>
+          <p className="flex items-center gap-3 text-xs font-bold uppercase tracking-wider text-[#00b87a]">
+            <span className="h-px w-8 bg-[#00b87a]" /> Why PesaFlow
+          </p>
+            <h2 className="mt-4 max-w-xl text-4xl font-semibold leading-tight tracking-tight text-gray-900 sm:text-5xl">
+              Infrastructure, not a wrapper
+            </h2>
+        </div>
+
+        <div className="relative mt-10 overflow-hidden rounded-2xl">
+          <img
+            src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1800&q=70"
+            alt="A customer paying with a card terminal"
+            loading="lazy"
+            className="h-[300px] w-full object-cover lg:h-[360px]"
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(100deg, rgb(0 0 0 / 0.82) 20%, rgb(0 0 0 / 0.40) 55%, transparent 80%)",
+            }}
+          />
+          <div className="absolute inset-0 flex flex-col justify-center p-8 sm:p-10 lg:p-12">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#00b87a]">
+              One integration
+            </p>
+            <h3 className="mt-3 max-w-md text-3xl font-semibold leading-tight tracking-tight text-white">
+              Payments that feel invisible
+            </h3>
+            <p className="mt-3 max-w-md text-base leading-relaxed text-white/70">
+              M-Pesa, Airtel Money and cards behind a single API — with conversion-tuned
+              checkout on every rail.
             </p>
           </div>
+        </div>
 
         <div className="mt-12">
-          <div className="grid gap-10 py-8 lg:grid-cols-[72px_minmax(0,5fr)_minmax(0,6fr)] lg:py-12">
-            <span className="numeric text-sm font-bold text-gray-400">01</span>
+          <div className="grid items-center gap-10 py-8 lg:grid-cols-2 lg:gap-16 lg:py-12">
             <div>
-              <h3 className="text-2xl font-extrabold tracking-tight text-gray-900">
+              <h3 className="text-3xl font-semibold tracking-tight text-gray-900">
                 Checkout customers love
               </h3>
-              <p className="mt-3 max-w-md text-base leading-relaxed text-gray-600">
+              <p className="mt-4 max-w-lg text-lg leading-relaxed text-gray-600">
                 One integration, every rail. Branded STK push, Airtel Money and cards — tuned for
                 conversion, with smart retries and provider routing built in.
               </p>
@@ -451,13 +461,12 @@ function FeatureRows() {
             </div>
           </div>
 
-          <div className="grid gap-10 py-8 lg:grid-cols-[72px_minmax(0,5fr)_minmax(0,6fr)] lg:py-12">
-            <span className="numeric text-sm font-bold text-gray-400">02</span>
-            <div>
-              <h3 className="text-2xl font-extrabold tracking-tight text-gray-900">
+          <div className="grid items-center gap-10 py-8 lg:grid-cols-2 lg:gap-16 lg:py-12">
+            <div className="lg:order-2">
+              <h3 className="text-3xl font-semibold tracking-tight text-gray-900">
                 Developer-first
               </h3>
-              <p className="mt-3 max-w-md text-base leading-relaxed text-gray-600">
+              <p className="mt-4 max-w-lg text-lg leading-relaxed text-gray-600">
                 Predictable REST, typed SDKs and a sandbox that behaves like production — from
                 weekend projects to products serving hundreds of thousands.
               </p>
@@ -479,7 +488,7 @@ function FeatureRows() {
                 API quickstart <ChevronRight className="size-4" />
               </Link>
             </div>
-            <div>
+            <div className="lg:order-1">
               <pre className="numeric max-w-md overflow-x-auto rounded-lg bg-gray-900 p-5 text-sm leading-relaxed text-green-100/90">
                 {`POST /api/v1/payments
 → 201 Created
@@ -492,13 +501,12 @@ function FeatureRows() {
             </div>
           </div>
 
-          <div className="grid gap-10 py-8 lg:grid-cols-[72px_minmax(0,5fr)_minmax(0,6fr)] lg:py-12">
-            <span className="numeric text-sm font-bold text-gray-400">03</span>
+          <div className="grid items-center gap-10 py-8 lg:grid-cols-2 lg:gap-16 lg:py-12">
             <div>
-              <h3 className="text-2xl font-extrabold tracking-tight text-gray-900">
+              <h3 className="text-3xl font-semibold tracking-tight text-gray-900">
                 Money you can prove
               </h3>
-              <p className="mt-3 max-w-md text-base leading-relaxed text-gray-600">
+              <p className="mt-4 max-w-lg text-lg leading-relaxed text-gray-600">
                 Every shilling posts as a balanced double-entry. Balances derive from immutable
                 journal lines — never a SUM over transactions — and retries are safe by
                 construction.
@@ -528,13 +536,12 @@ function FeatureRows() {
             </div>
           </div>
 
-          <div className="grid gap-10 py-8 lg:grid-cols-[72px_minmax(0,5fr)_minmax(0,6fr)] lg:py-12">
-            <span className="numeric text-sm font-bold text-gray-400">04</span>
-            <div>
-              <h3 className="text-2xl font-extrabold tracking-tight text-gray-900">
+          <div className="grid items-center gap-10 py-8 lg:grid-cols-2 lg:gap-16 lg:py-12">
+            <div className="lg:order-2">
+              <h3 className="text-3xl font-semibold tracking-tight text-gray-900">
                 Delivery & defense
               </h3>
-              <p className="mt-3 max-w-md text-base leading-relaxed text-gray-600">
+              <p className="mt-4 max-w-lg text-lg leading-relaxed text-gray-600">
                 Signed, timestamped webhooks with exponential-backoff retries — and velocity, device
                 and blocklist signals scoring every payment before money moves.
               </p>
@@ -553,7 +560,7 @@ function FeatureRows() {
                 </p>
               </div>
             </div>
-            <div className="numeric max-w-md text-sm">
+            <div className="numeric max-w-md text-sm lg:order-1">
               {[
                 ["payment.success", "200 · 1 try", true],
                 ["payout.success", "200 · 1 try", true],
@@ -586,11 +593,16 @@ function FlowAndPricing() {
           Every state transition is validated by a state machine and written to an immutable audit
           trail.
         </p>
-        <ol className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-5 lg:gap-6">
+        <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5 lg:gap-5">
           {steps.map((s) => (
-            <li key={s.n}>
-              <span className="numeric text-xs font-extrabold text-[#00b87a]">{s.n}</span>
-              <h3 className="mt-2 text-base font-bold text-gray-900">{s.title}</h3>
+            <li
+              key={s.n}
+              className="rounded-xl border border-gray-200 bg-white p-5 shadow-[0_2px_8px_rgb(0_0_0/0.04)] transition-shadow hover:shadow-[0_6px_20px_rgb(0_0_0/0.08)]"
+            >
+              <span className="numeric inline-flex size-9 items-center justify-center rounded-lg bg-[#00b87a]/10 text-sm font-extrabold text-[#00b87a]">
+                {s.n}
+              </span>
+              <h3 className="mt-3 text-base font-bold text-gray-900">{s.title}</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-gray-600">{s.body}</p>
             </li>
           ))}
@@ -705,7 +717,7 @@ function PhotoAvatar({ src, alt, initials }: { src: string; alt: string; initial
 function MarketBand() {
   return (
     <section className="bg-white">
-      <div className="mx-auto max-w-7xl px-4 pb-16 lg:px-8">
+      <div className="mx-auto max-w-7xl px-2 pb-16 lg:px-4">
         <div className="relative overflow-hidden rounded-xl">
           <img
             src="https://images.unsplash.com/photo-1726137569854-ce11cc10cf67?auto=format&fit=crop&w=1800&q=70"
@@ -889,7 +901,87 @@ function SiteFooter() {
   );
 }
 
+const currencySlides = [
+  {
+    code: "USD",
+    name: "US Dollar",
+    symbol: "$",
+    rate: "1 USD = 148.50 KES",
+    features: ["Primary reserve currency", "Global trade standard", "Instant settlement"],
+    img: "https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?auto=format&fit=crop&w=1200&q=70",
+    alt: "New York City skyline",
+  },
+  {
+    code: "EUR",
+    name: "Euro",
+    symbol: "€",
+    rate: "1 EUR = 162.30 KES",
+    features: ["Eurozone official currency", "Second most traded", "SEPA instant transfers"],
+    img: "https://images.unsplash.com/photo-1467269204594-9661b134dd2b?auto=format&fit=crop&w=1200&q=70",
+    alt: "A European old-town street",
+  },
+  {
+    code: "GBP",
+    name: "British Pound",
+    symbol: "£",
+    rate: "1 GBP = 189.75 KES",
+    features: ["London financial hub", "High-value corridor", "Faster Payments network"],
+    img: "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=1200&q=70",
+    alt: "Big Ben in London",
+  },
+  {
+    code: "KES",
+    name: "Kenyan Shilling",
+    symbol: "KSh",
+    rate: "Base currency",
+    features: ["Local currency", "M-Pesa integrated", "T+1 settlement"],
+    img: "https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&w=1200&q=70",
+    alt: "Elephants on the Kenyan savanna",
+  },
+  {
+    code: "NGN",
+    name: "Nigerian Naira",
+    symbol: "₦",
+    rate: "1 NGN = 0.32 KES",
+    features: ["Largest African economy", "NIBSS instant payments", "Growing fintech hub"],
+    img: "https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?auto=format&fit=crop&w=1200&q=70",
+    alt: "Currency notes",
+  },
+  {
+    code: "GHS",
+    name: "Ghanaian Cedi",
+    symbol: "₵",
+    rate: "1 GHS = 12.40 KES",
+    features: ["Mobile money leader", "GhIPSS instant pay", "Stable regime"],
+    img: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=70",
+    alt: "Modern commercial buildings",
+  },
+];
+
 function GlobalSection() {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [direction, setDirection] = useState(0);
+  const [animating, setAnimating] = useState(false);
+
+  const goToSlide = (i: number) => {
+    if (animating || i === currentIndex) return;
+    setDirection(i > currentIndex ? 1 : -1);
+    setAnimating(true);
+    setTimeout(() => {
+      setCurrentIndex(i);
+      setAnimating(false);
+      setDirection(0);
+    }, 300);
+  };
+  const nextSlide = () => goToSlide((currentIndex + 1) % currencySlides.length);
+  const prevSlide = () =>
+    goToSlide((currentIndex - 1 + currencySlides.length) % currencySlides.length);
+
+  const slide = currencySlides[currentIndex]!;
+  const slideShift =
+    direction === 1 ? "translate-x-full" : direction === -1 ? "-translate-x-full" : "translate-x-0";
+  const slideFade = animating ? "opacity-0" : "opacity-100";
+
   return (
     <section className="bg-white">
       <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 lg:grid-cols-2 lg:px-8 lg:py-20">
@@ -939,45 +1031,70 @@ function GlobalSection() {
             ))}
           </div>
         </div>
-        <div className="overflow-hidden rounded-xl border border-gray-200 shadow-lg">
-          <div className="flex items-center justify-between border-b border-gray-100 bg-gray-50 px-5 py-3.5">
-            <p className="text-xs font-bold uppercase tracking-wider text-gray-500">
-              Live FX board
-            </p>
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#00b87a]">
-              <span className="size-1.5 rounded-full bg-[#00b87a]" /> Mid-market + 0.5%
-            </span>
+        <div>
+          <div className="relative h-[320px] overflow-hidden rounded-2xl shadow-xl">
+            <div className={`absolute inset-0 transition-all duration-300 ${slideShift} ${slideFade}`}>
+              <img
+                src={slide.img}
+                alt={slide.alt}
+                loading="lazy"
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(180deg, rgb(0 0 0 / 0.10) 0%, transparent 35%, rgb(0 0 0 / 0.88) 100%)",
+                }}
+              />
+              <div className="absolute right-4 top-4 grid size-12 place-items-center rounded-full border border-white/20 bg-white/10 text-xl font-bold text-white backdrop-blur-md">
+                {slide.symbol}
+              </div>
+              <div className="absolute inset-x-0 bottom-0 p-6">
+                <p className="text-xs font-bold uppercase tracking-wider text-emerald-300">
+                  {slide.code}
+                </p>
+                <h3 className="mt-1 text-2xl font-semibold tracking-tight text-white">
+                  {slide.name}
+                </h3>
+                <p className="numeric mt-1 text-sm font-medium text-white/80">{slide.rate}</p>
+                <ul className="mt-3 space-y-1.5">
+                  {slide.features.map((f) => (
+                    <li key={f} className="flex items-center gap-2 text-sm text-white/85">
+                      <Check className="size-4 shrink-0 text-emerald-400" strokeWidth={3} /> {f}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            <button
+              onClick={prevSlide}
+              aria-label="Previous currency"
+              className="absolute left-4 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-gray-900 shadow-lg backdrop-blur-sm transition-all hover:bg-white"
+            >
+              <ChevronLeft className="size-5" />
+            </button>
+            <button
+              onClick={nextSlide}
+              aria-label="Next currency"
+              className="absolute right-4 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-gray-900 shadow-lg backdrop-blur-sm transition-all hover:bg-white"
+            >
+              <ChevronRight className="size-5" />
+            </button>
           </div>
-          <table className="w-full text-sm">
-            <tbody>
-              {fxRates.map((r) => (
-                <tr
-                  key={r.pair}
-                  className="border-b border-gray-100 last:border-0 hover:bg-gray-50"
-                >
-                  <td className="px-5 py-3.5">
-                    <span className="flex items-center gap-2.5">
-                      <CurrencyBadge code={r.from} size="sm" />
-                      <span className="numeric text-base font-extrabold">{r.pair}</span>
-                    </span>
-                  </td>
-                  <td className="numeric px-5 py-3.5 text-right text-base font-bold">
-                    {r.rate}
-                  </td>
-                  <td
-                    className={cn(
-                      "px-5 py-3.5 text-right text-sm font-bold",
-                      r.change >= 0 ? "text-[#00b87a]" : "text-red-600",
-                    )}
-                  >
-                    {r.change >= 0 ? "+" : ""}
-                    {r.change}%
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <div className="px-5 py-3.5">
+          <div className="mt-4 flex items-center justify-center gap-2">
+            {currencySlides.map((c, i) => (
+              <button
+                key={c.code}
+                onClick={() => goToSlide(i)}
+                aria-label={`Go to ${c.code}`}
+                className={`h-2.5 rounded-full transition-all duration-300 ${
+                  i === currentIndex ? "w-7 bg-[#00b87a]" : "w-2.5 bg-gray-300 hover:bg-gray-400"
+                }`}
+              />
+            ))}
+          </div>
+          <div className="mt-4">
             <Link
               to="/register"
               className="block rounded-lg bg-gray-900 py-3 text-center text-sm font-bold text-white transition-colors hover:bg-gray-700"
@@ -1209,10 +1326,10 @@ function Home() {
         <FeatureRows />
         <MarketBand />
         <FlowAndPricing />
-        <GlobalSection />
         <Developers />
         <CodeSection />
         <SocialProof />
+        <GlobalSection />
         <FinalCta />
       </main>
       <SiteFooter />

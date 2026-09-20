@@ -6,6 +6,7 @@ import { PageHeader, SectionCard } from "@/components/app/PageHeader";
 import { PaymentDrawer } from "@/components/app/PaymentDrawer";
 import { StatusPill } from "@/components/app/StatusPill";
 import { formatMoney, payments, type Payment } from "@/lib/mock";
+import { downloadCsv, toast } from "@/lib/actions";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/dashboard/transactions")({
@@ -111,6 +112,7 @@ function Transactions() {
   const [status, setStatus] = useState("All statuses");
   const [method, setMethod] = useState("All methods");
   const [range, setRange] = useState("7d");
+  const [rangeOpen, setRangeOpen] = useState(false);
   const [selected, setSelected] = useState<Payment | null>(null);
 
   useEffect(() => {
@@ -138,7 +140,10 @@ function Transactions() {
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
+    const now = Math.max(...payments.map((p) => new Date(p.created_at).getTime()));
+    const windowMs = range === "24h" ? 864e5 : range === "7d" ? 7 * 864e5 : 30 * 864e5;
     return payments.filter((p) => {
+      if (now - new Date(p.created_at).getTime() > windowMs) return false;
       if (status !== "All statuses" && !(STATUS_GROUPS[status] ?? []).includes(p.status))
         return false;
       if (method !== "All methods" && p.provider !== method.toLowerCase()) return false;
@@ -152,7 +157,29 @@ function Transactions() {
         return false;
       return true;
     });
-  }, [query, status, method]);
+  }, [query, status, method, range]);
+
+  const exportRows = () => {
+    if (rows.length === 0) {
+      toast.error("Nothing to export for the current filters");
+      return;
+    }
+    downloadCsv(
+      `transactions_${range}.csv`,
+      ["Reference", "Payment ID", "Customer", "Method", "Status", "Amount (KES)", "Fee (KES)", "Net (KES)", "Created at"],
+      rows.map((p) => [
+        p.reference,
+        p.id,
+        p.customer,
+        p.provider,
+        p.status,
+        (p.amount / 100).toFixed(2),
+        (p.fee_amount / 100).toFixed(2),
+        (p.net_amount / 100).toFixed(2),
+        p.created_at,
+      ]),
+    );
+  };
 
   const gross = rows.filter((r) => r.status === "SUCCESS").reduce((s, r) => s + r.amount, 0);
 
@@ -163,11 +190,54 @@ function Transactions() {
         description="Every attempt recorded against the double-entry ledger. Filters map 1:1 to API query parameters."
         actions={
           <>
-            <button className="inline-flex h-9 items-center gap-2 rounded-md border border-gray-200 bg-white px-4 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50">
-              <CalendarRange className="size-4" />{" "}
-              {range === "7d" ? "Last 7 days" : range === "24h" ? "Last 24 hours" : "Last 30 days"}
-            </button>
-            <button className="inline-flex h-9 items-center gap-2 rounded-md bg-[#0b1329] px-4 text-sm font-medium text-white transition-colors hover:bg-[#1a253c]">
+            <div className="relative">
+              <button
+                onClick={() => setRangeOpen((o) => !o)}
+                className="inline-flex h-9 items-center gap-2 rounded-md border border-gray-200 bg-white px-4 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50"
+                aria-haspopup="menu"
+                aria-expanded={rangeOpen}
+              >
+                <CalendarRange className="size-4" />{" "}
+                {range === "7d" ? "Last 7 days" : range === "24h" ? "Last 24 hours" : "Last 30 days"}
+              </button>
+              {rangeOpen ? (
+                <>
+                  <button
+                    aria-label="Close date menu"
+                    className="fixed inset-0 z-40 cursor-default"
+                    onClick={() => setRangeOpen(false)}
+                  />
+                  <div role="menu" className="absolute right-0 z-50 mt-2 w-44 overflow-hidden rounded-xl border border-gray-200 bg-white p-1.5 shadow-xl">
+                    {(
+                      [
+                        ["24h", "Last 24 hours"],
+                        ["7d", "Last 7 days"],
+                        ["30d", "Last 30 days"],
+                      ] as const
+                    ).map(([v, label]) => (
+                      <button
+                        key={v}
+                        role="menuitem"
+                        onClick={() => {
+                          setRange(v);
+                          setRangeOpen(false);
+                        }}
+                        className={cn(
+                          "block w-full rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors hover:bg-gray-50",
+                          range === v ? "text-gray-900" : "text-gray-500",
+                        )}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              ) : null}
+            </div>
+            <button
+              onClick={exportRows}
+              className="inline-flex h-9 items-center gap-2 rounded-md bg-[#0b1329] px-4 text-sm font-medium text-white transition-colors hover:bg-[#1a253c]"
+            >
               <Download className="size-4" /> Export CSV
             </button>
           </>

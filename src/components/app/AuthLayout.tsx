@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { Check, Lock, ShieldCheck } from "lucide-react";
+import { Check, ShieldCheck } from "lucide-react";
 import { LogoMark } from "@/components/app/Logo";
 
 export function AuthLayout({
@@ -24,19 +24,18 @@ export function AuthLayout({
         }}
       />
       <div className="relative w-full max-w-[400px] z-10">
-        <Link to="/" className="mb-8 flex items-center justify-center gap-2">
-          <LogoMark />
-          <span className="text-[17px] font-semibold text-white">PesaFlow</span>
+        <Link to="/" className="mb-20 flex items-center justify-center gap-3">
+          <LogoMark className="h-24" />
+          <span className="text-2xl font-semibold text-white">PesaFlow</span>
         </Link>
         <h1 className="text-center text-[24px] font-semibold tracking-tight text-white">{title}</h1>
         <p className="mt-1.5 text-center text-[13.5px] leading-relaxed text-white/70">{subtitle}</p>
         <div className="mt-7 space-y-4">{children}</div>
-        <div className="mt-6 border-t border-white/10 pt-5 text-center text-[13.5px] text-white/60">
-          {footer}
-        </div>
-        <p className="mt-4 flex items-center justify-center gap-1.5 text-[11.5px] text-white/50">
-          <Lock className="size-3" /> 256-bit TLS · Rate-limited · Audit-logged
-        </p>
+        {footer ? (
+          <div className="mt-6 border-t border-white/10 pt-5 text-center text-[13.5px] text-white/60">
+            {footer}
+          </div>
+        ) : null}
       </div>
     </div>
   );

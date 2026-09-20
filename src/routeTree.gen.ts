@@ -14,6 +14,7 @@ import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
+import { Route as SuccessRouteImport } from './routes/success'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
 import { Route as DashboardAuditLogsRouteImport } from './routes/dashboard.audit-logs'
 import { Route as DashboardCustomersRouteImport } from './routes/dashboard.customers'
@@ -61,6 +62,11 @@ const LoginRoute = LoginRouteImport.update({
 const RegisterRoute = RegisterRouteImport.update({
   id: '/register',
   path: '/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SuccessRoute = SuccessRouteImport.update({
+  id: '/success',
+  path: '/success',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardIndexRoute = DashboardIndexRouteImport.update({
@@ -185,6 +191,7 @@ export interface FileRoutesByFullPath {
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/success': typeof SuccessRoute
   '/dashboard/audit-logs': typeof DashboardAuditLogsRoute
   '/dashboard/customers': typeof DashboardCustomersRoute
   '/dashboard/developers': typeof DashboardDevelopersRoute
@@ -214,6 +221,7 @@ export interface FileRoutesByTo {
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/success': typeof SuccessRoute
   '/dashboard/audit-logs': typeof DashboardAuditLogsRoute
   '/dashboard/customers': typeof DashboardCustomersRoute
   '/dashboard/developers': typeof DashboardDevelopersRoute
@@ -245,6 +253,7 @@ export interface FileRoutesById {
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/success': typeof SuccessRoute
   '/dashboard/audit-logs': typeof DashboardAuditLogsRoute
   '/dashboard/customers': typeof DashboardCustomersRoute
   '/dashboard/developers': typeof DashboardDevelopersRoute
@@ -277,6 +286,7 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/login'
     | '/register'
+    | '/success'
     | '/dashboard/audit-logs'
     | '/dashboard/customers'
     | '/dashboard/developers'
@@ -306,6 +316,7 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/login'
     | '/register'
+    | '/success'
     | '/dashboard/audit-logs'
     | '/dashboard/customers'
     | '/dashboard/developers'
@@ -336,6 +347,7 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/login'
     | '/register'
+    | '/success'
     | '/dashboard/audit-logs'
     | '/dashboard/customers'
     | '/dashboard/developers'
@@ -367,6 +379,7 @@ export interface RootRouteChildren {
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
   RegisterRoute: typeof RegisterRoute
+  SuccessRoute: typeof SuccessRoute
   PayReferenceRoute: typeof PayReferenceRoute
 }
 
@@ -405,6 +418,13 @@ declare module '@tanstack/react-router' {
       path: '/register'
       fullPath: '/register'
       preLoaderRoute: typeof RegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/success': {
+      id: '/success'
+      path: '/success'
+      fullPath: '/success'
+      preLoaderRoute: typeof SuccessRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard/': {
@@ -631,6 +651,7 @@ const rootRouteChildren: RootRouteChildren = {
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
   RegisterRoute: RegisterRoute,
+  SuccessRoute: SuccessRoute,
   PayReferenceRoute: PayReferenceRoute,
 }
 export const routeTree = rootRouteImport

@@ -24,7 +24,7 @@ export function DataTable<T extends { id: string }>({
 }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[640px] border-collapse text-sm">
+      <table className="w-full min-w-[640px] border-collapse text-base">
         {caption ? <caption className="sr-only">{caption}</caption> : null}
         <thead>
           <tr className="border-b border-gray-100">
@@ -33,7 +33,7 @@ export function DataTable<T extends { id: string }>({
                 key={c.key}
                 scope="col"
                 className={cn(
-                  "whitespace-nowrap px-4 py-2.5 text-[11px] font-medium tracking-wide text-gray-500",
+                  "whitespace-nowrap px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-gray-500",
                   c.align === "right" ? "text-right" : "text-left",
                 )}
               >

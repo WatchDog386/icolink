@@ -2,10 +2,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Check, Copy, KeyRound, ShieldAlert } from "lucide-react";
 import { useState } from "react";
 import { DataTable, type Column } from "@/components/app/DataTable";
+import { NewItemDialog } from "@/components/app/NewItemDialog";
 import { PageHeader, SectionCard } from "@/components/app/PageHeader";
 import { StatusPill } from "@/components/app/StatusPill";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { apiKeys, apiLogs, testCards, type ApiLog } from "@/lib/mock";
+import { copyText } from "@/lib/actions";
 import { cn } from "@/lib/utils";
 import { Plus, FolderX } from "lucide-react";
 
@@ -51,16 +53,6 @@ const columns: Column<ApiKey>[] = [
     cell: (r) => <span className="text-gray-500">{r.lastUsed}</span>,
   },
   { key: "status", header: "Status", cell: (r) => <StatusPill status={r.status} /> },
-  {
-    key: "act",
-    header: "",
-    align: "right",
-    cell: () => (
-      <button className="rounded-md border border-gray-300 px-2.5 py-1 text-xs font-medium hover:bg-gray-50">
-        Rotate
-      </button>
-    ),
-  },
 ];
 
 const logColumns: Column<ApiLog>[] = [
@@ -153,14 +145,79 @@ function CopyButton({ text }: { text: string }) {
   );
 }
 
+const randomHex = (n: number) =>
+  Array.from({ length: n }, () => "0123456789abcdef"[Math.floor(Math.random() * 16)]).join("");
+
 function Developers() {
+  const [keys, setKeys] = useState(apiKeys);
+  const [dialogOpen, setDialogOpen] = useState(false);
+
+  const createKey = (v: Record<string, string>) => {
+    const env = v["env"] === "live" ? "live" : "test";
+    const secret = `sk_${env}_${randomHex(24)}`;
+    const id = `key_${env}_${Date.now().toString(36).slice(-4)}`;
+    setKeys((prev) => [
+      {
+        id,
+        label: v["label"]!,
+        prefix: `${env === "live" ? "pk_live" : "pk_test"}_${randomHex(4)}…`,
+        env,
+        created: new Date().toISOString().slice(0, 10),
+        lastUsed: "Never",
+        status: "ACTIVE",
+      },
+      ...prev,
+    ]);
+    copyText(secret, "Secret key created and copied — it won't be shown again");
+  };
+
+  const rotateKey = (id: string) => {
+    setKeys((prev) =>
+      prev.map((k) =>
+        k.id === id
+          ? {
+              ...k,
+              prefix: `${k.env === "live" ? "pk_live" : "pk_test"}_${randomHex(4)}…`,
+              lastUsed: "Just now",
+            }
+          : k,
+      ),
+    );
+    const key = keys.find((k) => k.id === id);
+    copyText(
+      `sk_${key?.env ?? "test"}_${randomHex(24)}`,
+      `Key "${key?.label}" rotated — new secret copied`,
+    );
+  };
+
+  const keyColumns: Column<ApiKey>[] = [
+    ...columns,
+    {
+      key: "act",
+      header: "",
+      align: "right",
+      cell: (r) => (
+        <button
+          onClick={() => rotateKey(r.id)}
+          disabled={r.status !== "ACTIVE"}
+          className="rounded-md border border-gray-300 px-2.5 py-1 text-xs font-medium hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          Rotate
+        </button>
+      ),
+    },
+  ];
+
   return (
     <div className="flex flex-col h-full bg-white p-6">
       <PageHeader
         title="Developers"
         description="Sandbox keys never move real money. Secret keys are stored as hashes — copy them at creation time."
         actions={
-          <button className="inline-flex h-9 items-center gap-2 rounded-md bg-[#0b1329] px-4 text-sm font-medium text-white hover:bg-[#1a253c]">
+          <button
+            onClick={() => setDialogOpen(true)}
+            className="inline-flex h-9 items-center gap-2 rounded-md bg-[#0b1329] px-4 text-sm font-medium text-white hover:bg-[#1a253c]"
+          >
             <KeyRound className="size-4" /> Create key
           </button>
         }
@@ -190,8 +247,28 @@ function Developers() {
 
         <TabsContent value="keys" className="space-y-4">
           <SectionCard padded={false} title="API keys">
-            <DataTable columns={columns} rows={apiKeys} caption="API keys" />
+            <DataTable columns={keyColumns} rows={keys} caption="API keys" />
           </SectionCard>
+          <NewItemDialog
+            open={dialogOpen}
+            onOpenChange={setDialogOpen}
+            title="Create API key"
+            description="The secret is shown once — copy it now and store it on your server."
+            fields={[
+              { id: "label", label: "Key label", placeholder: "Production server" },
+              {
+                id: "env",
+                label: "Environment",
+                placeholder: "Select environment",
+                options: [
+                  { value: "test", label: "Test (sandbox)" },
+                  { value: "live", label: "Live" },
+                ],
+              },
+            ]}
+            submitLabel="Create key"
+            onSubmit={createKey}
+          />
           <SectionCard
             title="Initialize a payment"
             description="POST /api/v1/payments"

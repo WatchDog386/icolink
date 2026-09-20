@@ -17,15 +17,8 @@ function Login() {
   return (
     <AuthLayout
       title="Sign in"
-      subtitle="Sessions are issued by Laravel Sanctum with rate limiting and login audit logs."
-      footer={
-        <>
-          New to PesaFlow?{" "}
-          <Link to="/register" className="font-semibold text-emerald-400 hover:text-emerald-300">
-            Create an account
-          </Link>
-        </>
-      }
+      subtitle="Welcome back. Sign in to access your merchant dashboard."
+      footer={null}
     >
       <TextField label="Work email" type="email" placeholder="you@business.co.ke" />
       <TextField label="Password" type="password" placeholder="••••••••" />
@@ -38,7 +31,7 @@ function Login() {
         </Link>
       </div>
       <Link
-        to="/dashboard"
+        to="/success"
         className="block h-11 rounded-full bg-emerald-500 text-center text-sm font-semibold leading-[2.75rem] text-white hover:bg-emerald-600"
       >
         Sign in

@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Building2, CheckCircle2, Filter, FolderX, Smartphone } from "lucide-react";
 import { useState } from "react";
 import { DataTable, type Column } from "@/components/app/DataTable";
@@ -193,7 +193,9 @@ function PayoutDialog() {
 }
 
 function Payouts() {
+  const [statusFilter, setStatusFilter] = useState("All");
   const pending = payouts.find((p) => p.status !== "SUCCESS" && p.status !== "FAILED");
+  const history = payouts.filter((p) => statusFilter === "All" || p.status === statusFilter);
   return (
     <div className="flex flex-row gap-0 -m-6">
       {/* CENTER — like the reference payouts column */}
@@ -203,10 +205,21 @@ function Payouts() {
           description="Move settled balances to M-Pesa B2C or any Kenyan bank. T+0 for M-Pesa, T+1 for banks."
           actions={<PayoutDialog />}
         />
-        <div className="flex items-center space-x-2 text-gray-500 w-fit">
-          <Filter size={16} />
-          <span className="font-medium text-sm">Filters</span>
-        </div>
+        <label className="flex w-fit items-center gap-2 rounded-md border border-gray-200 bg-white px-3 py-2 transition-colors focus-within:border-gray-400">
+          <Filter size={16} className="text-gray-400" />
+          <span className="text-[11px] font-medium uppercase tracking-wide text-gray-500">Status</span>
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="bg-transparent text-[13px] font-medium text-gray-800 outline-none"
+          >
+            {["All", "SUCCESS", "PROCESSING", "FAILED", "REQUESTED"].map((s) => (
+              <option key={s} value={s}>
+                {s === "All" ? "All statuses" : s.charAt(0) + s.slice(1).toLowerCase()}
+              </option>
+            ))}
+          </select>
+        </label>
         {payouts.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center max-w-md mx-auto text-center py-16">
             <div className="w-16 h-16 bg-white border border-gray-200 rounded-md flex items-center justify-center mb-6">
@@ -248,7 +261,16 @@ function Payouts() {
               </div>
             </SectionCard>
             <SectionCard padded={false} title="Payout history">
-              <DataTable columns={columns} rows={payouts} caption="Payout history" />
+              <DataTable
+                columns={columns}
+                rows={history}
+                caption="Payout history"
+              />
+              {history.length === 0 ? (
+                <p className="px-4 py-8 text-center text-sm text-gray-500">
+                  No payouts with status “{statusFilter}”.
+                </p>
+              ) : null}
             </SectionCard>
           </>
         )}
@@ -272,7 +294,7 @@ function Payouts() {
           </p>
         )}
         <div className="text-center">
-          <a href="#" className="text-xs text-blue-600 hover:underline hover:text-blue-700">Learn more</a>
+          <Link to="/dashboard/settlements" className="text-xs text-blue-600 hover:underline hover:text-blue-700">Learn more</Link>
         </div>
       </aside>
     </div>

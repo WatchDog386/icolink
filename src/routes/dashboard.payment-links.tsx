@@ -1,9 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
 import { Copy, Plus, FolderX } from "lucide-react";
 import { DataTable, type Column } from "@/components/app/DataTable";
+import { NewItemDialog } from "@/components/app/NewItemDialog";
 import { PageHeader, SectionCard } from "@/components/app/PageHeader";
 import { StatusPill } from "@/components/app/StatusPill";
 import { formatMoney, paymentLinks } from "@/lib/mock";
+import { copyText, toast } from "@/lib/actions";
 
 export const Route = createFileRoute("/dashboard/payment-links")({
   head: () => ({
@@ -38,8 +41,14 @@ const columns: Column<PaymentLink>[] = [
     key: "act",
     header: "",
     align: "right",
-    cell: () => (
-      <button className="inline-flex items-center gap-1.5 rounded-md border border-gray-300 px-2.5 py-1 text-xs font-medium hover:bg-gray-50">
+    cell: (r) => (
+      <button
+        onClick={(e) => {
+          e.stopPropagation();
+          copyText(`https://pay.pesaflow.io/link/${r.id.slice(4)}`, "Payment link copied");
+        }}
+        className="inline-flex items-center gap-1.5 rounded-md border border-gray-300 px-2.5 py-1 text-xs font-medium hover:bg-gray-50"
+      >
         <Copy size={14} /> Copy
       </button>
     ),
@@ -47,6 +56,35 @@ const columns: Column<PaymentLink>[] = [
 ];
 
 function PaymentLinks() {
+  const [rows, setRows] = useState(paymentLinks);
+  const [dialogOpen, setDialogOpen] = useState(false);
+
+  const createLink = (v: Record<string, string>) => {
+    const id = `lnk_${Date.now().toString(36).slice(-6)}`;
+    setRows((prev) => [
+      {
+        id,
+        title: v["title"]!,
+        amount: Math.max(1, Math.round(Number(v["amount"]) || 0)) * 100,
+        uses: 0,
+        status: "ACTIVE",
+        expires: v["expires"] || new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10),
+      },
+      ...prev,
+    ]);
+    toast.success(`Payment link "${v["title"]}" created`);
+  };
+
+  const newButton = (className: string) => (
+    <button
+      onClick={() => setDialogOpen(true)}
+      className={`bg-[#00b87a] hover:bg-[#00a36d] text-white rounded text-sm font-medium flex items-center transition-colors focus:outline-none focus:ring-2 focus:ring-[#00b87a] ${className}`}
+    >
+      <Plus size={14} className="mr-2" />
+      New Link
+    </button>
+  );
+
   return (
     <div className="flex flex-col h-full bg-white p-6">
       <PageHeader
@@ -61,17 +99,14 @@ function PaymentLinks() {
             >
               Preview checkout
             </Link>
-            <button className="bg-[#00b87a] hover:bg-[#00a36d] text-white px-4 py-2 rounded text-sm font-medium flex items-center transition-colors focus:outline-none focus:ring-2 focus:ring-[#00b87a] focus:ring-offset-1">
-              <Plus size={14} className="mr-2" />
-              New Link
-            </button>
+            {newButton("px-4 py-2 focus:ring-offset-1")}
           </>
         }
       />
 
-      {paymentLinks.length > 0 ? (
+      {rows.length > 0 ? (
         <SectionCard padded={false} title="Active and expired links">
-          <DataTable columns={columns} rows={paymentLinks} caption="Payment links" />
+          <DataTable columns={columns} rows={rows} caption="Payment links" />
         </SectionCard>
       ) : (
         <div className="flex-1 flex flex-col items-center justify-center max-w-md mx-auto text-center py-16">
@@ -84,12 +119,23 @@ function PaymentLinks() {
           <p className="text-gray-500 text-sm leading-relaxed mb-8">
             Create hosted checkout links with amount, reference and expiry — no integration required.
           </p>
-          <button className="bg-[#00b87a] hover:bg-[#00a36d] text-white px-5 py-2.5 rounded text-sm font-medium flex items-center transition-colors focus:outline-none focus:ring-2 focus:ring-[#00b87a] focus:ring-offset-2 shadow-sm mx-auto">
-            <Plus size={14} className="mr-2" />
-            New Link
-          </button>
+          {newButton("px-5 py-2.5 focus:ring-offset-2 shadow-sm mx-auto")}
         </div>
       )}
+
+      <NewItemDialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        title="New payment link"
+        description="Share a hosted checkout link — no integration required."
+        fields={[
+          { id: "title", label: "Link title", placeholder: "September retainer" },
+          { id: "amount", label: "Amount (KES)", type: "number", placeholder: "45000" },
+          { id: "expires", label: "Expiry date", placeholder: "YYYY-MM-DD", required: false },
+        ]}
+        submitLabel="Create link"
+        onSubmit={createLink}
+      />
     </div>
   );
 }

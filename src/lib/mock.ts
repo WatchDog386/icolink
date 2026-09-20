@@ -72,7 +72,7 @@ export const payments: Payment[] = Array.from({ length: 24 }, (_, i) => {
     net_amount: amount - fee,
     provider: providers[i % providers.length]!,
     status: statuses[i % statuses.length]!,
-    created_at: new Date(Date.UTC(2026, 8, 17, 9, 0) - i * 3.4e6).toISOString(),
+    created_at: new Date(Date.UTC(2026, 8, 17, 9, 0) - i * 108e6).toISOString(),
   };
 });
 

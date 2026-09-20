@@ -6,7 +6,6 @@ import {
   Banknote,
   Check,
   CheckCheck,
-  CheckCircle2,
   ChevronDown,
   CircleDollarSign,
   CreditCard,
@@ -50,6 +49,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { balances, formatMoney, payouts } from "@/lib/mock";
+import { toast } from "@/lib/actions";
 import { cn } from "@/lib/utils";
 import {
   complianceSteps,
@@ -79,6 +79,7 @@ export const Route = createFileRoute("/dashboard/team")({
 function Compliance() {
   const [activeStep, setActiveStep] = useState(0);
   const [profile, setProfile] = useState<ComplianceProfile>(initialComplianceProfile);
+  const [submitted, setSubmitted] = useState(false);
 
   const currentStep = complianceSteps[activeStep];
   if (!currentStep) return null;
@@ -92,43 +93,55 @@ function Compliance() {
 
   const canProceed = currentStep.fields.every((f) => !f.required || profile[f.id as keyof ComplianceProfile]);
 
+  const progress = Math.round(((activeStep + 1) / complianceSteps.length) * 100);
+
   return (
-    <div className="flex-1 overflow-y-auto relative p-8 flex bg-[#f9fafb]">
-      
-      {/* Left Progress Nav */}
-      <div className="w-[180px] mr-8 flex-shrink-0">
-        {/* Blue Icon Graphic */}
-        <div className="w-12 h-10 mb-8 flex flex-col justify-between">
-           <div className="w-full h-[8px] bg-[#00c3f7] rounded-sm"></div>
-           <div className="w-full h-[8px] bg-[#00c3f7] rounded-sm"></div>
-           <div className="w-2/3 h-[8px] bg-[#00c3f7] rounded-sm"></div>
+    <div className="flex-1 overflow-y-auto relative bg-[#f9fafb]">
+      <div className="flex w-full gap-10 p-8">
+        {/* Left Progress Nav */}
+        <div className="w-[200px] flex-shrink-0 pt-1">
+          <img src="/logo.png" alt="PesaFlow logo" className="mb-10 h-12 w-auto object-contain" />
+
+          {/* Vertical Steps */}
+          <div>
+            {complianceSteps.map((step, index) => (
+              <StepItem
+                key={step.id}
+                index={index}
+                label={step.label}
+                isActive={index === activeStep}
+                isCompleted={index < activeStep}
+                isLast={index === complianceSteps.length - 1}
+                onClick={() => setActiveStep(index)}
+              />
+            ))}
+          </div>
         </div>
 
-        {/* Vertical Steps */}
-        <div className="relative ml-2">
-          <div className="absolute top-2 bottom-4 left-[9px] w-px bg-green-200 -z-10"></div>
-          
-          {complianceSteps.map((step, index) => (
-            <StepItem
-              key={step.id}
-              label={step.label}
-              isActive={index === activeStep}
-              isCompleted={index < activeStep}
-              onClick={() => setActiveStep(index)}
+        {/* Center Form Card */}
+        <div className="flex flex-1 justify-center xl:justify-start xl:pl-10">
+        <div className="w-full max-w-[640px] self-start rounded-2xl border border-gray-200 bg-white p-8 shadow-[0_12px_40px_rgb(0_0_0/0.07)] sm:p-10">
+          <div className="mb-2 flex items-center justify-between">
+            <p className="text-sm font-semibold text-gray-500">
+              Step {activeStep + 1} of {complianceSteps.length}
+            </p>
+            <span className="numeric rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+              {progress}%
+            </span>
+          </div>
+          <div className="mb-8 h-1.5 w-full overflow-hidden rounded-full bg-gray-100">
+            <div
+              className="h-full rounded-full bg-[#00b87a]"
+              style={{ width: `${progress}%` }}
             />
-          ))}
-        </div>
-      </div>
-
-      {/* Center Form Card */}
-      <div className="bg-white rounded-md shadow-sm border border-gray-100 p-8 max-w-[640px] flex-1">
-        <div className="space-y-6">
-          <div className="mb-4">
-            <h3 className="text-lg font-medium text-gray-900">{currentStep.label}</h3>
-            <p className="text-sm text-gray-500">{currentStep.detail}</p>
           </div>
 
-          <div className="space-y-4">
+          <div className="mb-7">
+            <h3 className="text-2xl font-semibold tracking-tight text-gray-900">{currentStep.label}</h3>
+            <p className="mt-1 text-base text-gray-500">{currentStep.detail}</p>
+          </div>
+
+          <div className="space-y-5">
             {currentStep.fields.map((field) => (
               <FormField
                 key={field.id}
@@ -139,39 +152,43 @@ function Compliance() {
               />
             ))}
           </div>
-        </div>
 
-        {/* Form Actions */}
-        <div className="flex items-center justify-between mt-10 pt-6 border-t border-gray-100">
-          <button
-            onClick={() => setActiveStep((p) => Math.max(0, p - 1))}
-            disabled={activeStep === 0}
-            className="px-4 py-2 border border-gray-300 rounded text-gray-700 hover:bg-gray-50 text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            Back
-          </button>
-          <div className="flex items-center space-x-3">
+          {/* Form Actions */}
+          <div className="mt-10 flex items-center justify-between border-t border-gray-100 pt-6">
+            <button
+              onClick={() => setActiveStep((p) => Math.max(0, p - 1))}
+              disabled={activeStep === 0}
+              className="h-11 rounded-full border border-gray-300 px-6 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Back
+            </button>
             {activeStep < complianceSteps.length - 1 ? (
               <button
                 onClick={() => setActiveStep((p) => Math.min(complianceSteps.length - 1, p + 1))}
                 disabled={!canProceed}
-                className="px-4 py-2 bg-[#00b87a] text-white rounded text-sm font-medium hover:bg-[#00a36d] disabled:opacity-50 disabled:cursor-not-allowed"
+                className="h-11 rounded-full bg-[#00b87a] px-8 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#00a36d] disabled:cursor-not-allowed disabled:opacity-50"
               >
-                Next
+                Continue
               </button>
             ) : (
               <button
-                className="px-4 py-2 bg-[#00b87a] text-white rounded text-sm font-medium hover:bg-[#00a36d]"
+                onClick={() => {
+                  setSubmitted(true);
+                  toast.success("Compliance profile submitted — review takes 1–2 business days");
+                }}
+                disabled={submitted || !canProceed}
+                className="h-11 rounded-full bg-[#00b87a] px-8 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#00a36d] disabled:cursor-not-allowed disabled:opacity-50"
               >
-                Submit for Review
+                {submitted ? "Submitted for review ✓" : "Submit for Review"}
               </button>
             )}
           </div>
         </div>
+        </div>
       </div>
 
       {/* Right Stamp Graphic */}
-      <div className="absolute top-8 right-8 opacity-30 pointer-events-none hidden xl:block">
+      <div className="absolute top-8 right-8 pointer-events-none hidden xl:block">
         <div className="relative w-40 h-40 flex items-center justify-center">
           <div className="absolute top-0 right-0 w-4 h-4 border-t-4 border-r-4 border-gray-500"></div>
           <div className="absolute bottom-0 right-0 w-4 h-4 border-b-4 border-r-4 border-gray-500"></div>
@@ -185,7 +202,7 @@ function Compliance() {
               <div className="w-[150%] h-[150%] bg-[repeating-linear-gradient(45deg,transparent,transparent_2px,#6b7280_2px,#6b7280_4px)]"></div>
             </div>
             <span className="font-bold text-gray-600 tracking-[0.2em] text-lg bg-[#f9fafb] px-1 z-10">
-              {activeStep === complianceSteps.length - 1 && canProceed ? "READY" : "PENDING"}
+              {submitted || (activeStep === complianceSteps.length - 1 && canProceed) ? "READY" : "PENDING"}
             </span>
           </div>
         </div>
@@ -195,31 +212,58 @@ function Compliance() {
 }
 
 /* Helper Components */
-function StepItem({ label, isActive, isCompleted, onClick }: { label: string; isActive: boolean; isCompleted: boolean; onClick: () => void }) {
+function StepItem({
+  index,
+  label,
+  isActive,
+  isCompleted,
+  isLast,
+  onClick,
+}: {
+  index: number;
+  label: string;
+  isActive: boolean;
+  isCompleted: boolean;
+  isLast: boolean;
+  onClick: () => void;
+}) {
   return (
-    <div className="flex items-center space-x-4 mb-6 cursor-pointer" onClick={onClick}>
-      <div className={`bg-white relative z-10 rounded-full flex items-center justify-center w-8 h-8 transition-colors ${
-        isCompleted ? 'bg-[#25c16f] border-[#25c16f]' : isActive ? 'bg-[#00c3f7] border-[#00c3f7]' : 'bg-gray-100 border-gray-300'
-      } border-2`}>
-        {isCompleted ? (
-          <CheckCircle2 size={16} className="text-white" fill="white" color="white" />
-        ) : (
-          <span className={`text-[11px] font-bold ${isActive ? 'text-[#00c3f7]' : 'text-gray-400'}`}>
-            {complianceSteps.findIndex(s => s.label === label) + 1}
-          </span>
+    <button onClick={onClick} className="flex w-full items-start gap-3.5 text-left">
+      <span className="flex flex-col items-center">
+        <span
+          className={cn(
+            "grid size-9 shrink-0 place-items-center rounded-full border-2 text-sm font-bold transition-colors",
+            isCompleted && "border-[#00b87a] bg-[#00b87a] text-white",
+            isActive && "border-[#00b87a] bg-white text-[#00b87a] shadow-[0_0_0_4px_rgb(0_184_122/0.15)]",
+            !isActive && !isCompleted && "border-gray-300 bg-white text-gray-400",
+          )}
+        >
+          {isCompleted ? <Check className="size-4" strokeWidth={3.5} /> : index + 1}
+        </span>
+        {!isLast && (
+          <span className={cn("w-0.5 flex-1", isCompleted ? "bg-[#00b87a]" : "bg-gray-200")} style={{ minHeight: 28 }} />
         )}
-      </div>
-      <span className={`text-sm ${isActive ? 'text-gray-900 font-medium' : isCompleted ? 'text-gray-700' : 'text-gray-400'}`}>
+      </span>
+      <span
+        className={cn(
+          "pb-7 pt-1.5 text-[15px] leading-5",
+          isActive ? "font-semibold text-gray-900" : isCompleted ? "font-medium text-gray-700" : "text-gray-400",
+        )}
+      >
         {label}
       </span>
-    </div>
+    </button>
   );
 }
 
 function FormField({ field, value, onChange, error }: { field: ComplianceStep['fields'][0]; value: string; onChange: (id: string, value: string) => void; error: boolean }) {
+  const inputCls = cn(
+    "w-full rounded-xl border bg-white px-4 text-base text-gray-900 outline-none transition-all placeholder:text-gray-400 focus:border-[#00b87a] focus:ring-2 focus:ring-[#00b87a]/20",
+    error ? "border-red-300 bg-red-50/50" : "border-gray-300 hover:border-gray-400",
+  );
   return (
     <div>
-      <label className="block text-sm text-gray-500 mb-1">
+      <label className="mb-1.5 block text-sm font-semibold text-gray-700">
         {field.label} {field.required && <span className="text-red-500">*</span>}
       </label>
       {field.type === "textarea" ? (
@@ -227,18 +271,14 @@ function FormField({ field, value, onChange, error }: { field: ComplianceStep['f
           value={value}
           onChange={(e) => onChange(field.id, e.target.value)}
           placeholder={field.placeholder}
-          rows={3}
-          className={`w-full px-3 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#00c3f7] ${
-            error ? 'border-red-300 bg-red-50' : 'border-gray-300'
-          }`}
+          rows={4}
+          className={cn(inputCls, "h-auto py-3 leading-relaxed")}
         />
       ) : field.type === "select" ? (
         <select
           value={value}
           onChange={(e) => onChange(field.id, e.target.value)}
-          className={`w-full px-3 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#00c3f7] ${
-            error ? 'border-red-300 bg-red-50' : 'border-gray-300'
-          }`}
+          className={cn(inputCls, "h-12")}
         >
           <option value="">{field.placeholder || "Select..."}</option>
           {field.options?.map((opt) => (
@@ -251,12 +291,10 @@ function FormField({ field, value, onChange, error }: { field: ComplianceStep['f
           value={value}
           onChange={(e) => onChange(field.id, e.target.value)}
           placeholder={field.placeholder}
-          className={`w-full px-3 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#00c3f7] ${
-            error ? 'border-red-300 bg-red-50' : 'border-gray-300'
-          }`}
+          className={cn(inputCls, "h-12")}
         />
       )}
-      {error && <p className="mt-1 text-xs text-red-500">This field is required</p>}
+      {error && <p className="mt-1.5 text-sm text-red-500">This field is required</p>}
     </div>
   );
 }

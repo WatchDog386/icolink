@@ -12,9 +12,9 @@ export function PageHeader({
   return (
     <header className="flex flex-wrap items-center justify-between gap-3">
       <div className="min-w-0">
-        <h1 className="text-lg font-medium text-gray-900">{title}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-gray-900">{title}</h1>
         {description ? (
-          <p className="mt-0.5 max-w-2xl text-sm leading-5 text-gray-500">{description}</p>
+          <p className="mt-1 max-w-2xl text-base leading-6 text-gray-500">{description}</p>
         ) : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
@@ -44,9 +44,9 @@ export function SectionCard({
       {title ? (
         <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
           <div className="min-w-0">
-            <h2 className="text-sm font-medium text-gray-700">{title}</h2>
+            <h2 className="text-base font-semibold text-gray-700">{title}</h2>
             {description ? (
-              <p className="mt-px text-xs text-gray-500">{description}</p>
+              <p className="mt-px text-sm text-gray-500">{description}</p>
             ) : null}
           </div>
           {actions}
@@ -60,8 +60,8 @@ export function SectionCard({
 export function EmptyState({ title, description }: { title: string; description: string }) {
   return (
     <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
-      <p className="text-sm font-medium text-gray-800">{title}</p>
-      <p className="mt-1 max-w-sm text-sm text-gray-500">{description}</p>
+      <p className="text-base font-semibold text-gray-800">{title}</p>
+      <p className="mt-1 max-w-sm text-base text-gray-500">{description}</p>
     </div>
   );
 }

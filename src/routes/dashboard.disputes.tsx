@@ -1,7 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 import { DataTable, type Column } from "@/components/app/DataTable";
+import { NewItemDialog } from "@/components/app/NewItemDialog";
 import { PageHeader, SectionCard } from "@/components/app/PageHeader";
 import { disputes, formatMoney } from "@/lib/mock";
+import { toast } from "@/lib/actions";
 import { Plus, FolderX } from "lucide-react";
 
 export const Route = createFileRoute("/dashboard/disputes")({
@@ -29,38 +32,77 @@ const columns: Column<Dispute>[] = [
 ];
 
 function Disputes() {
+  const [rows, setRows] = useState(disputes);
+  const [dialogOpen, setDialogOpen] = useState(false);
+
+  const createDispute = (v: Record<string, string>) => {
+    const id = `dsp_${Date.now().toString(36).slice(-3)}`;
+    setRows((prev) => [
+      {
+        id,
+        payment: v["payment"]!,
+        customer: v["customer"]!,
+        amount: Math.max(1, Math.round(Number(v["amount"]) || 0)) * 100,
+        status: "NEEDS_RESPONSE",
+        reason: v["reason"]!,
+        created: new Date().toISOString().slice(0, 10),
+      },
+      ...prev,
+    ]);
+    toast.success(`Dispute ${id} recorded — response due in 7 days`);
+  };
+
+  const newButton = (className: string) => (
+    <button
+      onClick={() => setDialogOpen(true)}
+      className={`bg-[#00b87a] hover:bg-[#00a36d] text-white rounded text-sm font-medium flex items-center transition-colors focus:outline-none focus:ring-2 focus:ring-[#00b87a] ${className}`}
+    >
+      <Plus size={14} className="mr-2" />
+      New Dispute
+    </button>
+  );
+
   return (
     <div className="flex flex-col h-full bg-white p-6">
       <PageHeader
         title="Disputes"
         description="Card disputes and chargebacks raised by customers. Respond before the deadline to contest."
-        actions={
-          <button className="bg-[#00b87a] hover:bg-[#00a36d] text-white px-4 py-2 rounded text-sm font-medium flex items-center transition-colors focus:outline-none focus:ring-2 focus:ring-[#00b87a] focus:ring-offset-1">
-            <Plus size={14} className="mr-2" />
-            New Dispute
-          </button>
-        }
+        actions={newButton("px-4 py-2 focus:ring-offset-1")}
       />
 
-      <div className="flex-1 flex flex-col items-center justify-center max-w-md mx-auto text-center py-16">
-        <div className="text-[#00b87a] mb-6">
-          <FolderX size={72} strokeWidth={1.5} />
+      {rows.length > 0 ? (
+        <SectionCard padded={false} title="All disputes">
+          <DataTable columns={columns} rows={rows} caption="Disputes" />
+        </SectionCard>
+      ) : (
+        <div className="flex-1 flex flex-col items-center justify-center max-w-md mx-auto text-center py-16">
+          <div className="text-[#00b87a] mb-6">
+            <FolderX size={72} strokeWidth={1.5} />
+          </div>
+          <h2 className="text-2xl font-medium text-gray-800 mb-3 tracking-tight">
+            No disputes found
+          </h2>
+          <p className="text-gray-500 text-sm leading-relaxed mb-8">
+            Disputes appear here when customers raise chargebacks or inquiries. You can respond with evidence before the deadline.
+          </p>
+          {newButton("px-5 py-2.5 focus:ring-offset-2 shadow-sm mx-auto")}
         </div>
-        <h2 className="text-2xl font-medium text-gray-800 mb-3 tracking-tight">
-          No disputes found
-        </h2>
-        <p className="text-gray-500 text-sm leading-relaxed mb-8">
-          Disputes appear here when customers raise chargebacks or inquiries. You can respond with evidence before the deadline.
-        </p>
-        <button className="bg-[#00b87a] hover:bg-[#00a36d] text-white px-5 py-2.5 rounded text-sm font-medium flex items-center transition-colors focus:outline-none focus:ring-2 focus:ring-[#00b87a] focus:ring-offset-2 shadow-sm mx-auto">
-          <Plus size={14} className="mr-2" />
-          New Dispute
-        </button>
-      </div>
+      )}
 
-      {/* <SectionCard padded={false} title="All disputes">
-        <DataTable columns={columns} rows={disputes} caption="Disputes" />
-      </SectionCard> */}
+      <NewItemDialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        title="New dispute"
+        description="Record a customer inquiry or chargeback to track it through resolution."
+        fields={[
+          { id: "payment", label: "Payment reference", placeholder: "ORDER-10240" },
+          { id: "customer", label: "Customer email", type: "email", placeholder: "customer@example.co.ke" },
+          { id: "amount", label: "Disputed amount (KES)", type: "number", placeholder: "2500" },
+          { id: "reason", label: "Reason", placeholder: "Product not received" },
+        ]}
+        submitLabel="Record dispute"
+        onSubmit={createDispute}
+      />
     </div>
   );
 }
