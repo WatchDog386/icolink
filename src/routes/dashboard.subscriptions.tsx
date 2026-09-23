@@ -1,109 +1,268 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
+import { Button } from "@/components/app/Button";
 import { DataTable, type Column } from "@/components/app/DataTable";
-import { NewItemDialog } from "@/components/app/NewItemDialog";
-import { PageHeader, SectionCard } from "@/components/app/PageHeader";
-import { plans, subscriptions } from "@/lib/mock";
-import { toast } from "@/lib/actions";
-import { Plus, FolderX } from "lucide-react";
+import { Card, DetailRow, Page } from "@/components/app/PageHeader";
+import { StatusPill, StatusText } from "@/components/app/StatusPill";
+import {
+  FilterChip,
+  FilterChips,
+  FilterMenu,
+  SearchField,
+  ToolbarDivider,
+} from "@/components/app/Toolbar";
+import { formatMoney, plans, subscriptions as seed } from "@/lib/mock";
+import { shortDate } from "@/lib/format";
+import { downloadCsv, toast } from "@/lib/actions";
+
+/** Paystack's subscription states, as used in its ?status= query. */
+const STATUSES = {
+  active: { label: "Active", value: "ACTIVE" },
+  "non-renewing": { label: "Non-renewing", value: "NON_RENEWING" },
+  attention: { label: "Attention", value: "ATTENTION" },
+  cancelled: { label: "Cancelled", value: "CANCELLED" },
+  completed: { label: "Completed", value: "COMPLETED" },
+} as const;
+type StatusKey = keyof typeof STATUSES;
+const isStatus = (s: unknown): s is StatusKey => typeof s === "string" && s in STATUSES;
+const keyOf = (value: string) =>
+  (Object.keys(STATUSES) as StatusKey[]).find((k) => STATUSES[k].value === value);
 
 export const Route = createFileRoute("/dashboard/subscriptions")({
+  validateSearch: (search: Record<string, unknown>): { status?: StatusKey } =>
+    isStatus(search["status"]) ? { status: search["status"] } : {},
   head: () => ({
     meta: [
-      { title: "Subscriptions — PesaFlow" },
-      { name: "description", content: "View and manage active subscriptions." },
-      { property: "og:title", content: "Subscriptions — PesaFlow" },
-      { property: "og:description", content: "Active subscription instances with billing details." },
+      { title: "Subscriptions — TrioPay" },
+      {
+        name: "description",
+        content: "Every recurring subscription to your plans, and whether its last charge worked.",
+      },
+      { property: "og:title", content: "Subscriptions — TrioPay" },
+      { property: "og:description", content: "Track and manage recurring subscriptions." },
     ],
   }),
   component: Subscriptions,
 });
 
-type Subscription = (typeof subscriptions)[number];
+type Subscription = (typeof seed)[number];
 
 const columns: Column<Subscription>[] = [
-  { key: "id", header: "Subscription", cell: (r) => <span className="font-mono text-xs">{r.id}</span> },
   { key: "customer", header: "Customer", cell: (r) => r.customer },
   { key: "plan", header: "Plan", cell: (r) => r.plan },
-  { key: "status", header: "Status", cell: (r) => <span className="capitalize">{r.status.toLowerCase()}</span> },
-  { key: "currentPeriodEnd", header: "Current period ends", cell: (r) => r.currentPeriodEnd },
-  { key: "cancelAt", header: "Cancels at", cell: (r) => r.cancelAt || "—" },
+  {
+    key: "amount",
+    header: "Amount",
+    cell: (r) => <span className="numeric font-semibold">{formatMoney(r.amount)}</span>,
+  },
+  {
+    key: "next",
+    header: "Next Payment",
+    cell: (r) =>
+      r.nextPayment ? shortDate(r.nextPayment) : <span className="text-dash-faint">—</span>,
+  },
+  {
+    key: "status",
+    header: "Status",
+    cell: (r) => (
+      <StatusText status={r.status} label={STATUSES[keyOf(r.status) ?? "active"].label} />
+    ),
+  },
+  { key: "created", header: "Subscribed On", cell: (r) => shortDate(r.created) },
 ];
 
 function Subscriptions() {
-  const [rows, setRows] = useState(subscriptions);
-  const [dialogOpen, setDialogOpen] = useState(false);
+  const { status } = Route.useSearch();
+  const navigate = useNavigate({ from: Route.fullPath });
+  const [rows, setRows] = useState(seed);
+  const [plan, setPlan] = useState("");
+  const [query, setQuery] = useState("");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const createSubscription = (v: Record<string, string>) => {
-    const end = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
-    setRows((prev) => [
-      {
-        id: `subs_${Date.now().toString(36).slice(-3)}`,
-        customer: v["email"]!,
-        plan: v["plan"]!,
-        status: "ACTIVE",
-        currentPeriodEnd: end,
-        cancelAt: null,
-      },
-      ...prev,
-    ]);
-    toast.success(`Subscription started for ${v["email"]} on ${v["plan"]}`);
-  };
+  const setStatus = (s: string) =>
+    void navigate({ search: isStatus(s) ? { status: s } : {}, replace: true });
 
-  const newButton = (className: string) => (
-    <button
-      onClick={() => setDialogOpen(true)}
-      className={`bg-[#00b87a] hover:bg-[#00a36d] text-white rounded text-sm font-medium flex items-center transition-colors focus:outline-none focus:ring-2 focus:ring-[#00b87a] ${className}`}
-    >
-      <Plus size={14} className="mr-2" />
-      New Subscription
-    </button>
-  );
+  const visible = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return rows.filter(
+      (s) =>
+        (!status || s.status === STATUSES[status].value) &&
+        (!plan || s.plan === plan) &&
+        (!q || `${s.email} ${s.customer} ${s.code}`.toLowerCase().includes(q)),
+    );
+  }, [rows, query, status, plan]);
+
+  const selected = rows.find((s) => s.id === selectedId);
+  if (selected) {
+    const live = ["ACTIVE", "ATTENTION", "NON_RENEWING"].includes(selected.status);
+    return (
+      <Page
+        title="Subscriptions"
+        crumbs={[
+          { label: "Subscriptions", onClick: () => setSelectedId(null) },
+          { label: selected.code },
+        ]}
+      >
+        <Card className="max-w-[720px]">
+          <div className="flex items-start justify-between gap-4 pb-[24px]">
+            <div>
+              <p className="text-[15px] text-dash-muted">{selected.plan}</p>
+              <p className="numeric mt-[6px] text-[26px] text-dash-text">
+                {formatMoney(selected.amount)}
+              </p>
+            </div>
+            <StatusPill
+              status={selected.status}
+              label={STATUSES[keyOf(selected.status) ?? "active"].label}
+            />
+          </div>
+          {selected.status === "ATTENTION" ? (
+            <p className="mb-[16px] rounded-[4px] border border-dash-red/40 bg-[#fff6f6] px-[14px] py-[12px] text-[14px] text-dash-red">
+              The last charge failed: the customer&apos;s M-Pesa balance was too low. We&apos;ll
+              retry in 24 hours.
+            </p>
+          ) : null}
+          <div className="border-t border-dash-line">
+            <DetailRow label="Subscription code" value={selected.code} copy={selected.code} />
+            <DetailRow label="Customer" value={selected.customer} />
+            <DetailRow label="Email" value={selected.email} />
+            <DetailRow
+              label="Next payment"
+              value={selected.nextPayment ? shortDate(selected.nextPayment) : "—"}
+            />
+            <DetailRow label="Subscribed on" value={shortDate(selected.created)} />
+          </div>
+          {live ? (
+            <div className="flex flex-wrap justify-end gap-[10px] pt-[24px]">
+              {selected.status === "ATTENTION" ? (
+                <Button
+                  variant="secondary"
+                  onClick={() =>
+                    toast.success(
+                      `We emailed ${selected.email} a link to update their payment method`,
+                    )
+                  }
+                >
+                  Send card update link
+                </Button>
+              ) : null}
+              <Button
+                variant="danger"
+                onClick={() => {
+                  setRows((prev) =>
+                    prev.map((s) =>
+                      s.id === selected.id ? { ...s, status: "CANCELLED", nextPayment: null } : s,
+                    ),
+                  );
+                  toast.success(`${selected.customer}'s subscription was cancelled`);
+                }}
+              >
+                Cancel subscription
+              </Button>
+            </div>
+          ) : null}
+        </Card>
+      </Page>
+    );
+  }
 
   return (
-    <div className="flex flex-col h-full bg-white p-6">
-      <PageHeader
-        title="Subscriptions"
-        description="Individual subscription instances linking customers to plans. Each subscription has its own billing cycle."
-        actions={newButton("px-4 py-2 focus:ring-offset-1")}
-      />
+    <Page
+      title="Subscriptions"
+      count={visible.length}
+      help="Each subscription charges a customer on their plan's schedule. 'Attention' means the last charge failed."
+      filters={
+        <>
+          <FilterMenu
+            fields={[
+              {
+                id: "status",
+                label: "Status",
+                options: [
+                  { value: "", label: "All statuses" },
+                  ...(Object.keys(STATUSES) as StatusKey[]).map((k) => ({
+                    value: k,
+                    label: STATUSES[k].label,
+                  })),
+                ],
+              },
+              {
+                id: "plan",
+                label: "Plan",
+                options: [
+                  { value: "", label: "All plans" },
+                  ...plans.map((p) => ({ value: p.name, label: p.name })),
+                ],
+              },
+            ]}
+            values={{ status: status ?? "", plan }}
+            onApply={(v) => {
+              setStatus(v["status"] ?? "");
+              setPlan(v["plan"] ?? "");
+            }}
+          />
+          <ToolbarDivider />
+          <SearchField
+            value={query}
+            onChange={setQuery}
+            placeholder="Search email or subscription code"
+            className="sm:w-[320px]"
+          />
+        </>
+      }
+      actions={
+        <Button
+          onClick={() =>
+            downloadCsv(
+              "subscriptions.csv",
+              [
+                "Code",
+                "Customer",
+                "Email",
+                "Plan",
+                "Amount (KES)",
+                "Status",
+                "Next payment",
+                "Created",
+              ],
+              visible.map((s) => [
+                s.code,
+                s.customer,
+                s.email,
+                s.plan,
+                (s.amount / 100).toFixed(2),
+                s.status,
+                s.nextPayment ?? "",
+                s.created,
+              ]),
+            )
+          }
+        >
+          Export CSV
+        </Button>
+      }
+    >
+      {status || plan ? (
+        <FilterChips>
+          {status ? (
+            <FilterChip label={`Status: ${STATUSES[status].label}`} onClear={() => setStatus("")} />
+          ) : null}
+          {plan ? <FilterChip label={`Plan: ${plan}`} onClear={() => setPlan("")} /> : null}
+        </FilterChips>
+      ) : null}
 
-      {rows.length > 0 ? (
-        <SectionCard padded={false} title="All subscriptions">
-          <DataTable columns={columns} rows={rows} caption="Subscriptions" />
-        </SectionCard>
-      ) : (
-        <div className="flex-1 flex flex-col items-center justify-center max-w-md mx-auto text-center py-16">
-          <div className="text-[#00b87a] mb-6">
-            <FolderX size={72} strokeWidth={1.5} />
-          </div>
-          <h2 className="text-2xl font-medium text-gray-800 mb-3 tracking-tight">
-            No subscriptions found
-          </h2>
-          <p className="text-gray-500 text-sm leading-relaxed mb-8">
-            Subscriptions appear here when customers are attached to recurring billing plans.
-          </p>
-          {newButton("px-5 py-2.5 focus:ring-offset-2 shadow-sm mx-auto")}
-        </div>
-      )}
-
-      <NewItemDialog
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
-        title="New subscription"
-        description="Start billing a customer on a recurring plan."
-        fields={[
-          { id: "email", label: "Customer email", type: "email", placeholder: "customer@example.co.ke" },
-          {
-            id: "plan",
-            label: "Plan",
-            placeholder: "Select plan",
-            options: plans.map((p) => ({ value: p.name, label: `${p.name} — ${p.amount}` })),
-          },
-        ]}
-        submitLabel="Start subscription"
-        onSubmit={createSubscription}
+      <DataTable
+        columns={columns}
+        rows={visible}
+        caption="Subscriptions"
+        status={(s) => s.status}
+        onRowClick={(s) => setSelectedId(s.id)}
+        pageSize={10}
+        noun="subscriptions"
+        minWidth={860}
+        emptyTitle="No subscriptions"
+        emptyDescription="When customers subscribe to your plans, their subscriptions show up here."
       />
-    </div>
+    </Page>
   );
 }

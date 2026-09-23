@@ -6,7 +6,9 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist", ".output", ".vinxi"] },
+  // .kilo holds other tools' detached worktrees — copies of old source, not
+  // this project's code, and not tracked by git.
+  { ignores: ["dist", ".output", ".vinxi", ".kilo", "backend"] },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ["**/*.{ts,tsx}"],

@@ -17,7 +17,7 @@ export function CurrencyBadge({ code, size = "md" }: { code: Currency; size?: "s
   return (
     <span
       className={cn(
-        "grid shrink-0 place-items-center rounded-full font-sans font-semibold tracking-tight",
+        "grid shrink-0 place-items-center rounded-full font-sans font-medium tracking-tight",
         m.bg,
         m.fg,
         size === "sm" ? "size-7 text-[10px]" : "size-8 text-[11px]",
@@ -101,7 +101,7 @@ export function FxWidget() {
           </button>
         </div>
 
-        <div className="flex items-center gap-2 rounded-md border border-gray-200 bg-[#fafafa] px-3 py-2">
+        <div className="flex items-center gap-2 rounded-md border border-gray-200 bg-canvas px-3 py-2">
           <CurrencyBadge code={to} size="sm" />
           <span className="numeric h-7 flex-1 text-[16px] font-medium leading-7 tracking-tight text-gray-900">
             {rate
@@ -130,9 +130,7 @@ export function FxWidget() {
             <span className="numeric font-medium text-gray-700">
               1 {from} = {rateRow.rate} {to}
             </span>
-            <span
-              className="inline-flex items-center gap-1 font-medium text-gray-500"
-            >
+            <span className="inline-flex items-center gap-1 font-medium text-gray-500">
               {rateRow.change >= 0 ? (
                 <TrendingUp className="size-3.5" />
               ) : (
@@ -161,7 +159,7 @@ export function FxWidget() {
           <button
             onClick={() => setQuoted(true)}
             disabled={!rate || minor <= 0}
-            className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-md bg-[#0b1329] text-[13px] font-medium text-white transition-colors hover:bg-[#1a253c] disabled:opacity-40"
+            className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-md bg-ink-nav text-[13px] font-medium text-white transition-colors hover:bg-ink-line disabled:opacity-40"
           >
             <ArrowRightLeft className="size-3.5" /> Convert at mid-market
           </button>

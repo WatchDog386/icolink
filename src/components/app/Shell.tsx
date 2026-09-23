@@ -1,43 +1,54 @@
 import { Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import type { LucideIcon } from "lucide-react";
 import {
-  ArrowDownCircle,
+  ArrowLeftRight,
+  BarChart3,
   Bell,
+  Calculator,
   Check,
-  CheckCircle,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  CircleArrowDown,
+  CircleHelp,
+  CircleUserRound,
+  ClipboardCheck,
   Code2,
   CreditCard,
   Eye,
-  FileText,
   Flag,
-  FolderOpen,
-  HelpCircle,
-  Home,
+  House,
   KeyRound,
   Layers,
   LayoutTemplate,
-  List,
   LogOut,
   Menu,
-  MonitorSmartphone,
+  Package,
+  Plus,
+  ReceiptText,
   RefreshCw,
   RotateCcw,
   Search,
   Settings,
-  ShoppingBag,
   ShoppingCart,
-  SlidersHorizontal,
   Split,
+  SquareStack,
   Store,
+  Tablet,
+  TriangleAlert,
   User,
   Users,
+  Wallet,
   Webhook,
+  X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { CommandPalette, openPalette } from "@/components/app/CommandPalette";
-import { EnvBanner, EnvProvider, EnvToggle, useEnvMode } from "@/components/app/EnvMode";
+import { EnvProvider, useEnvMode } from "@/components/app/EnvMode";
+import { PageMetaProvider, usePageMeta } from "@/components/app/PageHeader";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { useAuth } from "@/lib/auth";
 import { toast } from "@/lib/actions";
 
 interface NavItem {
@@ -52,16 +63,14 @@ interface NavGroup {
 }
 
 /**
- * Reference look (Paystack-style payouts screenshot):
- * dark muted navy sidebar (#0b1329), gray-400 type, single cyan active
- * (#00c3f7 on #14223f), 16px icons inheriting text color — no rainbow tints,
- * no heavy display font, no high-contrast cards.
+ * The sidebar, in dashboard.paystack.com's order and grouping. Every label
+ * names the page it opens.
  */
 export const merchantNav: NavGroup[] = [
   {
     items: [
-      { to: "/dashboard/team", label: "Compliance", icon: CheckCircle },
-      { to: "/dashboard", label: "Home", icon: Home },
+      { to: "/dashboard/compliance", label: "Compliance", icon: ClipboardCheck },
+      { to: "/dashboard", label: "Home", icon: House },
     ],
   },
   {
@@ -70,11 +79,11 @@ export const merchantNav: NavGroup[] = [
       { to: "/dashboard/transactions", label: "Transactions", icon: CreditCard },
       { to: "/dashboard/customers", label: "Customers", icon: Users },
       { to: "/dashboard/refunds", label: "Refunds", icon: RotateCcw },
-      { to: "/dashboard/payouts", label: "Payouts", icon: ArrowDownCircle },
+      { to: "/dashboard/payouts", label: "Payouts", icon: CircleArrowDown },
       { to: "/dashboard/disputes", label: "Disputes", icon: Flag },
-      { to: "/dashboard/settlements", label: "Transaction Splits", icon: Split },
-      { to: "/dashboard/subaccounts", label: "Subaccounts", icon: FolderOpen },
-      { to: "/dashboard/terminals", label: "Terminals", icon: MonitorSmartphone },
+      { to: "/dashboard/transaction-splits", label: "Transaction Splits", icon: Split },
+      { to: "/dashboard/subaccounts", label: "Subaccounts", icon: Tablet },
+      { to: "/dashboard/terminals", label: "Terminals", icon: Calculator },
     ],
   },
   {
@@ -82,24 +91,17 @@ export const merchantNav: NavGroup[] = [
     items: [
       { to: "/dashboard/subscribers", label: "Subscribers", icon: RefreshCw },
       { to: "/dashboard/plans", label: "Plans", icon: Layers },
-      { to: "/dashboard/subscriptions", label: "Subscriptions", icon: List },
+      { to: "/dashboard/subscriptions", label: "Subscriptions", icon: SquareStack },
     ],
   },
   {
     label: "Commerce",
     items: [
       { to: "/dashboard/payment-links", label: "Payment Pages", icon: LayoutTemplate },
-      { to: "/dashboard/products", label: "Products", icon: ShoppingBag },
+      { to: "/dashboard/products", label: "Products", icon: Package },
       { to: "/dashboard/storefronts", label: "Storefronts", icon: Store },
-      { to: "/dashboard/payments", label: "Orders", icon: ShoppingCart },
-      { to: "/dashboard/reports", label: "Invoices", icon: FileText },
-    ],
-  },
-  {
-    label: "Developers",
-    items: [
-      { to: "/dashboard/developers", label: "API keys", icon: Code2 },
-      { to: "/dashboard/webhooks", label: "Webhooks", icon: Webhook },
+      { to: "/dashboard/orders", label: "Orders", icon: ShoppingCart },
+      { to: "/dashboard/invoices", label: "Invoices", icon: ReceiptText },
     ],
   },
 ];
@@ -109,25 +111,23 @@ export const bottomNav: NavItem[] = [
   { to: "/dashboard/settings", label: "Settings", icon: Settings },
 ];
 
-export const adminNav: NavGroup[] = [
-  {
-    label: "Operations",
-    items: [
-      { to: "/admin", label: "Control room", icon: Home },
-      { to: "/admin/merchants", label: "Merchants", icon: Store },
-      { to: "/admin/kyc", label: "KYC queue", icon: CheckCircle },
-      { to: "/admin/transactions", label: "Transactions", icon: CreditCard },
-      { to: "/admin/payouts", label: "Payouts", icon: ArrowDownCircle },
-    ],
-  },
-  {
-    label: "Assurance",
-    items: [
-      { to: "/admin/reconciliation", label: "Reconciliation", icon: List },
-      { to: "/admin/audit-logs", label: "Audit logs", icon: FileText },
-    ],
-  },
+/**
+ * Pages Paystack's sidebar has no slot for. They stay reachable: API keys and
+ * webhooks as a Settings tab, the rest through the ⌘K palette.
+ */
+export const extraPages: NavItem[] = [
+  { to: "/dashboard/developers", label: "API Keys & Webhooks", icon: Code2 },
+  { to: "/dashboard/webhooks", label: "Webhook deliveries", icon: Webhook },
+  { to: "/dashboard/payments", label: "Payments explorer", icon: Wallet },
+  { to: "/dashboard/settlements", label: "Settlements", icon: ArrowLeftRight },
+  { to: "/dashboard/reports", label: "Reports", icon: BarChart3 },
 ];
+
+function isActive(pathname: string, to?: string) {
+  if (!to) return false;
+  if (to === "/dashboard") return pathname === to || pathname === `${to}/`;
+  return pathname === to || pathname.startsWith(`${to}/`);
+}
 
 function NavItemRow({
   item,
@@ -138,161 +138,117 @@ function NavItemRow({
   active: boolean;
   onNavigate?: () => void;
 }) {
-  const cls = cn(
-    "flex items-center space-x-3 px-3 py-2.5 rounded cursor-pointer transition-colors text-base",
-    active ? "text-white bg-[#14223f] font-semibold" : "text-gray-300 hover:text-white hover:bg-[#111d3a]",
-    !item.to && "opacity-50 cursor-default hover:text-gray-400 hover:bg-transparent",
-  );
-  const inner = (
-    <>
-      <item.icon size={18} className="shrink-0" aria-hidden />
-      <span className="truncate">{item.label}</span>
-    </>
-  );
-  if (!item.to) {
-    return (
-      <div className={cls} title="Coming soon">
-        {inner}
-      </div>
-    );
-  }
+  if (!item.to) return null;
   return (
-    <Link to={item.to} onClick={onNavigate} className={cls}>
-      {inner}
+    <Link
+      to={item.to}
+      onClick={onNavigate}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "flex h-[30px] items-center gap-[11px] px-[18px] text-[14px] transition-colors",
+        active ? "text-dash-nav-active" : "text-dash-nav-text/85 hover:text-white",
+      )}
+    >
+      <item.icon size={16} strokeWidth={1.7} className="shrink-0" aria-hidden />
+      <span className="truncate">{item.label}</span>
     </Link>
   );
-}
-
-function NavSection({ title }: { title: string }) {
-  return (
-    <div className="px-3 mt-6 mb-2 text-base font-semibold tracking-wider text-gray-400 uppercase">
-      {title}
-    </div>
-  );
-}
-
-function isActive(pathname: string, to?: string) {
-  if (!to) return false;
-  if (to === "/dashboard" || to === "/admin") return pathname === to;
-  return pathname === to || pathname.startsWith(`${to}/`);
 }
 
 function NavLinks({ groups, onNavigate }: { groups: NavGroup[]; onNavigate?: () => void }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   return (
-    <nav className="flex-1 overflow-y-auto py-4 custom-scrollbar">
-      <div className="px-2 space-y-0.5">
-        {groups.map((group, gi) => (
-          <div key={group.label ?? `g-${gi}`}>
-            {group.label ? <NavSection title={group.label} /> : null}
-            {group.items.map((item) => (
-              <NavItemRow
-                key={item.label}
-                item={item}
-                active={isActive(pathname, item.to)}
-                {...(onNavigate ? { onNavigate } : {})}
-              />
-            ))}
-          </div>
-        ))}
-      </div>
+    <nav
+      className="custom-scrollbar min-h-0 flex-1 overflow-y-auto pb-[12px] pt-[10px]"
+      aria-label="Main"
+    >
+      {groups.map((group, gi) => (
+        <div key={group.label ?? `g-${gi}`}>
+          {group.label ? (
+            <p className="mb-[2px] mt-[16px] px-[18px] text-[12px] font-medium uppercase tracking-[0.04em] text-dash-nav-label">
+              {group.label}
+            </p>
+          ) : null}
+          {group.items.map((item) => (
+            <NavItemRow
+              key={item.label}
+              item={item}
+              active={isActive(pathname, item.to)}
+              {...(onNavigate ? { onNavigate } : {})}
+            />
+          ))}
+        </div>
+      ))}
     </nav>
   );
 }
 
-const accountMenuItems = [
-  { to: "/dashboard/settings", label: "Profile", detail: "Business and personal details", icon: User },
-  { to: "/dashboard/settings", label: "Permissions", detail: "Roles and access control", icon: KeyRound },
-  { to: "/dashboard/settings", label: "Preferences", detail: "Notifications and display", icon: SlidersHorizontal },
-  { to: "/dashboard/developers", label: "API keys", detail: "Test and live secrets", icon: Code2 },
-  { to: "/dashboard/audit-logs", label: "Audit logs", detail: "Security activity trail", icon: Eye },
-];
+const workspaces = ["Duka Fresh", "Safiri Travel", "Nuru Health"];
 
-function UserMenu({ account, scope }: { account: string; scope: string }) {
-  const [userOpen, setUserOpen] = useState(false);
-  const navigate = useNavigate();
+/** Business name and ID in the lighter navy box at the top of the sidebar. */
+function BusinessSwitcher({ account, merchantId }: { account: string; merchantId: string }) {
+  const [current, setCurrent] = useState(account);
+  const [open, setOpen] = useState(false);
 
-  useEffect(() => {
-    if (!userOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setUserOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [userOpen]);
-
-  const logout = () => {
-    try {
-      Object.keys(localStorage).forEach((k) => {
-        if (!k.startsWith("pf-env")) localStorage.removeItem(k);
-      });
-      sessionStorage.clear();
-    } catch {
-      /* storage unavailable */
-    }
-    setUserOpen(false);
-    navigate({ to: "/login" });
-  };
+  useEffect(() => setCurrent(account), [account]);
 
   return (
-    <div className="relative">
+    <div className="relative shrink-0 p-[6px]">
       <button
-        onClick={() => setUserOpen((o) => !o)}
+        onClick={() => setOpen((o) => !o)}
         aria-haspopup="menu"
-        aria-expanded={userOpen}
-        aria-label="Account menu"
-        className="flex items-center space-x-1 rounded-md p-1 text-gray-400 transition-colors hover:text-gray-600"
+        aria-expanded={open}
+        className="flex w-full items-center gap-2 rounded-[4px] bg-dash-nav-raised px-[12px] py-[9px] text-left transition-colors hover:bg-[#2a3d53]"
       >
-        <User size={22} />
-        <ChevronDown size={16} className={cn("transition-transform", userOpen && "rotate-180")} />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[15px] font-semibold leading-[20px] text-white">
+            {current}
+          </span>
+          <span className="numeric block text-[12px] leading-[16px] text-dash-nav-label">
+            {merchantId}
+          </span>
+        </span>
+        <ChevronDown
+          size={18}
+          className={cn("shrink-0 text-white transition-transform", open && "rotate-180")}
+        />
       </button>
-      {userOpen ? (
+      {open ? (
         <>
           <button
-            aria-label="Close account menu"
+            aria-label="Close business menu"
             className="fixed inset-0 z-40 cursor-default"
-            onClick={() => setUserOpen(false)}
+            onClick={() => setOpen(false)}
           />
           <div
             role="menu"
-            className="absolute right-0 z-50 mt-2 w-72 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl"
+            className="absolute inset-x-[6px] top-full z-50 overflow-hidden rounded-[4px] bg-white py-[6px] shadow-[0_8px_24px_rgb(0_0_0/0.25)]"
           >
-            <div className="border-b border-gray-100 px-4 py-3">
-              <p className="truncate text-base font-semibold text-gray-900">{account}</p>
-              <p className="truncate text-sm text-gray-500">{scope}</p>
-            </div>
-            <div className="p-1.5">
-              {accountMenuItems.map((item) => (
-                <Link
-                  key={item.label}
-                  to={item.to}
-                  onClick={() => setUserOpen(false)}
-                  role="menuitem"
-                  className="flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-gray-50"
-                >
-                  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-gray-100 text-gray-500">
-                    <item.icon size={17} />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-sm font-semibold text-gray-900">{item.label}</span>
-                    <span className="block truncate text-xs text-gray-500">{item.detail}</span>
-                  </span>
-                </Link>
-              ))}
-            </div>
-            <div className="border-t border-gray-100 p-1.5">
+            {workspaces.map((w) => (
               <button
-                onClick={logout}
+                key={w}
                 role="menuitem"
-                className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-red-50"
+                onClick={() => {
+                  setCurrent(w);
+                  setOpen(false);
+                  toast.success(`Switched to ${w}`);
+                }}
+                className="flex w-full items-center justify-between px-[14px] py-[9px] text-left text-[14px] text-dash-text transition-colors hover:bg-[#f5f5f5]"
               >
-                <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-red-50 text-red-600">
-                  <LogOut size={17} />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-sm font-semibold text-red-600">Log out</span>
-                  <span className="block truncate text-xs text-red-400">End this session</span>
-                </span>
+                <span className={cn(w === current && "font-medium")}>{w}</span>
+                {w === current ? <Check size={15} className="text-dash-green" /> : null}
+              </button>
+            ))}
+            <div className="mt-[6px] border-t border-dash-line pt-[6px]">
+              <button
+                role="menuitem"
+                onClick={() => {
+                  setOpen(false);
+                  toast.info("New businesses are added from your account owner's profile.");
+                }}
+                className="flex w-full items-center gap-[8px] px-[14px] py-[9px] text-left text-[14px] text-dash-blue transition-colors hover:bg-[#f5f5f5]"
+              >
+                <Plus size={15} /> Add a new business
               </button>
             </div>
           </div>
@@ -302,12 +258,133 @@ function UserMenu({ account, scope }: { account: string; scope: string }) {
   );
 }
 
-const workspaces = ["Duka Fresh", "Safiri Travel", "Nuru Health"];
+/** "Transactions - 24 (?)", or "Transactions › ORDER-10234" on a detail view. */
+function PageTitle() {
+  const meta = usePageMeta();
+  if (!meta) return <span className="flex-1" />;
+
+  if (meta.crumbs?.length) {
+    const crumbs = meta.crumbs;
+    const back = crumbs.find((c) => c.onClick);
+    const current = crumbs[crumbs.length - 1]!;
+    return (
+      <nav aria-label="Breadcrumb" className="flex min-w-0 flex-1 items-center gap-[8px]">
+        {/* Phones: a back arrow and the record, since both crumbs don't fit. */}
+        {back ? (
+          <button
+            onClick={back.onClick}
+            aria-label={`Back to ${back.label}`}
+            className="-ml-[4px] grid size-[28px] shrink-0 place-items-center text-dash-muted hover:text-dash-text sm:hidden"
+          >
+            <ChevronLeft size={20} />
+          </button>
+        ) : null}
+        {crumbs.slice(0, -1).map((c) => (
+          <span key={c.label} className="hidden shrink-0 items-center gap-[8px] sm:flex">
+            {c.onClick ? (
+              <button
+                onClick={c.onClick}
+                className="text-[16px] font-medium text-dash-text transition-colors hover:text-dash-blue"
+              >
+                {c.label}
+              </button>
+            ) : (
+              <span className="text-[16px] font-medium text-dash-text">{c.label}</span>
+            )}
+            <ChevronRight size={14} className="text-dash-faint" aria-hidden />
+          </span>
+        ))}
+        <h1 className="min-w-0 truncate text-[16px] font-medium text-dash-text">{current.label}</h1>
+      </nav>
+    );
+  }
+
+  return (
+    <div className="flex min-w-0 flex-1 items-center gap-[10px]">
+      <h1 className="truncate text-[16px] font-medium text-dash-text">
+        {meta.title}
+        {meta.count !== undefined ? (
+          <span className="numeric font-normal"> - {meta.count.toLocaleString("en-KE")}</span>
+        ) : null}
+      </h1>
+      {meta.help ? (
+        <Tooltip>
+          <TooltipTrigger
+            aria-label={`About ${meta.title}`}
+            className="shrink-0 text-dash-faint transition-colors hover:text-dash-text"
+          >
+            <CircleHelp size={18} strokeWidth={1.6} />
+          </TooltipTrigger>
+          <TooltipContent
+            side="bottom"
+            align="start"
+            className="max-w-[300px] bg-dash-nav text-[13px] leading-[18px]"
+          >
+            {meta.help}
+          </TooltipContent>
+        </Tooltip>
+      ) : null}
+    </div>
+  );
+}
+
+/** Paystack's live/test switch: a grey toggle with red "Test", or green "Live". */
+function EnvSwitch() {
+  const { mode, setMode } = useEnvMode();
+  const live = mode === "live";
+  return (
+    <button
+      role="switch"
+      aria-checked={live}
+      aria-label="Live mode"
+      onClick={() => {
+        setMode(live ? "test" : "live");
+        toast.success(live ? "Switched to Test mode" : "Switched to Live mode");
+      }}
+      className="flex shrink-0 items-center gap-[10px]"
+    >
+      <span
+        className={cn(
+          "relative h-[20px] w-[36px] rounded-full transition-colors",
+          live ? "bg-dash-green" : "bg-[#e3e3e3]",
+        )}
+      >
+        <span
+          className={cn(
+            "absolute top-[3px] size-[14px] rounded-full bg-white shadow-sm transition-all",
+            live ? "left-[19px]" : "left-[3px]",
+          )}
+        />
+      </span>
+      <span className={cn("text-[15px] font-medium", live ? "text-dash-green" : "text-dash-red")}>
+        {live ? "Live" : "Test"}
+      </span>
+    </button>
+  );
+}
 
 const notificationsSeed = [
-  { id: "n1", title: "Payout po_01J9TT failed", detail: "KES 21,000.00 · M-Pesa B2C · retry available", time: "12 min ago" },
-  { id: "n2", title: "3 payments need review", detail: "Card · declined_insufficient_funds · last hour", time: "44 min ago" },
-  { id: "n3", title: "Webhook retrying: payment.failed", detail: "4 attempts · last response 500", time: "2 h ago" },
+  {
+    id: "n1",
+    title: "Payout po_01J9TT failed",
+    detail: "KES 21,000.00 · M-Pesa B2C · retry available",
+    time: "12 min ago",
+    to: "/dashboard/payouts",
+  },
+  {
+    id: "n2",
+    title: "1 dispute needs a response",
+    detail: "ORDER-10240 · respond before Sep 24",
+    time: "44 min ago",
+    to: "/dashboard/disputes",
+  },
+  {
+    id: "n3",
+    title: "Refund rfd_77N4 needs attention",
+    detail: "Customer's M-Pesa number is no longer active",
+    time: "2 h ago",
+    to: "/dashboard/refunds",
+  },
 ];
 
 function NotificationsButton() {
@@ -317,14 +394,14 @@ function NotificationsButton() {
     <div className="relative">
       <button
         onClick={() => setOpen((o) => !o)}
-        className="relative text-gray-400 transition-colors hover:text-gray-600"
-        aria-label="Notifications"
+        className="relative grid size-[32px] place-items-center text-dash-muted transition-colors hover:text-dash-text"
+        aria-label={items.length ? `Notifications, ${items.length} unread` : "Notifications"}
         aria-haspopup="menu"
         aria-expanded={open}
       >
-        <Bell size={22} />
+        <Bell size={21} strokeWidth={1.5} />
         {items.length > 0 ? (
-          <span className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full border-2 border-white bg-red-500" />
+          <span className="absolute right-[5px] top-[4px] size-[8px] rounded-full border-2 border-white bg-dash-red" />
         ) : null}
       </button>
       {open ? (
@@ -336,34 +413,36 @@ function NotificationsButton() {
           />
           <div
             role="menu"
-            className="absolute right-0 z-50 mt-2 w-80 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl"
+            className="absolute right-0 z-50 mt-[10px] w-[320px] overflow-hidden rounded-[4px] border border-dash-line bg-white shadow-[0_8px_24px_rgb(0_0_0/0.08)]"
           >
-            <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3">
-              <p className="text-base font-semibold text-gray-900">Notifications</p>
+            <div className="flex items-center justify-between border-b border-dash-line px-[16px] py-[12px]">
+              <p className="text-[14px] font-medium text-dash-text">Notifications</p>
               <button
                 onClick={() => {
                   setItems([]);
                   toast.success("All notifications marked as read");
                 }}
-                className="text-sm font-semibold text-[#00b87a] hover:text-[#00a36d]"
+                className="text-[13px] text-dash-blue hover:underline"
               >
-                Mark all read
+                Mark all as read
               </button>
             </div>
             {items.length === 0 ? (
-              <p className="px-4 py-8 text-center text-sm text-gray-500">You&apos;re all caught up.</p>
+              <p className="px-[16px] py-[40px] text-center text-[14px] text-dash-muted">
+                You&apos;re all caught up.
+              </p>
             ) : (
-              <ul className="max-h-80 overflow-y-auto p-1.5">
+              <ul className="max-h-[320px] overflow-y-auto">
                 {items.map((n) => (
-                  <li key={n.id}>
+                  <li key={n.id} className="border-b border-dash-row last:border-0">
                     <Link
-                      to="/dashboard/transactions"
+                      to={n.to}
                       onClick={() => setOpen(false)}
-                      className="block rounded-lg px-3 py-2.5 transition-colors hover:bg-gray-50"
+                      className="block px-[16px] py-[12px] transition-colors hover:bg-[#fafafa]"
                     >
-                      <p className="text-sm font-semibold text-gray-900">{n.title}</p>
-                      <p className="mt-0.5 truncate text-xs text-gray-500">{n.detail}</p>
-                      <p className="mt-0.5 text-xs text-gray-400">{n.time}</p>
+                      <p className="text-[14px] font-medium text-dash-text">{n.title}</p>
+                      <p className="mt-[2px] truncate text-[13px] text-dash-muted">{n.detail}</p>
+                      <p className="mt-[2px] text-[12px] text-dash-faint">{n.time}</p>
                     </Link>
                   </li>
                 ))}
@@ -376,18 +455,119 @@ function NotificationsButton() {
   );
 }
 
-function SupportButton() {
+const accountMenuItems = [
+  { to: "/dashboard/settings", label: "Profile", icon: User },
+  { to: "/dashboard/compliance", label: "Compliance", icon: ClipboardCheck },
+  { to: "/dashboard/developers", label: "API Keys & Webhooks", icon: KeyRound },
+  { to: "/dashboard/audit-logs", label: "Audit Logs", icon: Eye },
+];
+
+function UserMenu({ account }: { account: string }) {
   const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
+  const { signOut, user } = useAuth();
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  const logout = async () => {
+    setOpen(false);
+    // Revokes the token server-side, then clears local session state.
+    await signOut();
+    try {
+      Object.keys(localStorage).forEach((k) => {
+        if (!k.startsWith("pf-env")) localStorage.removeItem(k);
+      });
+      sessionStorage.clear();
+    } catch {
+      /* storage unavailable */
+    }
+    navigate({ to: "/" });
+  };
+
   return (
-    <div className="absolute bottom-6 right-6 z-10">
+    <div className="relative">
       <button
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="menu"
         aria-expanded={open}
-        className="flex items-center space-x-2 rounded-full bg-[#0a1a3a] px-4 py-2.5 text-white shadow-lg transition-colors hover:bg-[#11244d]"
+        aria-label="Account menu"
+        className="flex items-center gap-[6px] text-dash-muted transition-colors hover:text-dash-text"
       >
-        <HelpCircle size={16} />
-        <span className="text-xs font-bold tracking-wide">SUPPORT</span>
+        <CircleUserRound size={25} strokeWidth={1.4} />
+        <svg width="9" height="5" viewBox="0 0 9 5" aria-hidden className="fill-current">
+          <path d="M0 0h9L4.5 5z" />
+        </svg>
+      </button>
+      {open ? (
+        <>
+          <button
+            aria-label="Close account menu"
+            className="fixed inset-0 z-40 cursor-default"
+            onClick={() => setOpen(false)}
+          />
+          <div
+            role="menu"
+            className="absolute right-0 z-50 mt-[10px] w-[260px] overflow-hidden rounded-[4px] border border-dash-line bg-white shadow-[0_8px_24px_rgb(0_0_0/0.08)]"
+          >
+            <div className="border-b border-dash-line px-[16px] py-[12px]">
+              <p className="truncate text-[14px] font-medium text-dash-text">
+                {user?.name ?? account}
+              </p>
+              <p className="truncate text-[13px] text-dash-muted">{user?.email ?? account}</p>
+            </div>
+            <div className="py-[6px]">
+              {accountMenuItems.map((item) => (
+                <Link
+                  key={item.label}
+                  to={item.to}
+                  onClick={() => setOpen(false)}
+                  role="menuitem"
+                  className="flex items-center gap-[10px] px-[16px] py-[9px] text-[14px] text-dash-text transition-colors hover:bg-[#f5f5f5]"
+                >
+                  <item.icon size={16} strokeWidth={1.7} className="text-dash-muted" />
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+            <div className="border-t border-dash-line py-[6px]">
+              <button
+                onClick={() => void logout()}
+                role="menuitem"
+                className="flex w-full items-center gap-[10px] px-[16px] py-[9px] text-left text-[14px] text-dash-red transition-colors hover:bg-[#fff5f5]"
+              >
+                <LogOut size={16} strokeWidth={1.7} />
+                Log out
+              </button>
+            </div>
+          </div>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+function SupportButton() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="fixed bottom-[20px] right-[20px] z-30">
+      <button
+        onClick={() => setOpen((o) => !o)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label="Support"
+        className="flex h-[40px] items-center gap-[8px] rounded-full bg-dash-support px-[11px] text-white shadow-[0_4px_14px_rgb(0_0_0/0.2)] transition-colors hover:bg-dash-nav sm:px-[16px]"
+      >
+        <CircleHelp size={18} strokeWidth={1.6} />
+        <span className="hidden text-[13px] font-semibold tracking-[0.08em] sm:inline">
+          SUPPORT
+        </span>
       </button>
       {open ? (
         <>
@@ -398,32 +578,40 @@ function SupportButton() {
           />
           <div
             role="menu"
-            className="absolute bottom-full right-0 z-50 mb-2 w-64 overflow-hidden rounded-xl border border-gray-200 bg-white p-1.5 shadow-xl"
+            className="absolute bottom-full right-0 z-50 mb-[10px] w-[260px] overflow-hidden rounded-[4px] border border-dash-line bg-white py-[6px] shadow-[0_8px_24px_rgb(0_0_0/0.1)]"
           >
             <a
-              href="mailto:hello@pesaflow.io"
-              className="block rounded-lg px-3 py-2.5 transition-colors hover:bg-gray-50"
+              href="mailto:hello@triopay.io"
+              className="block px-[16px] py-[10px] transition-colors hover:bg-[#f5f5f5]"
             >
-              <span className="block text-sm font-semibold text-gray-900">Email support</span>
-              <span className="block text-xs text-gray-500">hello@pesaflow.io · replies in ~2 h</span>
+              <span className="block text-[14px] font-medium text-dash-text">Email support</span>
+              <span className="block text-[13px] text-dash-muted">
+                hello@triopay.io · replies in ~2 h
+              </span>
             </a>
             <Link
-              to="/dashboard/developers"
+              to="/docs"
               onClick={() => setOpen(false)}
-              className="block rounded-lg px-3 py-2.5 transition-colors hover:bg-gray-50"
+              className="block px-[16px] py-[10px] transition-colors hover:bg-[#f5f5f5]"
             >
-              <span className="block text-sm font-semibold text-gray-900">API documentation</span>
-              <span className="block text-xs text-gray-500">Guides, references and changelogs</span>
+              <span className="block text-[14px] font-medium text-dash-text">
+                API documentation
+              </span>
+              <span className="block text-[13px] text-dash-muted">
+                Guides, references and changelogs
+              </span>
             </Link>
             <button
               onClick={() => {
                 setOpen(false);
                 toast.success("Callback requested — we will call you shortly");
               }}
-              className="block w-full rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-gray-50"
+              className="block w-full px-[16px] py-[10px] text-left transition-colors hover:bg-[#f5f5f5]"
             >
-              <span className="block text-sm font-semibold text-gray-900">Request callback</span>
-              <span className="block text-xs text-gray-500">Mon–Fri, 8:00–18:00 EAT</span>
+              <span className="block text-[14px] font-medium text-dash-text">
+                Request a callback
+              </span>
+              <span className="block text-[13px] text-dash-muted">Mon–Fri, 8:00–18:00 EAT</span>
             </button>
           </div>
         </>
@@ -432,124 +620,89 @@ function SupportButton() {
   );
 }
 
-function CompanyButton({ account, scope }: { account: string; scope: string }) {
-  const [current, setCurrent] = useState(account);
-  const [wsOpen, setWsOpen] = useState(false);
+const TWO_FA_BANNER_KEY = "pf:2fa-banner-dismissed";
+
+/** Paystack's pink "Setup 2FA to further protect your account" strip. */
+function TwoFactorBanner() {
+  const { user } = useAuth();
+  const [dismissed, setDismissed] = useState(() => {
+    try {
+      return sessionStorage.getItem(TWO_FA_BANNER_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
+  if (!user || user.two_factor_enabled || dismissed) return null;
   return (
-    <div className="relative mt-3 shrink-0 px-2">
-      <button
-        onClick={() => setWsOpen((o) => !o)}
-        aria-haspopup="menu"
-        aria-expanded={wsOpen}
-        className="flex h-16 w-full items-center justify-between gap-2 rounded-lg px-2 transition-colors hover:bg-[#111d3a]"
+    <div className="relative flex min-h-[42px] shrink-0 items-center justify-center bg-[#fff4f4] px-[44px] py-[8px] text-center">
+      <Link
+        to="/dashboard/settings"
+        className="inline-flex items-center gap-[10px] text-[14px] text-dash-red hover:underline"
       >
-        <div className="min-w-0 flex-1 rounded-lg bg-white/5 px-3 py-1.5 text-left">
-          <div className="truncate text-lg font-semibold text-white">{current}</div>
-          <div className="truncate text-base text-gray-400">{scope}</div>
-        </div>
-        <ChevronDown
-          size={16}
-          className={cn("shrink-0 text-gray-500 transition-transform", wsOpen && "rotate-180")}
-        />
+        <TriangleAlert size={17} strokeWidth={1.7} aria-hidden />
+        Set up 2FA to further protect your account
+      </Link>
+      <button
+        onClick={() => {
+          setDismissed(true);
+          try {
+            sessionStorage.setItem(TWO_FA_BANNER_KEY, "1");
+          } catch {
+            /* storage unavailable */
+          }
+        }}
+        aria-label="Dismiss"
+        className="absolute right-[14px] top-1/2 grid size-[26px] -translate-y-1/2 place-items-center rounded text-dash-red/70 hover:text-dash-red"
+      >
+        <X size={15} />
       </button>
-      {wsOpen ? (
-        <>
-          <button
-            aria-label="Close workspace menu"
-            className="fixed inset-0 z-40 cursor-default"
-            onClick={() => setWsOpen(false)}
-          />
-          <div
-            role="menu"
-            className="absolute left-2 right-2 top-full z-50 mt-1 overflow-hidden rounded-xl border border-[#1a253c] bg-[#0e1930] p-1.5 shadow-xl"
-          >
-            <p className="px-3 pb-1.5 pt-2 text-xs font-semibold uppercase tracking-wider text-gray-500">
-              Switch workspace
-            </p>
-            {workspaces.map((w) => (
-              <button
-                key={w}
-                role="menuitem"
-                onClick={() => {
-                  setCurrent(w);
-                  setWsOpen(false);
-                  toast.success(`Switched to ${w}`);
-                }}
-                className={cn(
-                  "flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-base transition-colors hover:bg-[#14223f]",
-                  w === current ? "font-semibold text-white" : "text-gray-300",
-                )}
-              >
-                {w}
-                {w === current ? <Check size={16} className="text-[#00c3f7]" /> : null}
-              </button>
-            ))}
-          </div>
-        </>
-      ) : null}
     </div>
   );
 }
 
-function findTitle(pathname: string, groups: NavGroup[]): string {
-  if (pathname === "/dashboard" || pathname === "/admin") return "Dashboard";
-  for (const g of groups) {
-    for (const item of g.items) {
-      if (item.to && isActive(pathname, item.to)) return item.label;
-    }
-  }
-  for (const item of bottomNav) {
-    if (item.to && isActive(pathname, item.to)) return item.label;
-  }
-  const seg = pathname.split("/").filter(Boolean).pop() ?? "Dashboard";
-  return seg
-    .split("-")
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(" ");
+/** A demo six-digit business ID, stable per merchant, like Paystack's. */
+function businessId(id: number | undefined) {
+  return String(100000 + (((id ?? 1) * 7919) % 900000));
 }
 
 export function Shell({
   groups,
-  scope,
-  environment = "Live",
   account,
 }: {
   groups: NavGroup[];
-  scope: string;
+  /** Kept for call-site compatibility. */
+  scope?: string;
   environment?: string;
   account: string;
 }) {
   return (
     <EnvProvider>
-      <ShellInner groups={groups} scope={scope} environment={environment} account={account} />
+      <PageMetaProvider>
+        <TooltipProvider delayDuration={150}>
+          <ShellInner groups={groups} account={account} />
+        </TooltipProvider>
+      </PageMetaProvider>
     </EnvProvider>
   );
 }
 
-function ShellInner({
-  groups,
-  scope,
-  environment,
-  account,
-}: {
-  groups: NavGroup[];
-  scope: string;
-  environment: string;
-  account: string;
-}) {
+function ShellInner({ groups, account }: { groups: NavGroup[]; account: string }) {
   const [open, setOpen] = useState(false);
-  const { mode } = useEnvMode();
-  const testMode = mode === "test";
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const title = findTitle(pathname, groups);
+  const { user } = useAuth();
+  const merchantId = businessId(user?.merchant?.id);
+  const underReview = user?.merchant && !["active", "approved"].includes(user.merchant.status);
+
+  // Close the mobile drawer on navigation.
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
 
   const sidebar = (onNavigate?: () => void) => (
     <>
-      <CompanyButton account={account} scope={scope} />
-      <div className="border-b border-[#1a253c]">
-        <NavLinks groups={groups} {...(onNavigate ? { onNavigate } : {})} />
-      </div>
-      <div className="p-2 border-t border-[#1a253c] shrink-0">
+      <BusinessSwitcher account={account} merchantId={merchantId} />
+      <NavLinks groups={groups} {...(onNavigate ? { onNavigate } : {})} />
+      <div className="shrink-0 border-t border-white/10 py-[8px]">
         {bottomNav.map((item) => (
           <NavItemRow
             key={item.label}
@@ -563,12 +716,12 @@ function ShellInner({
   );
 
   return (
-    <div className="flex h-screen w-full bg-white font-sans text-lg text-gray-800 overflow-hidden">
+    <div className="flex h-screen w-full overflow-hidden bg-white font-sans text-[14px] text-dash-text">
       <CommandPalette />
-      {/* LEFT SIDEBAR — muted navy, gray type, single cyan active */}
-      <div className="w-[240px] bg-[#0b1329] text-gray-300 hidden flex-col h-full flex-shrink-0 border-r border-[#1a253c] lg:flex">
+
+      <aside className="hidden h-full w-[204px] shrink-0 flex-col bg-dash-nav lg:flex">
         {sidebar()}
-      </div>
+      </aside>
 
       {open ? (
         <div className="fixed inset-0 z-40 lg:hidden">
@@ -577,66 +730,67 @@ function ShellInner({
             className="absolute inset-0 bg-black/40"
             onClick={() => setOpen(false)}
           />
-          <div className="absolute inset-y-0 left-0 flex w-[240px] flex-col bg-[#0b1329] text-gray-400 border-r border-[#1a253c]">
+          <aside className="absolute inset-y-0 left-0 flex w-[240px] flex-col bg-dash-nav">
             {sidebar(() => setOpen(false))}
-          </div>
+          </aside>
         </div>
       ) : null}
 
-      {/* MAIN CONTENT WRAPPER */}
-      <div className="flex-1 flex flex-col min-w-0">
-        {/* TOP HEADER — white, h-20, quiet */}
-        <header className="h-20 flex items-center justify-between px-4 border-b border-gray-200 bg-white shrink-0 gap-3">
-          <div className="flex items-center gap-2 min-w-0">
-            <button
-              className="grid size-10 place-items-center rounded-md text-gray-500 hover:bg-gray-100 lg:hidden"
-              onClick={() => setOpen(true)}
-              aria-label="Open navigation"
-            >
-              <Menu size={20} />
-            </button>
-            <h1 className="text-2xl font-semibold tracking-tight text-gray-900 truncate">{title}</h1>
-          </div>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <TwoFactorBanner />
 
-          <div className="flex items-center space-x-4">
-            <div className="hidden w-44 md:block">
-              <EnvToggle />
-            </div>
-            <div className="hidden sm:flex items-center space-x-1 px-3 py-1 text-sm font-medium text-emerald-600 border border-emerald-200 rounded-full">
-              <Flag size={14} />
-              <span>Awaiting Review</span>
-            </div>
+        <header className="flex h-[66px] shrink-0 items-center gap-[12px] border-b border-dash-line bg-white px-[16px] sm:px-[30px]">
+          <button
+            className="-ml-[6px] grid size-[34px] shrink-0 place-items-center rounded text-dash-muted hover:text-dash-text lg:hidden"
+            onClick={() => setOpen(true)}
+            aria-label="Open navigation"
+          >
+            <Menu size={21} />
+          </button>
+
+          <PageTitle />
+
+          <div className="flex shrink-0 items-center gap-[14px] sm:gap-[22px]">
+            {underReview ? (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Link
+                    to="/dashboard/compliance"
+                    className="hidden h-[26px] items-center gap-[6px] rounded-full bg-[#fff6e6] px-[10px] text-[13px] font-medium text-[#b7791f] md:inline-flex"
+                  >
+                    <Flag size={13} strokeWidth={2} aria-hidden />
+                    Awaiting review
+                  </Link>
+                </TooltipTrigger>
+                <TooltipContent
+                  side="bottom"
+                  className="max-w-[260px] bg-dash-nav text-[13px] leading-[18px]"
+                >
+                  We&apos;re reviewing your business activation request. Expect feedback within 2
+                  business days.
+                </TooltipContent>
+              </Tooltip>
+            ) : null}
+            <EnvSwitch />
+            <button
+              onClick={openPalette}
+              aria-label="Search (⌘K)"
+              title="Search  ⌘K"
+              className="hidden size-[32px] place-items-center text-dash-muted transition-colors hover:text-dash-text sm:grid"
+            >
+              <Search size={20} strokeWidth={1.6} />
+            </button>
             <NotificationsButton />
-            <UserMenu account={account} scope={scope} />
+            <UserMenu account={account} />
           </div>
         </header>
 
-        <EnvBanner />
-
-        {/* CONTENT ROW */}
-        <div className="flex-1 flex flex-row overflow-hidden relative">
-          <main className="flex-1 flex flex-col min-w-0 bg-white overflow-y-auto">
-            <div className="flex-1 flex flex-col py-6 px-4 w-full">
-              <Outlet />
-            </div>
-          </main>
-
-          <SupportButton />
-        </div>
+        <main className="flex min-w-0 flex-1 flex-col overflow-y-auto bg-dash-canvas">
+          <Outlet />
+        </main>
       </div>
 
-      <style dangerouslySetInnerHTML={{__html: `
-        .custom-scrollbar::-webkit-scrollbar {
-          width: 4px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-track {
-          background: transparent;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-          background: #1a253c;
-          border-radius: 4px;
-        }
-      `}} />
+      <SupportButton />
     </div>
   );
 }

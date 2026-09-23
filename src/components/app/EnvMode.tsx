@@ -59,10 +59,7 @@ export function EnvToggle({ compact }: { compact?: boolean }) {
   const { mode, setMode } = useEnvMode();
   return (
     <div
-      className={cn(
-        "grid grid-cols-2 rounded-md bg-[#f0f2f5] p-1",
-        compact && "w-full",
-      )}
+      className={cn("grid grid-cols-2 rounded-md bg-gray-100 p-1", compact && "w-full")}
       role="group"
       aria-label="Environment"
     >
@@ -71,17 +68,12 @@ export function EnvToggle({ compact }: { compact?: boolean }) {
           key={m}
           onClick={() => setMode(m)}
           className={cn(
-            "flex h-8 items-center justify-center gap-1.5 rounded-[5px] text-[13px] font-semibold transition-all",
-            mode === m
-              ? "bg-white text-[#011b33] shadow-sm"
-              : "text-[#8492a6] hover:text-[#33475b]",
+            "flex h-7 items-center justify-center gap-1.5 rounded text-xs font-medium transition-all",
+            mode === m ? "bg-white text-ink shadow-sm" : "text-gray-500 hover:text-gray-800",
           )}
         >
           <span
-            className={cn(
-              "size-1.5 rounded-full",
-              m === "test" ? "bg-[#f0a22e]" : "bg-[#00b87a]",
-            )}
+            className={cn("size-1.5 rounded-full", m === "test" ? "bg-amber-500" : "bg-brand")}
           />
           {m === "test" ? "Test" : "Live"}
         </button>
@@ -95,16 +87,16 @@ export function EnvBanner() {
   const { mode, setMode } = useEnvMode();
   if (mode !== "test") return null;
   return (
-    <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-[#f5dfa8] bg-[#fef6e0] px-4 py-2 text-center">
-      <span className="inline-flex items-center gap-1.5 text-[12.5px] font-bold text-[#8a6100]">
+    <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-amber-200 bg-amber-50 px-4 py-2 text-center">
+      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-800">
         <FlaskConical className="size-3.5" /> TEST MODE
       </span>
-      <span className="text-[12.5px] text-[#8a6100]/80">
+      <span className="text-xs text-amber-800/80">
         You&apos;re viewing sandbox data — no real money moves.
       </span>
       <button
         onClick={() => setMode("live")}
-        className="rounded-md bg-[#011b33] px-2.5 py-1 text-[11.5px] font-bold text-white transition-colors hover:bg-[#00a36d]"
+        className="rounded-md bg-ink px-2.5 py-1 text-[11px] font-medium text-white transition-colors hover:bg-ink-nav"
       >
         Switch to Live
       </button>

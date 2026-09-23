@@ -1,26 +1,27 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Check, Copy, KeyRound, ShieldAlert } from "lucide-react";
+import { Check, Copy, KeyRound, RotateCw, ShieldAlert } from "lucide-react";
 import { useState } from "react";
+import { Button, IconButton } from "@/components/app/Button";
 import { DataTable, type Column } from "@/components/app/DataTable";
 import { NewItemDialog } from "@/components/app/NewItemDialog";
-import { PageHeader, SectionCard } from "@/components/app/PageHeader";
-import { StatusPill } from "@/components/app/StatusPill";
+import { Page, SectionCard } from "@/components/app/PageHeader";
+import { ApiNav, SettingsTabs } from "@/components/app/SettingsTabs";
+import { StatusText } from "@/components/app/StatusPill";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { apiKeys, apiLogs, testCards, type ApiLog } from "@/lib/mock";
 import { copyText } from "@/lib/actions";
 import { cn } from "@/lib/utils";
-import { Plus, FolderX } from "lucide-react";
 
 export const Route = createFileRoute("/dashboard/developers")({
   head: () => ({
     meta: [
-      { title: "API Keys & Sandbox — PesaFlow" },
+      { title: "API Keys & Sandbox — TrioPay" },
       {
         name: "description",
         content:
           "Create, rotate and revoke test and live API keys. Secret keys are hashed and shown only once.",
       },
-      { property: "og:title", content: "API Keys & Sandbox — PesaFlow" },
+      { property: "og:title", content: "API Keys & Sandbox — TrioPay" },
       {
         property: "og:description",
         content: "Manage test and live API keys for the payments API.",
@@ -37,13 +38,22 @@ const columns: Column<ApiKey>[] = [
   {
     key: "prefix",
     header: "Key",
-    cell: (r) => <span className="numeric text-xs">{r.prefix}</span>,
+    cell: (r) => <span className="font-mono text-xs">{r.prefix}</span>,
   },
   {
     key: "env",
     header: "Environment",
     cell: (r) => (
-      <StatusPill status={r.env === "live" ? "ACTIVE" : "PENDING"} className="uppercase" />
+      <span
+        className={cn(
+          "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium uppercase tracking-wide",
+          r.env === "live"
+            ? "border-gray-300 bg-gray-100 text-gray-700"
+            : "border-amber-200 bg-amber-50 text-amber-700",
+        )}
+      >
+        {r.env}
+      </span>
     ),
   },
   { key: "created", header: "Created", cell: (r) => r.created },
@@ -52,24 +62,24 @@ const columns: Column<ApiKey>[] = [
     header: "Last used",
     cell: (r) => <span className="text-gray-500">{r.lastUsed}</span>,
   },
-  { key: "status", header: "Status", cell: (r) => <StatusPill status={r.status} /> },
+  { key: "status", header: "Status", cell: (r) => <StatusText status={r.status} /> },
 ];
 
 const logColumns: Column<ApiLog>[] = [
   {
     key: "id",
     header: "Request",
-    cell: (r) => <span className="numeric text-xs font-bold">{r.id}</span>,
+    cell: (r) => <span className="font-mono text-xs font-medium">{r.id}</span>,
   },
   {
     key: "req",
     header: "Endpoint",
     cell: (r) => (
-      <span className="numeric text-xs">
+      <span className="font-mono text-xs">
         <span
           className={cn(
-            "mr-2 inline-block w-11 rounded px-1.5 py-0.5 text-center text-[10px] font-extrabold",
-            r.method === "GET" ? "bg-[#e6f6fb] text-[#0a7ea4]" : "bg-[#e9fdf3] text-[#065f40]",
+            "mr-2 inline-block w-11 rounded px-1.5 py-0.5 text-center text-[10px] font-medium",
+            r.method === "GET" ? "bg-sky-50 text-sky-700" : "bg-emerald-50 text-emerald-700",
           )}
         >
           {r.method}
@@ -81,7 +91,7 @@ const logColumns: Column<ApiLog>[] = [
   {
     key: "key",
     header: "Key",
-    cell: (r) => <span className="numeric text-xs text-gray-500">{r.key}</span>,
+    cell: (r) => <span className="font-mono text-xs text-gray-500">{r.key}</span>,
   },
   {
     key: "code",
@@ -89,8 +99,8 @@ const logColumns: Column<ApiLog>[] = [
     cell: (r) => (
       <span
         className={cn(
-          "numeric rounded-md px-2 py-1 text-xs font-extrabold",
-          r.code < 300 ? "bg-[#e6f9f0] text-[#0a7a55]" : "bg-[#fdecec] text-[#b42318]",
+          "rounded-md px-2 py-1 font-mono text-xs font-medium",
+          r.code < 300 ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700",
         )}
       >
         {r.code}
@@ -111,7 +121,7 @@ const logColumns: Column<ApiLog>[] = [
   },
 ];
 
-const snippet = `curl https://api.pesaflow.io/api/v1/payments \\
+const snippet = `curl https://api.triopay.io/api/v1/payments \\
   -H "Authorization: Bearer sk_test_••••" \\
   -H "Idempotency-Key: 3f1c9a7e-ORDER-12345" \\
   -H "Content-Type: application/json" \\
@@ -127,7 +137,9 @@ const snippet = `curl https://api.pesaflow.io/api/v1/payments \\
 function CopyButton({ text }: { text: string }) {
   const [ok, setOk] = useState(false);
   return (
-    <button
+    <IconButton
+      icon={ok ? Check : Copy}
+      title={ok ? "Copied" : "Copy"}
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(text);
@@ -137,11 +149,7 @@ function CopyButton({ text }: { text: string }) {
           /* noop */
         }
       }}
-      className="grid size-7 place-items-center rounded-md text-gray-400 hover:bg-gray-100 hover:text-gray-600"
-      aria-label="Copy"
-    >
-      {ok ? <Check className="size-3.5 text-gray-500" /> : <Copy className="size-3.5" />}
-    </button>
+    />
   );
 }
 
@@ -197,57 +205,65 @@ function Developers() {
       header: "",
       align: "right",
       cell: (r) => (
-        <button
+        <Button
+          size="sm"
+          variant="outline"
+          icon={RotateCw}
           onClick={() => rotateKey(r.id)}
           disabled={r.status !== "ACTIVE"}
-          className="rounded-md border border-gray-300 px-2.5 py-1 text-xs font-medium hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
         >
           Rotate
-        </button>
+        </Button>
       ),
     },
   ];
 
-  return (
-    <div className="flex flex-col h-full bg-white p-6">
-      <PageHeader
-        title="Developers"
-        description="Sandbox keys never move real money. Secret keys are stored as hashes — copy them at creation time."
-        actions={
-          <button
-            onClick={() => setDialogOpen(true)}
-            className="inline-flex h-9 items-center gap-2 rounded-md bg-[#0b1329] px-4 text-sm font-medium text-white hover:bg-[#1a253c]"
-          >
-            <KeyRound className="size-4" /> Create key
-          </button>
-        }
-      />
+  const actionButton = (
+    <Button icon={KeyRound} onClick={() => setDialogOpen(true)}>
+      Create key
+    </Button>
+  );
 
-      <div className="rounded-md border border-amber-200 bg-amber-50 p-4 flex items-start gap-3">
+  return (
+    <Page
+      title="Settings"
+      tabs={<SettingsTabs value="api" />}
+      filters={<ApiNav current="keys" />}
+      help="Sandbox keys never move real money. Secret keys are stored as hashes — copy them at creation time."
+      actions={actionButton}
+    >
+      <div className="flex items-start gap-3 rounded-md border border-amber-200 bg-amber-50 p-4">
         <ShieldAlert className="mt-0.5 size-4 text-amber-700" />
         <p className="text-xs text-amber-700">
           Secret keys belong on your server only. Never ship{" "}
-          <span className="numeric">sk_live_</span> keys, Daraja credentials or webhook secrets to a
-          browser bundle.
+          <span className="font-mono">sk_live_</span> keys, Daraja credentials or webhook secrets to
+          a browser bundle.
         </p>
       </div>
 
       <Tabs defaultValue="keys" className="space-y-4">
         <TabsList className="inline-flex rounded-md bg-gray-100 p-1">
-          <TabsTrigger value="keys" className="rounded px-4 text-[13px] font-medium">
+          <TabsTrigger value="keys" className="rounded px-4 text-sm font-medium">
             API keys
           </TabsTrigger>
-          <TabsTrigger value="test" className="rounded px-4 text-[13px] font-medium">
+          <TabsTrigger value="test" className="rounded px-4 text-sm font-medium">
             Test data
           </TabsTrigger>
-          <TabsTrigger value="logs" className="rounded px-4 text-[13px] font-medium">
+          <TabsTrigger value="logs" className="rounded px-4 text-sm font-medium">
             API logs
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value="keys" className="space-y-4">
           <SectionCard padded={false} title="API keys">
-            <DataTable columns={keyColumns} rows={keys} caption="API keys" />
+            <DataTable
+              columns={keyColumns}
+              rows={keys}
+              caption="API keys"
+              emptyTitle="No API keys yet"
+              emptyDescription="Create a test key to start calling the API from your server."
+              emptyAction={actionButton}
+            />
           </SectionCard>
           <NewItemDialog
             open={dialogOpen}
@@ -274,7 +290,7 @@ function Developers() {
             description="POST /api/v1/payments"
             actions={<CopyButton text={snippet} />}
           >
-            <pre className="numeric overflow-x-auto rounded-lg bg-gray-900 p-4 text-[11px] leading-relaxed text-green-100/90">
+            <pre className="overflow-x-auto rounded-md bg-ink-code p-4 font-mono text-xs leading-relaxed text-gray-200">
               {snippet}
             </pre>
           </SectionCard>
@@ -285,15 +301,17 @@ function Developers() {
             title="Test cards & numbers"
             description="Use these in test mode — they never move real money"
           >
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2">
               {testCards.map((c) => (
                 <div key={c.number} className="rounded-md border border-gray-200 p-4">
                   <div className="flex items-center justify-between">
                     <p className="text-sm font-medium text-gray-800">{c.brand}</p>
                     <CopyButton text={c.number} />
                   </div>
-                  <p className="numeric mt-1.5 text-[15px] font-medium tracking-wide text-gray-900">{c.number}</p>
-                  <p className="numeric mt-1 text-xs text-gray-500">
+                  <p className="mt-1.5 font-mono text-sm font-medium tracking-wide text-gray-900">
+                    {c.number}
+                  </p>
+                  <p className="font-mono mt-1 text-xs text-gray-500">
                     Exp {c.expiry} · CVC {c.cvc}
                   </p>
                   <p
@@ -313,11 +331,13 @@ function Developers() {
           >
             <ol className="list-decimal space-y-1.5 pl-5 text-sm text-gray-600">
               <li>
-                Send <span className="numeric font-medium">254708374149</span> as the phone number.
+                Send <span className="font-mono font-medium">254708374149</span> as the phone
+                number.
               </li>
               <li>The prompt auto-approves after 5 seconds in test mode.</li>
               <li>
-                Use <span className="numeric font-medium">254700000000</span> to simulate a timeout.
+                Use <span className="font-mono font-medium">254700000000</span> to simulate a
+                timeout.
               </li>
             </ol>
           </SectionCard>
@@ -334,10 +354,16 @@ function Developers() {
               </span>
             }
           >
-            <DataTable columns={logColumns} rows={apiLogs} caption="API logs" />
+            <DataTable
+              columns={logColumns}
+              rows={apiLogs}
+              caption="API logs"
+              emptyTitle="No API requests yet"
+              emptyDescription="Requests made with your keys show up here within a few seconds."
+            />
           </SectionCard>
         </TabsContent>
       </Tabs>
-    </div>
+    </Page>
   );
 }

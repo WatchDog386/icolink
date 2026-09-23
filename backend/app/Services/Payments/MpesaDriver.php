@@ -57,7 +57,7 @@ class MpesaDriver
             'PhoneNumber' => $phone,
             'CallBackURL' => config('services.daraja.callback_url'),
             'AccountReference' => $payment->reference,
-            'TransactionDesc' => "PesaFlow {$payment->reference}",
+            'TransactionDesc' => "TrioPay {$payment->reference}",
         ])->throw()->json();
 
         return [

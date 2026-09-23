@@ -23,12 +23,18 @@ use App\Http\Controllers\Api\V1\SubaccountController;
 use App\Http\Controllers\Api\V1\SubscriberController;
 use App\Http\Controllers\Api\V1\SubscriptionController;
 use App\Http\Controllers\Api\V1\TerminalController;
+use App\Http\Controllers\Api\V1\TwoFactorController;
 use App\Http\Controllers\Api\V1\WebhookController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
     Route::post('/auth/register', [AuthController::class, 'register']);
     Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+
+    // Second leg of sign-in. Throttled harder than login because a 6-digit
+    // code is a far smaller space than a password.
+    Route::post('/auth/two-factor/challenge', [AuthController::class, 'twoFactorChallenge'])
+        ->middleware('throttle:15,1');
 
     Route::post('/callbacks/daraja', [CallbackController::class, 'daraja']);
     Route::post('/callbacks/airtel', [CallbackController::class, 'airtel']);
@@ -48,6 +54,11 @@ Route::prefix('v1')->group(function (): void {
     Route::middleware('auth:sanctum')->group(function (): void {
         Route::post('/auth/logout', [AuthController::class, 'logout']);
         Route::get('/auth/me', [AuthController::class, 'me']);
+
+        Route::post('/auth/two-factor/enable', [TwoFactorController::class, 'enable']);
+        Route::post('/auth/two-factor/confirm', [TwoFactorController::class, 'confirm']);
+        Route::post('/auth/two-factor/disable', [TwoFactorController::class, 'disable']);
+        Route::post('/auth/two-factor/recovery-codes', [TwoFactorController::class, 'recoveryCodes']);
 
         Route::get('/dashboard', [DashboardController::class, 'home']);
 

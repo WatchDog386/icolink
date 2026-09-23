@@ -15,8 +15,8 @@ import { cn } from "@/lib/utils";
 function Row({ k, v, mono }: { k: string; v: string; mono?: boolean }) {
   return (
     <div className="flex items-start justify-between gap-4 py-2 text-[13px]">
-      <span className="shrink-0 text-[#8a9bb0]">{k}</span>
-      <span className={cn("text-right font-semibold text-[#011b33]", mono && "numeric")}>{v}</span>
+      <span className="shrink-0 text-gray-400">{k}</span>
+      <span className={cn("text-right font-medium text-ink", mono && "numeric")}>{v}</span>
     </div>
   );
 }
@@ -51,23 +51,23 @@ export function PaymentDrawer({
       <SheetContent className="flex w-full flex-col gap-0 overflow-hidden p-0 sm:max-w-[460px]">
         {payment ? (
           <>
-            <SheetHeader className="border-b border-[#eef2f7] px-6 py-5 text-left">
+            <SheetHeader className="border-b border-gray-100 px-6 py-5 text-left">
               <div className="flex items-center gap-2">
                 <StatusPill status={payment.status} />
-                <span className="numeric text-xs text-[#8a9bb0]">{payment.id}</span>
+                <span className="numeric text-xs text-gray-400">{payment.id}</span>
                 <button
                   onClick={() => copy(payment.id)}
-                  className="grid size-7 place-items-center rounded-md text-[#8a9bb0] transition-colors hover:bg-[#f1f5f9] hover:text-[#011b33]"
+                  className="grid size-7 place-items-center rounded-md text-gray-400 transition-colors hover:bg-slate-100 hover:text-ink"
                   aria-label="Copy payment ID"
                 >
                   {copied ? (
-                    <Check className="size-3.5 text-[#00a36d]" />
+                    <Check className="size-3.5 text-brand-hover" />
                   ) : (
                     <Copy className="size-3.5" />
                   )}
                 </button>
               </div>
-              <SheetTitle className="numeric mt-2 text-[30px] font-extrabold tracking-tight">
+              <SheetTitle className="numeric mt-2 text-2xl font-medium tracking-tight">
                 {formatMoney(payment.amount)}
               </SheetTitle>
               <SheetDescription className="numeric">
@@ -77,32 +77,32 @@ export function PaymentDrawer({
 
             <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
               <section>
-                <h3 className="text-[11.5px] font-bold uppercase tracking-[0.12em] text-[#8a9bb0]">
+                <h3 className="text-[11px] font-medium uppercase tracking-[0.12em] text-gray-400">
                   Timeline
                 </h3>
                 <ol className="mt-3 space-y-0">
                   {paymentTimeline(payment).map((e, i, arr) => (
                     <li key={e.label} className="relative flex gap-3 pb-5 last:pb-0">
                       {i < arr.length - 1 ? (
-                        <span className="absolute left-[5px] top-4 h-full w-px bg-[#e3e9f1]" />
+                        <span className="absolute left-[5px] top-4 h-full w-px bg-gray-200" />
                       ) : null}
                       <span
                         className={cn(
                           "mt-1 size-[11px] shrink-0 rounded-full ring-4",
-                           e.done ? "bg-[#011b33] ring-[#eef1f6]" : "bg-[#dbe2ec] ring-[#f1f5f9]",
+                          e.done ? "bg-ink ring-gray-100" : "bg-gray-200 ring-slate-100",
                         )}
                       />
                       <div>
-                        <p className="text-[13.5px] font-bold text-[#011b33]">{e.label}</p>
-                        <p className="numeric mt-0.5 text-xs text-[#8a9bb0]">{e.detail}</p>
+                        <p className="text-[13px] font-medium text-ink">{e.label}</p>
+                        <p className="numeric mt-0.5 text-xs text-gray-400">{e.detail}</p>
                       </div>
                     </li>
                   ))}
                 </ol>
               </section>
 
-              <section className="rounded-xl border border-[#e3e9f1] bg-[#f8fafc] px-4 py-2">
-                <div className="divide-y divide-[#eef2f7]">
+              <section className="rounded-xl border border-gray-200 bg-slate-50 px-4 py-2">
+                <div className="divide-y divide-gray-100">
                   <Row k="Gross" v={formatMoney(payment.amount)} mono />
                   <Row k={`Fee (1.5% + KES 10)`} v={`− ${formatMoney(payment.fee_amount)}`} mono />
                   <Row k="Net settled" v={formatMoney(payment.net_amount)} mono />
@@ -110,10 +110,10 @@ export function PaymentDrawer({
               </section>
 
               <section>
-                <h3 className="text-[11.5px] font-bold uppercase tracking-[0.12em] text-[#8a9bb0]">
+                <h3 className="text-[11px] font-medium uppercase tracking-[0.12em] text-gray-400">
                   Customer
                 </h3>
-                <div className="mt-2 divide-y divide-[#eef2f7] rounded-xl border border-[#e3e9f1] px-4 py-1">
+                <div className="mt-2 divide-y divide-gray-100 rounded-xl border border-gray-200 px-4 py-1">
                   <Row k="Email" v={payment.customer} mono />
                   <Row
                     k="Method"
@@ -130,16 +130,16 @@ export function PaymentDrawer({
               </section>
 
               <section>
-                <h3 className="flex items-center gap-1.5 text-[11.5px] font-bold uppercase tracking-[0.12em] text-[#8a9bb0]">
+                <h3 className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.12em] text-gray-400">
                   <FileJson className="size-3.5" /> API request
                 </h3>
-                <pre className="numeric mt-2 overflow-x-auto rounded-xl bg-[#011b33] p-4 text-[11.5px] leading-relaxed text-emerald-100/90">
+                <pre className="numeric mt-2 overflow-x-auto rounded-xl bg-ink p-4 text-[11.5px] leading-relaxed text-emerald-100/90">
                   {`GET /api/v1/payments/${payment.id}\nAuthorization: Bearer sk_live_••••\n\n200 OK · req_7f21c9a · 184ms`}
                 </pre>
               </section>
             </div>
 
-            <div className="flex gap-2 border-t border-[#eef2f7] px-6 py-4">
+            <div className="flex gap-2 border-t border-gray-100 px-6 py-4">
               <button
                 disabled={refunded || payment.status === "REFUNDED"}
                 onClick={() => {
@@ -149,14 +149,14 @@ export function PaymentDrawer({
                     `Refund rfd_${payment.id.slice(-4)} queued for ${payment.reference} — ${formatMoney(payment.amount)}`,
                   );
                 }}
-                className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-lg border border-[#e3e9f1] text-sm font-bold text-[#011b33] transition-colors hover:border-[#011b33] disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-lg border border-gray-200 text-sm font-medium text-ink transition-colors hover:border-ink disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <RefreshCcw className="size-4" />
                 {refunded || payment.status === "REFUNDED" ? "Refunded" : "Refund"}
               </button>
               <button
                 onClick={() => copy(payment.reference)}
-                className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-[#011b33] text-sm font-bold text-white transition-colors hover:bg-[#00a36d]"
+                className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-ink text-sm font-medium text-white transition-colors hover:bg-brand-hover"
               >
                 <Copy className="size-4" /> Copy reference
               </button>

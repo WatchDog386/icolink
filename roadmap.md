@@ -1,4 +1,4 @@
-# PesaFlow Gateway — build roadmap
+# TrioPay Gateway — build roadmap
 
 ## Done
 - Design system tokens in `src/styles.css`

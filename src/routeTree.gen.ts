@@ -9,17 +9,44 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
+import { Route as MarketingRouteImport } from './routes/_marketing'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as SuccessRouteImport } from './routes/success'
+import { Route as MarketingIndexRouteImport } from './routes/_marketing.index'
+import { Route as MarketingAboutRouteImport } from './routes/_marketing.about'
+import { Route as MarketingBlogRouteImport } from './routes/_marketing.blog'
+import { Route as MarketingCareersRouteImport } from './routes/_marketing.careers'
+import { Route as MarketingChangelogRouteImport } from './routes/_marketing.changelog'
+import { Route as MarketingComplianceRouteImport } from './routes/_marketing.compliance'
+import { Route as MarketingContactRouteImport } from './routes/_marketing.contact'
+import { Route as MarketingCustomersRouteImport } from './routes/_marketing.customers'
+import { Route as MarketingDecodeFintechRouteImport } from './routes/_marketing.decode-fintech'
+import { Route as MarketingDevelopersRouteImport } from './routes/_marketing.developers'
+import { Route as MarketingDocsRouteImport } from './routes/_marketing.docs'
+import { Route as MarketingGuidesRouteImport } from './routes/_marketing.guides'
+import { Route as MarketingHelpRouteImport } from './routes/_marketing.help'
+import { Route as MarketingHowItWorksRouteImport } from './routes/_marketing.how-it-works'
+import { Route as MarketingIntegrationRouteImport } from './routes/_marketing.integration'
+import { Route as MarketingLearnRouteImport } from './routes/_marketing.learn'
+import { Route as MarketingLookupRouteImport } from './routes/_marketing.lookup'
+import { Route as MarketingMediaKitRouteImport } from './routes/_marketing.media-kit'
+import { Route as MarketingPricingRouteImport } from './routes/_marketing.pricing'
+import { Route as MarketingPrivacyRouteImport } from './routes/_marketing.privacy'
+import { Route as MarketingStatusRouteImport } from './routes/_marketing.status'
+import { Route as MarketingTermsRouteImport } from './routes/_marketing.terms'
+import { Route as MarketingVideoTutorialsRouteImport } from './routes/_marketing.video-tutorials'
+import { Route as MarketingWhyRouteImport } from './routes/_marketing.why'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
 import { Route as DashboardAuditLogsRouteImport } from './routes/dashboard.audit-logs'
+import { Route as DashboardComplianceRouteImport } from './routes/dashboard.compliance'
 import { Route as DashboardCustomersRouteImport } from './routes/dashboard.customers'
 import { Route as DashboardDevelopersRouteImport } from './routes/dashboard.developers'
 import { Route as DashboardDisputesRouteImport } from './routes/dashboard.disputes'
+import { Route as DashboardInvoicesRouteImport } from './routes/dashboard.invoices'
+import { Route as DashboardOrdersRouteImport } from './routes/dashboard.orders'
 import { Route as DashboardPaymentLinksRouteImport } from './routes/dashboard.payment-links'
 import { Route as DashboardPaymentsRouteImport } from './routes/dashboard.payments'
 import { Route as DashboardPayoutsRouteImport } from './routes/dashboard.payouts'
@@ -33,15 +60,16 @@ import { Route as DashboardStorefrontsRouteImport } from './routes/dashboard.sto
 import { Route as DashboardSubaccountsRouteImport } from './routes/dashboard.subaccounts'
 import { Route as DashboardSubscribersRouteImport } from './routes/dashboard.subscribers'
 import { Route as DashboardSubscriptionsRouteImport } from './routes/dashboard.subscriptions'
-import { Route as DashboardTeamRouteImport } from './routes/dashboard.team'
 import { Route as DashboardTerminalsRouteImport } from './routes/dashboard.terminals'
+import { Route as DashboardTransactionSplitsRouteImport } from './routes/dashboard.transaction-splits'
 import { Route as DashboardTransactionsRouteImport } from './routes/dashboard.transactions'
 import { Route as DashboardWebhooksRouteImport } from './routes/dashboard.webhooks'
 import { Route as PayReferenceRouteImport } from './routes/pay.$reference'
+import { Route as MarketingDocsIndexRouteImport } from './routes/_marketing.docs.index'
+import { Route as MarketingDocsApiRouteImport } from './routes/_marketing.docs.api'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const MarketingRoute = MarketingRouteImport.update({
+  id: '/_marketing',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardRoute = DashboardRouteImport.update({
@@ -69,6 +97,126 @@ const SuccessRoute = SuccessRouteImport.update({
   path: '/success',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MarketingIndexRoute = MarketingIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => MarketingRoute,
+} as any)
+const MarketingAboutRoute = MarketingAboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => MarketingRoute,
+} as any)
+const MarketingBlogRoute = MarketingBlogRouteImport.update({
+  id: '/blog',
+  path: '/blog',
+  getParentRoute: () => MarketingRoute,
+} as any)
+const MarketingCareersRoute = MarketingCareersRouteImport.update({
+  id: '/careers',
+  path: '/careers',
+  getParentRoute: () => MarketingRoute,
+} as any)
+const MarketingChangelogRoute = MarketingChangelogRouteImport.update({
+  id: '/changelog',
+  path: '/changelog',
+  getParentRoute: () => MarketingRoute,
+} as any)
+const MarketingComplianceRoute = MarketingComplianceRouteImport.update({
+  id: '/compliance',
+  path: '/compliance',
+  getParentRoute: () => MarketingRoute,
+} as any)
+const MarketingContactRoute = MarketingContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => MarketingRoute,
+} as any)
+const MarketingCustomersRoute = MarketingCustomersRouteImport.update({
+  id: '/customers',
+  path: '/customers',
+  getParentRoute: () => MarketingRoute,
+} as any)
+const MarketingDecodeFintechRoute = MarketingDecodeFintechRouteImport.update({
+  id: '/decode-fintech',
+  path: '/decode-fintech',
+  getParentRoute: () => MarketingRoute,
+} as any)
+const MarketingDevelopersRoute = MarketingDevelopersRouteImport.update({
+  id: '/developers',
+  path: '/developers',
+  getParentRoute: () => MarketingRoute,
+} as any)
+const MarketingDocsRoute = MarketingDocsRouteImport.update({
+  id: '/docs',
+  path: '/docs',
+  getParentRoute: () => MarketingRoute,
+} as any)
+const MarketingGuidesRoute = MarketingGuidesRouteImport.update({
+  id: '/guides',
+  path: '/guides',
+  getParentRoute: () => MarketingRoute,
+} as any)
+const MarketingHelpRoute = MarketingHelpRouteImport.update({
+  id: '/help',
+  path: '/help',
+  getParentRoute: () => MarketingRoute,
+} as any)
+const MarketingHowItWorksRoute = MarketingHowItWorksRouteImport.update({
+  id: '/how-it-works',
+  path: '/how-it-works',
+  getParentRoute: () => MarketingRoute,
+} as any)
+const MarketingIntegrationRoute = MarketingIntegrationRouteImport.update({
+  id: '/integration',
+  path: '/integration',
+  getParentRoute: () => MarketingRoute,
+} as any)
+const MarketingLearnRoute = MarketingLearnRouteImport.update({
+  id: '/learn',
+  path: '/learn',
+  getParentRoute: () => MarketingRoute,
+} as any)
+const MarketingLookupRoute = MarketingLookupRouteImport.update({
+  id: '/lookup',
+  path: '/lookup',
+  getParentRoute: () => MarketingRoute,
+} as any)
+const MarketingMediaKitRoute = MarketingMediaKitRouteImport.update({
+  id: '/media-kit',
+  path: '/media-kit',
+  getParentRoute: () => MarketingRoute,
+} as any)
+const MarketingPricingRoute = MarketingPricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
+  getParentRoute: () => MarketingRoute,
+} as any)
+const MarketingPrivacyRoute = MarketingPrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => MarketingRoute,
+} as any)
+const MarketingStatusRoute = MarketingStatusRouteImport.update({
+  id: '/status',
+  path: '/status',
+  getParentRoute: () => MarketingRoute,
+} as any)
+const MarketingTermsRoute = MarketingTermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => MarketingRoute,
+} as any)
+const MarketingVideoTutorialsRoute = MarketingVideoTutorialsRouteImport.update({
+  id: '/video-tutorials',
+  path: '/video-tutorials',
+  getParentRoute: () => MarketingRoute,
+} as any)
+const MarketingWhyRoute = MarketingWhyRouteImport.update({
+  id: '/why',
+  path: '/why',
+  getParentRoute: () => MarketingRoute,
+} as any)
 const DashboardIndexRoute = DashboardIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -77,6 +225,11 @@ const DashboardIndexRoute = DashboardIndexRouteImport.update({
 const DashboardAuditLogsRoute = DashboardAuditLogsRouteImport.update({
   id: '/audit-logs',
   path: '/audit-logs',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardComplianceRoute = DashboardComplianceRouteImport.update({
+  id: '/compliance',
+  path: '/compliance',
   getParentRoute: () => DashboardRoute,
 } as any)
 const DashboardCustomersRoute = DashboardCustomersRouteImport.update({
@@ -92,6 +245,16 @@ const DashboardDevelopersRoute = DashboardDevelopersRouteImport.update({
 const DashboardDisputesRoute = DashboardDisputesRouteImport.update({
   id: '/disputes',
   path: '/disputes',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardInvoicesRoute = DashboardInvoicesRouteImport.update({
+  id: '/invoices',
+  path: '/invoices',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardOrdersRoute = DashboardOrdersRouteImport.update({
+  id: '/orders',
+  path: '/orders',
   getParentRoute: () => DashboardRoute,
 } as any)
 const DashboardPaymentLinksRoute = DashboardPaymentLinksRouteImport.update({
@@ -159,16 +322,17 @@ const DashboardSubscriptionsRoute = DashboardSubscriptionsRouteImport.update({
   path: '/subscriptions',
   getParentRoute: () => DashboardRoute,
 } as any)
-const DashboardTeamRoute = DashboardTeamRouteImport.update({
-  id: '/team',
-  path: '/team',
-  getParentRoute: () => DashboardRoute,
-} as any)
 const DashboardTerminalsRoute = DashboardTerminalsRouteImport.update({
   id: '/terminals',
   path: '/terminals',
   getParentRoute: () => DashboardRoute,
 } as any)
+const DashboardTransactionSplitsRoute =
+  DashboardTransactionSplitsRouteImport.update({
+    id: '/transaction-splits',
+    path: '/transaction-splits',
+    getParentRoute: () => DashboardRoute,
+  } as any)
 const DashboardTransactionsRoute = DashboardTransactionsRouteImport.update({
   id: '/transactions',
   path: '/transactions',
@@ -184,18 +348,54 @@ const PayReferenceRoute = PayReferenceRouteImport.update({
   path: '/pay/$reference',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MarketingDocsIndexRoute = MarketingDocsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => MarketingDocsRoute,
+} as any)
+const MarketingDocsApiRoute = MarketingDocsApiRouteImport.update({
+  id: '/api',
+  path: '/api',
+  getParentRoute: () => MarketingDocsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/': typeof MarketingIndexRoute
   '/dashboard': typeof DashboardRouteWithChildren
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/success': typeof SuccessRoute
+  '/about': typeof MarketingAboutRoute
+  '/blog': typeof MarketingBlogRoute
+  '/careers': typeof MarketingCareersRoute
+  '/changelog': typeof MarketingChangelogRoute
+  '/compliance': typeof MarketingComplianceRoute
+  '/contact': typeof MarketingContactRoute
+  '/customers': typeof MarketingCustomersRoute
+  '/decode-fintech': typeof MarketingDecodeFintechRoute
+  '/developers': typeof MarketingDevelopersRoute
+  '/docs': typeof MarketingDocsRouteWithChildren
+  '/guides': typeof MarketingGuidesRoute
+  '/help': typeof MarketingHelpRoute
+  '/how-it-works': typeof MarketingHowItWorksRoute
+  '/integration': typeof MarketingIntegrationRoute
+  '/learn': typeof MarketingLearnRoute
+  '/lookup': typeof MarketingLookupRoute
+  '/media-kit': typeof MarketingMediaKitRoute
+  '/pricing': typeof MarketingPricingRoute
+  '/privacy': typeof MarketingPrivacyRoute
+  '/status': typeof MarketingStatusRoute
+  '/terms': typeof MarketingTermsRoute
+  '/video-tutorials': typeof MarketingVideoTutorialsRoute
+  '/why': typeof MarketingWhyRoute
   '/dashboard/audit-logs': typeof DashboardAuditLogsRoute
+  '/dashboard/compliance': typeof DashboardComplianceRoute
   '/dashboard/customers': typeof DashboardCustomersRoute
   '/dashboard/developers': typeof DashboardDevelopersRoute
   '/dashboard/disputes': typeof DashboardDisputesRoute
+  '/dashboard/invoices': typeof DashboardInvoicesRoute
+  '/dashboard/orders': typeof DashboardOrdersRoute
   '/dashboard/payment-links': typeof DashboardPaymentLinksRoute
   '/dashboard/payments': typeof DashboardPaymentsRoute
   '/dashboard/payouts': typeof DashboardPayoutsRoute
@@ -209,23 +409,49 @@ export interface FileRoutesByFullPath {
   '/dashboard/subaccounts': typeof DashboardSubaccountsRoute
   '/dashboard/subscribers': typeof DashboardSubscribersRoute
   '/dashboard/subscriptions': typeof DashboardSubscriptionsRoute
-  '/dashboard/team': typeof DashboardTeamRoute
   '/dashboard/terminals': typeof DashboardTerminalsRoute
+  '/dashboard/transaction-splits': typeof DashboardTransactionSplitsRoute
   '/dashboard/transactions': typeof DashboardTransactionsRoute
   '/dashboard/webhooks': typeof DashboardWebhooksRoute
   '/pay/$reference': typeof PayReferenceRoute
   '/dashboard/': typeof DashboardIndexRoute
+  '/docs/api': typeof MarketingDocsApiRoute
+  '/docs/': typeof MarketingDocsIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/success': typeof SuccessRoute
+  '/about': typeof MarketingAboutRoute
+  '/blog': typeof MarketingBlogRoute
+  '/careers': typeof MarketingCareersRoute
+  '/changelog': typeof MarketingChangelogRoute
+  '/compliance': typeof MarketingComplianceRoute
+  '/contact': typeof MarketingContactRoute
+  '/customers': typeof MarketingCustomersRoute
+  '/decode-fintech': typeof MarketingDecodeFintechRoute
+  '/developers': typeof MarketingDevelopersRoute
+  '/guides': typeof MarketingGuidesRoute
+  '/help': typeof MarketingHelpRoute
+  '/how-it-works': typeof MarketingHowItWorksRoute
+  '/integration': typeof MarketingIntegrationRoute
+  '/learn': typeof MarketingLearnRoute
+  '/lookup': typeof MarketingLookupRoute
+  '/media-kit': typeof MarketingMediaKitRoute
+  '/pricing': typeof MarketingPricingRoute
+  '/privacy': typeof MarketingPrivacyRoute
+  '/status': typeof MarketingStatusRoute
+  '/terms': typeof MarketingTermsRoute
+  '/video-tutorials': typeof MarketingVideoTutorialsRoute
+  '/why': typeof MarketingWhyRoute
   '/dashboard/audit-logs': typeof DashboardAuditLogsRoute
+  '/dashboard/compliance': typeof DashboardComplianceRoute
   '/dashboard/customers': typeof DashboardCustomersRoute
   '/dashboard/developers': typeof DashboardDevelopersRoute
   '/dashboard/disputes': typeof DashboardDisputesRoute
+  '/dashboard/invoices': typeof DashboardInvoicesRoute
+  '/dashboard/orders': typeof DashboardOrdersRoute
   '/dashboard/payment-links': typeof DashboardPaymentLinksRoute
   '/dashboard/payments': typeof DashboardPaymentsRoute
   '/dashboard/payouts': typeof DashboardPayoutsRoute
@@ -239,25 +465,54 @@ export interface FileRoutesByTo {
   '/dashboard/subaccounts': typeof DashboardSubaccountsRoute
   '/dashboard/subscribers': typeof DashboardSubscribersRoute
   '/dashboard/subscriptions': typeof DashboardSubscriptionsRoute
-  '/dashboard/team': typeof DashboardTeamRoute
   '/dashboard/terminals': typeof DashboardTerminalsRoute
+  '/dashboard/transaction-splits': typeof DashboardTransactionSplitsRoute
   '/dashboard/transactions': typeof DashboardTransactionsRoute
   '/dashboard/webhooks': typeof DashboardWebhooksRoute
   '/pay/$reference': typeof PayReferenceRoute
+  '/': typeof MarketingIndexRoute
   '/dashboard': typeof DashboardIndexRoute
+  '/docs/api': typeof MarketingDocsApiRoute
+  '/docs': typeof MarketingDocsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
+  '/_marketing': typeof MarketingRouteWithChildren
   '/dashboard': typeof DashboardRouteWithChildren
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/success': typeof SuccessRoute
+  '/_marketing/about': typeof MarketingAboutRoute
+  '/_marketing/blog': typeof MarketingBlogRoute
+  '/_marketing/careers': typeof MarketingCareersRoute
+  '/_marketing/changelog': typeof MarketingChangelogRoute
+  '/_marketing/compliance': typeof MarketingComplianceRoute
+  '/_marketing/contact': typeof MarketingContactRoute
+  '/_marketing/customers': typeof MarketingCustomersRoute
+  '/_marketing/decode-fintech': typeof MarketingDecodeFintechRoute
+  '/_marketing/developers': typeof MarketingDevelopersRoute
+  '/_marketing/docs': typeof MarketingDocsRouteWithChildren
+  '/_marketing/guides': typeof MarketingGuidesRoute
+  '/_marketing/help': typeof MarketingHelpRoute
+  '/_marketing/how-it-works': typeof MarketingHowItWorksRoute
+  '/_marketing/integration': typeof MarketingIntegrationRoute
+  '/_marketing/learn': typeof MarketingLearnRoute
+  '/_marketing/lookup': typeof MarketingLookupRoute
+  '/_marketing/media-kit': typeof MarketingMediaKitRoute
+  '/_marketing/pricing': typeof MarketingPricingRoute
+  '/_marketing/privacy': typeof MarketingPrivacyRoute
+  '/_marketing/status': typeof MarketingStatusRoute
+  '/_marketing/terms': typeof MarketingTermsRoute
+  '/_marketing/video-tutorials': typeof MarketingVideoTutorialsRoute
+  '/_marketing/why': typeof MarketingWhyRoute
   '/dashboard/audit-logs': typeof DashboardAuditLogsRoute
+  '/dashboard/compliance': typeof DashboardComplianceRoute
   '/dashboard/customers': typeof DashboardCustomersRoute
   '/dashboard/developers': typeof DashboardDevelopersRoute
   '/dashboard/disputes': typeof DashboardDisputesRoute
+  '/dashboard/invoices': typeof DashboardInvoicesRoute
+  '/dashboard/orders': typeof DashboardOrdersRoute
   '/dashboard/payment-links': typeof DashboardPaymentLinksRoute
   '/dashboard/payments': typeof DashboardPaymentsRoute
   '/dashboard/payouts': typeof DashboardPayoutsRoute
@@ -271,12 +526,15 @@ export interface FileRoutesById {
   '/dashboard/subaccounts': typeof DashboardSubaccountsRoute
   '/dashboard/subscribers': typeof DashboardSubscribersRoute
   '/dashboard/subscriptions': typeof DashboardSubscriptionsRoute
-  '/dashboard/team': typeof DashboardTeamRoute
   '/dashboard/terminals': typeof DashboardTerminalsRoute
+  '/dashboard/transaction-splits': typeof DashboardTransactionSplitsRoute
   '/dashboard/transactions': typeof DashboardTransactionsRoute
   '/dashboard/webhooks': typeof DashboardWebhooksRoute
   '/pay/$reference': typeof PayReferenceRoute
+  '/_marketing/': typeof MarketingIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
+  '/_marketing/docs/api': typeof MarketingDocsApiRoute
+  '/_marketing/docs/': typeof MarketingDocsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -287,10 +545,36 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/success'
+    | '/about'
+    | '/blog'
+    | '/careers'
+    | '/changelog'
+    | '/compliance'
+    | '/contact'
+    | '/customers'
+    | '/decode-fintech'
+    | '/developers'
+    | '/docs'
+    | '/guides'
+    | '/help'
+    | '/how-it-works'
+    | '/integration'
+    | '/learn'
+    | '/lookup'
+    | '/media-kit'
+    | '/pricing'
+    | '/privacy'
+    | '/status'
+    | '/terms'
+    | '/video-tutorials'
+    | '/why'
     | '/dashboard/audit-logs'
+    | '/dashboard/compliance'
     | '/dashboard/customers'
     | '/dashboard/developers'
     | '/dashboard/disputes'
+    | '/dashboard/invoices'
+    | '/dashboard/orders'
     | '/dashboard/payment-links'
     | '/dashboard/payments'
     | '/dashboard/payouts'
@@ -304,23 +588,49 @@ export interface FileRouteTypes {
     | '/dashboard/subaccounts'
     | '/dashboard/subscribers'
     | '/dashboard/subscriptions'
-    | '/dashboard/team'
     | '/dashboard/terminals'
+    | '/dashboard/transaction-splits'
     | '/dashboard/transactions'
     | '/dashboard/webhooks'
     | '/pay/$reference'
     | '/dashboard/'
+    | '/docs/api'
+    | '/docs/'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/'
     | '/forgot-password'
     | '/login'
     | '/register'
     | '/success'
+    | '/about'
+    | '/blog'
+    | '/careers'
+    | '/changelog'
+    | '/compliance'
+    | '/contact'
+    | '/customers'
+    | '/decode-fintech'
+    | '/developers'
+    | '/guides'
+    | '/help'
+    | '/how-it-works'
+    | '/integration'
+    | '/learn'
+    | '/lookup'
+    | '/media-kit'
+    | '/pricing'
+    | '/privacy'
+    | '/status'
+    | '/terms'
+    | '/video-tutorials'
+    | '/why'
     | '/dashboard/audit-logs'
+    | '/dashboard/compliance'
     | '/dashboard/customers'
     | '/dashboard/developers'
     | '/dashboard/disputes'
+    | '/dashboard/invoices'
+    | '/dashboard/orders'
     | '/dashboard/payment-links'
     | '/dashboard/payments'
     | '/dashboard/payouts'
@@ -334,24 +644,53 @@ export interface FileRouteTypes {
     | '/dashboard/subaccounts'
     | '/dashboard/subscribers'
     | '/dashboard/subscriptions'
-    | '/dashboard/team'
     | '/dashboard/terminals'
+    | '/dashboard/transaction-splits'
     | '/dashboard/transactions'
     | '/dashboard/webhooks'
     | '/pay/$reference'
+    | '/'
     | '/dashboard'
+    | '/docs/api'
+    | '/docs'
   id:
     | '__root__'
-    | '/'
+    | '/_marketing'
     | '/dashboard'
     | '/forgot-password'
     | '/login'
     | '/register'
     | '/success'
+    | '/_marketing/about'
+    | '/_marketing/blog'
+    | '/_marketing/careers'
+    | '/_marketing/changelog'
+    | '/_marketing/compliance'
+    | '/_marketing/contact'
+    | '/_marketing/customers'
+    | '/_marketing/decode-fintech'
+    | '/_marketing/developers'
+    | '/_marketing/docs'
+    | '/_marketing/guides'
+    | '/_marketing/help'
+    | '/_marketing/how-it-works'
+    | '/_marketing/integration'
+    | '/_marketing/learn'
+    | '/_marketing/lookup'
+    | '/_marketing/media-kit'
+    | '/_marketing/pricing'
+    | '/_marketing/privacy'
+    | '/_marketing/status'
+    | '/_marketing/terms'
+    | '/_marketing/video-tutorials'
+    | '/_marketing/why'
     | '/dashboard/audit-logs'
+    | '/dashboard/compliance'
     | '/dashboard/customers'
     | '/dashboard/developers'
     | '/dashboard/disputes'
+    | '/dashboard/invoices'
+    | '/dashboard/orders'
     | '/dashboard/payment-links'
     | '/dashboard/payments'
     | '/dashboard/payouts'
@@ -365,16 +704,19 @@ export interface FileRouteTypes {
     | '/dashboard/subaccounts'
     | '/dashboard/subscribers'
     | '/dashboard/subscriptions'
-    | '/dashboard/team'
     | '/dashboard/terminals'
+    | '/dashboard/transaction-splits'
     | '/dashboard/transactions'
     | '/dashboard/webhooks'
     | '/pay/$reference'
+    | '/_marketing/'
     | '/dashboard/'
+    | '/_marketing/docs/api'
+    | '/_marketing/docs/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
+  MarketingRoute: typeof MarketingRouteWithChildren
   DashboardRoute: typeof DashboardRouteWithChildren
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
@@ -385,11 +727,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
+    '/_marketing': {
+      id: '/_marketing'
+      path: ''
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+      preLoaderRoute: typeof MarketingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard': {
@@ -427,6 +769,174 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SuccessRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_marketing/': {
+      id: '/_marketing/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof MarketingIndexRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/about': {
+      id: '/_marketing/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof MarketingAboutRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/blog': {
+      id: '/_marketing/blog'
+      path: '/blog'
+      fullPath: '/blog'
+      preLoaderRoute: typeof MarketingBlogRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/careers': {
+      id: '/_marketing/careers'
+      path: '/careers'
+      fullPath: '/careers'
+      preLoaderRoute: typeof MarketingCareersRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/changelog': {
+      id: '/_marketing/changelog'
+      path: '/changelog'
+      fullPath: '/changelog'
+      preLoaderRoute: typeof MarketingChangelogRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/compliance': {
+      id: '/_marketing/compliance'
+      path: '/compliance'
+      fullPath: '/compliance'
+      preLoaderRoute: typeof MarketingComplianceRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/contact': {
+      id: '/_marketing/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof MarketingContactRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/customers': {
+      id: '/_marketing/customers'
+      path: '/customers'
+      fullPath: '/customers'
+      preLoaderRoute: typeof MarketingCustomersRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/decode-fintech': {
+      id: '/_marketing/decode-fintech'
+      path: '/decode-fintech'
+      fullPath: '/decode-fintech'
+      preLoaderRoute: typeof MarketingDecodeFintechRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/developers': {
+      id: '/_marketing/developers'
+      path: '/developers'
+      fullPath: '/developers'
+      preLoaderRoute: typeof MarketingDevelopersRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/docs': {
+      id: '/_marketing/docs'
+      path: '/docs'
+      fullPath: '/docs'
+      preLoaderRoute: typeof MarketingDocsRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/guides': {
+      id: '/_marketing/guides'
+      path: '/guides'
+      fullPath: '/guides'
+      preLoaderRoute: typeof MarketingGuidesRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/help': {
+      id: '/_marketing/help'
+      path: '/help'
+      fullPath: '/help'
+      preLoaderRoute: typeof MarketingHelpRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/how-it-works': {
+      id: '/_marketing/how-it-works'
+      path: '/how-it-works'
+      fullPath: '/how-it-works'
+      preLoaderRoute: typeof MarketingHowItWorksRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/integration': {
+      id: '/_marketing/integration'
+      path: '/integration'
+      fullPath: '/integration'
+      preLoaderRoute: typeof MarketingIntegrationRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/learn': {
+      id: '/_marketing/learn'
+      path: '/learn'
+      fullPath: '/learn'
+      preLoaderRoute: typeof MarketingLearnRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/lookup': {
+      id: '/_marketing/lookup'
+      path: '/lookup'
+      fullPath: '/lookup'
+      preLoaderRoute: typeof MarketingLookupRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/media-kit': {
+      id: '/_marketing/media-kit'
+      path: '/media-kit'
+      fullPath: '/media-kit'
+      preLoaderRoute: typeof MarketingMediaKitRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/pricing': {
+      id: '/_marketing/pricing'
+      path: '/pricing'
+      fullPath: '/pricing'
+      preLoaderRoute: typeof MarketingPricingRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/privacy': {
+      id: '/_marketing/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof MarketingPrivacyRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/status': {
+      id: '/_marketing/status'
+      path: '/status'
+      fullPath: '/status'
+      preLoaderRoute: typeof MarketingStatusRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/terms': {
+      id: '/_marketing/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof MarketingTermsRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/video-tutorials': {
+      id: '/_marketing/video-tutorials'
+      path: '/video-tutorials'
+      fullPath: '/video-tutorials'
+      preLoaderRoute: typeof MarketingVideoTutorialsRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/why': {
+      id: '/_marketing/why'
+      path: '/why'
+      fullPath: '/why'
+      preLoaderRoute: typeof MarketingWhyRouteImport
+      parentRoute: typeof MarketingRoute
+    }
     '/dashboard/': {
       id: '/dashboard/'
       path: '/'
@@ -439,6 +949,13 @@ declare module '@tanstack/react-router' {
       path: '/audit-logs'
       fullPath: '/dashboard/audit-logs'
       preLoaderRoute: typeof DashboardAuditLogsRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/compliance': {
+      id: '/dashboard/compliance'
+      path: '/compliance'
+      fullPath: '/dashboard/compliance'
+      preLoaderRoute: typeof DashboardComplianceRouteImport
       parentRoute: typeof DashboardRoute
     }
     '/dashboard/customers': {
@@ -460,6 +977,20 @@ declare module '@tanstack/react-router' {
       path: '/disputes'
       fullPath: '/dashboard/disputes'
       preLoaderRoute: typeof DashboardDisputesRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/invoices': {
+      id: '/dashboard/invoices'
+      path: '/invoices'
+      fullPath: '/dashboard/invoices'
+      preLoaderRoute: typeof DashboardInvoicesRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/orders': {
+      id: '/dashboard/orders'
+      path: '/orders'
+      fullPath: '/dashboard/orders'
+      preLoaderRoute: typeof DashboardOrdersRouteImport
       parentRoute: typeof DashboardRoute
     }
     '/dashboard/payment-links': {
@@ -553,18 +1084,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardSubscriptionsRouteImport
       parentRoute: typeof DashboardRoute
     }
-    '/dashboard/team': {
-      id: '/dashboard/team'
-      path: '/team'
-      fullPath: '/dashboard/team'
-      preLoaderRoute: typeof DashboardTeamRouteImport
-      parentRoute: typeof DashboardRoute
-    }
     '/dashboard/terminals': {
       id: '/dashboard/terminals'
       path: '/terminals'
       fullPath: '/dashboard/terminals'
       preLoaderRoute: typeof DashboardTerminalsRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/transaction-splits': {
+      id: '/dashboard/transaction-splits'
+      path: '/transaction-splits'
+      fullPath: '/dashboard/transaction-splits'
+      preLoaderRoute: typeof DashboardTransactionSplitsRouteImport
       parentRoute: typeof DashboardRoute
     }
     '/dashboard/transactions': {
@@ -588,14 +1119,103 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PayReferenceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_marketing/docs/': {
+      id: '/_marketing/docs/'
+      path: '/'
+      fullPath: '/docs/'
+      preLoaderRoute: typeof MarketingDocsIndexRouteImport
+      parentRoute: typeof MarketingDocsRoute
+    }
+    '/_marketing/docs/api': {
+      id: '/_marketing/docs/api'
+      path: '/api'
+      fullPath: '/docs/api'
+      preLoaderRoute: typeof MarketingDocsApiRouteImport
+      parentRoute: typeof MarketingDocsRoute
+    }
   }
 }
 
+interface MarketingDocsRouteChildren {
+  MarketingDocsApiRoute: typeof MarketingDocsApiRoute
+  MarketingDocsIndexRoute: typeof MarketingDocsIndexRoute
+}
+
+const MarketingDocsRouteChildren: MarketingDocsRouteChildren = {
+  MarketingDocsApiRoute: MarketingDocsApiRoute,
+  MarketingDocsIndexRoute: MarketingDocsIndexRoute,
+}
+
+const MarketingDocsRouteWithChildren = MarketingDocsRoute._addFileChildren(
+  MarketingDocsRouteChildren,
+)
+
+interface MarketingRouteChildren {
+  MarketingAboutRoute: typeof MarketingAboutRoute
+  MarketingBlogRoute: typeof MarketingBlogRoute
+  MarketingCareersRoute: typeof MarketingCareersRoute
+  MarketingChangelogRoute: typeof MarketingChangelogRoute
+  MarketingComplianceRoute: typeof MarketingComplianceRoute
+  MarketingContactRoute: typeof MarketingContactRoute
+  MarketingCustomersRoute: typeof MarketingCustomersRoute
+  MarketingDecodeFintechRoute: typeof MarketingDecodeFintechRoute
+  MarketingDevelopersRoute: typeof MarketingDevelopersRoute
+  MarketingDocsRoute: typeof MarketingDocsRouteWithChildren
+  MarketingGuidesRoute: typeof MarketingGuidesRoute
+  MarketingHelpRoute: typeof MarketingHelpRoute
+  MarketingHowItWorksRoute: typeof MarketingHowItWorksRoute
+  MarketingIntegrationRoute: typeof MarketingIntegrationRoute
+  MarketingLearnRoute: typeof MarketingLearnRoute
+  MarketingLookupRoute: typeof MarketingLookupRoute
+  MarketingMediaKitRoute: typeof MarketingMediaKitRoute
+  MarketingPricingRoute: typeof MarketingPricingRoute
+  MarketingPrivacyRoute: typeof MarketingPrivacyRoute
+  MarketingStatusRoute: typeof MarketingStatusRoute
+  MarketingTermsRoute: typeof MarketingTermsRoute
+  MarketingVideoTutorialsRoute: typeof MarketingVideoTutorialsRoute
+  MarketingWhyRoute: typeof MarketingWhyRoute
+  MarketingIndexRoute: typeof MarketingIndexRoute
+}
+
+const MarketingRouteChildren: MarketingRouteChildren = {
+  MarketingAboutRoute: MarketingAboutRoute,
+  MarketingBlogRoute: MarketingBlogRoute,
+  MarketingCareersRoute: MarketingCareersRoute,
+  MarketingChangelogRoute: MarketingChangelogRoute,
+  MarketingComplianceRoute: MarketingComplianceRoute,
+  MarketingContactRoute: MarketingContactRoute,
+  MarketingCustomersRoute: MarketingCustomersRoute,
+  MarketingDecodeFintechRoute: MarketingDecodeFintechRoute,
+  MarketingDevelopersRoute: MarketingDevelopersRoute,
+  MarketingDocsRoute: MarketingDocsRouteWithChildren,
+  MarketingGuidesRoute: MarketingGuidesRoute,
+  MarketingHelpRoute: MarketingHelpRoute,
+  MarketingHowItWorksRoute: MarketingHowItWorksRoute,
+  MarketingIntegrationRoute: MarketingIntegrationRoute,
+  MarketingLearnRoute: MarketingLearnRoute,
+  MarketingLookupRoute: MarketingLookupRoute,
+  MarketingMediaKitRoute: MarketingMediaKitRoute,
+  MarketingPricingRoute: MarketingPricingRoute,
+  MarketingPrivacyRoute: MarketingPrivacyRoute,
+  MarketingStatusRoute: MarketingStatusRoute,
+  MarketingTermsRoute: MarketingTermsRoute,
+  MarketingVideoTutorialsRoute: MarketingVideoTutorialsRoute,
+  MarketingWhyRoute: MarketingWhyRoute,
+  MarketingIndexRoute: MarketingIndexRoute,
+}
+
+const MarketingRouteWithChildren = MarketingRoute._addFileChildren(
+  MarketingRouteChildren,
+)
+
 interface DashboardRouteChildren {
   DashboardAuditLogsRoute: typeof DashboardAuditLogsRoute
+  DashboardComplianceRoute: typeof DashboardComplianceRoute
   DashboardCustomersRoute: typeof DashboardCustomersRoute
   DashboardDevelopersRoute: typeof DashboardDevelopersRoute
   DashboardDisputesRoute: typeof DashboardDisputesRoute
+  DashboardInvoicesRoute: typeof DashboardInvoicesRoute
+  DashboardOrdersRoute: typeof DashboardOrdersRoute
   DashboardPaymentLinksRoute: typeof DashboardPaymentLinksRoute
   DashboardPaymentsRoute: typeof DashboardPaymentsRoute
   DashboardPayoutsRoute: typeof DashboardPayoutsRoute
@@ -609,8 +1229,8 @@ interface DashboardRouteChildren {
   DashboardSubaccountsRoute: typeof DashboardSubaccountsRoute
   DashboardSubscribersRoute: typeof DashboardSubscribersRoute
   DashboardSubscriptionsRoute: typeof DashboardSubscriptionsRoute
-  DashboardTeamRoute: typeof DashboardTeamRoute
   DashboardTerminalsRoute: typeof DashboardTerminalsRoute
+  DashboardTransactionSplitsRoute: typeof DashboardTransactionSplitsRoute
   DashboardTransactionsRoute: typeof DashboardTransactionsRoute
   DashboardWebhooksRoute: typeof DashboardWebhooksRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
@@ -618,9 +1238,12 @@ interface DashboardRouteChildren {
 
 const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardAuditLogsRoute: DashboardAuditLogsRoute,
+  DashboardComplianceRoute: DashboardComplianceRoute,
   DashboardCustomersRoute: DashboardCustomersRoute,
   DashboardDevelopersRoute: DashboardDevelopersRoute,
   DashboardDisputesRoute: DashboardDisputesRoute,
+  DashboardInvoicesRoute: DashboardInvoicesRoute,
+  DashboardOrdersRoute: DashboardOrdersRoute,
   DashboardPaymentLinksRoute: DashboardPaymentLinksRoute,
   DashboardPaymentsRoute: DashboardPaymentsRoute,
   DashboardPayoutsRoute: DashboardPayoutsRoute,
@@ -634,8 +1257,8 @@ const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardSubaccountsRoute: DashboardSubaccountsRoute,
   DashboardSubscribersRoute: DashboardSubscribersRoute,
   DashboardSubscriptionsRoute: DashboardSubscriptionsRoute,
-  DashboardTeamRoute: DashboardTeamRoute,
   DashboardTerminalsRoute: DashboardTerminalsRoute,
+  DashboardTransactionSplitsRoute: DashboardTransactionSplitsRoute,
   DashboardTransactionsRoute: DashboardTransactionsRoute,
   DashboardWebhooksRoute: DashboardWebhooksRoute,
   DashboardIndexRoute: DashboardIndexRoute,
@@ -646,7 +1269,7 @@ const DashboardRouteWithChildren = DashboardRoute._addFileChildren(
 )
 
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
+  MarketingRoute: MarketingRouteWithChildren,
   DashboardRoute: DashboardRouteWithChildren,
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,

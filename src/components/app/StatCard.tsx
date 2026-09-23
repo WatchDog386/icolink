@@ -26,14 +26,14 @@ export function StatCard({
       )}
     >
       <div className="flex items-start justify-between gap-2">
-        <p className="text-sm font-semibold text-gray-500">{label}</p>
+        <p className="text-xs font-medium text-gray-500">{label}</p>
         {Icon ? (
           <span className="grid size-7 place-items-center rounded-md bg-gray-50 text-gray-400">
             <Icon className="size-3.5" strokeWidth={1.8} aria-hidden />
           </span>
         ) : null}
       </div>
-      <p className="numeric mt-1.5 text-2xl font-semibold tracking-tight text-gray-900">{value}</p>
+      <p className="numeric mt-1.5 text-xl font-medium tracking-tight text-gray-900">{value}</p>
       <div className="mt-1.5 flex items-center gap-2 text-sm">
         {delta !== undefined ? (
           <span
@@ -42,11 +42,7 @@ export function StatCard({
               positive ? "bg-gray-50 text-gray-600" : "bg-gray-50 text-gray-600",
             )}
           >
-            {positive ? (
-              <ArrowUpRight className="size-3" />
-            ) : (
-              <ArrowDownRight className="size-3" />
-            )}
+            {positive ? <ArrowUpRight className="size-3" /> : <ArrowDownRight className="size-3" />}
             {Math.abs(delta)}%
           </span>
         ) : null}

@@ -1,419 +1,225 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  AlertCircle,
-  ArrowRight,
-  ArrowUpRight,
-  Banknote,
-  Check,
-  CheckCheck,
-  ChevronDown,
-  ChevronRight,
-  CircleDollarSign,
-  Gauge,
-  PiggyBank,
-  ShieldCheck,
-  Wallet,
-  X,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
-import { useState } from "react";
-import { DataTable, type Column } from "@/components/app/DataTable";
-import { PageHeader, SectionCard } from "@/components/app/PageHeader";
-import { PaymentDrawer } from "@/components/app/PaymentDrawer";
-import { CurrencyBadge, FxWidget } from "@/components/app/FxWidget";
-import { StatusPill } from "@/components/app/StatusPill";
-import {
-  activityFeed,
-  balances,
-  formatMoney,
-  methodSplit,
-  onboardingSteps,
-  payments,
-  payouts,
-  volumeSeries,
-  type Payment,
-} from "@/lib/mock";
-import { toast } from "@/lib/actions";
-import { cn } from "@/lib/utils";
+import { CircleHelp } from "lucide-react";
+import { useMemo, useState } from "react";
+import { ButtonLink } from "@/components/app/Button";
+import { BarChart, Donut } from "@/components/app/Charts";
+import { Page } from "@/components/app/PageHeader";
+import { ToolbarSelect } from "@/components/app/Toolbar";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { balances, dailyVolume, formatMoney, paymentIssues, payouts } from "@/lib/mock";
+import { dayMonth } from "@/lib/format";
 
 export const Route = createFileRoute("/dashboard/")({
   head: () => ({
     meta: [
-      { title: "Home — PesaFlow Dashboard" },
+      { title: "Home — TrioPay Dashboard" },
       {
         name: "description",
         content:
-          "Balances, payment volume and provider health for Kenyan merchants accepting M-Pesa, Airtel Money and card payments.",
+          "Revenue, success rate, payment issues and your next payout across M-Pesa, Airtel Money and cards.",
       },
-      { property: "og:title", content: "Home — PesaFlow Dashboard" },
+      { property: "og:title", content: "Home — TrioPay Dashboard" },
       {
         property: "og:description",
         content: "Unified dashboard for M-Pesa, Airtel Money and card payments in Kenya.",
       },
     ],
   }),
-  component: Overview,
+  component: Home,
 });
 
-const RANGES = ["24h", "7d", "30d"] as const;
-type Range = (typeof RANGES)[number];
+const PERIODS = [
+  { value: "7", label: "Last 7 Days" },
+  { value: "30", label: "Last 30 Days" },
+] as const;
+type Period = (typeof PERIODS)[number]["value"];
 
-const failedCount = payments.filter((p) => p.status === "FAILED").length;
-const successCount = payments.filter((p) => p.status === "SUCCESS").length;
-const pendingCount = payments.filter(
-  (p) => p.status === "PENDING" || p.status === "PROCESSING",
-).length;
-const successRate = Math.round((successCount / payments.length) * 100);
+const METRICS = [
+  { value: "revenue", label: "KES Revenue" },
+  { value: "count", label: "Transactions" },
+] as const;
+type Metric = (typeof METRICS)[number]["value"];
 
-const KIND_DOT: Record<string, string> = {
-  payment: "bg-gray-300",
-  payout: "bg-gray-400",
-  webhook: "bg-gray-300",
-  kyc: "bg-amber-300",
-  refund: "bg-gray-400",
-  fx: "bg-gray-500",
-};
+/** Share of attempts that end in a successful payment (fixture assumption). */
+const SUCCESS_SHARE = 0.86;
 
-const PROVIDER_TINT: Record<string, string> = {
-  mpesa: "text-gray-400",
-  airtel: "text-gray-400",
-  card: "text-gray-400",
-};
-
-function Spark({ data }: { data: number[] }) {
-  const rows = data.map((v, i) => ({ i, v }));
+function Help({ children }: { children: string }) {
   return (
-    <svg viewBox="0 0 96 36" className="w-24 h-9" aria-hidden>
-      <path
-        d={rows
-          .map((p, i) => `${i === 0 ? "M" : "L"}${p.i * (96 / (rows.length - 1))} ${36 - (p.v / Math.max(...rows.map(r => r.v))) * 30}`)
-          .join(" ")}
-        stroke="#9ca3af"
-        strokeWidth="1.5"
-        fill="none"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function Kpi({
-  label,
-  value,
-  delta,
-  good,
-  suffix,
-  spark,
-  icon: Icon,
-  chip,
-}: {
-  label: string;
-  value: string;
-  delta: string;
-  good: boolean;
-  suffix: string;
-  spark: number[];
-  icon: LucideIcon;
-  chip: string;
-}) {
-  return (
-    <div className="rounded-md border border-gray-200 bg-white p-4">
-      <div className="flex items-center gap-2">
-        <span className={cn("grid size-7 shrink-0 place-items-center rounded-lg", chip)}>
-          <Icon className="size-3.5" strokeWidth={1.8} />
-        </span>
-        <p className="truncate text-xs font-medium text-gray-500">{label}</p>
-      </div>
-      <p className="mt-2 text-xl font-medium tabular-nums tracking-tight text-gray-900">
-        {value}
-      </p>
-      <div className="mt-1 flex items-end justify-between gap-2">
-        <p className="pb-1 text-xs leading-4">
-          <span className="font-medium text-gray-600">
-            {delta}
-          </span>{" "}
-          <span className="text-gray-500">{suffix}</span>
-        </p>
-        <Spark data={spark} />
-      </div>
-    </div>
-  );
-}
-
-function Onboarding() {
-  const [dismissed, setDismissed] = useState(false);
-  if (dismissed) return null;
-  const done = onboardingSteps.filter((s) => s.done).length;
-  return (
-    <div className="relative rounded-md border border-gray-200 bg-[#fafafa] p-4 sm:p-5">
-      <button
-        onClick={() => setDismissed(true)}
-        className="absolute right-2.5 top-2.5 grid size-7 place-items-center rounded-md text-gray-400 hover:bg-white hover:text-gray-600"
-        aria-label="Dismiss onboarding"
+    <Tooltip>
+      <TooltipTrigger
+        aria-label="More information"
+        className="text-dash-faint hover:text-dash-text"
       >
-        <X className="size-4" />
-      </button>
-      <div className="relative flex flex-wrap items-center gap-3">
-        <div className="min-w-0 flex-1 pr-8">
-          <p className="text-sm font-medium text-gray-800">
-            Complete your setup — {done} of {onboardingSteps.length} done
-          </p>
-          <div className="mt-2 h-1.5 w-full max-w-md overflow-hidden rounded-full bg-gray-200">
-            <div
-              className="h-full rounded-full bg-gray-500 transition-all"
-              style={{ width: `${(done / onboardingSteps.length) * 100}%` }}
-            />
+        <CircleHelp size={15} strokeWidth={1.6} />
+      </TooltipTrigger>
+      <TooltipContent className="max-w-[260px] bg-dash-nav text-[13px] leading-[18px]">
+        {children}
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
+function Home() {
+  const [period, setPeriod] = useState<Period>("30");
+  const [metric, setMetric] = useState<Metric>("revenue");
+
+  const stats = useMemo(() => {
+    const days = dailyVolume.slice(-Number(period));
+    const revenue = days.reduce((s, d) => s + d.volume, 0);
+    const attempts = days.reduce((s, d) => s + d.count, 0);
+    const scale = Number(period) / 30;
+    const issues = paymentIssues.map((i) => ({
+      ...i,
+      count: Math.max(1, Math.round(i.count * scale)),
+    }));
+    const failed = issues.reduce((s, i) => s + i.count, 0);
+    const successful = Math.round(attempts * SUCCESS_SHARE);
+    const abandoned = Math.max(0, attempts - successful - failed);
+    return { days, revenue, attempts, issues, failed, successful, abandoned };
+  }, [period]);
+
+  const next = payouts.find((p) => p.status === "PROCESSING" || p.status === "REQUESTED");
+  const kes = balances.find((b) => b.currency === "KES");
+  const successRate = Math.round((stats.successful / Math.max(stats.attempts, 1)) * 100);
+  const maxIssue = Math.max(...stats.issues.map((i) => i.count), 1);
+
+  const figure =
+    metric === "revenue"
+      ? (stats.revenue / 100).toLocaleString("en-KE", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        })
+      : stats.attempts.toLocaleString("en-KE");
+
+  return (
+    <Page
+      title="Dashboard"
+      help="How your business has performed over the selected period. Figures are in Kenyan shillings."
+      surface="white"
+      padded={false}
+      filters={
+        <ToolbarSelect label="Period" value={period} onChange={setPeriod} options={[...PERIODS]} />
+      }
+      railTitle="KES"
+      rail={
+        <div className="flex flex-col">
+          <div className="border-b border-dash-line px-[20px] py-[40px] text-center">
+            <p className="text-[15px] text-dash-text">Next Payout</p>
+            <p className="numeric mt-[14px] text-[20px] font-semibold text-dash-text">
+              {next ? formatMoney(next.amount) : formatMoney(0)}
+            </p>
+            <p className="mt-[6px] text-[14px] text-dash-muted">
+              {next ? "Due Tomorrow, September 18" : "Nothing scheduled"}
+            </p>
+            <ButtonLink to="/dashboard/payouts" variant="secondary" className="mt-[22px]">
+              View past payouts
+            </ButtonLink>
           </div>
-        </div>
-      </div>
-      <ol className="relative mt-3 grid gap-1.5 sm:grid-cols-2 xl:grid-cols-5">
-        {onboardingSteps.map((s) => (
-          <li key={s.id}>
-            <Link
-              to={s.to}
-              className="flex items-center gap-2 rounded-md border border-gray-200 bg-white px-2.5 py-2 transition-colors hover:border-gray-300"
-            >
-              <span
-                className={cn(
-                  "grid size-[18px] shrink-0 place-items-center rounded-full",
-                  s.done ? "bg-gray-800 text-white" : "border-[1.5px] border-gray-300 text-transparent",
-                )}
-              >
-                <Check className="size-2.5" strokeWidth={3.5} />
-              </span>
-              <span className="min-w-0">
-                <span className="block truncate text-xs font-medium text-gray-800">
-                  {s.label}
-                </span>
-                <span className="block truncate text-[11.5px] text-gray-500">{s.detail}</span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ol>
-    </div>
-  );
-}
-
-/* Quiet payout panel — light like the reference right rail, not a dark card. */
-function NextPayout() {
-  const pending = payouts.find((p) => p.status !== "SUCCESS" && p.status !== "FAILED");
-  return (
-    <div className="rounded-md border border-gray-200 bg-[#fafafa] p-4">
-      <div className="flex items-center gap-2">
-        <span className="grid size-7 place-items-center rounded-lg border border-gray-200 bg-white">
-          <Wallet className="size-3.5 text-gray-500" strokeWidth={1.8} />
-        </span>
-        <p className="text-xs font-medium text-gray-500">Next payout · Tue, Sep 16</p>
-      </div>
-      <p className="mt-2.5 text-xl font-medium tabular-nums tracking-tight text-gray-900">
-        {pending ? formatMoney(pending.amount) : formatMoney(0)}
-      </p>
-      <p className="numeric mt-0.5 text-xs text-gray-500">
-        {pending ? `${pending.channel} · settles T+1` : "Nothing scheduled"}
-      </p>
-      <Link
-        to="/dashboard/payouts"
-        className="mt-3 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-md bg-[#00b87a] text-[13px] font-medium text-white transition-colors hover:bg-[#00a36d]"
-      >
-        View payout schedule <ArrowRight className="size-3.5" />
-      </Link>
-    </div>
-  );
-}
-
-const attention: { dot: string; title: string; detail: string; to: string }[] = [
-  {
-    dot: "bg-red-300",
-    title: `${failedCount} failed payments need review`,
-    detail: "Card · declined_insufficient_funds · last hour",
-    to: "/dashboard/transactions",
-  },
-  {
-    dot: "bg-red-300",
-    title: "Payout po_01J9TT failed",
-    detail: "KES 21,000.00 · M-Pesa B2C · retry available",
-    to: "/dashboard/payouts",
-  },
-  {
-    dot: "bg-amber-300",
-    title: "KYC review: Mkulima Agro",
-    detail: "3 of 4 documents · submitted Sep 8",
-    to: "/dashboard/settings",
-  },
-  {
-    dot: "bg-gray-300",
-    title: "Webhook retrying: payment.failed",
-    detail: "4 attempts · last response 500",
-    to: "/dashboard/webhooks",
-  },
-];
-
-function NeedsAttention() {
-  return (
-    <div className="rounded-md border border-gray-200 bg-white p-4">
-      <div className="flex items-center justify-between">
-        <p className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-700">
-          <AlertCircle className="size-4 text-gray-400" />
-          Needs attention
-        </p>
-        <span className="numeric rounded-full bg-gray-100 px-2 py-0.5 text-[11.5px] font-medium text-gray-600">
-          {attention.length}
-        </span>
-      </div>
-      <ul className="mt-2 divide-y divide-gray-100">
-        {attention.map((a) => (
-          <li key={a.title}>
-            <Link to={a.to} className="group flex items-center gap-2.5 py-2.5">
-              <span className={cn("size-1.5 shrink-0 rounded-full", a.dot)} />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-xs font-medium text-gray-800">
-                  {a.title}
-                </span>
-                <span className="block truncate font-mono text-[11px] text-gray-500">
-                  {a.detail}
-                </span>
-              </span>
-              <ChevronRight className="size-3.5 shrink-0 text-gray-300 transition-transform group-hover:translate-x-px group-hover:text-gray-500" />
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-const columns: Column<Payment>[] = [
-  {
-    key: "ref",
-    header: "Reference",
-    cell: (r) => <span className="font-mono text-sm font-medium">{r.reference}</span>,
-  },
-  {
-    key: "customer",
-    header: "Customer",
-    cell: (r) => <span className="text-base text-gray-600">{r.customer}</span>,
-  },
-  {
-    key: "provider",
-    header: "Channel",
-    cell: (r) => (
-      <span className="inline-flex items-center gap-1.5 text-sm font-medium capitalize text-gray-600">
-        <CircleDollarSign className={cn("size-4", PROVIDER_TINT[r.provider])} /> {r.provider}
-      </span>
-    ),
-  },
-  { key: "status", header: "Status", cell: (r) => <StatusPill status={r.status} /> },
-  {
-    key: "amount",
-    header: "Amount",
-    align: "right",
-    cell: (r) => <span className="numeric text-base font-medium text-gray-900">{formatMoney(r.amount)}</span>,
-  },
-];
-
-const PRESETS = ["30d", "7d", "24h"] as const;
-type Preset = (typeof PRESETS)[number];
-const PRESET_LABEL: Record<Preset, string> = {
-  "30d": "Last 30 days",
-  "7d": "Last 7 days",
-  "24h": "Last 24 hours",
-};
-const KES_PER_USD = 148.5;
-
-function Overview() {
-  const [preset, setPreset] = useState<Preset>("30d");
-  const [currency, setCurrency] = useState<"KES" | "USD">("KES");
-
-  const series = preset === "24h" ? volumeSeries.slice(-1) : volumeSeries;
-  const gross = series.reduce((s, d) => s + d.volume, 0);
-  const net = Math.round(gross * 0.982);
-  const totalCount = series.reduce((s, d) => s + d.count, 0);
-  const grossLabel =
-    currency === "KES"
-      ? formatMoney(gross)
-      : `USD ${((gross / 100 / KES_PER_USD).toLocaleString("en-KE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }))}`;
-
-  return (
-    <div className="flex flex-col h-full w-full bg-white overflow-y-auto">
-      {/* Top Filter Area */}
-      <div className="p-6 pb-0">
-        <button
-          onClick={() => {
-            const next = PRESETS[(PRESETS.indexOf(preset) + 1) % PRESETS.length]!;
-            setPreset(next);
-            toast.success(`Dashboard range: ${PRESET_LABEL[next]}`);
-          }}
-          className="flex items-center space-x-1.5 text-gray-500 hover:text-gray-700 w-fit"
-          title="Click to change the reporting period"
-        >
-          <span className="font-semibold text-base">{PRESET_LABEL[preset]}</span>
-          <ChevronDown size={16} />
-        </button>
-      </div>
-
-      {/* Revenue Section */}
-      <div className="flex flex-col items-center justify-center py-12 border-b border-gray-100">
-        <button
-          onClick={() => setCurrency((c) => (c === "KES" ? "USD" : "KES"))}
-          className="flex items-center space-x-1.5 text-gray-500 hover:text-gray-700 mb-3"
-          title="Click to toggle KES / USD"
-        >
-          <span className="text-base font-medium">Revenue {currency}</span>
-          <ChevronDown size={16} />
-        </button>
-        <div className="text-6xl font-semibold tracking-tight text-gray-900 leading-none mb-4">
-          {grossLabel}
-        </div>
-        <div className="text-base text-gray-500">
-          Net <span className="numeric font-semibold text-gray-700">{formatMoney(net)}</span> · {totalCount.toLocaleString("en-KE")} transactions this period
-        </div>
-      </div>
-
-      {/* Charts Section */}
-      <div className="flex flex-1 flex-col border-b border-gray-100 min-h-[320px] sm:flex-row">
-
-        {/* Success Rate */}
-        <div className="flex-1 flex flex-col border-b border-gray-100 sm:border-b-0 sm:border-r p-6">
-          <div className="flex items-center space-x-1.5 mb-auto">
-            <span className="text-base font-semibold text-gray-600">Success Rate</span>
-            <AlertCircle size={16} className="text-gray-400" />
-          </div>
-          <div className="flex h-full flex-col items-center justify-center pb-12 text-center">
-            <p className="numeric text-5xl font-semibold tracking-tight text-gray-900">{successRate}%</p>
-            <p className="mt-2 text-base text-gray-500">
-              {successCount} of {payments.length} attempted transactions successful
+          <div className="px-[20px] py-[40px] text-center">
+            <p className="text-[15px] text-dash-text">Balance</p>
+            <p className="numeric mt-[14px] text-[20px] font-semibold text-dash-text">
+              {formatMoney(kes?.available ?? 0)}
+            </p>
+            <p className="mt-[6px] text-[14px] text-dash-muted">Available</p>
+            <p className="numeric mt-[14px] text-[14px] text-dash-muted">
+              {formatMoney(kes?.pending ?? 0)} pending settlement
             </p>
           </div>
         </div>
-
-        {/* Payment Issues */}
-        <div className="flex-1 flex flex-col p-6">
-          <div className="flex items-center space-x-1.5 mb-auto">
-            <span className="text-base font-semibold text-gray-600">Payment Issues</span>
-            <AlertCircle size={16} className="text-gray-400" />
-          </div>
-          <div className="flex h-full flex-col items-center justify-center pb-12 text-center">
-            <p className="numeric text-5xl font-semibold tracking-tight text-gray-900">{failedCount}</p>
-            <p className="mt-2 text-base text-gray-500">
-              failed payments · {pendingCount} still pending review
-            </p>
-          </div>
+      }
+    >
+      <section className="border-b border-dash-line px-[16px] pb-[20px] pt-[36px] sm:px-[30px]">
+        <div className="text-center">
+          <ToolbarSelect
+            label="Chart metric"
+            value={metric}
+            onChange={setMetric}
+            options={[...METRICS]}
+          />
+          <p className="numeric mt-[10px] text-[28px] font-medium text-dash-text">{figure}</p>
         </div>
+        <div className="mx-auto mt-[24px] max-w-[900px]">
+          <BarChart
+            label={`Daily ${metric === "revenue" ? "revenue" : "transactions"}, ${PERIODS.find((p) => p.value === period)?.label}`}
+            data={stats.days.map((d) => ({
+              label: dayMonth(d.date),
+              value: metric === "revenue" ? Math.round(d.volume / 100) : d.count,
+            }))}
+            format={(v) =>
+              metric === "revenue" ? `KES ${v.toLocaleString("en-KE")}` : `${v} transactions`
+            }
+          />
+        </div>
+      </section>
 
+      <div className="grid md:grid-cols-2">
+        <section className="border-b border-dash-line px-[16px] py-[28px] sm:px-[30px] md:border-r">
+          <h2 className="flex items-center gap-[8px] text-[15px] text-dash-text">
+            Success Rate
+            <Help>How many attempted transactions became successful payments.</Help>
+          </h2>
+          <div className="mt-[24px] flex flex-wrap items-center gap-[30px]">
+            <Donut percent={successRate} />
+            <ul className="space-y-[10px] text-[14px] text-dash-text">
+              <li className="flex items-center gap-[10px]">
+                <span className="size-[8px] rounded-full bg-dash-green" />
+                Successful: <span className="numeric font-semibold">{stats.successful}</span>
+              </li>
+              <li className="flex items-center gap-[10px]">
+                <span className="size-[8px] rounded-full bg-dash-red" />
+                Processing errors: <span className="numeric font-semibold">{stats.failed}</span>
+              </li>
+              <li className="flex items-center gap-[10px]">
+                <span className="size-[8px] rounded-full bg-[#c9c9c4]" />
+                Abandoned: <span className="numeric font-semibold">{stats.abandoned}</span>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <section className="border-b border-dash-line px-[16px] py-[28px] sm:px-[30px]">
+          <h2 className="flex items-center gap-[8px] text-[15px] text-dash-text">
+            Payment Issues
+            <Help>
+              Why transactions failed, grouped by the result code M-Pesa, Airtel or the bank
+              returned.
+            </Help>
+          </h2>
+          <ul className="mt-[22px] space-y-[14px]">
+            {stats.issues.map((i) => (
+              <li key={i.code}>
+                <div className="flex items-baseline justify-between gap-3 text-[14px] text-dash-text">
+                  <span className="min-w-0 truncate">
+                    {i.reason}{" "}
+                    <span className="numeric text-[12px] text-dash-muted">({i.code})</span>
+                  </span>
+                  <span className="numeric font-semibold">{i.count}</span>
+                </div>
+                <div className="mt-[6px] h-[4px] overflow-hidden rounded-full bg-[#f1f1f1]">
+                  <div
+                    className="h-full rounded-full bg-dash-red/70"
+                    style={{ width: `${(i.count / maxIssue) * 100}%` }}
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
 
-      {/* Bottom Summary */}
-      <div className="py-6 flex justify-center items-center text-base text-gray-400 space-x-1.5">
-        <span>{totalCount} transactions · 0 abandoned</span>
-        <button
-          onClick={() => toast.info("Abandoned = checkout started but no payment attempt within 30 minutes")}
-          aria-label="What does abandoned mean?"
+      <p className="px-[16px] py-[20px] text-center text-[14px] text-dash-muted">
+        <Link to="/dashboard/transactions" className="hover:text-dash-blue hover:underline">
+          <span className="numeric">{stats.attempts.toLocaleString("en-KE")}</span> transactions
+        </Link>{" "}
+        •{" "}
+        <Link
+          to="/dashboard/transactions"
+          search={{ status: "abandoned" }}
+          className="hover:text-dash-blue hover:underline"
         >
-          <AlertCircle size={16} className="text-gray-400 hover:text-gray-600" />
-        </button>
-      </div>
-    </div>
+          <span className="numeric">{stats.abandoned}</span> abandoned
+        </Link>
+      </p>
+    </Page>
   );
 }

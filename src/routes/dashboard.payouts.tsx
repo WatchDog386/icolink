@@ -1,32 +1,46 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Building2, CheckCircle2, Filter, FolderX, Smartphone } from "lucide-react";
-import { useState } from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import { Building2, CheckCircle2, Smartphone } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Button } from "@/components/app/Button";
 import { DataTable, type Column } from "@/components/app/DataTable";
-import { PageHeader, SectionCard } from "@/components/app/PageHeader";
-import { StatCard } from "@/components/app/StatCard";
-import { StatusPill } from "@/components/app/StatusPill";
-import { CurrencyBadge } from "@/components/app/FxWidget";
+import {
+  DialogActions,
+  modalCls,
+  modalDescCls,
+  modalTitleCls,
+} from "@/components/app/NewItemDialog";
+import { Card, DetailRow, Page } from "@/components/app/PageHeader";
+import { StatusPill, StatusText } from "@/components/app/StatusPill";
+import {
+  Caret,
+  FilterMenu,
+  MenuButton,
+  SearchField,
+  ToolbarDivider,
+  ToolbarSelect,
+} from "@/components/app/Toolbar";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
-import { balances, formatMoney, payouts } from "@/lib/mock";
+import { balances, customerName, formatMoney, payments, payouts as seed } from "@/lib/mock";
+import { longDateTime, shortDate } from "@/lib/format";
+import { downloadCsv, toast } from "@/lib/actions";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/dashboard/payouts")({
   head: () => ({
     meta: [
-      { title: "Payouts — PesaFlow" },
+      { title: "Payouts — TrioPay" },
       {
         name: "description",
         content:
-          "Request settlements to M-Pesa B2C or bank, with balance checks, risk rules and payout state tracking.",
+          "Money paid out to your M-Pesa or bank account, with the transactions in each payout.",
       },
-      { property: "og:title", content: "Payouts — PesaFlow" },
+      { property: "og:title", content: "Payouts — TrioPay" },
       {
         property: "og:description",
         content: "Move settled balances to M-Pesa B2C or bank accounts.",
@@ -36,52 +50,33 @@ export const Route = createFileRoute("/dashboard/payouts")({
   component: Payouts,
 });
 
-type Payout = (typeof payouts)[number];
-
-const columns: Column<Payout>[] = [
-  {
-    key: "id",
-    header: "Payout",
-    cell: (r) => <span className="numeric text-xs font-medium text-gray-800">{r.id}</span>,
-  },
-  {
-    key: "channel",
-    header: "Destination",
-    cell: (r) => <span className="text-[13px] text-gray-600">{r.channel}</span>,
-  },
-  {
-    key: "req",
-    header: "Requested",
-    cell: (r) => <span className="text-[13px] text-gray-600">{r.requested}</span>,
-  },
-  { key: "status", header: "Status", cell: (r) => <StatusPill status={r.status} /> },
-  {
-    key: "amt",
-    header: "Amount",
-    align: "right",
-    cell: (r) => <span className="numeric text-[13px] font-medium text-gray-900">{formatMoney(r.amount)}</span>,
-  },
-];
+type Payout = (typeof seed)[number];
 
 const DESTINATIONS = [
   {
     id: "mpesa",
     label: "M-Pesa B2C",
-    detail: "0712 ••• 204 · arrives in ~2 min",
-    fee: 1500,
+    detail: "0712 ••• 204 · arrives in about 2 minutes",
+    fee: 3_000,
     icon: Smartphone,
   },
   {
-    id: "pesalink",
+    id: "bank",
     label: "Bank via Pesalink",
-    detail: "Equity ••4821 · arrives in ~10 min",
+    detail: "Equity Bank ••4821 · arrives in about 10 minutes",
     fee: 0,
     icon: Building2,
   },
 ] as const;
 
-function PayoutDialog() {
-  const [open, setOpen] = useState(false);
+/** "Withdraw": move available balance to M-Pesa or the bank. */
+function WithdrawDialog({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+}) {
   const [dest, setDest] = useState<(typeof DESTINATIONS)[number]["id"]>("mpesa");
   const [amount, setAmount] = useState("50000");
   const [done, setDone] = useState(false);
@@ -94,97 +89,80 @@ function PayoutDialog() {
     <Dialog
       open={open}
       onOpenChange={(o) => {
-        setOpen(o);
+        onOpenChange(o);
         if (!o) setDone(false);
       }}
     >
-      <DialogTrigger asChild>
-        <button className="h-9 rounded-md bg-[#00b87a] px-4 text-sm font-medium text-white transition-colors hover:bg-[#00a36d]">
-          Request payout
-        </button>
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-[440px]">
+      <DialogContent className={modalCls}>
         {done ? (
-          <div className="py-6 text-center">
-            <span className="mx-auto grid size-14 place-items-center rounded-full bg-gray-100">
-              <CheckCircle2 className="size-7 text-gray-500" />
-            </span>
-            <DialogTitle className="mt-4 text-lg font-medium">Payout queued</DialogTitle>
-            <DialogDescription className="numeric mt-1">
-              {formatMoney(minor)} → {dest === "mpesa" ? "0712 ••• 204" : "Equity ••4821"}
+          <div className="py-[10px] text-center">
+            <CheckCircle2 className="mx-auto text-dash-green" size={52} strokeWidth={1.3} />
+            <DialogTitle className={cn(modalTitleCls, "mt-[14px]")}>Withdrawal queued</DialogTitle>
+            <DialogDescription className={cn(modalDescCls, "numeric mt-[6px]")}>
+              {formatMoney(minor)} to {dest === "mpesa" ? "0712 ••• 204" : "Equity Bank ••4821"}.
+              We&apos;ll email you when it lands.
             </DialogDescription>
-            <p className="mt-2 text-sm text-gray-500">
-              Passing risk rules now — you&apos;ll get a signed{" "}
-              <span className="numeric">payout.success</span> webhook.
-            </p>
-            <button
-              onClick={() => setOpen(false)}
-              className="mt-6 h-10 w-full rounded-md bg-[#00b87a] text-sm font-medium text-white hover:bg-[#00a36d]"
-            >
+            <Button size="lg" className="mt-[24px] w-full" onClick={() => onOpenChange(false)}>
               Done
-            </button>
+            </Button>
           </div>
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle>Request payout</DialogTitle>
-              <DialogDescription>
-                Balance check → limits → risk rules → dispatch. Every step is queued and auditable.
+              <DialogTitle className={modalTitleCls}>Withdraw</DialogTitle>
+              <DialogDescription className={modalDescCls}>
+                {formatMoney(available)} available to withdraw
               </DialogDescription>
             </DialogHeader>
-            <div className="space-y-2 pt-1">
+            <div className="space-y-[10px]">
               {DESTINATIONS.map((d) => (
                 <button
                   key={d.id}
                   onClick={() => setDest(d.id)}
+                  aria-pressed={dest === d.id}
                   className={cn(
-                    "flex w-full items-center gap-3 rounded-md border px-4 py-3 text-left transition-colors",
+                    "flex w-full items-center gap-[14px] rounded-[4px] border px-[16px] py-[12px] text-left transition-colors",
                     dest === d.id
-                      ? "border-gray-400 bg-gray-50"
-                      : "border-gray-200 hover:border-gray-300",
+                      ? "border-dash-green bg-dash-green-soft"
+                      : "border-dash-line hover:border-[#d6d6d6]",
                   )}
                 >
-                  <span
-                    className={cn(
-                      "grid size-9 place-items-center rounded-md",
-                      dest === d.id ? "bg-[#00b87a] text-white" : "bg-gray-100 text-gray-500",
-                    )}
-                  >
-                    <d.icon className="size-[18px]" />
+                  <d.icon size={20} strokeWidth={1.6} className="shrink-0 text-dash-text" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[14px] font-medium text-dash-text">{d.label}</span>
+                    <span className="block text-[13px] text-dash-muted">{d.detail}</span>
                   </span>
-                  <span className="flex-1">
-                    <span className="block text-sm font-medium text-gray-900">{d.label}</span>
-                    <span className="numeric block text-xs text-gray-500">{d.detail}</span>
-                  </span>
-                  <span className="numeric text-xs font-medium text-gray-500">
+                  <span className="numeric text-[13px] text-dash-muted">
                     {d.fee === 0 ? "Free" : formatMoney(d.fee)}
                   </span>
                 </button>
               ))}
             </div>
-            <div>
-              <label htmlFor="payout-amount" className="text-[13px] font-medium text-gray-800">
-                Amount (KES)
-              </label>
+            <label className="block">
+              <span className="text-[14px] text-dash-muted">Amount (KES)</span>
               <input
-                id="payout-amount"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 inputMode="decimal"
-                className="numeric mt-1.5 h-11 w-full rounded-md border border-gray-200 px-3.5 text-lg font-medium outline-none focus:border-gray-400"
+                className="numeric mt-[6px] h-[40px] w-full rounded-[4px] border border-[#dedede] px-[12px] text-[15px] text-dash-text outline-none focus:border-dash-blue"
               />
-              <p className="numeric mt-1.5 text-xs text-gray-500">
-                {formatMoney(available)} available ·{" "}
-                {valid ? `${formatMoney(minor + fee)} total debit` : "exceeds available balance"}
-              </p>
-            </div>
-            <button
-              onClick={() => setDone(true)}
+              <span
+                className={cn(
+                  "numeric mt-[6px] block text-[12px]",
+                  valid ? "text-dash-muted" : "text-dash-red",
+                )}
+              >
+                {valid
+                  ? `${formatMoney(minor + fee)} will leave your balance`
+                  : "This is more than your available balance"}
+              </span>
+            </label>
+            <DialogActions
+              onCancel={() => onOpenChange(false)}
+              onConfirm={() => setDone(true)}
+              confirmLabel="Withdraw"
               disabled={!valid}
-              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-[#00b87a] text-sm font-medium text-white transition-colors hover:bg-[#00a36d] disabled:opacity-40"
-            >
-              Confirm payout <ArrowRight className="size-4" />
-            </button>
+            />
           </>
         )}
       </DialogContent>
@@ -192,111 +170,217 @@ function PayoutDialog() {
   );
 }
 
-function Payouts() {
-  const [statusFilter, setStatusFilter] = useState("All");
-  const pending = payouts.find((p) => p.status !== "SUCCESS" && p.status !== "FAILED");
-  const history = payouts.filter((p) => statusFilter === "All" || p.status === statusFilter);
+function PayoutDetail({ payout: p, onBack }: { payout: Payout; onBack: () => void }) {
+  // Fixtures don't link payments to payouts; show the most recent settled ones.
+  const included = payments.filter((x) => x.status === "SUCCESS").slice(0, 6);
+  const fees = included.reduce((s, x) => s + x.fee_amount, 0);
   return (
-    <div className="flex flex-row gap-0 -m-6">
-      {/* CENTER — like the reference payouts column */}
-      <div className="flex-1 min-w-0 p-6 space-y-6">
-        <PageHeader
-          title="Payouts"
-          description="Move settled balances to M-Pesa B2C or any Kenyan bank. T+0 for M-Pesa, T+1 for banks."
-          actions={<PayoutDialog />}
+    <Page title="Payouts" crumbs={[{ label: "Payouts", onClick: onBack }, { label: p.id }]}>
+      <Card className="max-w-[720px]">
+        <div className="flex items-start justify-between gap-4 pb-[24px]">
+          <div>
+            <p className="text-[15px] text-dash-muted">Amount</p>
+            <p className="numeric mt-[6px] text-[26px] text-dash-text">{formatMoney(p.amount)}</p>
+          </div>
+          <StatusPill status={p.status} />
+        </div>
+        <div className="border-t border-dash-line">
+          <DetailRow label="Payout ID" value={p.id} copy={p.id} />
+          <DetailRow label="Settled to" value={p.account} />
+          <DetailRow label="Channel" value={p.channel} />
+          <DetailRow label="Payout date" value={shortDate(p.requested)} />
+          <DetailRow label="Transactions" value={p.transactions} />
+          <DetailRow label="Fees deducted" value={formatMoney(fees)} />
+        </div>
+      </Card>
+      <Card padded={false} className="max-w-[720px]">
+        <p className="border-b border-dash-line px-[24px] py-[16px] text-[15px] text-dash-text">
+          Transactions in this payout
+        </p>
+        <ul>
+          {included.map((x) => (
+            <li
+              key={x.id}
+              className="flex items-center justify-between gap-4 border-b border-dash-row px-[24px] py-[14px] text-[14px] last:border-0"
+            >
+              <span className="numeric w-[120px] font-semibold">{formatMoney(x.amount)}</span>
+              <span className="min-w-0 flex-1 truncate">{customerName(x.customer)}</span>
+              <span className="hidden text-dash-muted sm:inline">{longDateTime(x.created_at)}</span>
+            </li>
+          ))}
+        </ul>
+      </Card>
+    </Page>
+  );
+}
+
+const PERIODS = [
+  { value: "all", label: "All Time" },
+  { value: "7d", label: "Last 7 Days" },
+  { value: "30d", label: "Last 30 Days" },
+] as const;
+
+function Payouts() {
+  const [query, setQuery] = useState("");
+  const [period, setPeriod] = useState<(typeof PERIODS)[number]["value"]>("all");
+  const [filters, setFilters] = useState<Record<string, string>>({ status: "" });
+  const [withdrawOpen, setWithdrawOpen] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const kes = balances.find((b) => b.currency === "KES");
+  const next = seed.find((p) => p.status === "PROCESSING" || p.status === "REQUESTED");
+
+  const rows = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const days = period === "7d" ? 7 : period === "30d" ? 30 : 0;
+    const latest = Math.max(...seed.map((p) => new Date(p.requested).getTime()));
+    return seed.filter(
+      (p) =>
+        (!filters["status"] || p.status === filters["status"]) &&
+        (!days || latest - new Date(p.requested).getTime() < days * 864e5) &&
+        (!q || `${p.id} ${p.account}`.toLowerCase().includes(q)),
+    );
+  }, [query, period, filters]);
+
+  const selected = seed.find((p) => p.id === selectedId);
+  if (selected) return <PayoutDetail payout={selected} onBack={() => setSelectedId(null)} />;
+
+  const columns: Column<Payout>[] = [
+    {
+      key: "amount",
+      header: "Amount",
+      cell: (r) => <span className="numeric font-semibold">{formatMoney(r.amount)}</span>,
+    },
+    { key: "account", header: "Settled To", cell: (r) => r.account },
+    {
+      key: "count",
+      header: "Transactions",
+      cell: (r) => <span className="numeric">{r.transactions}</span>,
+    },
+    { key: "date", header: "Payout Date", cell: (r) => shortDate(r.requested) },
+    {
+      key: "status",
+      header: "Status",
+      cell: (r) => (
+        <StatusText status={r.status} {...(r.status === "SUCCESS" ? { label: "Paid" } : {})} />
+      ),
+    },
+  ];
+
+  const exportCsv = (list: Payout[]) =>
+    downloadCsv(
+      "payouts.csv",
+      ["Payout", "Settled to", "Transactions", "Date", "Status", "Amount (KES)"],
+      list.map((p) => [
+        p.id,
+        p.account,
+        p.transactions,
+        p.requested,
+        p.status,
+        (p.amount / 100).toFixed(2),
+      ]),
+    );
+
+  return (
+    <Page
+      title="Payouts"
+      count={rows.length}
+      help="Money we've paid into your payout accounts. Each payout covers the transactions settled since the last one."
+      filters={
+        <>
+          <ToolbarSelect
+            label="Date range"
+            value={period}
+            onChange={setPeriod}
+            options={[...PERIODS]}
+          />
+          <FilterMenu
+            fields={[
+              {
+                id: "status",
+                label: "Status",
+                options: [
+                  { value: "", label: "All payouts" },
+                  { value: "SUCCESS", label: "Paid" },
+                  { value: "PROCESSING", label: "Processing" },
+                  { value: "REQUESTED", label: "Requested" },
+                  { value: "FAILED", label: "Failed" },
+                ],
+              },
+            ]}
+            values={filters}
+            onApply={setFilters}
+          />
+          <ToolbarDivider />
+          <SearchField
+            value={query}
+            onChange={setQuery}
+            placeholder="Search payout ID"
+            className="sm:w-[200px]"
+          />
+        </>
+      }
+      actions={
+        <MenuButton
+          trigger={
+            <Button>
+              Export CSV <Caret />
+            </Button>
+          }
+          items={[
+            { label: "Export this view", onSelect: () => exportCsv(rows) },
+            { label: "Export all payouts", onSelect: () => exportCsv(seed) },
+          ]}
         />
-        <label className="flex w-fit items-center gap-2 rounded-md border border-gray-200 bg-white px-3 py-2 transition-colors focus-within:border-gray-400">
-          <Filter size={16} className="text-gray-400" />
-          <span className="text-[11px] font-medium uppercase tracking-wide text-gray-500">Status</span>
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="bg-transparent text-[13px] font-medium text-gray-800 outline-none"
-          >
-            {["All", "SUCCESS", "PROCESSING", "FAILED", "REQUESTED"].map((s) => (
-              <option key={s} value={s}>
-                {s === "All" ? "All statuses" : s.charAt(0) + s.slice(1).toLowerCase()}
-              </option>
-            ))}
-          </select>
-        </label>
-        {payouts.length === 0 ? (
-          <div className="flex-1 flex flex-col items-center justify-center max-w-md mx-auto text-center py-16">
-            <div className="w-16 h-16 bg-white border border-gray-200 rounded-md flex items-center justify-center mb-6">
-              <FolderX size={32} className="text-gray-400" strokeWidth={1.5} />
+      }
+      railTitle="KES"
+      rail={
+        <div>
+          <div className="border-b border-dash-line px-[20px] py-[36px] text-center">
+            <p className="text-[15px] text-dash-text">Balance</p>
+            <p className="numeric mt-[14px] text-[20px] font-semibold text-dash-text">
+              {formatMoney(kes?.available ?? 0)}
+            </p>
+            <p className="mt-[6px] text-[14px] text-dash-muted">Available</p>
+            <div className="mx-auto mt-[20px] flex w-[140px] flex-col gap-[10px]">
+              <Button variant="secondary" onClick={() => setWithdrawOpen(true)}>
+                Withdraw
+              </Button>
+              <Button
+                variant="secondary"
+                onClick={() =>
+                  toast.info(
+                    "Top up by paying into Paybill 247247, account DUKAFRESH, from M-Pesa.",
+                  )
+                }
+              >
+                Top up
+              </Button>
             </div>
-            <h2 className="text-xl font-normal text-gray-800 mb-3">No payouts yet</h2>
-            <p className="text-gray-500 text-sm leading-relaxed">
-              We haven&apos;t paid any money to this account. This is where you&apos;ll be able to see your scheduled payouts and the transactions you were paid for.
+          </div>
+          <div className="px-[20px] py-[36px] text-center">
+            <p className="text-[15px] text-dash-text">Next Payout</p>
+            <p className="numeric mt-[14px] text-[20px] font-semibold text-dash-text">
+              {formatMoney(next?.amount ?? 0)}
+            </p>
+            <p className="mt-[6px] text-[14px] text-dash-muted">
+              {next ? `To ${next.account}` : "Nothing scheduled"}
             </p>
           </div>
-        ) : (
-          <>
-            <div className="grid gap-3 sm:grid-cols-3">
-              <StatCard
-                emphasis
-                label="Payable now"
-                value={formatMoney(18_123_700)}
-                hint="Available balance"
-              />
-              <StatCard label="In flight" value={formatMoney(4_850_000)} hint="1 payout processing" />
-              <StatCard label="Reserved" value={formatMoney(950_000)} hint="Rolling reserve 5%" />
-            </div>
-            <SectionCard title="Source wallets" description="Choose which balance a payout debits">
-              <div className="grid gap-3 sm:grid-cols-3">
-                {balances.map((b) => (
-                  <div
-                    key={b.currency}
-                    className="flex items-center gap-3 rounded-md border border-gray-200 px-4 py-3"
-                  >
-                    <CurrencyBadge code={b.currency} size="sm" />
-                    <div className="min-w-0">
-                      <p className="text-[13px] font-medium text-gray-900">{b.currency}</p>
-                      <p className="numeric truncate text-xs text-gray-500">
-                        {formatMoney(b.available, b.currency)}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </SectionCard>
-            <SectionCard padded={false} title="Payout history">
-              <DataTable
-                columns={columns}
-                rows={history}
-                caption="Payout history"
-              />
-              {history.length === 0 ? (
-                <p className="px-4 py-8 text-center text-sm text-gray-500">
-                  No payouts with status “{statusFilter}”.
-                </p>
-              ) : null}
-            </SectionCard>
-          </>
-        )}
-      </div>
-
-      {/* RIGHT RAIL — reference Pending Payout panel */}
-      <aside className="w-[280px] border-l border-gray-100 bg-[#fafafa] flex-shrink-0 p-6 hidden lg:block">
-        <h3 className="text-sm font-medium text-gray-700 mb-3 text-center">Pending Payout</h3>
-        {pending ? (
-          <>
-            <p className="numeric text-center text-lg font-medium text-gray-900">
-              {formatMoney(pending.amount)}
-            </p>
-            <p className="text-xs text-gray-500 text-center mt-1 mb-2">
-              {pending.channel} · settles T+1
-            </p>
-          </>
-        ) : (
-          <p className="text-xs text-gray-500 text-center mb-2">
-            There&apos;s no pending payout for your business.
-          </p>
-        )}
-        <div className="text-center">
-          <Link to="/dashboard/settlements" className="text-xs text-blue-600 hover:underline hover:text-blue-700">Learn more</Link>
         </div>
-      </aside>
-    </div>
+      }
+    >
+      <DataTable
+        columns={columns}
+        rows={rows}
+        caption="Payouts"
+        status={(p) => p.status}
+        onRowClick={(p) => setSelectedId(p.id)}
+        pageSize={10}
+        noun="payouts"
+        emptyTitle="No payouts yet"
+        emptyDescription="We haven't paid any money into your account yet. Payouts appear here once your first transactions settle."
+      />
+      <WithdrawDialog open={withdrawOpen} onOpenChange={setWithdrawOpen} />
+    </Page>
   );
 }

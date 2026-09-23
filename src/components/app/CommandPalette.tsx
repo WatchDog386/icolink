@@ -19,10 +19,10 @@ import {
   CommandList,
   CommandShortcut,
 } from "@/components/ui/command";
-import { merchantNav } from "@/components/app/Shell";
+import { bottomNav, extraPages, merchantNav } from "@/components/app/Shell";
 import { useEnvMode } from "@/components/app/EnvMode";
 import { formatMoney, payments } from "@/lib/mock";
-import { StatusPill } from "@/components/app/StatusPill";
+import { StatusText } from "@/components/app/StatusPill";
 
 const ACTIONS = [
   {
@@ -104,7 +104,8 @@ export function CommandPalette() {
     [go],
   );
 
-  const pages = merchantNav.flatMap((g) => g.items);
+  // Everything in the sidebar, plus the pages Paystack's sidebar has no slot for.
+  const pages = [...merchantNav.flatMap((g) => g.items), ...bottomNav, ...extraPages];
 
   return (
     <CommandDialog open={open} onOpenChange={setOpen}>
@@ -115,9 +116,9 @@ export function CommandPalette() {
         <CommandGroup heading="Actions">
           {ACTIONS.map((a) => (
             <CommandItem key={a.id} onSelect={() => go(a.to)}>
-              <a.icon className="size-4 text-[#8a9bb0]" />
-              <span className="font-semibold">{a.label}</span>
-              <span className="ml-auto hidden text-xs text-[#8a9bb0] sm:inline">{a.hint}</span>
+              <a.icon className="size-4 text-gray-400" />
+              <span className="font-medium">{a.label}</span>
+              <span className="ml-auto hidden text-xs text-gray-400 sm:inline">{a.hint}</span>
             </CommandItem>
           ))}
           <CommandItem
@@ -126,10 +127,8 @@ export function CommandPalette() {
               setOpen(false);
             }}
           >
-            <Receipt className="size-4 text-[#8a9bb0]" />
-            <span className="font-semibold">
-              Switch to {mode === "test" ? "Live" : "Test"} mode
-            </span>
+            <Receipt className="size-4 text-gray-400" />
+            <span className="font-medium">Switch to {mode === "test" ? "Live" : "Test"} mode</span>
             <CommandShortcut>⇧⌘M</CommandShortcut>
           </CommandItem>
         </CommandGroup>
@@ -137,9 +136,9 @@ export function CommandPalette() {
         <CommandGroup heading="Go to">
           {pages.map((p) => (
             <CommandItem key={p.to} onSelect={() => go(p.to!)}>
-              <p.icon className="size-4 text-[#8a9bb0]" />
+              <p.icon className="size-4 text-gray-400" />
               <span className="font-medium">{p.label}</span>
-              <span className="numeric ml-auto text-[11px] text-[#8a9bb0]">{p.to}</span>
+              <span className="numeric ml-auto text-[11px] text-gray-400">{p.to}</span>
             </CommandItem>
           ))}
         </CommandGroup>
@@ -147,17 +146,19 @@ export function CommandPalette() {
         <CommandGroup heading="Payments">
           {payments.slice(0, 6).map((p) => (
             <CommandItem key={p.id} onSelect={() => openPayment(p.id)}>
-              <CreditCard className="size-4 text-[#8a9bb0]" />
-              <span className="numeric font-semibold">{p.reference}</span>
-              <span className="hidden text-xs text-[#8a9bb0] sm:inline">{p.customer}</span>
-              <span className="numeric ml-auto mr-2 text-xs font-bold">
+              <CreditCard className="size-4 text-gray-400" />
+              <span className="numeric font-medium">{p.reference}</span>
+              <span className="hidden text-xs text-gray-400 sm:inline">{p.customer}</span>
+              <span className="numeric ml-auto mr-2 text-xs font-medium">
                 {formatMoney(p.amount)}
               </span>
-              <StatusPill status={p.status} />
+              <span className="text-xs">
+                <StatusText status={p.status} />
+              </span>
             </CommandItem>
           ))}
           <CommandItem onSelect={() => go("/dashboard/transactions")}>
-            <Search className="size-4 text-[#8a9bb0]" />
+            <Search className="size-4 text-gray-400" />
             <span className="font-medium">See all transactions…</span>
           </CommandItem>
         </CommandGroup>

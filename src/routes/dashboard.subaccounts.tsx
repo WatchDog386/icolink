@@ -1,101 +1,216 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { Plus } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Button } from "@/components/app/Button";
 import { DataTable, type Column } from "@/components/app/DataTable";
-import { NewItemDialog } from "@/components/app/NewItemDialog";
-import { PageHeader, SectionCard } from "@/components/app/PageHeader";
-import { subaccounts } from "@/lib/mock";
+import { NewItemDialog, type NewItemField } from "@/components/app/NewItemDialog";
+import { Page } from "@/components/app/PageHeader";
+import { SearchField, ToolbarSelect } from "@/components/app/Toolbar";
+import { subaccounts as seed } from "@/lib/mock";
 import { toast } from "@/lib/actions";
-import { Plus, FolderX } from "lucide-react";
 
 export const Route = createFileRoute("/dashboard/subaccounts")({
   head: () => ({
     meta: [
-      { title: "Subaccounts — PesaFlow" },
-      { name: "description", content: "Manage subaccounts and their payment settings." },
-      { property: "og:title", content: "Subaccounts — PesaFlow" },
-      { property: "og:description", content: "View and configure subaccounts." },
+      { title: "Subaccounts — TrioPay" },
+      {
+        name: "description",
+        content: "Branches, suppliers and partners that receive a share of your payments.",
+      },
+      { property: "og:title", content: "Subaccounts — TrioPay" },
+      { property: "og:description", content: "Manage the accounts your payments are split with." },
     ],
   }),
   component: Subaccounts,
 });
 
-type Subaccount = (typeof subaccounts)[number];
+type Subaccount = (typeof seed)[number];
 
-const columns: Column<Subaccount>[] = [
-  { key: "id", header: "Subaccount", cell: (r) => <span className="font-mono text-xs">{r.id}</span> },
-  { key: "name", header: "Name", cell: (r) => r.name },
-  { key: "email", header: "Email", cell: (r) => r.email },
-  { key: "status", header: "Status", cell: (r) => <span className="capitalize">{r.status.toLowerCase()}</span> },
-  { key: "created", header: "Created", cell: (r) => r.created },
+const BANKS = [
+  "Equity Bank Kenya",
+  "KCB Bank Kenya",
+  "Co-operative Bank of Kenya",
+  "NCBA Bank Kenya",
+  "Absa Bank Kenya",
+  "Stanbic Bank Kenya",
+  "M-Pesa Paybill",
 ];
 
+const FIELDS: NewItemField[] = [
+  { id: "name", label: "Business name", placeholder: "Duka Fresh - Kisumu" },
+  {
+    id: "bank",
+    label: "Settlement bank",
+    placeholder: "Choose a bank",
+    options: BANKS.map((b) => ({ value: b, label: b })),
+  },
+  { id: "account", label: "Account number", placeholder: "0123456789" },
+  {
+    id: "split",
+    label: "Percentage this subaccount gets",
+    type: "number",
+    placeholder: "80",
+    hint: "Used whenever a payment names this subaccount without a split group.",
+  },
+];
+
+const SORTS = [
+  { value: "created", label: "Date Created" },
+  { value: "name", label: "Name" },
+  { value: "split", label: "Split" },
+] as const;
+
 function Subaccounts() {
-  const [rows, setRows] = useState(subaccounts);
-  const [dialogOpen, setDialogOpen] = useState(false);
+  const [rows, setRows] = useState(seed);
+  const [query, setQuery] = useState("");
+  const [sort, setSort] = useState<(typeof SORTS)[number]["value"]>("created");
+  const [creating, setCreating] = useState(false);
+  const [editing, setEditing] = useState<Subaccount | null>(null);
 
-  const createSubaccount = (v: Record<string, string>) => {
-    setRows((prev) => [
-      {
-        id: `sub_${Date.now().toString(36).slice(-3)}`,
-        name: v["name"]!,
-        email: v["email"]!,
-        status: "PENDING",
-        created: new Date().toISOString().slice(0, 10),
-      },
-      ...prev,
-    ]);
-    toast.success(`Subaccount "${v["name"]}" created — pending verification`);
-  };
+  const visible = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return rows
+      .filter((s) => !q || `${s.name} ${s.code} ${s.bank}`.toLowerCase().includes(q))
+      .sort((a, b) =>
+        sort === "name"
+          ? a.name.localeCompare(b.name)
+          : sort === "split"
+            ? b.split - a.split
+            : b.created.localeCompare(a.created),
+      );
+  }, [rows, query, sort]);
 
-  const newButton = (className: string) => (
-    <button
-      onClick={() => setDialogOpen(true)}
-      className={`bg-[#00b87a] hover:bg-[#00a36d] text-white rounded text-sm font-medium flex items-center transition-colors focus:outline-none focus:ring-2 focus:ring-[#00b87a] ${className}`}
-    >
-      <Plus size={14} className="mr-2" />
+  const columns: Column<Subaccount>[] = [
+    { key: "name", header: "Name", cell: (r) => r.name },
+    {
+      key: "bank",
+      header: "Bank Details",
+      cell: (r) => (
+        <span>
+          {r.bank} <span className="numeric text-dash-muted">{r.account}</span>
+        </span>
+      ),
+    },
+    { key: "split", header: "Split", cell: (r) => <span className="numeric">{r.split}%</span> },
+    { key: "code", header: "Code", cell: (r) => <span className="numeric">{r.code}</span> },
+    {
+      key: "actions",
+      header: "",
+      align: "right",
+      cell: (r) => (
+        <span className="inline-flex gap-[20px]">
+          <button onClick={() => setEditing(r)} className="text-dash-blue hover:underline">
+            Update
+          </button>
+          <button
+            onClick={() => {
+              setRows((prev) => prev.filter((s) => s.id !== r.id));
+              toast.success(`${r.name} was deleted`);
+            }}
+            className="text-dash-faint transition-colors hover:text-dash-red"
+          >
+            Delete
+          </button>
+        </span>
+      ),
+    },
+  ];
+
+  const newButton = (
+    <Button icon={Plus} onClick={() => setCreating(true)}>
       New Subaccount
-    </button>
+    </Button>
   );
 
-  return (
-    <div className="flex flex-col h-full bg-white p-6">
-      <PageHeader
-        title="Subaccounts"
-        description="Subaccounts let you split payouts and manage separate merchant identities under your account."
-        actions={newButton("px-4 py-2 focus:ring-offset-1")}
-      />
+  const valuesOf = (v: Record<string, string>) => ({
+    name: v["name"]!.trim(),
+    bank: v["bank"]!,
+    account: `••••${v["account"]!.trim().slice(-4)}`,
+    split: Math.min(100, Math.max(0, Math.round(parseFloat(v["split"] ?? "0")))),
+  });
 
-      {rows.length > 0 ? (
-        <SectionCard padded={false} title="All subaccounts">
-          <DataTable columns={columns} rows={rows} caption="Subaccounts" />
-        </SectionCard>
-      ) : (
-        <div className="flex-1 flex flex-col items-center justify-center max-w-md mx-auto text-center py-16">
-          <div className="text-[#00b87a] mb-6">
-            <FolderX size={72} strokeWidth={1.5} />
-          </div>
-          <h2 className="text-2xl font-medium text-gray-800 mb-3 tracking-tight">
-            No subaccounts found
-          </h2>
-          <p className="text-gray-500 text-sm leading-relaxed mb-8">
-            The Split Payments feature on PesaFlow allows you to split money received from a transaction across multiple accounts. We call these accounts "subaccounts".
-          </p>
-          {newButton("px-5 py-2.5 focus:ring-offset-2 shadow-sm mx-auto")}
-        </div>
-      )}
+  return (
+    <Page
+      title="Subaccounts"
+      count={visible.length}
+      help="Subaccounts receive a share of the payments you split with them, straight into their own bank account."
+      filters={
+        <>
+          <ToolbarSelect
+            prefix="Sort By:"
+            label="Sort by"
+            value={sort}
+            onChange={setSort}
+            options={[...SORTS]}
+          />
+          <SearchField
+            value={query}
+            onChange={setQuery}
+            placeholder="Search subaccounts"
+            className="sm:w-[200px]"
+          />
+        </>
+      }
+      actions={newButton}
+    >
+      <DataTable
+        columns={columns}
+        rows={visible}
+        caption="Subaccounts"
+        pageSize={10}
+        noun="subaccounts"
+        emptyTitle="No subaccounts"
+        emptyDescription="Add a subaccount to share payments with a branch, supplier or partner."
+        emptyAction={newButton}
+      />
 
       <NewItemDialog
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
-        title="New subaccount"
-        description="Split incoming payments across branches or business units."
-        fields={[
-          { id: "name", label: "Subaccount name", placeholder: "Duka Fresh - Nakuru" },
-          { id: "email", label: "Settlement email", type: "email", placeholder: "branch@business.co.ke" },
-        ]}
-        submitLabel="Create subaccount"
-        onSubmit={createSubaccount}
+        open={creating}
+        onOpenChange={setCreating}
+        title="New Subaccount"
+        description="We'll verify the account with the bank before the first split is paid out."
+        fields={FIELDS}
+        submitLabel="Create Subaccount"
+        onSubmit={(v) => {
+          setRows((prev) => [
+            {
+              id: `sub_${Date.now().toString(36)}`,
+              email: "",
+              code: `ACCT_${Math.random().toString(36).slice(2, 17)}`,
+              status: "PENDING",
+              created: new Date().toISOString().slice(0, 10),
+              ...valuesOf(v),
+            },
+            ...prev,
+          ]);
+          toast.success(`Subaccount "${v["name"]}" created — pending bank verification`);
+        }}
       />
-    </div>
+
+      <NewItemDialog
+        key={editing?.id ?? "none"}
+        open={editing !== null}
+        onOpenChange={(o) => (o ? null : setEditing(null))}
+        title="Update Subaccount"
+        initialValues={
+          editing
+            ? {
+                name: editing.name,
+                bank: editing.bank,
+                account: editing.account.replace(/\D/g, ""),
+                split: String(editing.split),
+              }
+            : {}
+        }
+        fields={FIELDS}
+        submitLabel="Save Changes"
+        onSubmit={(v) => {
+          if (!editing) return false;
+          setRows((prev) => prev.map((s) => (s.id === editing.id ? { ...s, ...valuesOf(v) } : s)));
+          toast.success(`${v["name"]} was updated`);
+          return true;
+        }}
+      />
+    </Page>
   );
 }

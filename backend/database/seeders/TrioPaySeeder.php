@@ -33,7 +33,7 @@ use Illuminate\Support\Facades\Hash;
  * Seeds a demo merchant whose data mirrors the dashboard fixtures in
  * the web app (src/lib/mock.ts) so every screen lights up on day one.
  */
-class PesaFlowSeeder extends Seeder
+class TrioPaySeeder extends Seeder
 {
     public function run(): void
     {
@@ -49,7 +49,7 @@ class PesaFlowSeeder extends Seeder
 
         $owner = User::factory()->create([
             'name' => 'Grace Wanjiru',
-            'email' => 'grace@pesaflow.io',
+            'email' => 'grace@triopay.io',
             'password' => Hash::make('password'),
             'merchant_id' => $merchant->id,
             'role' => 'admin',

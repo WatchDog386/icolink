@@ -5,16 +5,20 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * PesaFlow Gateway — Paystack dashboard design system.
+ * TrioPay Gateway — Paystack dashboard design system.
  * Canvas #F5F6FA, white cards, navy ink (#011B33), Paystack green (#00B87A),
  * hairline #E4E9F0 borders, 8px radius, Graphik/Inter type.
  * Never hardcode colors in components — use these tokens.
  */
 
 @theme inline {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-display: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-sans:
+    "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  --font-display:
+    "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -63,9 +67,74 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
+  /* Brand palette. Green is the action colour; ink is the dark surface.
+     Top bar uses solid brand blue — pure color, no gradient.
+     Every one of these is a real Tailwind utility: bg-brand, text-brand-ink,
+     border-ink-line, bg-mist … Use them instead of arbitrary hexes. */
+  --color-brand: #00b87a;
+  --color-brand-hover: #00a36d;
+  --color-brand-ink: #00987f;
+  --color-brand-soft: #3ddba4;
+  --color-brand-blue: #00c3f7;
+
+  /* Dark surfaces. `ink` is the marketing/auth navy, `ink-nav` the dashboard
+     rail, `ink-raised`/`ink-hover` its two interactive tints, `ink-line` the
+     hairline that separates them. One scale, no competing navies. */
+  --color-ink: #011b33;
+  --color-ink-nav: #0b1329;
+  --color-ink-raised: #14223f;
+  --color-ink-hover: #111d3a;
+  --color-ink-pop: #0e1930;
+  --color-ink-line: #1a253c;
+  --color-ink-code: #0b1220;
+
+  /* Light surfaces */
+  --color-mist: #f7f9fb;
+  --color-canvas: #fafafa;
+
+  /* Merchant dashboard. Sampled (colour-managed to sRGB) from Paystack's own
+     dashboard screenshots in its help centre, so the dashboard reads like
+     dashboard.paystack.com rather than like the marketing site:
+     warm grey type, one green for actions, one blue for links and tabs. */
+  --color-dash-text: #57584e;
+  --color-dash-muted: #8e8f88;
+  --color-dash-faint: #b9bab4;
+  --color-dash-line: #ececec;
+  --color-dash-row: #f3f3f3;
+  --color-dash-canvas: #fbfbfb;
+  --color-dash-rail: #f7f8f8;
+  --color-dash-green: #3bb75e;
+  --color-dash-green-hover: #33a553;
+  --color-dash-green-soft: #eaf6ee;
+  --color-dash-blue: #3676c8;
+  --color-dash-red: #f05050;
+  --color-dash-amber: #e8a33d;
+  --color-dash-nav: #011b33;
+  --color-dash-nav-raised: #223347;
+  --color-dash-nav-text: #dfe8f6;
+  --color-dash-nav-label: #8c96a3;
+  --color-dash-nav-active: #48a8e0;
+  --color-dash-support: #1a3d5d;
+
+  /* Homepage sections below the hero, after forex.com: one navy, a pale
+     blue-grey page, a green pill for the main action, blue for links and
+     icons, and two blue gradients for tab bars and banners. */
+  --color-fx-navy: #12225c;
+  --color-fx-bg: #f9f9fc;
+  --color-fx-green: #14964f;
+  --color-fx-green-hover: #0f7e41;
+  --color-fx-blue: #0954b5;
+  --color-fx-sky: #0e89c8;
+  --color-fx-line: #d9dde6;
+
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04);
   --shadow-pop: 0 4px 12px rgb(0 0 0 / 0.06);
   --shadow-hero: 0 8px 24px rgb(0 0 0 / 0.06);
+
+  /* Marketing surfaces: layered, low-opacity depth instead of hard borders. */
+  --shadow-soft: 0 1px 2px rgb(16 24 40 / 0.04), 0 4px 12px rgb(16 24 40 / 0.04);
+  --shadow-float: 0 2px 4px rgb(16 24 40 / 0.03), 0 14px 36px rgb(16 24 40 / 0.09);
+  --shadow-ink: 0 24px 64px rgb(1 27 51 / 0.45);
 }
 
 :root {
@@ -215,10 +284,271 @@
 }
 
 @utility hero-gradient {
-  background: linear-gradient(180deg, #ffffff 0%, #fafafa 100%);
+  background: #ffffff;
 }
 
 @utility hero-dots {
-  background-image: radial-gradient(rgb(0 0 0 / 0.06) 1px, transparent 1px);
-  background-size: 18px 18px;
+  background: transparent;
+}
+
+/* ── Marketing site ──────────────────────────────────────────────────────
+   Pure solid colors only. The grid / glow / gradient utilities below are kept
+   as no-ops so existing class names don't break, but they render nothing. */
+
+@utility hero-grid {
+  background: transparent;
+}
+
+@utility hero-grid-dark {
+  background: transparent;
+}
+
+/* Former ambient washes — now transparent so sections stay a pure flat tone. */
+@keyframes brand-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 8px 24px rgb(0 184 122 / 0.4),
+      0 0 18px 2px rgb(0 184 122 / 0.35);
+  }
+  50% {
+    box-shadow:
+      0 10px 30px rgb(0 184 122 / 0.6),
+      0 0 36px 9px rgb(0 184 122 / 0.5);
+  }
+}
+
+/* Pulsing halo for a single hero call to action. Used sparingly — every button
+   glowing is the same as none of them glowing. */
+@utility glow-brand {
+  animation: brand-glow 2.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow-brand {
+    animation: none;
+    box-shadow:
+      0 8px 24px rgb(0 184 122 / 0.45),
+      0 0 24px 4px rgb(0 184 122 / 0.4);
+  }
+}
+
+/* Hero map pins (WorldMap.tsx). Each pin springs in on its own delay — the
+   stagger they had when the map panned between regions — then sends out a
+   slow ripple so the parked map still reads as live. Transform origins are set
+   inline, per pin, in SVG user space. */
+@keyframes map-pin-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes map-pin-ping {
+  0% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  60%,
+  100% {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+.map-pin-in {
+  animation: map-pin-in 0.7s ease-out both;
+}
+
+.map-pin-ping {
+  animation: map-pin-ping 4s cubic-bezier(0, 0, 0.2, 1) infinite both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-pin-in {
+    animation: none;
+  }
+  .map-pin-ping {
+    display: none;
+  }
+}
+
+/* Auth-page skyline (AuthLayout.tsx): dots flow along the payment arcs and a
+   few windows twinkle. Both stop for reduced motion. */
+@keyframes auth-flow {
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+
+@keyframes auth-twinkle {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.12;
+  }
+}
+
+.auth-flow {
+  animation: auth-flow 1.8s linear infinite;
+}
+
+.auth-twinkle {
+  animation: auth-twinkle 4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-flow,
+  .auth-twinkle {
+    animation: none;
+  }
+}
+
+@utility glow-brand-dark {
+  background: transparent;
+}
+
+@utility glow-cyan-dark {
+  background: transparent;
+}
+
+/* Former gradient headline — now a solid brand color for legibility. */
+@utility text-gradient-brand {
+  background: none;
+  color: #00987f;
+}
+
+@utility text-gradient-brand-dark {
+  background: none;
+  color: #3ddba4;
+}
+
+/* Marketing content column, matched to paystack.com's `l-container--lg`: at
+   most 1240px wide including a 16px side gutter, at every breakpoint. On a
+   1440px screen that puts content 116px in from each edge. */
+@utility page-container {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1240px;
+  /* px, not rem: the root font size is 14px, so 1rem would be 14px. */
+  padding-inline: 16px;
+}
+
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.032em;
+  line-height: 1.04;
+}
+
+@utility display-tight {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.024em;
+  line-height: 1.12;
+}
+
+/* Sidebar rail scrollbar. Lives here rather than in a <style> tag injected by
+   Shell.tsx on every mount. */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--color-ink-line);
+  border-radius: 4px;
+}
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-ink-line) transparent;
+}
+
+/* Marketing site typeface: Poppins, as on forex.com. Scoped to the marketing
+   layout so the dashboard keeps its own type. Unlayered on purpose, so it
+   beats the font-sans / font-display utilities, which Tailwind inlines. */
+.marketing-type {
+  --font-sans: "Poppins", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display:
+    "Poppins", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-sans);
+}
+.marketing-type .font-sans,
+.marketing-type .font-display {
+  font-family: var(--font-sans);
+}
+
+/* The hero keeps the type it had before the site moved to Poppins: Plus
+   Jakarta Sans for the headline, Inter for everything else. Declared after
+   .marketing-type so it wins inside the hero. */
+.hero-type {
+  --font-sans:
+    "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  --font-display:
+    "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    sans-serif;
+  font-family: var(--font-sans);
+}
+.hero-type .font-sans {
+  font-family: var(--font-sans);
+}
+.hero-type .font-display {
+  font-family: var(--font-display);
+}
+
+/* Homepage slider motion, after tradexsolutionsltd.com: each slide's copy
+   rises and fades in with a stagger while the photo settles out of a slow
+   zoom. Both stop for anyone who asks for reduced motion. */
+@keyframes fx-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fx-zoom {
+  from {
+    transform: scale(1.09);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.fx-rise {
+  animation: fx-rise 0.6s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+.fx-rise-2 {
+  animation: fx-rise 0.6s 0.12s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+.fx-rise-3 {
+  animation: fx-rise 0.6s 0.24s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+.fx-zoom {
+  animation: fx-zoom 7s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-rise,
+  .fx-rise-2,
+  .fx-rise-3,
+  .fx-zoom {
+    animation: none;
+  }
 }

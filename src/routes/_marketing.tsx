@@ -1,0 +1,37 @@
+import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
+import { TopBanner } from "@/components/app/marketing/TopBanner";
+import { SiteHeader } from "@/components/app/marketing/SiteHeader";
+import { SiteFooter } from "@/components/app/marketing/SiteFooter";
+
+export const Route = createFileRoute("/_marketing")({
+  component: MarketingLayout,
+});
+
+/**
+ * Routes whose PageHero uses the ink variant. The header takes the same
+ * background on these so the bar and the hero read as one surface instead of a
+ * white strip sitting on navy.
+ *
+ * Derived from the path rather than from context because the header renders
+ * above the page in the tree: a tone the page sets could only reach the header
+ * through lifted state, which would flash the wrong colour on first paint.
+ * Keep this in sync with the `dark` prop on those heroes.
+ */
+const INK_HERO_ROUTES = new Set(["/developers", "/compliance"]);
+
+function MarketingLayout() {
+  const { pathname } = useLocation();
+  const normalised = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  const inkHero = INK_HERO_ROUTES.has(normalised);
+
+  return (
+    <div id="top" className="marketing-type min-h-screen bg-white text-gray-900">
+      <TopBanner />
+      <SiteHeader dark={inkHero} />
+      <main>
+        <Outlet />
+      </main>
+      <SiteFooter />
+    </div>
+  );
+}

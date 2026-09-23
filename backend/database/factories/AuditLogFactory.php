@@ -21,11 +21,11 @@ class AuditLogFactory extends Factory
         return [
             'merchant_id' => Merchant::factory(),
             'user_id' => null,
-            'actor' => $this->faker->randomElement(['grace@pesaflow.io', 'dev@duka.co.ke', 'system']),
+            'actor' => $this->faker->randomElement(['grace@triopay.io', 'dev@duka.co.ke', 'system']),
             'action' => $this->faker->randomElement(['login_success', 'merchant_approved', 'payout_failed', 'api_key_revoked']),
             'resource' => 'res_'.$this->faker->lexify('????'),
             'ip' => $this->faker->ipv4(),
-            'user_agent' => 'PesaFlow-Dashboard/1.0',
+            'user_agent' => 'TrioPay-Dashboard/1.0',
         ];
     }
 }

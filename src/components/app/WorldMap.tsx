@@ -102,9 +102,6 @@ const MAP_DEFS = `<defs>
 
 export type HeroRegion = "americas" | "africa" | "europe";
 
-const BOLT =
-  "M170.492 234.693C170.189 234.313 170.203 233.77 170.525 233.407L180.16 222.528C180.58 222.054 181.328 222.084 181.708 222.59L185.386 227.487C185.672 227.867 185.65 228.395 185.336 228.751L175.817 239.498C175.405 239.963 174.673 239.944 174.286 239.458L170.492 234.693Z";
-
 interface PointerDef {
   id: string;
   x: number;
@@ -120,6 +117,7 @@ export const POINTERS: PointerDef[] = [
   { id: "brazil", x: 394, y: 451, region: "americas", delay: 1.3 },
   { id: "kenya", x: 817, y: 376, region: "africa", dark: true, delay: 0.5 },
   { id: "egypt", x: 792, y: 279, region: "africa", delay: 0.9 },
+  { id: "nigeria", x: 710, y: 368, region: "africa", delay: 1.1 },
   { id: "south-africa", x: 763, y: 550, region: "africa", delay: 1.3 },
   { id: "uk", x: 693, y: 180, region: "europe", delay: 0.5 },
   { id: "norway", x: 773, y: 60, region: "europe", delay: 0.9 },
@@ -127,39 +125,48 @@ export const POINTERS: PointerDef[] = [
   { id: "china", x: 1103, y: 220, region: "europe", delay: 1.7 },
 ];
 
-function Badge({ p, active }: { p: PointerDef; active: boolean }) {
+/** One ripple, in seconds. Visible pins ping PING_STEP apart, so the pulse
+ * travels from city to city instead of every pin flashing at once. */
+const PING_PERIOD = 4;
+const PING_STEP = 0.5;
+
+function Badge({ p, active, pingDelay }: { p: PointerDef; active: boolean; pingDelay: number }) {
+  const origin = p.x + "px " + p.y + "px";
+  const ring = (delay: number) => (
+    <circle
+      className="map-pin-ping"
+      cx={p.x}
+      cy={p.y}
+      r={19}
+      fill="none"
+      stroke="#3ddba4"
+      strokeWidth={2}
+      style={{
+        transformOrigin: origin,
+        animationDuration: PING_PERIOD + "s",
+        animationDelay: delay + "s",
+      }}
+    />
+  );
   return (
     <g
+      className={active ? "map-pin-in" : undefined}
       opacity={active ? 1 : 0}
-      style={{
-        transition: "opacity 0.5s ease-in",
-        transitionDelay: active ? p.delay + "s" : "0s",
-        transformOrigin: p.x + "px " + p.y + "px",
-        transform: active ? "scale(1)" : "scale(0.5)",
-      }}
+      style={{ transformOrigin: origin, animationDelay: p.delay + "s" }}
     >
-      <circle
-        cx={p.x}
-        cy={p.y}
-        r={19}
-        fill={p.dark ? "#011B33" : "#ffffff"}
-        stroke={p.dark ? "#011B33" : "#BEE3F5"}
-        strokeWidth={2}
+      {/* Rings sit under the pin and start once it has landed. Nairobi, the
+          home pin, gets a second ring half a period behind the first. */}
+      {active ? ring(pingDelay) : null}
+      {active && p.dark ? ring(pingDelay + PING_PERIOD / 2) : null}
+      <circle cx={p.x} cy={p.y} r={19} fill="#011B33" stroke="#ffffff" strokeWidth={2} />
+      <image
+        href="/logo.png"
+        x={p.x - 14}
+        y={p.y - 14}
+        width={28}
+        height={28}
+        preserveAspectRatio="xMidYMid meet"
       />
-      {p.dark ? (
-        <image
-          href="/logo.png"
-          x={p.x - 14}
-          y={p.y - 14}
-          width={28}
-          height={28}
-          preserveAspectRatio="xMidYMid meet"
-        />
-      ) : (
-        <g transform={"translate(" + (p.x - 178) + " " + (p.y - 231) + ")"}>
-          <path d={BOLT} fill="#8ED4F2" />
-        </g>
-      )}
       {p.dark ? (
         <g>
           <rect
@@ -189,13 +196,24 @@ function Badge({ p, active }: { p: PointerDef; active: boolean }) {
   );
 }
 
+/* The map is sized off the hero's height, so a taller hero widens the SVG and
+   pushes every pointer right. These offsets keep each region's badges — and the
+   Nairobi label, which is the widest — inside the frame. */
 const PAN: Record<HeroRegion, string> = {
   americas: "4%",
-  africa: "-22%",
-  europe: "-44%",
+  africa: "-32%",
+  europe: "-52%",
 };
 
 export function PaystackHeroMap({ region }: { region: HeroRegion }) {
+  // Parked on Africa, but also surface a few spots elsewhere (Brazil, UK,
+  // Norway, India, China) so other continents carry the same Nairobi badge.
+  const visible = (p: PointerDef) =>
+    p.region === region ||
+    (region === "africa" && ["brazil", "uk", "norway", "india", "china"].includes(p.id));
+  // Pings begin after the last pin has dropped in, then take turns in list order.
+  const shown = POINTERS.filter(visible);
+  const settled = Math.max(...shown.map((p) => p.delay)) + 0.7;
   return (
     <svg
       viewBox="0 0 1565 712"
@@ -205,14 +223,44 @@ export function PaystackHeroMap({ region }: { region: HeroRegion }) {
       style={{ left: PAN[region], transitionDuration: "2000ms" }}
       aria-hidden
     >
+      {/* Off the Americas view, mask most of the Americas (and Greenland /
+          Iceland) away so no dotted coastline sits beside or behind the hero
+          copy — on wide screens North America runs right under the headline.
+          The hard edges follow open Atlantic, so they never show. Most of
+          South America stays, fading out softly all round (centred on Brazil,
+          whose pin shows too); its north coast sits below the headline, and
+          the faded southern tip stays clear of the trust strip. Map units, so
+          it holds at every hero size. */}
+      <defs>
+        <radialGradient
+          id="hero-map-sa-fade"
+          gradientUnits="userSpaceOnUse"
+          cx="460"
+          cy="470"
+          r="210"
+        >
+          <stop offset="0.55" stopColor="#fff" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </radialGradient>
+        <mask id="hero-map-east" maskUnits="userSpaceOnUse" x="0" y="0" width="1565" height="712">
+          <path d="M632 0H1565V712H545V104H632Z" fill="#fff" />
+          <rect x="250" y="260" width="296" height="452" fill="url(#hero-map-sa-fade)" />
+        </mask>
+      </defs>
       <g
+        mask={region === "americas" ? undefined : "url(#hero-map-east)"}
         dangerouslySetInnerHTML={{
-          __html: MAP_PATHS.replaceAll("#B2F2C4", "#9fd7f2").replaceAll("#b2f2c4", "#9fd7f2"),
+          __html: MAP_PATHS.replaceAll("#B2F2C4", "#ffffff").replaceAll("#b2f2c4", "#ffffff"),
         }}
       />
       <g dangerouslySetInnerHTML={{ __html: MAP_DEFS }} />
       {POINTERS.map((p) => (
-        <Badge key={p.id} p={p} active={p.region === region} />
+        <Badge
+          key={p.id}
+          p={p}
+          active={visible(p)}
+          pingDelay={settled + shown.indexOf(p) * PING_STEP}
+        />
       ))}
     </svg>
   );
