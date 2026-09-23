@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { CtaBand, Section } from "@/components/app/marketing/ui";
+import { fxH2, fxH3 } from "@/components/app/marketing/fx";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_marketing/guides")({
   head: () => ({
@@ -63,8 +65,8 @@ function GuidesPage() {
     <>
       <section className="bg-white">
         <div className="page-container pb-6 pt-16 lg:pt-20">
-          <h1 className="display max-w-3xl text-4xl text-gray-900 sm:text-5xl">TrioPay Guides</h1>
-          <p className="mt-5 max-w-xl text-lg leading-relaxed text-gray-600">
+          <h1 className={cn(fxH2, "max-w-3xl text-fx-navy")}>TrioPay Guides</h1>
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-fx-navy">
             Big ideas in payments, explained in plain English.
           </p>
         </div>
@@ -83,8 +85,8 @@ function GuidesPage() {
                     </span>
                   ) : null}
                 </p>
-                <h2 className="display-tight mt-3 text-2xl text-gray-900 sm:text-3xl">{g.title}</h2>
-                <p className="mt-4 text-base leading-relaxed text-gray-600">{g.body}</p>
+                <h2 className={cn(fxH3, "mt-3 text-fx-navy")}>{g.title}</h2>
+                <p className="mt-4 text-base leading-relaxed text-fx-navy">{g.body}</p>
               </div>
               <div className="lg:pt-14">
                 <Link

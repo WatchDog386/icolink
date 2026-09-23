@@ -307,23 +307,6 @@ function PageTitle() {
           <span className="numeric font-normal"> - {meta.count.toLocaleString("en-KE")}</span>
         ) : null}
       </h1>
-      {meta.help ? (
-        <Tooltip>
-          <TooltipTrigger
-            aria-label={`About ${meta.title}`}
-            className="shrink-0 text-dash-faint transition-colors hover:text-dash-text"
-          >
-            <CircleHelp size={18} strokeWidth={1.6} />
-          </TooltipTrigger>
-          <TooltipContent
-            side="bottom"
-            align="start"
-            className="max-w-[300px] bg-dash-nav text-[13px] leading-[18px]"
-          >
-            {meta.help}
-          </TooltipContent>
-        </Tooltip>
-      ) : null}
     </div>
   );
 }

@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CheckCircle2 } from "lucide-react";
 import { PageHero } from "@/components/app/marketing/PageHero";
+import { fxH3 } from "@/components/app/marketing/fx";
+import { cn } from "@/lib/utils";
 import {
   CtaBand,
   Panel,
@@ -124,7 +126,7 @@ function StatusPage() {
             <Panel key={inc.title}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <h3 className="display-tight text-lg text-gray-900">{inc.title}</h3>
+                  <h3 className={cn(fxH3, "text-fx-navy")}>{inc.title}</h3>
                   <p className="mt-1 text-xs font-medium text-gray-400">
                     {inc.date} · {inc.duration}
                   </p>
@@ -133,11 +135,11 @@ function StatusPage() {
                   <CheckCircle2 className="size-3.5" /> Resolved
                 </span>
               </div>
-              <p className="mt-4 text-sm leading-relaxed text-gray-600">{inc.body}</p>
+              <p className="mt-4 text-sm leading-relaxed text-fx-navy">{inc.body}</p>
             </Panel>
           ))}
         </div>
-        <p className="mt-10 text-sm text-gray-500">
+        <p className="mt-10 text-sm text-fx-navy/70">
           Looking for what shipped instead of what broke?{" "}
           <TextLink to="/changelog">Read the changelog</TextLink>
         </p>

@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Check, Info, Minus } from "lucide-react";
 import { useMemo, useState } from "react";
+import { fxH2, fxH3 } from "@/components/app/marketing/fx";
 import {
   CheckItem,
   CtaBand,
@@ -362,10 +363,8 @@ function PricingPage() {
           page's whole argument, so nothing competes with it above the fold. */}
       <section className="bg-white">
         <div className="page-container pb-4 pt-16 lg:pt-20">
-          <h1 className="display max-w-3xl text-4xl text-gray-900 sm:text-5xl">
-            Simple, fair pricing
-          </h1>
-          <p className="mt-5 max-w-xl text-lg leading-relaxed text-gray-600">
+          <h1 className={cn(fxH2, "max-w-3xl text-fx-navy")}>Simple, fair pricing</h1>
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-fx-navy">
             TrioPay only makes money when you do. No setup fee, no monthly minimum, and nothing at
             all on a failed payment.
           </p>
@@ -388,7 +387,7 @@ function PricingPage() {
               </p>
               <ul className="mt-6 space-y-2.5">
                 {c.lines.map((l) => (
-                  <li key={l} className="flex gap-2.5 text-sm leading-relaxed text-gray-600">
+                  <li key={l} className="flex gap-2.5 text-sm leading-relaxed text-fx-navy">
                     <Check className="mt-0.5 size-4 shrink-0 text-brand" strokeWidth={3} />
                     {l}
                   </li>
@@ -414,7 +413,7 @@ function PricingPage() {
               <dl className="divide-y divide-gray-100">
                 {t.rows.map(([band, fee]) => (
                   <div key={band} className="flex items-center justify-between gap-4 px-6 py-3.5">
-                    <dt className="text-sm text-gray-600">{band}</dt>
+                    <dt className="text-sm text-fx-navy">{band}</dt>
                     <dd className="numeric shrink-0 text-sm font-bold text-gray-900">{fee}</dd>
                   </div>
                 ))}
@@ -467,8 +466,8 @@ function PricingPage() {
           <dl className="divide-y divide-gray-100 border-t border-gray-100">
             {faqs.map(([q, a]) => (
               <div key={q} className="py-5">
-                <dt className="display-tight text-base text-gray-900">{q}</dt>
-                <dd className="mt-1.5 text-sm leading-relaxed text-gray-600">{a}</dd>
+                <dt className={cn(fxH3, "text-fx-navy")}>{q}</dt>
+                <dd className="mt-1.5 text-sm leading-relaxed text-fx-navy">{a}</dd>
               </div>
             ))}
           </dl>

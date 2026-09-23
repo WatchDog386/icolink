@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Blocks, ChevronRight, CreditCard, Send, ShieldCheck } from "lucide-react";
+import { fxH2 } from "@/components/app/marketing/fx";
+import { cn } from "@/lib/utils";
 import {
   Callout,
   CodePanel,
@@ -225,8 +227,8 @@ function DocsHome() {
   return (
     <DocsPane sidebar={<DocsSidebar groups={nav} label="Documentation" />}>
       <section id="overview" className="scroll-mt-40">
-        <h1 className="display text-3xl text-gray-900 sm:text-4xl">TrioPay Documentation</h1>
-        <p className="mt-4 max-w-2xl text-base leading-relaxed text-gray-600">
+        <h1 className={cn(fxH2, "text-fx-navy")}>TrioPay Documentation</h1>
+        <p className="mt-4 max-w-2xl text-base leading-relaxed text-fx-navy">
           Welcome to the TrioPay developer documentation, where you will learn how to build payment
           experiences for Kenya with one API — M-Pesa, Airtel Money, cards and bank transfer behind
           a single integration.
@@ -243,7 +245,7 @@ function DocsHome() {
                   <Icon className="size-5" />
                 </span>
                 <span className="mt-4 block text-base font-bold text-gray-900">{c.title}</span>
-                <span className="mt-1.5 block text-sm leading-relaxed text-gray-600">{c.body}</span>
+                <span className="mt-1.5 block text-sm leading-relaxed text-fx-navy">{c.body}</span>
               </>
             );
             const cls =
@@ -355,7 +357,7 @@ function DocsHome() {
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           <div className="rounded-2xl bg-mist p-5">
             <p className="text-base font-bold text-gray-900">Need something else?</p>
-            <p className="mt-1.5 text-sm leading-relaxed text-gray-600">
+            <p className="mt-1.5 text-sm leading-relaxed text-fx-navy">
               If you have a question or need general help, our team is one message away.
             </p>
             <Link
@@ -367,7 +369,7 @@ function DocsHome() {
           </div>
           <div className="rounded-2xl bg-mist p-5">
             <p className="text-base font-bold text-gray-900">Read the API reference</p>
-            <p className="mt-1.5 text-sm leading-relaxed text-gray-600">
+            <p className="mt-1.5 text-sm leading-relaxed text-fx-navy">
               Every endpoint, parameter and response shape, grouped by resource.
             </p>
             <Link

@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Activity, Blocks, BookOpen, GitBranch, KeyRound, Repeat, Webhook } from "lucide-react";
 import { PageHero } from "@/components/app/marketing/PageHero";
+import { fxH3 } from "@/components/app/marketing/fx";
+import { cn } from "@/lib/utils";
 import {
   CheckItem,
   CtaBand,
@@ -121,8 +123,8 @@ function DevelopersPage() {
           {pillars.map((p) => (
             <Panel key={p.title} hover>
               <IconTile icon={p.icon} solid />
-              <h3 className="display-tight mt-5 text-lg text-gray-900">{p.title}</h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-gray-600">{p.body}</p>
+              <h3 className={cn(fxH3, "mt-5 text-fx-navy")}>{p.title}</h3>
+              <p className="mt-2.5 text-sm leading-relaxed text-fx-navy">{p.body}</p>
             </Panel>
           ))}
         </div>
@@ -208,7 +210,7 @@ function DevelopersPage() {
           ].map((l) => (
             <Panel key={l.label} dark className="flex flex-col">
               <IconTile icon={l.icon} dark />
-              <h3 className="display-tight mt-5 text-lg text-white">{l.label}</h3>
+              <h3 className={cn(fxH3, "mt-5 text-white")}>{l.label}</h3>
               <p className="mt-2 flex-1 text-sm leading-relaxed text-white/60">{l.body}</p>
               <div className="mt-5">
                 <TextLink to={l.to} dark>

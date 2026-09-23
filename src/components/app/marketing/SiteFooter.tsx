@@ -63,15 +63,20 @@ export function SiteFooter() {
       <div className="page-container py-16">
         <div className="grid gap-12 md:grid-cols-[1.2fr_repeat(5,1fr)]">
           <div>
+            {/* Wordmark set like the header's: Poppins bold, tracking tight. */}
             <span className="flex items-center gap-2.5">
               <LogoMark />
+              <span className="text-[26px] font-bold leading-[1.2] tracking-tight">
+                <span className="text-white">Trio</span>
+                <span className="text-brand">Pay</span>
+              </span>
             </span>
-            <p className="mt-5 max-w-[230px] text-sm leading-relaxed text-white/55">
+            <p className="mt-5 max-w-[230px] text-[15px] leading-[24px] text-white/55">
               Modern payments for Kenya. The Pavilion, Lower Kabete Road, Westlands, Nairobi.
             </p>
             <a
               href="mailto:hello@triopay.io"
-              className="mt-5 inline-block text-sm font-bold text-brand-soft hover:underline"
+              className="mt-5 inline-block text-[15px] font-bold text-brand-soft hover:underline"
             >
               hello@triopay.io
             </a>
@@ -81,12 +86,12 @@ export function SiteFooter() {
               {c.titleTo ? (
                 <Link
                   to={c.titleTo}
-                  className="text-[11px] font-bold uppercase tracking-[0.14em] text-white transition-colors hover:text-brand-soft"
+                  className="text-[13px] font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:text-brand-soft"
                 >
                   {c.title}
                 </Link>
               ) : (
-                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-white">
+                <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-white">
                   {c.title}
                 </p>
               )}
@@ -95,7 +100,7 @@ export function SiteFooter() {
                   <li key={l.label}>
                     <Link
                       to={l.to}
-                      className="text-sm text-white/55 transition-colors hover:text-brand-soft"
+                      className="text-[15px] text-white/55 transition-colors hover:text-brand-soft"
                     >
                       {l.label}
                     </Link>
@@ -105,7 +110,7 @@ export function SiteFooter() {
             </div>
           ))}
         </div>
-        <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-7 text-sm text-white/45">
+        <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-7 text-[15px] text-white/45">
           <p>© 2026 TrioPay Technologies Ltd · Nairobi, Kenya</p>
           <nav className="flex flex-wrap gap-6">
             <Link to="/dashboard" className="transition-colors hover:text-white">

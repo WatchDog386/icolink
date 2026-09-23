@@ -46,7 +46,7 @@ export function BarChart({
         const y = top + plotH - (t / max) * plotH;
         return (
           <g key={t}>
-            <line x1={left} x2={W - 8} y1={y} y2={y} stroke="#efefef" strokeWidth="1" />
+            <line x1={left} x2={W - 8} y1={y} y2={y} stroke="#e2e2e2" strokeWidth="1" />
             <text
               x={left - 10}
               y={y + 4}
@@ -66,15 +66,7 @@ export function BarChart({
         const cx = left + i * slot + slot / 2;
         return (
           <g key={d.label}>
-            <rect
-              x={x}
-              y={y}
-              width={barW}
-              height={Math.max(h, 1)}
-              fill="#eaf6ee"
-              stroke="#a9d9b6"
-              strokeWidth="1"
-            >
+            <rect x={x} y={y} width={barW} height={Math.max(h, 1)} fill="#3bb75e">
               <title>{`${d.label}: ${format(d.value)}`}</title>
             </rect>
             <text

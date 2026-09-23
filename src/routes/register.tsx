@@ -91,6 +91,7 @@ function Register() {
     <AuthLayout
       title="Create your account"
       subtitle="Start testing M-Pesa, Airtel Money and card payments in sandbox."
+      backdrop={false}
       footer={
         <>
           Already have an account?{" "}
@@ -137,7 +138,7 @@ function Register() {
         />
 
         <label className="block" htmlFor="register-country">
-          <span className="text-[14px] font-medium text-white">
+          <span className="text-[15px] font-medium text-white">
             What country is your business based in?
           </span>
           {/* Matches TextField. Options get dark text because the open list is
@@ -147,7 +148,7 @@ function Register() {
             name="country"
             value={country}
             onChange={(e) => setCountry(e.target.value)}
-            className="mt-2 h-[40px] w-full rounded-lg border border-white/20 bg-transparent px-[12px] text-[14px] text-white outline-none transition-colors focus:border-brand focus:ring-2 focus:ring-brand/25 [&>option]:text-ink"
+            className="mt-2 h-[44px] w-full rounded-lg border border-white/20 bg-transparent px-[12px] text-[16px] text-white outline-none transition-colors focus:border-brand focus:ring-2 focus:ring-brand/25 [&>option]:text-ink"
           >
             {COUNTRIES.map(([code, name]) => (
               <option key={code} value={code}>
@@ -170,7 +171,7 @@ function Register() {
           {...(errors["password"] ? { error: errors["password"] } : {})}
         />
 
-        <p className="text-center text-[12px] leading-relaxed text-white/60">
+        <p className="text-center text-[13px] leading-relaxed text-white/60">
           By clicking &ldquo;Create account&rdquo;, you agree to TrioPay&apos;s Terms of Acceptable
           Use. Learn how we use and protect your data in our Privacy Policy.
         </p>

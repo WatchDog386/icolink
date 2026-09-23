@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
+import { fxH2 } from "@/components/app/marketing/fx";
+import { cn } from "@/lib/utils";
 import {
   Callout,
   CodePanel,
@@ -224,8 +226,8 @@ function ApiReference() {
   return (
     <DocsPane sidebar={<DocsSidebar groups={nav} label="API reference" />}>
       <section id="introduction" className="scroll-mt-40">
-        <h1 className="display text-3xl text-gray-900 sm:text-4xl">Introduction</h1>
-        <p className="mt-4 max-w-2xl text-base leading-relaxed text-gray-600">
+        <h1 className={cn(fxH2, "text-fx-navy")}>Introduction</h1>
+        <p className="mt-4 max-w-2xl text-base leading-relaxed text-fx-navy">
           Learn how to integrate the TrioPay API into your apps.
         </p>
       </section>
@@ -268,7 +270,7 @@ function ApiReference() {
                 <Mono>{m}</Mono>
               </Td>
               <Td>
-                <span className="text-gray-600">{d}</span>
+                <span className="text-fx-navy">{d}</span>
               </Td>
             </tr>
           ))}
@@ -311,10 +313,10 @@ function ApiReference() {
                 <Mono>{k}</Mono>
               </Td>
               <Td>
-                <span className="text-gray-500">{t}</span>
+                <span className="text-fx-navy/70">{t}</span>
               </Td>
               <Td>
-                <span className="text-gray-600">{d}</span>
+                <span className="text-fx-navy">{d}</span>
               </Td>
             </tr>
           ))}
@@ -360,7 +362,7 @@ function ApiReference() {
                 <Mono>{code}</Mono>
               </Td>
               <Td>
-                <span className="text-gray-600">{meaning}</span>
+                <span className="text-fx-navy">{meaning}</span>
               </Td>
             </tr>
           ))}
@@ -380,7 +382,7 @@ function ApiReference() {
                 <Mono>{name}</Mono>
               </Td>
               <Td>
-                <span className="text-gray-600">{when}</span>
+                <span className="text-fx-navy">{when}</span>
               </Td>
             </tr>
           ))}
@@ -398,7 +400,7 @@ function ApiReference() {
       >
         <div className="rounded-2xl bg-mist p-6">
           <p className="text-base font-bold text-gray-900">Start with a payment</p>
-          <p className="mt-1.5 text-sm leading-relaxed text-gray-600">
+          <p className="mt-1.5 text-sm leading-relaxed text-fx-navy">
             The quickest way in is the walkthrough on the Docs tab, which creates a payment and
             follows it through to the webhook.
           </p>

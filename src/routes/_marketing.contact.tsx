@@ -2,6 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Building2, Check, Headset, Mail, Search, ShieldAlert } from "lucide-react";
 import { useState } from "react";
 import { CtaBand, IconTile, Panel, PrimaryButton, Section } from "@/components/app/marketing/ui";
+import { fxH2, fxH3 } from "@/components/app/marketing/fx";
+import { cn } from "@/lib/utils";
 import { toast } from "@/lib/actions";
 
 export const Route = createFileRoute("/_marketing/contact")({
@@ -71,8 +73,8 @@ function ContactPage() {
       {/* Pale-blue hero with the dark ask box, as on Paystack's contact page. */}
       <section className="bg-[#eaf6fc]">
         <div className="page-container py-16 text-center lg:py-20">
-          <h1 className="display text-3xl text-ink sm:text-4xl">We&apos;re happy to help!</h1>
-          <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-gray-600">
+          <h1 className={cn(fxH2, "text-fx-navy")}>We&apos;re happy to help!</h1>
+          <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-fx-navy">
             Need a quick answer? Search below, or pick the team you need further down.
           </p>
 
@@ -104,7 +106,7 @@ function ContactPage() {
           </form>
 
           <div className="mx-auto mt-12 max-w-[1000px] text-left">
-            <p className="border-b border-ink/10 pb-3 text-sm text-gray-600">
+            <p className="border-b border-ink/10 pb-3 text-sm text-fx-navy">
               Here are some of our most common entries
             </p>
             <div className="mt-5 grid gap-5 md:grid-cols-3">
@@ -128,16 +130,16 @@ function ContactPage() {
 
       {/* Still need answers? — one card per team. */}
       <Section tone="mist">
-        <h2 className="display text-2xl text-gray-900 sm:text-3xl">Still need answers?</h2>
-        <p className="mt-3 text-base text-gray-600">
+        <h2 className={cn(fxH2, "text-fx-navy")}>Still need answers?</h2>
+        <p className="mt-3 text-base text-fx-navy">
           Get in touch. We look forward to hearing from you.
         </p>
         <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
           {channels.map((c) => (
             <Panel key={c.title} hover className="flex h-full flex-col">
               <IconTile icon={c.icon} />
-              <h3 className="display-tight mt-5 text-base text-gray-900">{c.title}</h3>
-              <p className="mt-2 flex-1 text-sm leading-relaxed text-gray-600">{c.body}</p>
+              <h3 className={cn(fxH3, "mt-5 text-fx-navy")}>{c.title}</h3>
+              <p className="mt-2 flex-1 text-sm leading-relaxed text-fx-navy">{c.body}</p>
               <a
                 href={`mailto:${c.contact}`}
                 className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-brand-ink hover:underline"
@@ -160,8 +162,8 @@ function ContactPage() {
                 <span className="grid size-14 place-items-center rounded-full bg-brand/10 text-brand-ink">
                   <Check className="size-7" strokeWidth={3} />
                 </span>
-                <h2 className="display mt-6 text-2xl text-gray-900">Message sent</h2>
-                <p className="mt-3 max-w-sm text-sm leading-relaxed text-gray-600">
+                <h2 className={cn(fxH2, "mt-6 text-fx-navy")}>Message sent</h2>
+                <p className="mt-3 max-w-sm text-sm leading-relaxed text-fx-navy">
                   Thanks — we&apos;ve got it. Someone from the right team will reply within one
                   business day.
                 </p>
@@ -184,8 +186,8 @@ function ContactPage() {
                   }, 600);
                 }}
               >
-                <h2 className="display text-2xl text-gray-900">Send us a message</h2>
-                <p className="mt-2 text-sm text-gray-500">
+                <h2 className={cn(fxH2, "text-fx-navy")}>Send us a message</h2>
+                <p className="mt-2 text-sm text-fx-navy/70">
                   All fields marked with an asterisk are required.
                 </p>
 
@@ -256,8 +258,8 @@ function ContactPage() {
             className="h-[300px] w-full rounded-2xl object-cover shadow-soft lg:h-[360px]"
           />
           <div>
-            <h2 className="display text-2xl text-ink sm:text-3xl">Need a quick answer?</h2>
-            <p className="mt-3 text-base text-gray-600">The TrioPay help desk has</p>
+            <h2 className={cn(fxH2, "text-fx-navy")}>Need a quick answer?</h2>
+            <p className="mt-3 text-base text-fx-navy">The TrioPay help desk has</p>
             <ul className="mt-5 space-y-3">
               {[
                 "Step-by-step guides for every payment method",

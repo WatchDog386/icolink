@@ -36,7 +36,7 @@ export function AuthLayout({
   backdrop?: boolean | undefined;
 }) {
   return (
-    <div className="relative flex min-h-screen flex-col overflow-hidden bg-ink">
+    <div className="marketing-type relative flex min-h-screen flex-col overflow-hidden bg-ink">
       <header className="relative z-10 flex justify-center px-4 pt-8">
         <Link to="/" className="flex items-center gap-2" aria-label="TrioPay home">
           <LogoMark className="h-9" />
@@ -50,11 +50,13 @@ export function AuthLayout({
       <main
         className={cn(
           "relative z-10 flex flex-1 justify-center px-4 pt-16 sm:pt-[104px]",
-          backdrop ? "pb-40 sm:pb-56" : "pb-16 sm:pb-24",
+          backdrop ? "pb-48 sm:pb-72" : "pb-16 sm:pb-24",
         )}
       >
         <div className="w-full max-w-[400px]">
-          <h1 className="text-center text-[20px] font-semibold leading-[24px] tracking-tight text-white">
+          {/* 26px is the largest size that keeps the longest title ("Modern
+              payments for Kenya.") on one line in this 400px column. */}
+          <h1 className="text-center text-[22px] font-light leading-[1.2] text-white sm:text-[26px]">
             {title}
             {tagline ? (
               <>
@@ -64,13 +66,13 @@ export function AuthLayout({
             ) : null}
           </h1>
           {subtitle ? (
-            <p className="mt-3 text-pretty text-center text-[14px] leading-[20px] text-white/60">
+            <p className="mt-4 text-pretty text-center text-[16px] leading-[26px] text-white/60">
               {subtitle}
             </p>
           ) : null}
           <div className="mt-8 space-y-5">{children}</div>
           {footer ? (
-            <div className="mt-6 text-center text-[14px] text-white/60">{footer}</div>
+            <div className="mt-6 text-center text-[16px] text-white/60">{footer}</div>
           ) : null}
         </div>
       </main>
@@ -109,7 +111,7 @@ export function TextField({
   return (
     <div>
       <div className="flex items-baseline justify-between gap-3">
-        <label htmlFor={inputId} className="text-[14px] font-medium text-white">
+        <label htmlFor={inputId} className="text-[15px] font-medium text-white">
           {label}
         </label>
         {labelAction}
@@ -119,7 +121,7 @@ export function TextField({
           id={inputId}
           type={isPassword && reveal ? "text" : type}
           className={cn(
-            "h-[40px] w-full rounded-lg border bg-transparent px-[12px] text-[14px] text-white outline-none transition-colors",
+            "h-[44px] w-full rounded-lg border bg-transparent px-[12px] text-[16px] text-white outline-none transition-colors",
             "placeholder:text-white/35 focus:ring-2",
             error
               ? "border-red-400 focus:border-red-400 focus:ring-red-400/25"
@@ -143,9 +145,9 @@ export function TextField({
         ) : null}
       </div>
       {error ? (
-        <span className="mt-1.5 block text-[12px] text-red-300">{error}</span>
+        <span className="mt-1.5 block text-[13px] text-red-300">{error}</span>
       ) : hint ? (
-        <span className="mt-1.5 block text-[12px] text-white/55">{hint}</span>
+        <span className="mt-1.5 block text-[13px] text-white/55">{hint}</span>
       ) : null}
     </div>
   );
@@ -160,7 +162,7 @@ export function AuthButton({
   return (
     <button
       className={cn(
-        "block h-[40px] w-full rounded-lg bg-[#1fc341] text-center text-[14px] font-semibold text-white transition-colors",
+        "block h-[44px] w-full rounded-lg bg-[#1fc341] text-center text-[15px] font-semibold text-white transition-colors",
         "hover:bg-[#1aab39] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-[#1fc341]",
         className,
       )}

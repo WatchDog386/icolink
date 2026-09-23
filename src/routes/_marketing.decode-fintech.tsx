@@ -2,6 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChevronRight, Mic, Play } from "lucide-react";
 import { SubscribeForm } from "@/components/app/marketing/Newsletter";
 import { Section } from "@/components/app/marketing/ui";
+import { fxH2, fxH3 } from "@/components/app/marketing/fx";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_marketing/decode-fintech")({
   head: () => ({
@@ -36,7 +38,7 @@ function DecodeFintech() {
           <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-soft">
             Decode Fintech
           </p>
-          <h1 className="display mt-5 max-w-3xl text-4xl text-white sm:text-5xl lg:text-6xl">
+          <h1 className={cn(fxH2, "mt-5 max-w-3xl text-white")}>
             Business news for leaders in African fintech
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/65">
@@ -51,10 +53,10 @@ function DecodeFintech() {
       <Section>
         <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-start">
           <div>
-            <h2 className="display max-w-xl text-2xl text-gray-900 sm:text-3xl">
+            <h2 className={cn(fxH2, "max-w-xl text-fx-navy")}>
               There are fascinating things happening at the intersection of code and money in Africa
             </h2>
-            <div className="mt-6 space-y-4 text-base leading-relaxed text-gray-600">
+            <div className="mt-6 space-y-4 text-base leading-relaxed text-fx-navy">
               <p>
                 We see it at TrioPay because we move money for thousands of businesses across Kenya,
                 and every week we talk to the founders, bankers and regulators rebuilding the
@@ -75,7 +77,7 @@ function DecodeFintech() {
 
           <div className="rounded-2xl bg-mist p-7">
             <div className="flex items-center justify-between gap-4">
-              <h3 className="display-tight text-xl text-gray-900">Recent issues</h3>
+              <h3 className={cn(fxH3, "text-fx-navy")}>Recent issues</h3>
               <button className="inline-flex items-center gap-1 text-sm font-bold text-brand-ink">
                 All issues <ChevronRight className="size-4" />
               </button>
@@ -105,8 +107,8 @@ function DecodeFintech() {
             <span className="grid size-11 place-items-center rounded-xl bg-brand/10 text-brand-ink">
               <Play className="size-5" fill="currentColor" />
             </span>
-            <h3 className="display-tight mt-5 text-xl text-gray-900">Watch the trailer</h3>
-            <p className="mt-2 text-sm leading-relaxed text-gray-600">
+            <h3 className={cn(fxH3, "mt-5 text-fx-navy")}>Watch the trailer</h3>
+            <p className="mt-2 text-sm leading-relaxed text-fx-navy">
               Two minutes on what the newsletter covers, who it is for, and why we started writing
               it in the first place.
             </p>
@@ -115,8 +117,8 @@ function DecodeFintech() {
             <span className="grid size-11 place-items-center rounded-xl bg-brand/10 text-brand-ink">
               <Mic className="size-5" />
             </span>
-            <h3 className="display-tight mt-5 text-xl text-gray-900">The podcast</h3>
-            <p className="mt-2 text-sm leading-relaxed text-gray-600">
+            <h3 className={cn(fxH3, "mt-5 text-fx-navy")}>The podcast</h3>
+            <p className="mt-2 text-sm leading-relaxed text-fx-navy">
               Every other Thursday we sit down with someone building in African fintech and ask the
               questions the press release leaves out.
             </p>
@@ -127,15 +129,15 @@ function DecodeFintech() {
       <Section>
         <div className="grid gap-12 lg:grid-cols-2 lg:items-start">
           <div>
-            <h2 className="display text-2xl text-gray-900 sm:text-3xl">Meet your editor</h2>
+            <h2 className={cn(fxH2, "text-fx-navy")}>Meet your editor</h2>
             <div className="mt-6 flex items-start gap-5">
               <span className="grid size-16 shrink-0 place-items-center rounded-full bg-brand/10 text-lg font-bold text-brand-ink">
                 AW
               </span>
               <div>
                 <p className="text-base font-bold text-gray-900">Amina Were</p>
-                <p className="text-sm text-gray-500">Product specialist, TrioPay</p>
-                <p className="mt-3 text-sm leading-relaxed text-gray-600">
+                <p className="text-sm text-fx-navy/70">Product specialist, TrioPay</p>
+                <p className="mt-3 text-sm leading-relaxed text-fx-navy">
                   Amina is the link between TrioPay and some of our largest merchants, which means
                   she spends her week inside the problems this newsletter writes about. When she is
                   not on a call she is somewhere on Ngong Road on a bike.
@@ -145,8 +147,8 @@ function DecodeFintech() {
           </div>
 
           <div>
-            <h2 className="display text-2xl text-gray-900 sm:text-3xl">Jobs &amp; events</h2>
-            <div className="mt-6 space-y-4 text-base leading-relaxed text-gray-600">
+            <h2 className={cn(fxH2, "text-fx-navy")}>Jobs &amp; events</h2>
+            <div className="mt-6 space-y-4 text-base leading-relaxed text-fx-navy">
               <p>
                 Whatever your skillset — from software engineering to legal — there is a fintech
                 team out there that needs you. We will help you find that team.
@@ -171,7 +173,7 @@ function DecodeFintech() {
 
       <section className="bg-ink">
         <div className="page-container py-16 lg:py-20">
-          <h2 className="display max-w-xl text-2xl text-white sm:text-3xl">
+          <h2 className={cn(fxH2, "max-w-xl text-white")}>
             Subscribe to stay ahead of what is coming next
           </h2>
           <SubscribeForm dark className="mt-7" />

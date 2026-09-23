@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ListVideo, Play } from "lucide-react";
 import { useState } from "react";
 import { CtaBand, Section } from "@/components/app/marketing/ui";
+import { fxH2, fxH3 } from "@/components/app/marketing/fx";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_marketing/video-tutorials")({
@@ -85,11 +86,11 @@ function VideoTutorials() {
     <>
       <section className="bg-white">
         <div className="page-container pb-6 pt-16 lg:pt-20">
-          <h1 className="display max-w-3xl text-4xl text-gray-900 sm:text-5xl">Video tutorials</h1>
-          <p className="mt-5 max-w-xl text-lg leading-relaxed text-gray-600">
+          <h1 className={cn(fxH2, "max-w-3xl text-fx-navy")}>Video tutorials</h1>
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-fx-navy">
             Short walkthroughs of how to use TrioPay, from your first test payment to going live.
           </p>
-          <p className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-gray-500">
+          <p className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-fx-navy/70">
             <ListVideo className="size-4" /> {videos.length} videos · {Math.round(totalMinutes)}{" "}
             minutes total
           </p>
@@ -114,10 +115,8 @@ function VideoTutorials() {
             <p className="mt-6 text-[11px] font-bold uppercase tracking-[0.14em] text-brand-ink">
               {current.chapter}
             </p>
-            <h2 className="display-tight mt-2 text-2xl text-gray-900 sm:text-3xl">
-              {current.title}
-            </h2>
-            <p className="mt-3 max-w-2xl text-base leading-relaxed text-gray-600">{current.body}</p>
+            <h2 className={cn(fxH3, "mt-2 text-fx-navy")}>{current.title}</h2>
+            <p className="mt-3 max-w-2xl text-base leading-relaxed text-fx-navy">{current.body}</p>
           </div>
 
           <div className="overflow-hidden rounded-2xl ring-1 ring-gray-900/[0.07]">

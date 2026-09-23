@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
+import { fxH2 } from "@/components/app/marketing/fx";
 import { CtaBand, Section } from "@/components/app/marketing/ui";
 
 export const Route = createFileRoute("/_marketing/integration")({
@@ -241,10 +242,8 @@ function IntegrationsPage() {
     <>
       <section className="bg-white">
         <div className="page-container pb-10 pt-16 lg:pt-20">
-          <h1 className="display max-w-3xl text-4xl text-gray-900 sm:text-5xl">
-            Integrations Directory
-          </h1>
-          <p className="mt-5 max-w-xl text-base leading-relaxed text-gray-600">
+          <h1 className={cn(fxH2, "max-w-3xl text-fx-navy")}>Integrations Directory</h1>
+          <p className="mt-5 max-w-xl text-base leading-relaxed text-fx-navy">
             Collect payments quickly with world-class plugins, platforms and integrations — no
             custom API work required.
           </p>
@@ -282,7 +281,7 @@ function IntegrationsPage() {
           ))}
         </div>
 
-        <p className="mt-6 text-sm text-gray-500">
+        <p className="mt-6 text-sm text-fx-navy/70">
           {results.length} {results.length === 1 ? "integration" : "integrations"}
         </p>
 
@@ -291,7 +290,7 @@ function IntegrationsPage() {
             <p className="text-base font-bold text-gray-900">
               We could not find an integration matching &ldquo;{query.trim()}&rdquo;
             </p>
-            <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-gray-600">
+            <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-fx-navy">
               Try a different term, or browse everything we support.
             </p>
             <button
@@ -315,7 +314,7 @@ function IntegrationsPage() {
                   {i.mark}
                 </span>
                 <h2 className="mt-4 text-base font-bold text-gray-900">{i.name}</h2>
-                <p className="mt-1.5 flex-1 text-sm leading-relaxed text-gray-600">{i.body}</p>
+                <p className="mt-1.5 flex-1 text-sm leading-relaxed text-fx-navy">{i.body}</p>
                 <div className="mt-4 flex flex-wrap gap-1.5">
                   {i.categories.map((c) => (
                     <span
@@ -335,10 +334,8 @@ function IntegrationsPage() {
       <Section tone="mist">
         <div className="grid gap-10 lg:grid-cols-2">
           <div>
-            <h2 className="display text-2xl text-gray-900 sm:text-3xl">
-              Cannot find an integration?
-            </h2>
-            <p className="mt-4 max-w-md text-base leading-relaxed text-gray-600">
+            <h2 className={cn(fxH2, "text-fx-navy")}>Cannot find an integration?</h2>
+            <p className="mt-4 max-w-md text-base leading-relaxed text-fx-navy">
               Is there a plugin, app or tool you would like to use with TrioPay? Tell us and we will
               try to make it happen.
             </p>
@@ -350,8 +347,8 @@ function IntegrationsPage() {
             </Link>
           </div>
           <div>
-            <h2 className="display text-2xl text-gray-900 sm:text-3xl">Built one already?</h2>
-            <p className="mt-4 max-w-md text-base leading-relaxed text-gray-600">
+            <h2 className={cn(fxH2, "text-fx-navy")}>Built one already?</h2>
+            <p className="mt-4 max-w-md text-base leading-relaxed text-fx-navy">
               If you have built an integration on the TrioPay API that you would like listed here,
               send it over and we will review it.
             </p>

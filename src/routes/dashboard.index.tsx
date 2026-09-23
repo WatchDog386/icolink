@@ -136,7 +136,7 @@ function Home() {
             onChange={setMetric}
             options={[...METRICS]}
           />
-          <p className="numeric mt-[10px] text-[28px] font-medium text-dash-text">{figure}</p>
+          <p className="numeric mt-[10px] text-[28px] font-medium text-dash-green">{figure}</p>
         </div>
         <div className="mx-auto mt-[24px] max-w-[900px]">
           <BarChart

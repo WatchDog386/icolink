@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Building2, Globe, Quote, Rocket, Store } from "lucide-react";
 import { useState } from "react";
 import { PageHero } from "@/components/app/marketing/PageHero";
+import { fxH2 } from "@/components/app/marketing/fx";
 import {
   CtaBand,
   Eyebrow,
@@ -206,7 +207,7 @@ function StoryWall() {
             className="flex flex-col rounded-2xl bg-white p-7 shadow-soft ring-1 ring-gray-900/[0.06] transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-float"
           >
             <div className="flex items-baseline gap-2">
-              <span className="numeric display text-2xl text-brand-ink">{t.metric}</span>
+              <span className="numeric font-light text-2xl text-brand-ink">{t.metric}</span>
               <span className="text-xs text-gray-400">{t.metricLabel}</span>
             </div>
             <blockquote className="mt-4 flex-1 text-base leading-relaxed text-gray-800">
@@ -216,7 +217,7 @@ function StoryWall() {
               <Avatar src={t.img} alt={t.name} initials={t.initials} className="size-10" />
               <span>
                 <span className="block text-sm font-bold text-gray-900">{t.name}</span>
-                <span className="block text-sm text-gray-500">{t.role}</span>
+                <span className="block text-sm text-fx-navy/70">{t.role}</span>
               </span>
             </figcaption>
           </figure>
@@ -224,7 +225,7 @@ function StoryWall() {
       </div>
 
       {shown.length === 0 ? (
-        <p className="mt-10 text-center text-sm text-gray-500">
+        <p className="mt-10 text-center text-sm text-fx-navy/70">
           No stories in this segment yet. Try another.
         </p>
       ) : null}
@@ -279,11 +280,11 @@ function CustomersPage() {
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <Eyebrow>Story wall</Eyebrow>
-            <h2 className="display mt-5 max-w-xl text-3xl text-gray-900 sm:text-4xl lg:text-5xl">
+            <h2 className={cn(fxH2, "mt-5 max-w-xl text-fx-navy")}>
               Find a business that looks like yours
             </h2>
           </div>
-          <p className="max-w-sm text-base leading-relaxed text-gray-600">
+          <p className="max-w-sm text-base leading-relaxed text-fx-navy">
             Every merchant here moved from a direct provider integration or a competing gateway.
           </p>
         </div>

@@ -285,7 +285,7 @@ export function PricingFeature() {
         <div className="absolute inset-0 grid place-items-center">
           <p className="text-center text-white">
             <span className="block text-[26px] font-light">Fees as low as</span>
-            <span className="numeric -mt-[10px] block text-[150px] font-semibold leading-none">
+            <span className="numeric -mt-[10px] block text-[150px] font-normal leading-none">
               1.5%
             </span>
           </p>
@@ -321,7 +321,7 @@ export function PricingFeature() {
         {/* Phones and tablets get the figure under the copy instead of beside it. */}
         <p className="mt-[36px] text-white lg:hidden">
           <span className="block text-[22px] font-light">Fees as low as</span>
-          <span className="numeric block text-[86px] font-semibold leading-none">1.5%</span>
+          <span className="numeric block text-[86px] font-normal leading-none">1.5%</span>
         </p>
       </div>
     </section>
@@ -538,7 +538,6 @@ export function Segments() {
 }
 
 /* ──────────────────────────────────────────────────────── 5. customer stories */
-
 const stories = [
   {
     company: "Duka Fresh · Retail",
@@ -730,14 +729,10 @@ export function WithoutCompromise() {
             <ul className="space-y-[26px]">
               {platforms.map((p) => (
                 <li key={p.title}>
+                  {/* Ink, the hero's background colour, rather than fx-blue. */}
                   <p className="flex items-center gap-[12px]">
-                    <p.icon
-                      size={22}
-                      strokeWidth={1.4}
-                      className="shrink-0 text-fx-blue"
-                      aria-hidden
-                    />
-                    <span className={cn(fxH3, "text-fx-blue")}>{p.title}</span>
+                    <p.icon size={22} strokeWidth={1.4} className="shrink-0 text-ink" aria-hidden />
+                    <span className={cn(fxH3, "text-ink")}>{p.title}</span>
                   </p>
                   <p className={cn(fxBody, "mt-[8px] pl-[34px] text-fx-navy")}>{p.body}</p>
                 </li>
@@ -1695,14 +1690,14 @@ const steps = [
   { n: "3", title: "Get paid", body: "on every rail" },
 ];
 
+/**
+ * Ink, matching SiteFooter directly below it, so the band and the footer read
+ * as one continuous dark surface at the foot of the page.
+ */
 export function StepsBand() {
   return (
-    <section className="relative overflow-hidden bg-[linear-gradient(90deg,#0045a4_0%,#015cbd_100%)]">
-      <div
-        className="pointer-events-none absolute -right-[6%] top-[-60%] h-[420px] w-[420px] rounded-full bg-white/10 blur-[90px]"
-        aria-hidden
-      />
-      <div className="page-container relative grid gap-[34px] py-[44px] lg:grid-cols-2 lg:items-center">
+    <section className="bg-ink">
+      <div className="page-container grid gap-[34px] py-[56px] lg:grid-cols-2 lg:items-center">
         <ol className="flex items-start justify-between gap-[12px] sm:justify-start sm:gap-[26px]">
           {steps.map((s, i) => (
             <li key={s.n} className="flex items-start gap-[12px] sm:gap-[26px]">
@@ -1718,7 +1713,10 @@ export function StepsBand() {
           ))}
         </ol>
         <div className="lg:text-right">
-          <p className="text-[22px] font-medium text-white">Open your account today</p>
+          {/* Sized to stay on one line beside the three numbered steps. */}
+          <p className="whitespace-nowrap text-[24px] font-light leading-[1.2] text-white sm:text-[30px] lg:text-[34px]">
+            Open your account today
+          </p>
           <div className="mt-[16px] flex flex-wrap gap-[12px] lg:justify-end">
             <GreenPill to="/register">Create a free account</GreenPill>
             <OutlinePill to="/contact" tone="white">
@@ -2133,15 +2131,12 @@ export function Advantage() {
                   >
                     The TrioPay advantage
                   </p>
-                  <h2
-                    style={lag(500)}
-                    className="mt-[14px] text-[34px] font-semibold leading-[1.1] text-white sm:text-[46px] lg:text-[56px]"
-                  >
+                  <h2 style={lag(500)} className={cn(fxH2, "mt-[14px] text-white")}>
                     {s.title}
                   </h2>
                   <p
                     style={lag(900)}
-                    className="mt-[18px] max-w-[540px] text-[17px] leading-[27px] text-white/85"
+                    className={cn(fxBody, "mt-[18px] max-w-[540px] text-white/85")}
                   >
                     {s.body}
                   </p>
@@ -2233,28 +2228,26 @@ export function NewsletterBand() {
   };
 
   return (
-    <section className="bg-[#23375e]">
+    <section className="bg-fx-bg">
       <div className="page-container pt-[90px]">
         <div className="grid gap-[40px] text-center md:grid-cols-3 md:gap-[30px]">
           {promises.map((p) => (
             <div key={p.title} className="flex flex-col items-center px-[10px]">
               <p.icon size={56} strokeWidth={1.5} className="text-[#1fc341]" aria-hidden />
-              <h3 className="mt-[24px] text-[19px] font-bold text-white">{p.title}</h3>
-              <p className="mt-[14px] max-w-[360px] text-[15px] leading-[21px] text-white/90">
-                {p.body}
-              </p>
+              <h3 className={cn(fxH3, "mt-[24px] text-fx-navy")}>{p.title}</h3>
+              <p className={cn(fxBody, "mt-[14px] max-w-[360px] text-fx-navy/80")}>{p.body}</p>
             </div>
           ))}
         </div>
       </div>
 
-      <div className="mt-[95px] bg-[#22355b]">
+      <div className="mt-[95px] bg-[#ececf4]">
         <div className="page-container flex flex-col gap-[20px] py-[30px] lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-center gap-[24px]">
             <Mail size={56} strokeWidth={1.5} className="shrink-0 text-[#1fc341]" aria-hidden />
             <div>
-              <p className="text-[24px] font-bold leading-[28px] text-white">Newsletter</p>
-              <p className="mt-[4px] text-[15px] text-white/90">
+              <p className={cn(fxH3, "text-fx-navy")}>Newsletter</p>
+              <p className={cn(fxBody, "mt-[4px] text-fx-navy/80")}>
                 Sign up for product news and payment guides
               </p>
             </div>
@@ -2268,7 +2261,7 @@ export function NewsletterBand() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Enter Your E-mail"
-                className="h-[38px] w-full bg-white px-[14px] text-[15px] text-fx-navy outline-none placeholder:text-[#8a8a8a]"
+                className="h-[38px] w-full bg-white px-[14px] text-[15px] text-fx-navy ring-1 ring-inset ring-fx-line outline-none placeholder:text-[#8a8a8a]"
               />
             </label>
             <button

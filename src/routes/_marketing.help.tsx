@@ -2,6 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { CreditCard, Landmark, Rocket, Search, Webhook } from "lucide-react";
 import { useMemo, useState } from "react";
 import { CtaBand, Panel, Section, TextLink } from "@/components/app/marketing/ui";
+import { fxH2, fxH3 } from "@/components/app/marketing/fx";
+import { cn } from "@/lib/utils";
 import {
   Accordion,
   AccordionContent,
@@ -117,7 +119,7 @@ function HelpPage() {
       {/* Pale-blue search hero, as on Paystack's help centre. */}
       <section className="bg-[#eaf6fc]">
         <div className="page-container py-16 text-center lg:py-20">
-          <h1 className="display mx-auto max-w-3xl text-3xl text-ink sm:text-4xl">
+          <h1 className={cn(fxH2, "mx-auto max-w-3xl text-fx-navy")}>
             Get quick answers to your questions about TrioPay
           </h1>
           <div className="mx-auto mt-8 flex max-w-[560px] items-center gap-3 rounded-full bg-white px-5 py-4 shadow-soft">
@@ -135,7 +137,7 @@ function HelpPage() {
           {query.trim() ? (
             <div className="mx-auto mt-6 max-w-[560px] rounded-2xl bg-white p-5 text-left shadow-soft">
               {matches.length === 0 ? (
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-fx-navy">
                   Nothing matches “{query.trim()}”.{" "}
                   <Link to="/contact" className="font-bold text-brand-ink hover:underline">
                     Ask our support team
@@ -151,7 +153,7 @@ function HelpPage() {
                         className="block rounded-xl px-3 py-2 transition-colors hover:bg-mist"
                       >
                         <span className="block text-sm font-bold text-gray-900">{m.q}</span>
-                        <span className="mt-0.5 block text-xs text-gray-500">{m.category}</span>
+                        <span className="mt-0.5 block text-xs text-fx-navy/70">{m.category}</span>
                       </a>
                     </li>
                   ))}
@@ -171,8 +173,8 @@ function HelpPage() {
                 <span className="mx-auto grid size-12 place-items-center rounded-xl bg-mist text-ink">
                   <c.icon className="size-5" aria-hidden />
                 </span>
-                <h2 className="display-tight mt-5 text-lg text-gray-900">{c.title}</h2>
-                <p className="mt-2 text-sm leading-relaxed text-gray-600">{c.blurb}</p>
+                <h2 className={cn(fxH3, "mt-5 text-fx-navy")}>{c.title}</h2>
+                <p className="mt-2 text-sm leading-relaxed text-fx-navy">{c.blurb}</p>
                 <p className="mt-5 text-xs font-bold uppercase tracking-wider text-gray-400">
                   {c.items.length} answer{c.items.length === 1 ? "" : "s"}
                 </p>
@@ -191,8 +193,8 @@ function HelpPage() {
                   <c.icon className="size-5" aria-hidden />
                 </span>
                 <div>
-                  <h2 className="display-tight text-lg text-gray-900">{c.title}</h2>
-                  <p className="text-sm text-gray-500">{c.blurb}</p>
+                  <h2 className={cn(fxH3, "text-fx-navy")}>{c.title}</h2>
+                  <p className="text-sm text-fx-navy/70">{c.blurb}</p>
                 </div>
               </div>
               <Accordion type="single" collapsible className="px-7 pb-2">
@@ -205,7 +207,7 @@ function HelpPage() {
                     <AccordionTrigger className="py-5 text-left text-[15px] font-bold text-gray-900 hover:no-underline">
                       {item.q}
                     </AccordionTrigger>
-                    <AccordionContent className="pb-5 text-[15px] leading-relaxed text-gray-600">
+                    <AccordionContent className="pb-5 text-[15px] leading-relaxed text-fx-navy">
                       {item.a}
                     </AccordionContent>
                   </AccordionItem>
@@ -217,8 +219,8 @@ function HelpPage() {
 
         <div className="mt-10 grid gap-5 sm:grid-cols-2">
           <Panel className="flex flex-col">
-            <h3 className="display-tight text-base text-gray-900">Charged by TrioPay?</h3>
-            <p className="mt-2 flex-1 text-sm leading-relaxed text-gray-600">
+            <h3 className={cn(fxH3, "text-fx-navy")}>Charged by TrioPay?</h3>
+            <p className="mt-2 flex-1 text-sm leading-relaxed text-fx-navy">
               If your statement or M-Pesa message reads TrioPay, find the business behind the
               charge.
             </p>
@@ -227,8 +229,8 @@ function HelpPage() {
             </TextLink>
           </Panel>
           <Panel className="flex flex-col">
-            <h3 className="display-tight text-base text-gray-900">Still need answers?</h3>
-            <p className="mt-2 flex-1 text-sm leading-relaxed text-gray-600">
+            <h3 className={cn(fxH3, "text-fx-navy")}>Still need answers?</h3>
+            <p className="mt-2 flex-1 text-sm leading-relaxed text-fx-navy">
               Our support team replies within one business day, Monday to Friday, 8:00–18:00 EAT.
             </p>
             <TextLink to="/contact" className="mt-5">

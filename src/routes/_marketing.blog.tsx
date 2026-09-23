@@ -3,6 +3,7 @@ import { ChevronRight } from "lucide-react";
 import { useMemo, useState } from "react";
 import { SubscribeForm } from "@/components/app/marketing/Newsletter";
 import { CtaBand, Section } from "@/components/app/marketing/ui";
+import { fxH2, fxH3 } from "@/components/app/marketing/fx";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_marketing/blog")({
@@ -112,8 +113,8 @@ function BlogPage() {
     <>
       <section className="bg-white">
         <div className="page-container pb-10 pt-16 lg:pt-20">
-          <h1 className="display max-w-3xl text-4xl text-gray-900 sm:text-5xl">The TrioPay Blog</h1>
-          <p className="mt-5 max-w-xl text-lg leading-relaxed text-gray-600">
+          <h1 className={cn(fxH2, "max-w-3xl text-fx-navy")}>The TrioPay Blog</h1>
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-fx-navy">
             Updates and announcements from Team TrioPay.
           </p>
           <SubscribeForm className="mt-8" />
@@ -146,12 +147,10 @@ function BlogPage() {
                   {post.category} <span className="text-gray-300">·</span>{" "}
                   <span className="text-gray-400">{post.date}</span>
                 </p>
-                <h2 className="display-tight mt-3 max-w-3xl text-2xl text-gray-900 group-hover:text-brand-ink sm:text-3xl">
+                <h2 className={cn(fxH3, "mt-3 max-w-3xl text-fx-navy group-hover:text-brand-ink")}>
                   {post.title}
                 </h2>
-                <p className="mt-3 max-w-2xl text-base leading-relaxed text-gray-600">
-                  {post.body}
-                </p>
+                <p className="mt-3 max-w-2xl text-base leading-relaxed text-fx-navy">{post.body}</p>
                 <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-brand-ink">
                   Read the post <ChevronRight className="size-4" />
                 </span>
@@ -161,8 +160,8 @@ function BlogPage() {
                   where a reader has proved they are interested. */}
               {idx === 2 && current === 0 ? (
                 <div className="mb-8 rounded-2xl bg-mist p-8">
-                  <p className="display-tight text-xl text-gray-900">Get more stories like this</p>
-                  <p className="mt-2 max-w-md text-sm leading-relaxed text-gray-600">
+                  <p className={cn(fxH3, "text-fx-navy")}>Get more stories like this</p>
+                  <p className="mt-2 max-w-md text-sm leading-relaxed text-fx-navy">
                     Original writing about running an online business in Kenya, in your inbox.
                   </p>
                   <SubscribeForm className="mt-6" />
@@ -181,7 +180,7 @@ function BlogPage() {
             >
               Previous
             </button>
-            <span className="numeric text-sm text-gray-500">
+            <span className="numeric text-sm text-fx-navy/70">
               Page {current + 1} of {pageCount}
             </span>
             <button

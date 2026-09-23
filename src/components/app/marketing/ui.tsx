@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Check } from "lucide-react";
 import type { ComponentType, ReactNode } from "react";
+import { fxBody, fxH2 } from "@/components/app/marketing/fx";
 import { cn } from "@/lib/utils";
 
 /* ──────────────────────────────────────────────────────────────────────────
@@ -103,9 +104,10 @@ export function SectionHeading({
         {eyebrow ? <Eyebrow dark={dark}>{eyebrow}</Eyebrow> : null}
         <h2
           className={cn(
-            "display-tight max-w-2xl text-balance text-3xl sm:text-4xl lg:text-[2.75rem]",
+            fxH2,
+            "max-w-2xl text-balance",
             eyebrow && "mt-5",
-            dark ? "text-white" : "text-ink",
+            dark ? "text-white" : "text-fx-navy",
           )}
         >
           {title}
@@ -113,8 +115,9 @@ export function SectionHeading({
         {lead ? (
           <p
             className={cn(
-              "mt-5 max-w-xl text-pretty text-base leading-relaxed sm:text-lg",
-              dark ? "text-white/65" : "text-gray-600",
+              "mt-[18px] max-w-xl text-pretty",
+              fxBody,
+              dark ? "text-white/85" : "text-fx-navy",
             )}
           >
             {lead}
@@ -203,13 +206,13 @@ export function Stat({
     <div className={className}>
       <p
         className={cn(
-          "numeric display text-4xl sm:text-5xl",
-          dark ? "text-white" : "text-gray-900",
+          "numeric text-4xl font-light sm:text-5xl",
+          dark ? "text-white" : "text-fx-navy",
         )}
       >
         {value}
       </p>
-      <p className={cn("mt-2 text-sm", dark ? "text-white/55" : "text-gray-500")}>{label}</p>
+      <p className={cn("mt-2 text-sm", dark ? "text-white/70" : "text-fx-navy/70")}>{label}</p>
     </div>
   );
 }
@@ -422,10 +425,8 @@ export function CtaBand({
       <div className="page-container py-20">
         <div className="rounded-2xl bg-ink px-6 py-16 text-center sm:px-12 lg:py-20">
           <div>
-            <h2 className="display-tight mx-auto max-w-2xl text-balance text-3xl text-white sm:text-4xl lg:text-[2.75rem]">
-              {title}
-            </h2>
-            <p className="mx-auto mt-5 max-w-md text-pretty text-base leading-relaxed text-white/65 sm:text-lg">
+            <h2 className={cn(fxH2, "mx-auto max-w-2xl text-balance text-white")}>{title}</h2>
+            <p className={cn("mx-auto mt-[18px] max-w-md text-pretty", fxBody, "text-white/85")}>
               {lead}
             </p>
             <div className="mt-9 flex flex-wrap items-center justify-center gap-3">

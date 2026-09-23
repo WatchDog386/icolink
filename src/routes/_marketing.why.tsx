@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Check, Gauge, ShieldCheck, Wallet, X, Zap } from "lucide-react";
 import { PageHero } from "@/components/app/marketing/PageHero";
+import { fxH3 } from "@/components/app/marketing/fx";
 import {
   CheckItem,
   CtaBand,
@@ -13,6 +14,7 @@ import {
   SectionHeading,
   Stat,
 } from "@/components/app/marketing/ui";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_marketing/why")({
   head: () => ({
@@ -92,7 +94,7 @@ function SuccessCard() {
       <div className="flex items-start justify-between">
         <div>
           <Eyebrow>Live success rates</Eyebrow>
-          <p className="mt-4 text-sm text-gray-500">Rolling 30-day average, all merchants</p>
+          <p className="mt-4 text-sm text-fx-navy/70">Rolling 30-day average, all merchants</p>
         </div>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-brand/10 px-3 py-1 text-xs font-bold text-brand-ink">
           <span className="relative flex size-1.5">
@@ -107,7 +109,7 @@ function SuccessCard() {
           <div key={label}>
             <div className="mb-2 flex items-baseline justify-between">
               <span className="text-sm font-bold text-gray-900">{label}</span>
-              <span className="numeric display text-2xl text-gray-900">{value}%</span>
+              <span className="numeric font-light text-2xl text-fx-navy">{value}%</span>
             </div>
             <div className="h-2.5 overflow-hidden rounded-full bg-gray-100">
               <div
@@ -119,7 +121,7 @@ function SuccessCard() {
         ))}
       </div>
       <div className="mt-8 border-t border-gray-100 pt-6">
-        <p className="text-sm leading-relaxed text-gray-600">
+        <p className="text-sm leading-relaxed text-fx-navy">
           Merchants switching from a direct Daraja integration typically see failed checkouts drop
           by two thirds in the first month.
         </p>
@@ -156,15 +158,7 @@ function WhyPage() {
               <div className={p.wide ? "flex flex-col gap-6 sm:flex-row sm:items-center" : ""}>
                 <IconTile icon={p.icon} solid={p.wide} />
                 <div className={p.wide ? "flex-1" : "mt-5"}>
-                  <h3
-                    className={
-                      p.wide
-                        ? "display-tight text-2xl text-gray-900 sm:text-3xl"
-                        : "display-tight text-lg text-gray-900"
-                    }
-                  >
-                    {p.title}
-                  </h3>
+                  <h3 className={cn(fxH3, "text-fx-navy")}>{p.title}</h3>
                   <p className={cnLead(p.wide)}>{p.body}</p>
                 </div>
               </div>
@@ -255,6 +249,6 @@ function WhyPage() {
 
 function cnLead(wide?: boolean) {
   return wide
-    ? "mt-3 max-w-2xl text-base leading-relaxed text-gray-600 sm:text-lg"
-    : "mt-3 text-sm leading-relaxed text-gray-600";
+    ? "mt-3 max-w-2xl text-base leading-relaxed text-fx-navy sm:text-lg"
+    : "mt-3 text-sm leading-relaxed text-fx-navy";
 }

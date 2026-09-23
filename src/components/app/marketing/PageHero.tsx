@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
+import { fxBody, fxH2 } from "@/components/app/marketing/fx";
 import { cn } from "@/lib/utils";
 
 export { Section } from "./ui";
@@ -61,12 +62,7 @@ export function PageHero({
             <span className={dark ? "text-white/70" : "text-gray-600"}>{label}</span>
           </nav>
 
-          <h1
-            className={cn(
-              "display mt-6 max-w-2xl text-4xl sm:text-5xl lg:text-6xl",
-              dark ? "text-white" : "text-gray-900",
-            )}
-          >
+          <h1 className={cn("mt-6 max-w-2xl", fxH2, dark ? "text-white" : "text-fx-navy")}>
             {title}
             {highlight ? (
               <>
@@ -78,10 +74,7 @@ export function PageHero({
 
           {description ? (
             <p
-              className={cn(
-                "mt-6 max-w-xl text-lg leading-relaxed",
-                dark ? "text-white/65" : "text-gray-600",
-              )}
+              className={cn("mt-[18px] max-w-xl", fxBody, dark ? "text-white/85" : "text-fx-navy")}
             >
               {description}
             </p>

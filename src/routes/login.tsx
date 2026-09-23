@@ -190,9 +190,9 @@ function Login() {
             {/* Quiet unless there is something to say — Paystack shows no
                 timer, but an expired challenge still needs explaining. */}
             {error ? (
-              <p className="mt-3 text-center text-[12px] text-red-300">{error}</p>
+              <p className="mt-3 text-center text-[13px] text-red-300">{error}</p>
             ) : expired ? (
-              <p className="mt-3 text-center text-[12px] text-white/60">
+              <p className="mt-3 text-center text-[13px] text-white/60">
                 This sign-in attempt expired. Go back and sign in again.
               </p>
             ) : null}
@@ -213,7 +213,7 @@ function Login() {
             setCode("");
             setRecoveryCode("");
           }}
-          className="block w-full text-center text-[14px] font-medium text-brand-soft hover:text-white"
+          className="block w-full text-center text-[15px] font-medium text-brand-soft hover:text-white"
         >
           {useRecovery ? "Use your authenticator app instead" : "Sign in another way"}
         </button>
@@ -245,11 +245,11 @@ function Login() {
         onClick={() =>
           toast.info("Passkey sign-in is coming soon. For now, continue with your email.")
         }
-        className="h-[40px] w-full rounded-lg border border-white/20 text-[14px] font-medium text-white transition-colors hover:border-white/35 hover:bg-white/5"
+        className="h-[44px] w-full rounded-lg border border-white/20 text-[15px] font-medium text-white transition-colors hover:border-white/35 hover:bg-white/5"
       >
         Sign in with passkey
       </button>
-      <div className="flex items-center gap-3 text-xs font-medium text-white/50" aria-hidden>
+      <div className="flex items-center gap-3 text-[13px] font-medium text-white/50" aria-hidden>
         <span className="h-px flex-1 bg-white/15" />
         OR
         <span className="h-px flex-1 bg-white/15" />
@@ -271,7 +271,7 @@ function Login() {
           labelAction={
             <Link
               to="/forgot-password"
-              className="text-[14px] text-brand-soft underline underline-offset-2 hover:text-white"
+              className="text-[15px] text-brand-soft underline underline-offset-2 hover:text-white"
             >
               Forgot password?
             </Link>
