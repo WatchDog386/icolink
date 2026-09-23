@@ -49,7 +49,9 @@ export function DialogActions({
         onClick={onConfirm}
         disabled={disabled}
         className={
-          (danger ? "bg-dash-red hover:bg-[#e04545]" : "bg-dash-green hover:bg-dash-green-hover") +
+          (danger
+            ? "bg-dash-red hover:bg-[#e04545]"
+            : "bg-dash-action hover:bg-dash-action-hover") +
           " h-[40px] rounded-[4px] px-[20px] text-[14px] font-medium text-white transition-colors disabled:opacity-50"
         }
       >

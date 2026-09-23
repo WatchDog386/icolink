@@ -172,7 +172,7 @@ export function FilterMenu({
               onApply(draft);
               setOpen(false);
             }}
-            className="h-[34px] rounded-[4px] bg-dash-green px-[16px] text-[14px] font-medium text-white transition-colors hover:bg-dash-green-hover"
+            className="h-[34px] rounded-[4px] bg-dash-action px-[16px] text-[14px] font-medium text-white transition-colors hover:bg-dash-action-hover"
           >
             Apply filter
           </button>

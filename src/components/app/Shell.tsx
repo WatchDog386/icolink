@@ -47,6 +47,16 @@ import { cn } from "@/lib/utils";
 import { CommandPalette, openPalette } from "@/components/app/CommandPalette";
 import { EnvProvider, useEnvMode } from "@/components/app/EnvMode";
 import { PageMetaProvider, usePageMeta } from "@/components/app/PageHeader";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useAuth } from "@/lib/auth";
 import { toast } from "@/lib/actions";
@@ -447,6 +457,8 @@ const accountMenuItems = [
 
 function UserMenu({ account }: { account: string }) {
   const [open, setOpen] = useState(false);
+  const [confirmingLogout, setConfirmingLogout] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const navigate = useNavigate();
   const { signOut, user } = useAuth();
 
@@ -460,7 +472,8 @@ function UserMenu({ account }: { account: string }) {
   }, [open]);
 
   const logout = async () => {
-    setOpen(false);
+    if (leaving) return;
+    setLeaving(true);
     // Revokes the token server-side, then clears local session state.
     await signOut();
     try {
@@ -521,7 +534,10 @@ function UserMenu({ account }: { account: string }) {
             </div>
             <div className="border-t border-dash-line py-[6px]">
               <button
-                onClick={() => void logout()}
+                onClick={() => {
+                  setOpen(false);
+                  setConfirmingLogout(true);
+                }}
                 role="menuitem"
                 className="flex w-full items-center gap-[10px] px-[16px] py-[9px] text-left text-[14px] text-dash-red transition-colors hover:bg-[#fff5f5]"
               >
@@ -532,6 +548,40 @@ function UserMenu({ account }: { account: string }) {
           </div>
         </>
       ) : null}
+
+      {/* Signing out is easy to hit by accident in a menu, and it ends the
+          session on the server — so it asks first. */}
+      <AlertDialog
+        open={confirmingLogout}
+        onOpenChange={(next) => {
+          if (!leaving) setConfirmingLogout(next);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure you want to log out?</AlertDialogTitle>
+            <AlertDialogDescription>
+              You will be signed out of this browser and sent back to the home page. Signing back in
+              takes a moment.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={leaving}>Stay signed in</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={leaving}
+              onClick={(e) => {
+                // Keep the dialog up while the token is revoked, so the button
+                // cannot be pressed twice.
+                e.preventDefault();
+                void logout();
+              }}
+              className="bg-dash-red text-white hover:bg-dash-red/90"
+            >
+              {leaving ? "Logging out…" : "Log out"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
@@ -644,8 +694,13 @@ function TwoFactorBanner() {
 }
 
 /** A demo six-digit business ID, stable per merchant, like Paystack's. */
-function businessId(id: number | undefined) {
-  return String(100000 + (((id ?? 1) * 7919) % 900000));
+/**
+ * The merchant's public id, as the API sends it ("mch_isklsr"). An earlier
+ * version did arithmetic on this to synthesise a number, which produced "NaN"
+ * in the sidebar once the field turned out to be a string.
+ */
+function businessId(id: string | undefined) {
+  return id ?? "—";
 }
 
 export function Shell({
@@ -702,7 +757,7 @@ function ShellInner({ groups, account }: { groups: NavGroup[]; account: string }
     <div className="flex h-screen w-full overflow-hidden bg-white font-sans text-[14px] text-dash-text">
       <CommandPalette />
 
-      <aside className="hidden h-full w-[204px] shrink-0 flex-col bg-dash-nav lg:flex">
+      <aside className="hidden h-full w-[232px] shrink-0 flex-col bg-dash-nav lg:flex">
         {sidebar()}
       </aside>
 

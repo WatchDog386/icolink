@@ -34,7 +34,7 @@ import {
   Wallet,
   Webhook,
 } from "lucide-react";
-import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { toast } from "@/lib/actions";
 import { cn } from "@/lib/utils";
 import {
@@ -272,7 +272,7 @@ export function WhyTrioPay() {
 
 export function PricingFeature() {
   return (
-    <section className="relative overflow-hidden bg-fx-navy">
+    <section className="relative overflow-hidden bg-ink">
       {/* The photo bleeds off the right edge, as forex.com's does. */}
       <div className="absolute inset-y-0 right-0 hidden w-[46%] lg:block" aria-hidden>
         <img
@@ -281,7 +281,7 @@ export function PricingFeature() {
           loading="lazy"
           className="h-full w-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-fx-navy via-fx-navy/90 to-fx-navy/65" />
+        <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/90 to-ink/65" />
         <div className="absolute inset-0 grid place-items-center">
           <p className="text-center text-white">
             <span className="block text-[26px] font-light">Fees as low as</span>
@@ -323,215 +323,6 @@ export function PricingFeature() {
           <span className="block text-[22px] font-light">Fees as low as</span>
           <span className="numeric block text-[86px] font-normal leading-none">1.5%</span>
         </p>
-      </div>
-    </section>
-  );
-}
-
-/* ─────────────────────────────── 4. who TrioPay is built for, as a card slider */
-
-const segmentCards = [
-  {
-    label: "Entrepreneurs",
-    body: "From your first sale to your thousandth, with no setup fees.",
-    to: "/customers",
-    img: "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=900&q=72",
-    alt: "A market stall of fresh produce",
-  },
-  {
-    label: "Startups",
-    body: "Typed SDKs, replayable webhooks and a sandbox that behaves.",
-    to: "/developers",
-    img: "https://images.unsplash.com/photo-1559526324-4b87b5e36e44?auto=format&fit=crop&w=900&q=72",
-    alt: "A laptop on a workbench",
-  },
-  {
-    label: "Corporates",
-    body: "Segregated funds, an immutable ledger and T+1 settlement.",
-    to: "/customers",
-    img: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=900&q=72",
-    alt: "A dashboard of figures on a laptop",
-  },
-  {
-    label: "Global brands",
-    body: "Collect in Nairobi, hold dollars and pay suppliers abroad.",
-    to: "/customers",
-    img: "https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=900&q=72",
-    alt: "A map, camera and notebook",
-  },
-];
-
-export function Segments() {
-  const count = segmentCards.length;
-  const [index, setIndex] = useState(0);
-  const [instant, setInstant] = useState(false);
-  const [paused, setPaused] = useState(false);
-  const [perView, setPerView] = useState(1);
-  const [visible, setVisible] = useState(false);
-  const sectionRef = useRef<HTMLElement | null>(null);
-
-  /* Slides per view, mirroring tradexsolutionsltd.com's SECURITY OF FUNDS
-     slider breakpoints (1 / 2 / 3 with no gap between slides). */
-  useEffect(() => {
-    const mqWide = window.matchMedia("(min-width: 1200px)");
-    const mqMid = window.matchMedia("(min-width: 591px)");
-    const update = () => setPerView(mqWide.matches ? 3 : mqMid.matches ? 2 : 1);
-    update();
-    mqWide.addEventListener("change", update);
-    mqMid.addEventListener("change", update);
-    return () => {
-      mqWide.removeEventListener("change", update);
-      mqMid.removeEventListener("change", update);
-    };
-  }, []);
-
-  /* Scroll-in reveal like the reference's AOS fade-right / fade-left
-     (800ms duration, 500ms delay). */
-  useEffect(() => {
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
-      setVisible(true);
-      return;
-    }
-    const el = sectionRef.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
-          setVisible(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.15 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  /* Autoplay with an infinite loop, like the reference's swiper-portfolio-1:
-     3000ms delay, manual arrows keep working alongside it. */
-  useEffect(() => {
-    if (paused) return;
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-    const id = setInterval(() => {
-      setInstant(false);
-      setIndex((i) => i + 1);
-    }, 3000);
-    return () => clearInterval(id);
-  }, [paused]);
-
-  /* Seamless loop: the row ends with clones of the first slides, so once the
-     1500ms slide (the reference's speed) lands on them we snap back to 0. */
-  useEffect(() => {
-    if (index !== count || instant) return;
-    const id = setTimeout(() => {
-      setInstant(true);
-      setIndex(0);
-    }, 1500);
-    return () => clearTimeout(id);
-  }, [index, count, instant]);
-
-  /* Re-enable the slide animation after an instant snap. */
-  useEffect(() => {
-    if (!instant || index !== 0) return;
-    const id = requestAnimationFrame(() => requestAnimationFrame(() => setInstant(false)));
-    return () => cancelAnimationFrame(id);
-  }, [instant, index]);
-
-  const goNext = () => {
-    setInstant(false);
-    setIndex((i) => (i >= count ? count : i + 1));
-  };
-  const goPrev = () => {
-    if (index <= 0) {
-      // jump silently to the trailing clones, then slide back one card
-      setInstant(true);
-      setIndex(count);
-      setTimeout(() => {
-        setInstant(false);
-        setIndex(count - 1);
-      }, 30);
-    } else {
-      setInstant(false);
-      setIndex(index - 1);
-    }
-  };
-
-  const extended = [...segmentCards, ...segmentCards.slice(0, perView)];
-
-  return (
-    <section ref={sectionRef} className="overflow-hidden bg-white py-[56px] lg:py-[80px]">
-      <div className="mx-auto flex max-w-[1680px] flex-col gap-[34px] px-[16px] lg:flex-row lg:items-center lg:gap-[44px] lg:pl-[40px] lg:pr-0">
-        <div
-          className={cn(
-            "shrink-0 transition-all delay-[500ms] duration-[800ms] lg:w-[540px]",
-            visible ? "translate-x-0 opacity-100" : "-translate-x-10 opacity-0",
-          )}
-        >
-          <h2 className={cn(fxH2, "text-fx-navy")}>Built for every stage of your business</h2>
-          <p className={cn(fxBody, "mt-[18px] text-fx-navy")}>
-            Whether you are making your first sale or reconciling millions a month, the same API,
-            dashboard and ledger grow with you.
-          </p>
-          <p className={cn(fxBody, "mt-[14px] text-fx-navy")}>
-            Custom pricing, dedicated support and same-day settlement are there when you need them.
-          </p>
-          <SquareArrows onPrev={goPrev} onNext={goNext} label="segment" className="mt-[28px]" />
-        </div>
-
-        {/* The row runs off the right edge, as the reference does. */}
-        <div
-          className={cn(
-            "min-w-0 flex-1 overflow-hidden transition-all delay-[500ms] duration-[800ms]",
-            visible ? "translate-x-0 opacity-100" : "translate-x-10 opacity-0",
-          )}
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
-          onFocus={() => setPaused(true)}
-          onBlur={() => setPaused(false)}
-        >
-          <ul
-            className={cn(
-              "flex",
-              instant ? "transition-none" : "transition-transform duration-[1500ms] ease-out",
-            )}
-            style={{ transform: `translate3d(-${index * (100 / perView)}%,0,0)` }}
-          >
-            {extended.map((c, i) => (
-              <li
-                key={`${c.label}-${i}`}
-                aria-hidden={i >= count}
-                className="shrink-0 grow-0 basis-full min-[591px]:basis-1/2 min-[1200px]:basis-1/3"
-              >
-                <Link
-                  to={c.to}
-                  tabIndex={i >= count ? -1 : undefined}
-                  className="group relative block h-[440px] overflow-hidden lg:h-[500px]"
-                >
-                  <img
-                    src={c.img}
-                    alt={c.alt}
-                    loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-                  />
-                  <span
-                    className="absolute inset-0"
-                    style={{
-                      background:
-                        "linear-gradient(180deg, rgb(1 27 51 / 0.15) 0%, rgb(1 27 51 / 0.05) 45%, rgb(1 27 51 / 0.85) 100%)",
-                    }}
-                    aria-hidden
-                  />
-                  <span className="absolute inset-x-0 bottom-0 p-[24px]">
-                    <span className="block text-[24px] font-semibold text-white">{c.label}</span>
-                    <span className="mt-[6px] block text-[15px] leading-[22px] text-white/85">
-                      {c.body}
-                    </span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
       </div>
     </section>
   );
@@ -917,7 +708,7 @@ function CodePanel() {
 
 export function DeveloperSection() {
   return (
-    <section className="relative overflow-hidden bg-fx-navy">
+    <section className="relative overflow-hidden bg-ink">
       <div
         className="pointer-events-none absolute -right-[10%] top-[-30%] h-[520px] w-[520px] rounded-full bg-fx-sky/25 blur-[120px]"
         aria-hidden
@@ -1508,7 +1299,7 @@ const articles = [
 export function LatestArticles() {
   return (
     <>
-      <section className="bg-fx-navy">
+      <section className="bg-ink">
         <div className="page-container pb-[40px] pt-[56px] lg:pt-[80px]">
           <h2 className={cn(fxH2, "text-white")}>Latest articles</h2>
           <div className="mt-[30px] grid gap-[24px] md:grid-cols-3">
@@ -1911,7 +1702,7 @@ const resources = [
 
 export function SupportGuidance() {
   return (
-    <section className="bg-fx-navy">
+    <section className="bg-ink">
       <div className={cn("page-container", fxPad)}>
         <h2 className={cn(fxH2, "text-center text-white")}>Get paid with support and guidance</h2>
         <div className="mt-[40px] grid gap-[30px] sm:grid-cols-2 lg:grid-cols-4">

@@ -27,7 +27,7 @@ const CHALLENGE_FALLBACK_TTL = 300;
 
 function Login() {
   const navigate = useNavigate();
-  const { signIn, status } = useAuth();
+  const { signIn, status, user } = useAuth();
 
   const [step, setStep] = useState<"credentials" | "two-factor">("credentials");
   const [email, setEmail] = useState("");
@@ -42,10 +42,16 @@ function Login() {
   const [recoveryCode, setRecoveryCode] = useState("");
   const [secondsLeft, setSecondsLeft] = useState(CHALLENGE_FALLBACK_TTL);
 
-  // Already signed in? Don't make them do it again.
+  /** True once sign-in has landed and we are on our way to the confirmation. */
+  const [leaving, setLeaving] = useState(false);
+
+  // Already signed in? Don't make them do it again. Signing in *here* sets
+  // `leaving` first, so this does not race the confirmation page.
   useEffect(() => {
-    if (status === "authenticated") void navigate({ to: "/dashboard" });
-  }, [status, navigate]);
+    if (status === "authenticated" && !leaving) {
+      void navigate({ to: user?.is_platform_admin ? "/admin" : "/dashboard" });
+    }
+  }, [status, leaving, user, navigate]);
 
   // The challenge expires server-side; count it down so the user is told why
   // rather than just being rejected.
@@ -72,9 +78,10 @@ function Login() {
         return;
       }
 
+      setLeaving(true);
       signIn(result.token, result.user);
-      toast.success(`Welcome back, ${result.user.name.split(" ")[0]}`);
-      void navigate({ to: "/dashboard" });
+      void navigate({ to: "/login-success", replace: true });
+      return;
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Something went wrong. Try again.");
     } finally {
@@ -104,16 +111,16 @@ function Login() {
         useRecovery ? { recovery_code: recoveryCode.trim() } : { code: otp },
       );
 
+      setLeaving(true);
       signIn(result.token, result.user);
 
       if (result.used_recovery_code) {
         toast.warning(
           `Recovery code used — ${result.recovery_codes_remaining} left. Generate a new set in Settings.`,
         );
-      } else {
-        toast.success(`Welcome back, ${result.user.name.split(" ")[0]}`);
       }
-      void navigate({ to: "/dashboard" });
+      void navigate({ to: "/login-success", replace: true });
+      return;
     } catch (err) {
       const message = err instanceof ApiError ? err.message : "Something went wrong. Try again.";
       setError(message);

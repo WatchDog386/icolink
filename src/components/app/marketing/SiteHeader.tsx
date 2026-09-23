@@ -70,18 +70,29 @@ const countries = [
   { name: "Nigeria", code: "ng" },
   { name: "Ghana", code: "gh" },
   { name: "South Africa", code: "za" },
+  { name: "Other", code: "" },
 ];
 
 function Flag({ code, className }: { code: string; className?: string }) {
+  // "Other" has no flag, so it gets a globe at the same footprint.
+  if (!code) {
+    return (
+      <Globe
+        className={cn("size-[22px] shrink-0 text-current", className)}
+        strokeWidth={1.8}
+        aria-hidden
+      />
+    );
+  }
   return (
     <img
       src={`https://flagcdn.com/w40/${code}.png`}
       srcSet={`https://flagcdn.com/w80/${code}.png 2x`}
       alt=""
-      width={20}
-      height={15}
+      width={28}
+      height={21}
       loading="lazy"
-      className={cn("h-[15px] w-5 shrink-0 rounded-[3px] object-cover", className)}
+      className={cn("h-[21px] w-7 shrink-0 rounded-[3px] object-cover", className)}
     />
   );
 }

@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class AuthController extends Controller
 {
@@ -251,6 +252,66 @@ class AuthController extends Controller
     public function me(Request $request): UserResource
     {
         return new UserResource($request->user()->load('merchant'));
+    }
+
+    /**
+     * Update the signed-in user's own name and email. Role, merchant and
+     * platform access are never mass-assignable here.
+     */
+    public function updateProfile(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+        ]);
+
+        $user->fill($data);
+        $user->save();
+
+        AuditLog::create([
+            'merchant_id' => $user->merchant_id,
+            'user_id' => $user->id,
+            'actor' => $user->email,
+            'action' => 'profile_updated',
+            'ip' => $request->ip(),
+            'user_agent' => substr((string) $request->userAgent(), 0, 255),
+        ]);
+
+        return response()->json(['user' => new UserResource($user->load('merchant'))]);
+    }
+
+    /**
+     * Change the signed-in user's own password. The current password must
+     * still be known, so a stolen session alone cannot lock the owner out.
+     */
+    public function changePassword(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'current_password' => ['required', 'string'],
+            'password' => ['required', 'string', 'min:12', 'confirmed'],
+        ]);
+
+        $user = $request->user();
+
+        if (! Hash::check($data['current_password'], $user->password)) {
+            return response()->json(['message' => 'Your current password is not correct.'], 422);
+        }
+
+        $user->password = $data['password'];
+        $user->save();
+
+        AuditLog::create([
+            'merchant_id' => $user->merchant_id,
+            'user_id' => $user->id,
+            'actor' => $user->email,
+            'action' => 'profile_password_changed',
+            'ip' => $request->ip(),
+            'user_agent' => substr((string) $request->userAgent(), 0, 255),
+        ]);
+
+        return response()->json(['message' => 'Password changed.']);
     }
 
     /**

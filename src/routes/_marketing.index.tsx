@@ -13,7 +13,6 @@ import {
   NewsletterBand,
   PricingFeature,
   RateTable,
-  Segments,
   StartQuestions,
   StatsPanel,
   StepsBand,
@@ -71,8 +70,11 @@ function Hero() {
             is dropped and the copy side stays one solid ink. */}
         <div className="absolute inset-0 bg-gradient-to-b from-ink/30 via-transparent to-ink lg:hidden" />
       </div>
-      <div className="relative page-container grid items-center gap-12 pb-14 pt-16 lg:min-h-[800px] lg:grid-cols-2 lg:pb-48 lg:pt-24">
-        <div>
+      {/* The grid does not take the mouse, so the empty half of the hero lets
+          hover through to the map pins painted beneath it. The copy column
+          turns pointer events back on for its own links and buttons. */}
+      <div className="pointer-events-none relative page-container grid items-center gap-12 pb-14 pt-16 lg:min-h-[800px] lg:grid-cols-2 lg:pb-48 lg:pt-24">
+        <div className="pointer-events-auto">
           <h1
             className={cn(fxH2, "max-w-[560px] text-white lg:text-[44px]")}
             style={{ fontFamily: "'Poppins', sans-serif" }}
@@ -104,11 +106,11 @@ function Hero() {
             M-Pesa, Airtel Money and cards — with reconciliation, payouts and fraud tools built in.
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-3">
-            {/* Same flat EazzyRent-style green as the header's CTA. */}
+            {/* Same green as the header CTA and the pricing section. */}
             <PrimaryLink
               to="/register"
               hideArrow
-              className="rounded bg-[#1fc341] px-8 text-[13px] font-medium uppercase shadow-none hover:translate-y-0 hover:bg-[#1aab39] hover:shadow-none"
+              className="rounded bg-fx-green px-8 text-[13px] font-medium uppercase shadow-none hover:translate-y-0 hover:bg-fx-green-hover hover:shadow-none"
             >
               Create a free account
             </PrimaryLink>
@@ -122,7 +124,9 @@ function Hero() {
           </div>
         </div>
 
-        <div className="relative hidden min-h-[440px] lg:block" aria-hidden />
+        {/* Layout spacer for the map column. It must not take the mouse,
+            or it would swallow hover on the map pins beneath it. */}
+        <div className="pointer-events-none relative hidden min-h-[440px] lg:block" aria-hidden />
       </div>
 
       {/* The reference anchors a trust strip to the bottom edge of the hero
@@ -176,7 +180,6 @@ function Home() {
       <Hero />
       <WithoutCompromise />
       <PricingFeature />
-      <Segments />
       <CustomerStories />
       <WhyTrioPay />
       <ToolsGrid />

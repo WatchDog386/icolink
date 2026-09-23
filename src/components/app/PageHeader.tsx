@@ -55,6 +55,9 @@ export function PageMetaProvider({ children }: { children: ReactNode }) {
 
 export const usePageMeta = () => useContext(PageMetaContext).meta;
 
+/** Publish a title (and optional extras) to the surrounding top bar. */
+export const useSetPageMeta = () => useContext(PageMetaContext).setMeta;
+
 // Layout effect so the top bar never paints the previous page's title.
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
@@ -118,7 +121,9 @@ export function Page({
       <div className="flex flex-1 flex-col lg:flex-row">
         <div className={cn("flex min-w-0 flex-1 flex-col", surface === "white" && "bg-white")}>
           {toolbar ? (
-            <div className="flex min-h-[70px] flex-wrap items-center gap-x-[20px] gap-y-[10px] border-b border-dash-line bg-white px-[16px] py-[12px] sm:px-[30px]">
+            // No bottom rule: the toolbar reads as part of the content
+            // below it rather than a band cut off from it.
+            <div className="flex min-h-[70px] flex-wrap items-center gap-x-[20px] gap-y-[10px] bg-white px-[16px] py-[12px] sm:px-[30px]">
               <div className="flex min-w-0 flex-wrap items-center gap-x-[20px] gap-y-[10px]">
                 {filters}
               </div>

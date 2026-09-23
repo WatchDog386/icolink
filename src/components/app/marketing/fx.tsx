@@ -12,8 +12,8 @@ import { cn } from "@/lib/utils";
  * render every measurement at 87.5% of the reference.
  */
 
-/** Section heading: 48px, weight 300. */
-export const fxH2 = "font-light leading-[1.2] text-[30px] sm:text-[38px] lg:text-[46px]";
+/** Section heading: 44px, weight 300 — matches the hero headline size. */
+export const fxH2 = "font-light leading-[1.2] text-[30px] sm:text-[38px] lg:text-[44px]";
 /** Card and list-item heading: 26px, weight 400. */
 export const fxH3 = "text-[22px] leading-[1.3] sm:text-[26px]";
 export const fxBody = "text-[16px] leading-[26px] sm:text-[17px]";

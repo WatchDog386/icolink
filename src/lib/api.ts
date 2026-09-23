@@ -109,7 +109,180 @@ export interface ApiUser {
   email: string;
   role: string;
   two_factor_enabled: boolean;
-  merchant?: { id: number; trading_name: string; status: string } | null;
+  /** Operator access: may act across every merchant on the gateway. */
+  is_platform_admin?: boolean;
+  merchant?: { id: string; trading_name: string; status: string } | null;
+}
+
+/* ------------------------------------------------- operator console types */
+
+export type MerchantStatus = "pending" | "active" | "suspended" | "rejected";
+
+export interface AdminOverview {
+  window_days: number;
+  /** Minor units (cents). Gross settled across every merchant. */
+  volume: number;
+  /** Minor units. What the gateway itself earned in fees. */
+  fees: number;
+  transactions: number;
+  success_rate: number;
+  merchants: { total: number; active: number; pending: number; suspended: number };
+  users: { total: number; platform_admins: number; with_two_factor: number };
+  payouts_pending: number;
+  volume_series: { day: string; volume: number; fees: number; count: number }[];
+  provider_split: Record<string, number>;
+  top_merchants: {
+    public_id: string;
+    trading_name: string;
+    status: MerchantStatus;
+    volume: number;
+    fees: number;
+    count: number;
+  }[];
+}
+
+export interface AdminMerchant {
+  id: string;
+  trading_name: string;
+  legal_name: string | null;
+  email: string | null;
+  country: string | null;
+  status: MerchantStatus;
+  users_count: number;
+  volume: number;
+  fees: number;
+  transactions: number;
+  created_at: string;
+}
+
+/** A merchant's KYC application, as submitted. */
+export interface AdminApplication {
+  status: string;
+  submitted_at: string | null;
+  business: {
+    trading_name: string | null;
+    business_type: string | null;
+    industry: string | null;
+    category: string | null;
+    size: string | null;
+    annual_volume: string | null;
+    description: string | null;
+    website: string | null;
+    country: string | null;
+    address: string | null;
+  };
+  contact: { name: string | null; email: string | null; phone: string | null };
+  owner: {
+    name: string | null;
+    id_type: string | null;
+    id_number: string | null;
+    dob: string | null;
+    nationality: string | null;
+    ownership_percent: number | null;
+  };
+  settlement: {
+    bank_name: string | null;
+    account_name: string | null;
+    account_number: string | null;
+    branch_code: string | null;
+    account_type: string | null;
+  };
+  declarations: {
+    terms_accepted: boolean;
+    privacy_accepted: boolean;
+    aml_acknowledged: boolean;
+    data_processing_accepted: boolean;
+  };
+}
+
+export interface AdminMerchantDetail {
+  id: string;
+  trading_name: string;
+  legal_name: string | null;
+  email: string | null;
+  phone: string | null;
+  country: string | null;
+  status: MerchantStatus;
+  review_notes: string | null;
+  reviewed_at: string | null;
+  reviewed_by: string | null;
+  created_at: string;
+  application: AdminApplication | null;
+  volume: number;
+  fees: number;
+  transactions: number;
+  users: {
+    id: number;
+    name: string;
+    email: string;
+    role: string;
+    two_factor_enabled: boolean;
+  }[];
+}
+
+export interface AdminPage<T> {
+  data: T[];
+  meta: { total: number; per_page: number; current_page: number; last_page: number };
+}
+
+export interface AdminUser {
+  id: number;
+  name: string;
+  email: string;
+  role: string;
+  is_platform_admin: boolean;
+  two_factor_enabled: boolean;
+  merchant: { id: string; trading_name: string } | null;
+  created_at: string;
+}
+
+export interface AdminPayment {
+  id: number;
+  reference: string;
+  amount: number;
+  fee_amount: number;
+  currency: string;
+  provider: string;
+  status: string;
+  merchant: { id: string; trading_name: string } | null;
+  created_at: string;
+}
+
+export interface AdminAuditEntry {
+  id: number;
+  actor: string;
+  action: string;
+  resource: string | null;
+  ip: string | null;
+  is_operator_action: boolean;
+  merchant: { id: string; trading_name: string } | null;
+  created_at: string;
+}
+
+export interface AdminHealth {
+  window_hours: number;
+  providers: {
+    provider: string;
+    attempts: number;
+    succeeded: number;
+    failed: number;
+    success_rate: number;
+  }[];
+  webhooks: { delivered: number; failed: number; queued: number };
+  recent_webhook_problems: {
+    id: number;
+    event: string;
+    status: string;
+    attempts: number;
+    response_code: number | null;
+    merchant: string | null;
+    created_at: string;
+  }[];
+}
+
+export interface AdminMerchantPage {
+  data: AdminMerchant[];
+  meta: { total: number; per_page: number; current_page: number; last_page: number };
 }
 
 /** Login either completes, or stops and asks for a second factor. */
@@ -125,6 +298,48 @@ export interface ChallengeResult {
 }
 
 /* --------------------------------------------------------------- requests */
+
+/** Builds a query string, dropping empty values. */
+function qs(params: Record<string, string | number | boolean | undefined>): string {
+  const q = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value === undefined || value === "" || value === false) continue;
+    q.set(key, String(value));
+  }
+  const out = q.toString();
+  return out ? `?${out}` : "";
+}
+
+/**
+ * Operator console. Every one of these answers 404 unless the signed-in user
+ * carries the platform-admin flag, so a merchant user sees nothing at all.
+ */
+export const adminApi = {
+  overview: (days = 30) => apiFetch<AdminOverview>(`/v1/admin/overview?days=${days}`),
+
+  merchants: (params: { search?: string; status?: string; page?: number } = {}) =>
+    apiFetch<AdminMerchantPage>(`/v1/admin/merchants${qs(params)}`),
+
+  merchant: (id: string) => apiFetch<AdminMerchantDetail>(`/v1/admin/merchants/${id}`),
+
+  /** `reason` is required by the API when declining or suspending. */
+  setMerchantStatus: (id: string, status: MerchantStatus, reason?: string) =>
+    apiFetch<{ id: string; status: MerchantStatus; review_notes: string | null }>(
+      `/v1/admin/merchants/${id}/status`,
+      { method: "PATCH", body: reason ? { status, reason } : { status } },
+    ),
+
+  users: (params: { search?: string; filter?: string; page?: number } = {}) =>
+    apiFetch<AdminPage<AdminUser>>(`/v1/admin/users${qs(params)}`),
+
+  payments: (params: { search?: string; status?: string; provider?: string; page?: number } = {}) =>
+    apiFetch<AdminPage<AdminPayment>>(`/v1/admin/payments${qs(params)}`),
+
+  audit: (params: { search?: string; operators_only?: boolean; page?: number } = {}) =>
+    apiFetch<AdminPage<AdminAuditEntry>>(`/v1/admin/audit${qs(params)}`),
+
+  health: (hours = 24) => apiFetch<AdminHealth>(`/v1/admin/health?hours=${hours}`),
+};
 
 export const authApi = {
   login: (email: string, password: string) =>
@@ -159,6 +374,19 @@ export const authApi = {
   me: () => apiFetch<{ data: ApiUser }>("/v1/auth/me"),
 
   logout: () => apiFetch<{ message: string }>("/v1/auth/logout", { method: "POST" }),
+
+  profile: {
+    /** Update the signed-in user's own name and email. */
+    update: (body: { name: string; email: string }) =>
+      apiFetch<{ user: ApiUser }>("/v1/auth/profile", { method: "PATCH", body }),
+
+    /** Change the signed-in user's own password. */
+    changePassword: (body: {
+      current_password: string;
+      password: string;
+      password_confirmation: string;
+    }) => apiFetch<{ message: string }>("/v1/auth/password", { method: "POST", body }),
+  },
 
   twoFactor: {
     /** Mint a secret and return the QR payload. Not enforced until confirmed. */

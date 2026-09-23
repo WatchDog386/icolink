@@ -19,7 +19,7 @@ export type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "dan
 export type ButtonSize = "sm" | "md" | "lg";
 
 const VARIANT: Record<ButtonVariant, string> = {
-  primary: "bg-dash-green text-white hover:bg-dash-green-hover focus-visible:ring-dash-green",
+  primary: "bg-dash-action text-white hover:bg-dash-action-hover focus-visible:ring-dash-action",
   secondary:
     "border border-dash-line bg-[#f7f7f7] text-dash-text hover:bg-[#efefef] focus-visible:ring-gray-400",
   outline:

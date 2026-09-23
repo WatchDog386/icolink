@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\AuthenticateAny;
 use App\Http\Middleware\AuthenticateApiKey;
+use App\Http\Middleware\EnsurePlatformAdmin;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -18,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'api.key' => AuthenticateApiKey::class,
             'auth.any' => AuthenticateAny::class,
+            'platform.admin' => EnsurePlatformAdmin::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

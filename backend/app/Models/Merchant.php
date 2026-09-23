@@ -5,6 +5,7 @@ namespace App\Models;
 use Database\Factories\MerchantFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
@@ -22,7 +23,22 @@ class Merchant extends Model
         'phone',
         'country',
         'status',
+        'review_notes',
+        'reviewed_at',
+        'reviewed_by',
     ];
+
+    /** @return array<string, string> */
+    protected function casts(): array
+    {
+        return ['reviewed_at' => 'datetime'];
+    }
+
+    /** The operator who last decided on this merchant's application. */
+    public function reviewer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reviewed_by');
+    }
 
     public function users(): HasMany
     {

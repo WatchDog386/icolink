@@ -1,5 +1,11 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Admin\AuditController as AdminAuditController;
+use App\Http\Controllers\Api\V1\Admin\HealthController as AdminHealthController;
+use App\Http\Controllers\Api\V1\Admin\MerchantController as AdminMerchantController;
+use App\Http\Controllers\Api\V1\Admin\OverviewController as AdminOverviewController;
+use App\Http\Controllers\Api\V1\Admin\PaymentController as AdminPaymentController;
+use App\Http\Controllers\Api\V1\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Api\V1\ApiKeyController;
 use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\AuthController;
@@ -50,10 +56,25 @@ Route::prefix('v1')->group(function (): void {
         Route::apiResource('payment-links', PaymentLinkController::class)->only(['index', 'store', 'show']);
     });
 
+    // Operator console. Gated by the platform.admin middleware, which
+    // answers 404 to everyone else so these routes stay unadvertised.
+    Route::middleware(['auth:sanctum', 'platform.admin'])->prefix('admin')->group(function (): void {
+        Route::get('/overview', [AdminOverviewController::class, 'index']);
+        Route::get('/merchants', [AdminMerchantController::class, 'index']);
+        Route::get('/merchants/{publicId}', [AdminMerchantController::class, 'show']);
+        Route::patch('/merchants/{publicId}/status', [AdminMerchantController::class, 'updateStatus']);
+        Route::get('/users', [AdminUserController::class, 'index']);
+        Route::get('/payments', [AdminPaymentController::class, 'index']);
+        Route::get('/audit', [AdminAuditController::class, 'index']);
+        Route::get('/health', [AdminHealthController::class, 'index']);
+    });
+
     // Dashboard-only endpoints.
     Route::middleware('auth:sanctum')->group(function (): void {
         Route::post('/auth/logout', [AuthController::class, 'logout']);
         Route::get('/auth/me', [AuthController::class, 'me']);
+        Route::patch('/auth/profile', [AuthController::class, 'updateProfile']);
+        Route::post('/auth/password', [AuthController::class, 'changePassword']);
 
         Route::post('/auth/two-factor/enable', [TwoFactorController::class, 'enable']);
         Route::post('/auth/two-factor/confirm', [TwoFactorController::class, 'confirm']);

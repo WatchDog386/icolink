@@ -1,3 +1,6 @@
+import { useState } from "react";
+import { cn } from "@/lib/utils";
+
 // Auto-generated from the Paystack.com hero world-map SVG (inline artwork,
 // captured 2026-09-19). Continent outlines + drop-shadow filters are verbatim;
 // pointer badges are re-implemented below as React for animation.
@@ -109,20 +112,125 @@ interface PointerDef {
   region: HeroRegion;
   dark?: boolean;
   delay: number;
+  /** Shown in the hover card. Place names and ISO currency codes only — the
+      map makes no claim about volumes or merchants in each city. */
+  city: string;
+  country: string;
+  currency: string;
 }
 
 export const POINTERS: PointerDef[] = [
-  { id: "canada", x: 248, y: 101, region: "americas", delay: 0.5 },
-  { id: "united-states", x: 178, y: 231, region: "americas", delay: 0.9 },
-  { id: "brazil", x: 394, y: 451, region: "americas", delay: 1.3 },
-  { id: "kenya", x: 817, y: 376, region: "africa", dark: true, delay: 0.5 },
-  { id: "egypt", x: 792, y: 279, region: "africa", delay: 0.9 },
-  { id: "nigeria", x: 710, y: 368, region: "africa", delay: 1.1 },
-  { id: "south-africa", x: 763, y: 550, region: "africa", delay: 1.3 },
-  { id: "uk", x: 693, y: 180, region: "europe", delay: 0.5 },
-  { id: "norway", x: 773, y: 60, region: "europe", delay: 0.9 },
-  { id: "india", x: 1033, y: 290, region: "europe", delay: 1.3 },
-  { id: "china", x: 1103, y: 220, region: "europe", delay: 1.7 },
+  {
+    id: "canada",
+    x: 248,
+    y: 101,
+    region: "americas",
+    delay: 0.5,
+    city: "Toronto",
+    country: "Canada",
+    currency: "CAD",
+  },
+  {
+    id: "united-states",
+    x: 178,
+    y: 231,
+    region: "americas",
+    delay: 0.9,
+    city: "New York",
+    country: "United States",
+    currency: "USD",
+  },
+  {
+    id: "brazil",
+    x: 394,
+    y: 451,
+    region: "americas",
+    delay: 1.3,
+    city: "Sao Paulo",
+    country: "Brazil",
+    currency: "BRL",
+  },
+  {
+    id: "kenya",
+    x: 817,
+    y: 376,
+    region: "africa",
+    dark: true,
+    delay: 0.5,
+    city: "Nairobi",
+    country: "Kenya",
+    currency: "KES",
+  },
+  {
+    id: "egypt",
+    x: 792,
+    y: 279,
+    region: "africa",
+    delay: 0.9,
+    city: "Cairo",
+    country: "Egypt",
+    currency: "EGP",
+  },
+  {
+    id: "nigeria",
+    x: 710,
+    y: 368,
+    region: "africa",
+    delay: 1.1,
+    city: "Lagos",
+    country: "Nigeria",
+    currency: "NGN",
+  },
+  {
+    id: "south-africa",
+    x: 763,
+    y: 550,
+    region: "africa",
+    delay: 1.3,
+    city: "Cape Town",
+    country: "South Africa",
+    currency: "ZAR",
+  },
+  {
+    id: "uk",
+    x: 693,
+    y: 180,
+    region: "europe",
+    delay: 0.5,
+    city: "London",
+    country: "United Kingdom",
+    currency: "GBP",
+  },
+  {
+    id: "norway",
+    x: 773,
+    y: 60,
+    region: "europe",
+    delay: 0.9,
+    city: "Oslo",
+    country: "Norway",
+    currency: "NOK",
+  },
+  {
+    id: "india",
+    x: 1033,
+    y: 290,
+    region: "europe",
+    delay: 1.3,
+    city: "Mumbai",
+    country: "India",
+    currency: "INR",
+  },
+  {
+    id: "china",
+    x: 1103,
+    y: 220,
+    region: "europe",
+    delay: 1.7,
+    city: "Shanghai",
+    country: "China",
+    currency: "CNY",
+  },
 ];
 
 /** One ripple, in seconds. Visible pins ping PING_STEP apart, so the pulse
@@ -130,7 +238,17 @@ export const POINTERS: PointerDef[] = [
 const PING_PERIOD = 4;
 const PING_STEP = 0.5;
 
-function Badge({ p, active, pingDelay }: { p: PointerDef; active: boolean; pingDelay: number }) {
+function Badge({
+  p,
+  active,
+  pingDelay,
+  onHover,
+}: {
+  p: PointerDef;
+  active: boolean;
+  pingDelay: number;
+  onHover: (id: string | null) => void;
+}) {
   const origin = p.x + "px " + p.y + "px";
   const ring = (delay: number) => (
     <circle
@@ -150,9 +268,23 @@ function Badge({ p, active, pingDelay }: { p: PointerDef; active: boolean; pingD
   );
   return (
     <g
-      className={active ? "map-pin-in" : undefined}
+      className={cn(
+        active ? "map-pin-in" : undefined,
+        active ? "pointer-events-auto cursor-pointer" : "pointer-events-none",
+      )}
       opacity={active ? 1 : 0}
       style={{ transformOrigin: origin, animationDelay: p.delay + "s" }}
+      {...(active
+        ? {
+            tabIndex: 0,
+            role: "button" as const,
+            "aria-label": `${p.city}, ${p.country}`,
+            onMouseEnter: () => onHover(p.id),
+            onMouseLeave: () => onHover(null),
+            onFocus: () => onHover(p.id),
+            onBlur: () => onHover(null),
+          }
+        : {})}
     >
       {/* Rings sit under the pin and start once it has landed. Nairobi, the
           home pin, gets a second ring half a period behind the first. */}
@@ -196,6 +328,46 @@ function Badge({ p, active, pingDelay }: { p: PointerDef; active: boolean; pingD
   );
 }
 
+/**
+ * The card that appears when a pin is hovered or focused, as on paystack.com.
+ * Drawn in map units so it scales with the hero, and flipped to the left of
+ * the pin when the pin sits near the right edge of the frame.
+ */
+function HoverCard({ p }: { p: PointerDef }) {
+  const W = 168;
+  const H = 62;
+  const flip = p.x > 1180;
+  const x = flip ? p.x - 26 - W : p.x + 26;
+  const y = p.y - H / 2;
+  return (
+    <g className="pointer-events-none map-card-in" style={{ transformOrigin: `${p.x}px ${p.y}px` }}>
+      <rect
+        x={x}
+        y={y}
+        width={W}
+        height={H}
+        rx={10}
+        fill="#ffffff"
+        stroke="#BEE3F8"
+        strokeWidth={1.5}
+      />
+      <text
+        x={x + 14}
+        y={y + 26}
+        fontSize={17}
+        fontWeight={700}
+        fill="#011B33"
+        fontFamily="DM Sans, sans-serif"
+      >
+        {p.city}
+      </text>
+      <text x={x + 14} y={y + 46} fontSize={14} fill="#4A5568" fontFamily="DM Sans, sans-serif">
+        {p.country} · {p.currency}
+      </text>
+    </g>
+  );
+}
+
 /* The map is sized off the hero's height, so a taller hero widens the SVG and
    pushes every pointer right. These offsets keep each region's badges — and the
    Nairobi label, which is the widest — inside the frame. */
@@ -206,6 +378,7 @@ const PAN: Record<HeroRegion, string> = {
 };
 
 export function PaystackHeroMap({ region }: { region: HeroRegion }) {
+  const [hovered, setHovered] = useState<string | null>(null);
   // Parked on Africa, but also surface a few spots elsewhere (Brazil, UK,
   // Norway, India, China) so other continents carry the same Nairobi badge.
   const visible = (p: PointerDef) =>
@@ -214,6 +387,7 @@ export function PaystackHeroMap({ region }: { region: HeroRegion }) {
   // Pings begin after the last pin has dropped in, then take turns in list order.
   const shown = POINTERS.filter(visible);
   const settled = Math.max(...shown.map((p) => p.delay)) + 0.7;
+  const hoveredPin = shown.find((p) => p.id === hovered) ?? null;
   return (
     <svg
       viewBox="0 0 1565 712"
@@ -221,7 +395,8 @@ export function PaystackHeroMap({ region }: { region: HeroRegion }) {
       xmlns="http://www.w3.org/2000/svg"
       className="absolute top-0 h-full w-auto max-w-none transition-all ease-in-out"
       style={{ left: PAN[region], transitionDuration: "2000ms" }}
-      aria-hidden
+      role="img"
+      aria-label="Where TrioPay moves money"
     >
       {/* Off the Americas view, mask most of the Americas (and Greenland /
           Iceland) away so no dotted coastline sits beside or behind the hero
@@ -248,20 +423,24 @@ export function PaystackHeroMap({ region }: { region: HeroRegion }) {
         </mask>
       </defs>
       <g
+        className="pointer-events-none"
         mask={region === "americas" ? undefined : "url(#hero-map-east)"}
         dangerouslySetInnerHTML={{
           __html: MAP_PATHS.replaceAll("#B2F2C4", "#ffffff").replaceAll("#b2f2c4", "#ffffff"),
         }}
       />
-      <g dangerouslySetInnerHTML={{ __html: MAP_DEFS }} />
+      <g className="pointer-events-none" dangerouslySetInnerHTML={{ __html: MAP_DEFS }} />
       {POINTERS.map((p) => (
         <Badge
           key={p.id}
           p={p}
           active={visible(p)}
           pingDelay={settled + shown.indexOf(p) * PING_STEP}
+          onHover={setHovered}
         />
       ))}
+      {/* Last, so the card is never painted over by a pin drawn after it. */}
+      {hoveredPin ? <HoverCard p={hoveredPin} /> : null}
     </svg>
   );
 }

@@ -103,13 +103,16 @@
   --color-dash-row: #f3f3f3;
   --color-dash-canvas: #fbfbfb;
   --color-dash-rail: #f7f8f8;
+  --color-dash-action: #14964f;
+  --color-dash-action-hover: #0f7e41;
   --color-dash-green: #3bb75e;
   --color-dash-green-hover: #33a553;
   --color-dash-green-soft: #eaf6ee;
   --color-dash-blue: #3676c8;
   --color-dash-red: #f05050;
   --color-dash-amber: #e8a33d;
-  --color-dash-nav: #011b33;
+  /* Sampled from the tradexsolutionsltd.com navbar. */
+  --color-dash-nav: #071c35;
   --color-dash-nav-raised: #223347;
   --color-dash-nav-text: #dfe8f6;
   --color-dash-nav-label: #8c96a3;
@@ -372,12 +375,54 @@
   animation: map-pin-ping 4s cubic-bezier(0, 0, 0.2, 1) infinite both;
 }
 
+/* The hero map's hover card (WorldMap.tsx): eases out of the pin it belongs
+   to, so it reads as attached rather than appearing from nowhere. */
+@keyframes map-card-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.map-card-in {
+  animation: map-card-in 0.18s ease-out both;
+}
+
+/* SuccessOverlay.tsx: the card springs in from the middle of the screen. */
+@keyframes success-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  60% {
+    transform: scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.success-pop {
+  animation: success-pop 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .map-pin-in {
     animation: none;
   }
   .map-pin-ping {
     display: none;
+  }
+  .map-card-in {
+    animation: none;
+  }
+  .success-pop {
+    animation: none;
   }
 }
 

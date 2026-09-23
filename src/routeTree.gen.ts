@@ -10,9 +10,11 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as MarketingRouteImport } from './routes/_marketing'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as LoginSuccessRouteImport } from './routes/login-success'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as SuccessRouteImport } from './routes/success'
 import { Route as MarketingIndexRouteImport } from './routes/_marketing.index'
@@ -39,6 +41,13 @@ import { Route as MarketingStatusRouteImport } from './routes/_marketing.status'
 import { Route as MarketingTermsRouteImport } from './routes/_marketing.terms'
 import { Route as MarketingVideoTutorialsRouteImport } from './routes/_marketing.video-tutorials'
 import { Route as MarketingWhyRouteImport } from './routes/_marketing.why'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminAuditRouteImport } from './routes/admin.audit'
+import { Route as AdminHealthRouteImport } from './routes/admin.health'
+import { Route as AdminProfileRouteImport } from './routes/admin.profile'
+import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
+import { Route as AdminTransactionsRouteImport } from './routes/admin.transactions'
+import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
 import { Route as DashboardAuditLogsRouteImport } from './routes/dashboard.audit-logs'
 import { Route as DashboardComplianceRouteImport } from './routes/dashboard.compliance'
@@ -67,9 +76,16 @@ import { Route as DashboardWebhooksRouteImport } from './routes/dashboard.webhoo
 import { Route as PayReferenceRouteImport } from './routes/pay.$reference'
 import { Route as MarketingDocsIndexRouteImport } from './routes/_marketing.docs.index'
 import { Route as MarketingDocsApiRouteImport } from './routes/_marketing.docs.api'
+import { Route as AdminMerchantsIndexRouteImport } from './routes/admin.merchants.index'
+import { Route as AdminMerchantsIdRouteImport } from './routes/admin.merchants.$id'
 
 const MarketingRoute = MarketingRouteImport.update({
   id: '/_marketing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardRoute = DashboardRouteImport.update({
@@ -85,6 +101,11 @@ const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginSuccessRoute = LoginSuccessRouteImport.update({
+  id: '/login-success',
+  path: '/login-success',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RegisterRoute = RegisterRouteImport.update({
@@ -216,6 +237,41 @@ const MarketingWhyRoute = MarketingWhyRouteImport.update({
   id: '/why',
   path: '/why',
   getParentRoute: () => MarketingRoute,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAuditRoute = AdminAuditRouteImport.update({
+  id: '/audit',
+  path: '/audit',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminHealthRoute = AdminHealthRouteImport.update({
+  id: '/health',
+  path: '/health',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminProfileRoute = AdminProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSettingsRoute = AdminSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminTransactionsRoute = AdminTransactionsRouteImport.update({
+  id: '/transactions',
+  path: '/transactions',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminUsersRoute = AdminUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AdminRoute,
 } as any)
 const DashboardIndexRoute = DashboardIndexRouteImport.update({
   id: '/',
@@ -358,12 +414,24 @@ const MarketingDocsApiRoute = MarketingDocsApiRouteImport.update({
   path: '/api',
   getParentRoute: () => MarketingDocsRoute,
 } as any)
+const AdminMerchantsIndexRoute = AdminMerchantsIndexRouteImport.update({
+  id: '/merchants/',
+  path: '/merchants/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminMerchantsIdRoute = AdminMerchantsIdRouteImport.update({
+  id: '/merchants/$id',
+  path: '/merchants/$id',
+  getParentRoute: () => AdminRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof MarketingIndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/dashboard': typeof DashboardRouteWithChildren
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/login-success': typeof LoginSuccessRoute
   '/register': typeof RegisterRoute
   '/success': typeof SuccessRoute
   '/about': typeof MarketingAboutRoute
@@ -389,6 +457,12 @@ export interface FileRoutesByFullPath {
   '/terms': typeof MarketingTermsRoute
   '/video-tutorials': typeof MarketingVideoTutorialsRoute
   '/why': typeof MarketingWhyRoute
+  '/admin/audit': typeof AdminAuditRoute
+  '/admin/health': typeof AdminHealthRoute
+  '/admin/profile': typeof AdminProfileRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/transactions': typeof AdminTransactionsRoute
+  '/admin/users': typeof AdminUsersRoute
   '/dashboard/audit-logs': typeof DashboardAuditLogsRoute
   '/dashboard/compliance': typeof DashboardComplianceRoute
   '/dashboard/customers': typeof DashboardCustomersRoute
@@ -414,13 +488,17 @@ export interface FileRoutesByFullPath {
   '/dashboard/transactions': typeof DashboardTransactionsRoute
   '/dashboard/webhooks': typeof DashboardWebhooksRoute
   '/pay/$reference': typeof PayReferenceRoute
+  '/admin/': typeof AdminIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/docs/api': typeof MarketingDocsApiRoute
+  '/admin/merchants/$id': typeof AdminMerchantsIdRoute
   '/docs/': typeof MarketingDocsIndexRoute
+  '/admin/merchants/': typeof AdminMerchantsIndexRoute
 }
 export interface FileRoutesByTo {
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/login-success': typeof LoginSuccessRoute
   '/register': typeof RegisterRoute
   '/success': typeof SuccessRoute
   '/about': typeof MarketingAboutRoute
@@ -445,6 +523,12 @@ export interface FileRoutesByTo {
   '/terms': typeof MarketingTermsRoute
   '/video-tutorials': typeof MarketingVideoTutorialsRoute
   '/why': typeof MarketingWhyRoute
+  '/admin/audit': typeof AdminAuditRoute
+  '/admin/health': typeof AdminHealthRoute
+  '/admin/profile': typeof AdminProfileRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/transactions': typeof AdminTransactionsRoute
+  '/admin/users': typeof AdminUsersRoute
   '/dashboard/audit-logs': typeof DashboardAuditLogsRoute
   '/dashboard/compliance': typeof DashboardComplianceRoute
   '/dashboard/customers': typeof DashboardCustomersRoute
@@ -471,16 +555,21 @@ export interface FileRoutesByTo {
   '/dashboard/webhooks': typeof DashboardWebhooksRoute
   '/pay/$reference': typeof PayReferenceRoute
   '/': typeof MarketingIndexRoute
+  '/admin': typeof AdminIndexRoute
   '/dashboard': typeof DashboardIndexRoute
   '/docs/api': typeof MarketingDocsApiRoute
+  '/admin/merchants/$id': typeof AdminMerchantsIdRoute
   '/docs': typeof MarketingDocsIndexRoute
+  '/admin/merchants': typeof AdminMerchantsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_marketing': typeof MarketingRouteWithChildren
+  '/admin': typeof AdminRouteWithChildren
   '/dashboard': typeof DashboardRouteWithChildren
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/login-success': typeof LoginSuccessRoute
   '/register': typeof RegisterRoute
   '/success': typeof SuccessRoute
   '/_marketing/about': typeof MarketingAboutRoute
@@ -506,6 +595,12 @@ export interface FileRoutesById {
   '/_marketing/terms': typeof MarketingTermsRoute
   '/_marketing/video-tutorials': typeof MarketingVideoTutorialsRoute
   '/_marketing/why': typeof MarketingWhyRoute
+  '/admin/audit': typeof AdminAuditRoute
+  '/admin/health': typeof AdminHealthRoute
+  '/admin/profile': typeof AdminProfileRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/transactions': typeof AdminTransactionsRoute
+  '/admin/users': typeof AdminUsersRoute
   '/dashboard/audit-logs': typeof DashboardAuditLogsRoute
   '/dashboard/compliance': typeof DashboardComplianceRoute
   '/dashboard/customers': typeof DashboardCustomersRoute
@@ -532,17 +627,22 @@ export interface FileRoutesById {
   '/dashboard/webhooks': typeof DashboardWebhooksRoute
   '/pay/$reference': typeof PayReferenceRoute
   '/_marketing/': typeof MarketingIndexRoute
+  '/admin/': typeof AdminIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/_marketing/docs/api': typeof MarketingDocsApiRoute
+  '/admin/merchants/$id': typeof AdminMerchantsIdRoute
   '/_marketing/docs/': typeof MarketingDocsIndexRoute
+  '/admin/merchants/': typeof AdminMerchantsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/dashboard'
     | '/forgot-password'
     | '/login'
+    | '/login-success'
     | '/register'
     | '/success'
     | '/about'
@@ -568,6 +668,12 @@ export interface FileRouteTypes {
     | '/terms'
     | '/video-tutorials'
     | '/why'
+    | '/admin/audit'
+    | '/admin/health'
+    | '/admin/profile'
+    | '/admin/settings'
+    | '/admin/transactions'
+    | '/admin/users'
     | '/dashboard/audit-logs'
     | '/dashboard/compliance'
     | '/dashboard/customers'
@@ -593,13 +699,17 @@ export interface FileRouteTypes {
     | '/dashboard/transactions'
     | '/dashboard/webhooks'
     | '/pay/$reference'
+    | '/admin/'
     | '/dashboard/'
     | '/docs/api'
+    | '/admin/merchants/$id'
     | '/docs/'
+    | '/admin/merchants/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/forgot-password'
     | '/login'
+    | '/login-success'
     | '/register'
     | '/success'
     | '/about'
@@ -624,6 +734,12 @@ export interface FileRouteTypes {
     | '/terms'
     | '/video-tutorials'
     | '/why'
+    | '/admin/audit'
+    | '/admin/health'
+    | '/admin/profile'
+    | '/admin/settings'
+    | '/admin/transactions'
+    | '/admin/users'
     | '/dashboard/audit-logs'
     | '/dashboard/compliance'
     | '/dashboard/customers'
@@ -650,15 +766,20 @@ export interface FileRouteTypes {
     | '/dashboard/webhooks'
     | '/pay/$reference'
     | '/'
+    | '/admin'
     | '/dashboard'
     | '/docs/api'
+    | '/admin/merchants/$id'
     | '/docs'
+    | '/admin/merchants'
   id:
     | '__root__'
     | '/_marketing'
+    | '/admin'
     | '/dashboard'
     | '/forgot-password'
     | '/login'
+    | '/login-success'
     | '/register'
     | '/success'
     | '/_marketing/about'
@@ -684,6 +805,12 @@ export interface FileRouteTypes {
     | '/_marketing/terms'
     | '/_marketing/video-tutorials'
     | '/_marketing/why'
+    | '/admin/audit'
+    | '/admin/health'
+    | '/admin/profile'
+    | '/admin/settings'
+    | '/admin/transactions'
+    | '/admin/users'
     | '/dashboard/audit-logs'
     | '/dashboard/compliance'
     | '/dashboard/customers'
@@ -710,16 +837,21 @@ export interface FileRouteTypes {
     | '/dashboard/webhooks'
     | '/pay/$reference'
     | '/_marketing/'
+    | '/admin/'
     | '/dashboard/'
     | '/_marketing/docs/api'
+    | '/admin/merchants/$id'
     | '/_marketing/docs/'
+    | '/admin/merchants/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   MarketingRoute: typeof MarketingRouteWithChildren
+  AdminRoute: typeof AdminRouteWithChildren
   DashboardRoute: typeof DashboardRouteWithChildren
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
+  LoginSuccessRoute: typeof LoginSuccessRoute
   RegisterRoute: typeof RegisterRoute
   SuccessRoute: typeof SuccessRoute
   PayReferenceRoute: typeof PayReferenceRoute
@@ -732,6 +864,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof MarketingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard': {
@@ -753,6 +892,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login-success': {
+      id: '/login-success'
+      path: '/login-success'
+      fullPath: '/login-success'
+      preLoaderRoute: typeof LoginSuccessRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/register': {
@@ -936,6 +1082,55 @@ declare module '@tanstack/react-router' {
       fullPath: '/why'
       preLoaderRoute: typeof MarketingWhyRouteImport
       parentRoute: typeof MarketingRoute
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/audit': {
+      id: '/admin/audit'
+      path: '/audit'
+      fullPath: '/admin/audit'
+      preLoaderRoute: typeof AdminAuditRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/health': {
+      id: '/admin/health'
+      path: '/health'
+      fullPath: '/admin/health'
+      preLoaderRoute: typeof AdminHealthRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/profile': {
+      id: '/admin/profile'
+      path: '/profile'
+      fullPath: '/admin/profile'
+      preLoaderRoute: typeof AdminProfileRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/settings': {
+      id: '/admin/settings'
+      path: '/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AdminSettingsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/transactions': {
+      id: '/admin/transactions'
+      path: '/transactions'
+      fullPath: '/admin/transactions'
+      preLoaderRoute: typeof AdminTransactionsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/users': {
+      id: '/admin/users'
+      path: '/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AdminUsersRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/dashboard/': {
       id: '/dashboard/'
@@ -1133,6 +1328,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MarketingDocsApiRouteImport
       parentRoute: typeof MarketingDocsRoute
     }
+    '/admin/merchants/': {
+      id: '/admin/merchants/'
+      path: '/merchants'
+      fullPath: '/admin/merchants/'
+      preLoaderRoute: typeof AdminMerchantsIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/merchants/$id': {
+      id: '/admin/merchants/$id'
+      path: '/merchants/$id'
+      fullPath: '/admin/merchants/$id'
+      preLoaderRoute: typeof AdminMerchantsIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
   }
 }
 
@@ -1208,6 +1417,32 @@ const MarketingRouteWithChildren = MarketingRoute._addFileChildren(
   MarketingRouteChildren,
 )
 
+interface AdminRouteChildren {
+  AdminAuditRoute: typeof AdminAuditRoute
+  AdminHealthRoute: typeof AdminHealthRoute
+  AdminProfileRoute: typeof AdminProfileRoute
+  AdminSettingsRoute: typeof AdminSettingsRoute
+  AdminTransactionsRoute: typeof AdminTransactionsRoute
+  AdminUsersRoute: typeof AdminUsersRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+  AdminMerchantsIdRoute: typeof AdminMerchantsIdRoute
+  AdminMerchantsIndexRoute: typeof AdminMerchantsIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminAuditRoute: AdminAuditRoute,
+  AdminHealthRoute: AdminHealthRoute,
+  AdminProfileRoute: AdminProfileRoute,
+  AdminSettingsRoute: AdminSettingsRoute,
+  AdminTransactionsRoute: AdminTransactionsRoute,
+  AdminUsersRoute: AdminUsersRoute,
+  AdminIndexRoute: AdminIndexRoute,
+  AdminMerchantsIdRoute: AdminMerchantsIdRoute,
+  AdminMerchantsIndexRoute: AdminMerchantsIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 interface DashboardRouteChildren {
   DashboardAuditLogsRoute: typeof DashboardAuditLogsRoute
   DashboardComplianceRoute: typeof DashboardComplianceRoute
@@ -1270,9 +1505,11 @@ const DashboardRouteWithChildren = DashboardRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   MarketingRoute: MarketingRouteWithChildren,
+  AdminRoute: AdminRouteWithChildren,
   DashboardRoute: DashboardRouteWithChildren,
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
+  LoginSuccessRoute: LoginSuccessRoute,
   RegisterRoute: RegisterRoute,
   SuccessRoute: SuccessRoute,
   PayReferenceRoute: PayReferenceRoute,
