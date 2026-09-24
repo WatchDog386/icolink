@@ -54,75 +54,63 @@ const featured = {
 const stories = [
   {
     segment: "corporates" as SegmentId,
+    company: "Safiri Travel · Travel",
+    headline: "Reconciliation went from a full day to minutes",
     quote:
       "Reconciliation used to take two analysts a full day. Now finance exports the settlement file and they are done before the standup.",
-    name: "Brian Otieno",
-    role: "CFO, Safiri Travel",
-    company: "Safiri Travel",
-    initials: "BO",
-    metric: "1 day → 20 min",
-    metricLabel: "to reconcile",
+    person: "Brian Otieno, CFO",
     img: "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=200&q=70",
+    alt: "A travel map, camera and backpack",
   },
   {
     segment: "startups" as SegmentId,
+    company: "Nuru Health · Healthcare",
+    headline: "Integrated in an afternoon, live the same week",
     quote:
       "We integrated in an afternoon. The sandbox STK simulator meant we never touched a real phone until go-live.",
-    name: "Faith Achieng",
-    role: "CTO, Nuru Health",
-    company: "Nuru Health",
-    initials: "FA",
-    metric: "1 afternoon",
-    metricLabel: "to first payment",
+    person: "Faith Achieng, CTO",
     img: "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=200&q=70",
+    alt: "A clinician using a phone",
   },
   {
     segment: "corporates" as SegmentId,
+    company: "Boda Rides · Mobility",
+    headline: "Payouts to 400 riders now same-day, every day",
     quote:
       "Payouts to our 400 riders used to take three days through the bank. Now it is same-day, every day, and the ledger proves it.",
-    name: "Kevin Mutiso",
-    role: "Ops Lead, Boda Rides",
-    company: "Boda Rides",
-    initials: "KM",
-    metric: "3 days → same day",
-    metricLabel: "rider payouts",
+    person: "Kevin Mutiso, Ops Lead",
     img: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=70",
+    alt: "A rider on a motorcycle",
   },
   {
     segment: "entrepreneurs" as SegmentId,
+    company: "Kaskazi Foods · Food",
+    headline: "Payment links in 10 seconds, money in till next morning",
     quote:
       "I sell through WhatsApp. A payment link takes ten seconds to make and the money is in my till the next morning.",
-    name: "Amina Hassan",
-    role: "Owner, Kaskazi Foods",
-    company: "Kaskazi Foods",
-    initials: "AH",
-    metric: "0 lines",
-    metricLabel: "of code written",
+    person: "Amina Hassan, Owner",
     img: "https://images.unsplash.com/photo-1554151228-14d9def656e4?auto=format&fit=crop&w=200&q=70",
+    alt: "Food products on a counter",
   },
   {
     segment: "global" as SegmentId,
+    company: "Jenga Homes · Real Estate",
+    headline: "One account replaced three banking relationships",
     quote:
       "We collect in Nairobi, hold dollars, and pay suppliers in London. One account replaced three banking relationships.",
-    name: "Daniel Kimani",
-    role: "Finance Director, Jenga Homes",
-    company: "Jenga Homes",
-    initials: "DK",
-    metric: "3 banks → 1",
-    metricLabel: "account",
+    person: "Daniel Kimani, Finance Director",
     img: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=200&q=70",
+    alt: "A modern building exterior",
   },
   {
     segment: "startups" as SegmentId,
+    company: "Somo Learning · EdTech",
+    headline: "92% subscription renewal success on M-Pesa",
     quote:
       "Subscriptions on M-Pesa were the blocker for our whole model. Dunning and retries came out of the box.",
-    name: "Wanjiku Njoroge",
-    role: "Co-founder, Somo Learning",
-    company: "Somo Learning",
-    initials: "WN",
-    metric: "92%",
-    metricLabel: "renewal success",
+    person: "Wanjiku Njoroge, Co-founder",
     img: "https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?auto=format&fit=crop&w=200&q=70",
+    alt: "Students learning on tablets",
   },
 ];
 
@@ -202,25 +190,17 @@ function StoryWall() {
 
       <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {shown.map((t) => (
-          <figure
-            key={t.name}
-            className="flex flex-col rounded-2xl bg-white p-7 shadow-soft ring-1 ring-gray-900/[0.06] transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-float"
-          >
-            <div className="flex items-baseline gap-2">
-              <span className="numeric font-light text-2xl text-brand-ink">{t.metric}</span>
-              <span className="text-xs text-gray-400">{t.metricLabel}</span>
+          <article key={t.company} className="overflow-hidden rounded-none bg-[#f1f1f3]">
+            <img src={t.img} alt={t.alt} loading="lazy" className="h-[190px] w-full object-cover" />
+            <div className="px-[22px] py-[22px]">
+              <p className="text-[14px] uppercase tracking-[0.04em] text-fx-navy/70">{t.company}</p>
+              <h3 className="mt-[10px] text-[17px] font-bold leading-[24px] text-fx-navy">
+                {t.headline}
+              </h3>
+              <p className="mt-[10px] text-[15px] leading-[23px] text-fx-navy">“{t.quote}”</p>
+              <p className="mt-[12px] text-[14px] text-fx-navy/70">{t.person}</p>
             </div>
-            <blockquote className="mt-4 flex-1 text-base leading-relaxed text-gray-800">
-              {t.quote}
-            </blockquote>
-            <figcaption className="mt-6 flex items-center gap-3 border-t border-gray-100 pt-5">
-              <Avatar src={t.img} alt={t.name} initials={t.initials} className="size-10" />
-              <span>
-                <span className="block text-sm font-bold text-gray-900">{t.name}</span>
-                <span className="block text-sm text-fx-navy/70">{t.role}</span>
-              </span>
-            </figcaption>
-          </figure>
+          </article>
         ))}
       </div>
 
