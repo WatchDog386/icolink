@@ -153,31 +153,9 @@ export function WhyTrioPay() {
   return (
     <section className="bg-fx-bg">
       <div className={cn("page-container", fxPad)}>
-        <p className="text-[14px] font-semibold uppercase tracking-[0.12em] text-fx-green">
-          Why TrioPay
-        </p>
-
         <div className="mt-[16px] grid items-end gap-[26px] lg:grid-cols-[1.35fr_1fr] lg:gap-[60px]">
           <h2 className={cn(fxH2, "text-fx-navy")}>
-            Payments that work the way{" "}
-            <span className="relative whitespace-nowrap">
-              Kenya pays
-              <svg
-                className="absolute -bottom-[6px] left-0 w-full"
-                viewBox="0 0 220 10"
-                preserveAspectRatio="none"
-                aria-hidden
-              >
-                <path
-                  d="M3 7 C 60 2, 160 2, 217 6"
-                  fill="none"
-                  stroke="#14964f"
-                  strokeWidth="4"
-                  strokeLinecap="round"
-                  opacity="0.85"
-                />
-              </svg>
-            </span>
+            Payments that work the way Kenya pays
           </h2>
           <div>
             <p className={cn(fxBody, "text-fx-navy")}>
@@ -192,7 +170,7 @@ export function WhyTrioPay() {
           {/* The wide card: photo, copy over it, and a floating widget. */}
           <div className="relative min-h-[420px] overflow-hidden rounded-[24px] bg-fx-navy">
             <img
-              src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1400&q=70"
+              src="https://i.pinimg.com/736x/b3/e6/f8/b3e6f8da1c81615cacd571c12af88b89.jpg"
               alt="A customer paying at a shop counter"
               loading="lazy"
               className="absolute inset-0 h-full w-full object-cover"
@@ -276,7 +254,7 @@ export function PricingFeature() {
       {/* The photo bleeds off the right edge, as forex.com's does. */}
       <div className="absolute inset-y-0 right-0 hidden w-[46%] lg:block" aria-hidden>
         <img
-          src="https://images.unsplash.com/photo-1556742502-ec7c0e9f34b1?auto=format&fit=crop&w=1200&q=70"
+          src="https://i.pinimg.com/736x/be/c0/62/bec062d36d71d9d2e27d0e2c1a67a67e.jpg"
           alt=""
           loading="lazy"
           className="h-full w-full object-cover"
@@ -336,7 +314,7 @@ const stories = [
     quote:
       "The retry logic and status polling just work. We stopped losing sales to prompts that never arrived.",
     person: "Grace Wanjiru, Founder",
-    img: "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=900&q=70",
+    img: "https://i.pinimg.com/1200x/e2/bf/1d/e2bf1dde12c7a5550bdd494327caf8b1.jpg",
     alt: "Fresh produce on a grocery shelf",
   },
   {
@@ -345,7 +323,7 @@ const stories = [
     quote:
       "It used to take two analysts a full day. Now finance exports the settlement file and they are done.",
     person: "Brian Otieno, CFO",
-    img: "https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=900&q=70",
+    img: "https://i.pinimg.com/1200x/48/40/fe/4840fea19f4da4e27f230ca3de992927.jpg",
     alt: "A travel map, camera and backpack",
   },
   {
@@ -354,7 +332,7 @@ const stories = [
     quote:
       "The sandbox STK simulator meant we never touched a real phone until go-live, and nothing surprised us.",
     person: "Faith Achieng, CTO",
-    img: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=900&q=70",
+    img: "https://i.pinimg.com/1200x/75/c1/32/75c1321702679acc8d280ab7e3a2df7c.jpg",
     alt: "A clinician using a phone",
   },
 ];
@@ -371,7 +349,10 @@ export function CustomerStories() {
                 src={s.img}
                 alt={s.alt}
                 loading="lazy"
-                className="h-[190px] w-full object-cover"
+                className={cn(
+                  "h-[190px] w-full object-cover",
+                  s.company === "Duka Fresh · Retail" && "object-top",
+                )}
               />
               <div className="px-[22px] py-[22px]">
                 <p className="text-[14px] uppercase tracking-[0.04em] text-fx-navy/70">
@@ -510,7 +491,7 @@ function DeviceShot() {
 export function WithoutCompromise() {
   return (
     <section className="bg-white">
-      <div className={cn("page-container", fxPad)}>
+      <div className={cn("page-container lg:pr-0", fxPad)}>
         <h2 className={cn(fxH2, "text-center text-fx-navy")}>Get paid without compromise</h2>
         <p className={cn(fxBody, "mt-[10px] text-center text-fx-navy")}>
           Our checkout, dashboard and API give you every possible edge.
@@ -533,7 +514,12 @@ export function WithoutCompromise() {
               Choose how to integrate
             </OutlinePill>
           </div>
-          <DeviceShot />
+<img
+              src="/triopay.png"
+              alt="TrioPay"
+              loading="lazy"
+              className="scale-[1.3]"
+            />
         </div>
       </div>
     </section>
@@ -1307,7 +1293,7 @@ export function LatestArticles() {
               <Link
                 key={a.title}
                 to="/blog"
-                className="group overflow-hidden rounded-[6px] bg-white transition-transform hover:-translate-y-[3px]"
+                className="group overflow-hidden rounded-none bg-white transition-transform hover:-translate-y-[3px]"
               >
                 <img
                   src={a.img}
@@ -1445,8 +1431,13 @@ const faqs = [
 
 export function FaqSection() {
   return (
-    <section className="bg-fx-bg">
-      <div className={cn("page-container", fxPad)}>
+    <section className="bg-fx-bg relative overflow-hidden">
+      <img
+        src="/faq.png"
+        alt=""
+        className="absolute left-[70%] top-1/2 -translate-y-1/2 h-[75%] object-contain"
+      />
+      <div className={cn(fxPad, "relative z-10")}>
         <h2 className={cn(fxH2, "text-center text-fx-navy")}>Frequently asked questions</h2>
         <p className={cn(fxBody, "mx-auto mt-[10px] max-w-[620px] text-center text-fx-navy")}>
           Can&apos;t find what you are looking for? Visit the <FxLink to="/help">help desk</FxLink>{" "}
@@ -1457,7 +1448,7 @@ export function FaqSection() {
             <AccordionItem
               key={f.q}
               value={`faq-${i}`}
-              className="mb-[14px] overflow-hidden rounded-[8px] border-0 bg-white shadow-[0_1px_3px_rgb(1_27_51/0.06)]"
+              className="mb-[14px] overflow-hidden rounded-[8px] border-0 bg-[#f1f1f3] shadow-[0_1px_2px_rgb(1_27_51/0.04)]"
             >
               <AccordionTrigger className="px-[24px] py-[22px] text-left text-[17px] font-medium text-fx-navy hover:no-underline">
                 {f.q}
@@ -1854,8 +1845,8 @@ const advantageSlides = [
     body: "M-Pesa, Airtel Money, Pesalink and cards, with payouts to wallets, Paybills, Tills and bank accounts — all behind one integration.",
     label: "See the payment methods",
     to: "/pricing",
-    img: "https://images.unsplash.com/photo-1616077168079-7e09a677fb2c?auto=format&fit=crop&w=1800&q=72",
-    alt: "Two people paying each other by phone",
+    img: "https://i.pinimg.com/736x/ff/99/6c/ff996c7c0ad94c9bd93002b69dcd5ff0.jpg",
+    alt: "Mobile payments in Kenya",
   },
   {
     title: "Support that answers",
@@ -1904,7 +1895,7 @@ export function Advantage() {
                 src={s.img}
                 alt=""
                 loading="lazy"
-                className="absolute inset-0 h-full w-full object-cover"
+className="absolute top-0 left-0 h-full w-full object-top object-cover scale-[0.95] translate-y-4"
               />
               <span
                 className="absolute inset-0"
@@ -1916,13 +1907,7 @@ export function Advantage() {
               />
               <div className="page-container relative flex min-h-[560px] flex-col justify-center py-[70px] lg:min-h-[660px]">
                 <div className="max-w-[660px]">
-                  <p
-                    style={lag(300)}
-                    className="text-[14px] font-semibold uppercase tracking-[0.12em] text-fx-green"
-                  >
-                    The TrioPay advantage
-                  </p>
-                  <h2 style={lag(500)} className={cn(fxH2, "mt-[14px] text-white")}>
+                  <h2 style={lag(500)} className={cn(fxH2, "text-white")}>
                     {s.title}
                   </h2>
                   <p

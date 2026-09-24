@@ -336,6 +336,26 @@
   }
 }
 
+/* ── Global loading overlay ──────────────────────────────────────── */
+
+@keyframes loading-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes loading-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+.loading-overlay-enter {
+  animation: loading-fade-in 0.2s ease-out;
+}
+
+.loading-overlay-exit {
+  animation: loading-fade-out 0.2s ease-in;
+}
+
 /* Hero map pins (WorldMap.tsx). Each pin springs in on its own delay — the
    stagger they had when the map panned between regions — then sends out a
    slow ripple so the parked map still reads as live. Transform origins are set
@@ -412,6 +432,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .glow-brand {
+    animation: none;
+    box-shadow:
+      0 8px 24px rgb(0 184 122 / 0.45),
+      0 0 24px 4px rgb(0 184 122 / 0.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
   .map-pin-in {
     animation: none;
   }
@@ -422,6 +451,10 @@
     animation: none;
   }
   .success-pop {
+    animation: none;
+  }
+  .loading-overlay-enter,
+  .loading-overlay-exit {
     animation: none;
   }
 }
@@ -594,6 +627,17 @@
   .fx-rise-2,
   .fx-rise-3,
   .fx-zoom {
+    animation: none;
+  }
+  .loading-overlay-enter,
+  .loading-overlay-exit {
+    animation: none;
+  }
+  .auth-flow,
+  .auth-twinkle {
+    animation: none;
+  }
+  .brand-glow {
     animation: none;
   }
 }

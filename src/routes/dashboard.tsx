@@ -1,5 +1,6 @@
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { Shell, merchantNav } from "@/components/app/Shell";
+import { LoadingOverlay } from "@/components/app/LoadingOverlay";
 import { useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/dashboard")({
@@ -19,14 +20,7 @@ function DashboardLayout() {
   const { status, user } = useAuth();
 
   if (status === "loading") {
-    return (
-      <div className="grid min-h-screen place-items-center bg-white">
-        <div className="flex flex-col items-center gap-3">
-          <span className="size-6 animate-spin rounded-full border-2 border-gray-200 border-t-brand" />
-          <p className="text-sm text-gray-500">Checking your session…</p>
-        </div>
-      </div>
-    );
+    return <LoadingOverlay />;
   }
 
   if (status === "anonymous") {

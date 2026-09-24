@@ -261,7 +261,7 @@ export function SiteHeader({ dark = false }: { dark?: boolean | undefined }) {
     dark ? "hover:bg-white/10 hover:text-white" : "hover:bg-gray-100 hover:text-gray-900",
   );
   const actionItem = cn(
-    "hidden whitespace-nowrap rounded-full px-2.5 py-2 text-[17px] font-semibold transition-colors sm:inline 2xl:px-3.5",
+    "hidden whitespace-nowrap rounded-full px-2.5 py-2 text-[17px] font-normal transition-colors sm:inline 2xl:px-3.5",
     dark ? "text-white hover:bg-white/10" : "text-gray-900 hover:bg-gray-900/[0.05]",
   );
 
@@ -284,17 +284,17 @@ export function SiteHeader({ dark = false }: { dark?: boolean | undefined }) {
           {/* Hero's Poppins, a step down from its scale and set bold. It holds at
               30px through xl, where the full nav leaves no room to grow, and
               takes the last step up at 2xl. */}
-          <span className="text-[26px] font-bold leading-[1.2] tracking-tight sm:text-[30px] 2xl:text-[36px]">
-            <span className={dark ? "text-white" : "text-gray-900"}>Trio</span>
-            <span className="text-brand">Pay</span>
-          </span>
+<span className="text-[26px] font-normal leading-[1.2] tracking-tight">
+             <span className={dark ? "text-white" : "text-gray-900"}>Trio</span>
+             <span className="text-brand">Pay</span>
+           </span>
         </Link>
 
         {/* Sits directly beside the logo. Developers, Support and Login are the
             only nav items that live on the right, in the group below. */}
         <nav
           className={cn(
-            "hidden items-center gap-1 text-[17px] font-semibold xl:ml-4 xl:flex 2xl:ml-10",
+            "hidden items-center gap-1 text-[17px] xl:ml-4 xl:flex 2xl:ml-10",
             dark ? "text-white" : "text-gray-900",
           )}
         >
@@ -403,7 +403,7 @@ export function SiteHeader({ dark = false }: { dark?: boolean | undefined }) {
               </div>
             </div>
           </div>
-          <Link to="/login" className={actionItem}>
+          <Link to="/login" preload={false} className={actionItem}>
             Login
           </Link>
           {/* Same pill as the "Pricing that moves your business forward"
@@ -535,6 +535,7 @@ export function SiteHeader({ dark = false }: { dark?: boolean | undefined }) {
             </Link>
             <Link
               to="/login"
+              preload={false}
               onClick={() => setMobileOpen(false)}
               className={cn(
                 "rounded-full py-3.5 text-center text-sm font-bold ring-1",

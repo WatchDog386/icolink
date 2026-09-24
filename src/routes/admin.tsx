@@ -12,8 +12,9 @@ import {
   Users,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { LoadingOverlay } from "@/components/app/LoadingOverlay";
 import { LogoMark } from "@/components/app/Logo";
-import { PageMetaProvider, usePageMeta } from "@/components/app/PageHeader";
+import { PageMetaProvider } from "@/components/app/PageHeader";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -79,33 +80,9 @@ const ALL_ITEMS = NAV.flatMap((g) => g.items);
  * and falls back to the nav label before the first page has registered.
  */
 function ConsoleTitle({ fallback }: { fallback: string }) {
-  const meta = usePageMeta();
-
-  if (meta?.crumbs?.length) {
-    return (
-      <h2 className="flex items-center gap-[7px] text-[16px] font-medium text-dash-text">
-        {meta.crumbs.map((crumb, i) => (
-          <span key={crumb.label} className="flex items-center gap-[7px]">
-            {i > 0 ? <span className="text-dash-faint">›</span> : null}
-            {crumb.onClick ? (
-              <button onClick={crumb.onClick} className="text-dash-action hover:underline">
-                {crumb.label}
-              </button>
-            ) : (
-              <span>{crumb.label}</span>
-            )}
-          </span>
-        ))}
-      </h2>
-    );
-  }
-
   return (
-    <h2 className="text-[16px] font-medium text-dash-text">
-      {meta?.title ?? fallback}
-      {meta?.count !== undefined ? (
-        <span className="numeric font-normal"> - {meta.count.toLocaleString("en-KE")}</span>
-      ) : null}
+    <h2 className="text-[16px] font-semibold text-fx-navy">
+      Overview
     </h2>
   );
 }
@@ -136,16 +113,8 @@ function AdminLayout() {
   }, [status, user, navigate]);
 
   if (status !== "authenticated" || !user?.is_platform_admin) {
-    return (
-      <div className="grid min-h-screen place-items-center bg-dash-canvas text-[15px] text-dash-muted">
-        Checking access…
-      </div>
-    );
+    return <LoadingOverlay />;
   }
-
-  const current = [...ALL_ITEMS]
-    .sort((a, b) => b.to.length - a.to.length)
-    .find((item) => (item.exact ? pathname === item.to : pathname.startsWith(item.to)));
 
   const logout = async () => {
     if (leaving) return;
@@ -214,18 +183,18 @@ function AdminLayout() {
             in as — the one fact that matters most in a console that can
             change other people's businesses. */}
           <header className="sticky top-0 z-20 hidden items-center gap-[14px] border-b border-dash-line bg-white px-[26px] py-[13px] lg:flex">
-            <ConsoleTitle fallback={current?.label ?? "Overview"} />
-            <span className="rounded-full bg-dash-action/10 px-[10px] py-[3px] text-[11px] font-bold uppercase tracking-[0.08em] text-dash-action">
+            <ConsoleTitle />
+            <span className="rounded-full bg-fx-green/10 px-[10px] py-[3px] text-[11px] font-bold uppercase tracking-[0.08em] text-fx-green">
               Platform-wide
             </span>
             <div className="ml-auto flex items-center gap-[14px]">
-              <span className="flex items-center gap-[7px] text-[13px] text-dash-muted">
+              <span className="flex items-center gap-[7px] text-[13px] text-gray-900">
                 <ShieldCheck size={14} strokeWidth={1.8} />
                 {user.email}
               </span>
               <button
                 onClick={() => setConfirmingLogout(true)}
-                className="rounded-[6px] px-[12px] py-[6px] text-[13px] font-semibold text-dash-text ring-1 ring-[#dedede] transition-colors hover:bg-[#fafafa]"
+                className="rounded-[6px] px-[12px] py-[6px] text-[13px] font-medium text-gray-900 ring-1 ring-gray-300 transition-colors hover:bg-gray-100"
               >
                 Sign out
               </button>
