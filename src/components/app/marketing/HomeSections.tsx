@@ -154,9 +154,7 @@ export function WhyTrioPay() {
     <section className="bg-fx-bg">
       <div className={cn("page-container", fxPad)}>
         <div className="mt-[16px] grid items-end gap-[26px] lg:grid-cols-[1.35fr_1fr] lg:gap-[60px]">
-          <h2 className={cn(fxH2, "text-fx-navy")}>
-            Payments that work the way Kenya pays
-          </h2>
+          <h2 className={cn(fxH2, "text-fx-navy")}>Payments that work the way Kenya pays</h2>
           <div>
             <p className={cn(fxBody, "text-fx-navy")}>
               M-Pesa, Airtel Money and cards behind one checkout — with the payouts, fraud checks
@@ -514,12 +512,7 @@ export function WithoutCompromise() {
               Choose how to integrate
             </OutlinePill>
           </div>
-<img
-              src="/triopay.png"
-              alt="TrioPay"
-              loading="lazy"
-              className="scale-[1.3]"
-            />
+          <img src="/triopay.png" alt="TrioPay" loading="lazy" className="scale-[1.3]" />
         </div>
       </div>
     </section>
@@ -1895,13 +1888,13 @@ export function Advantage() {
                 src={s.img}
                 alt=""
                 loading="lazy"
-className="absolute top-0 left-0 h-full w-full object-top object-cover scale-[0.95] translate-y-4"
+                className="absolute top-0 left-0 h-full w-full object-top object-cover scale-[0.95] translate-y-4"
               />
               <span
                 className="absolute inset-0"
                 style={{
                   background:
-                    "linear-gradient(95deg, rgb(1 27 51 / 0.94) 0%, rgb(1 27 51 / 0.82) 45%, rgb(1 27 51 / 0.45) 100%)",
+                    "linear-gradient(95deg, rgb(1 27 51 / 0.15) 0%, rgb(1 27 51 / 0.08) 45%, transparent 100%)",
                 }}
                 aria-hidden
               />
