@@ -91,9 +91,7 @@ export function SiteFooter() {
                   {c.title}
                 </Link>
               ) : (
-                <p className="text-[13px] uppercase tracking-[0.12em] text-white">
-                  {c.title}
-                </p>
+                <p className="text-[13px] uppercase tracking-[0.12em] text-white">{c.title}</p>
               )}
               <ul className="mt-4 space-y-3">
                 {c.links.map((l) => (

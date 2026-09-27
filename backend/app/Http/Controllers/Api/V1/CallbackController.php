@@ -8,6 +8,8 @@ use App\Models\Payout;
 use App\Models\Refund;
 use App\Models\Settlement;
 use App\Services\CheckoutService;
+use App\Services\Payments\AirtelDriver;
+use App\Services\Payments\CardDriver;
 use App\Services\PaymentService;
 use App\Services\RefundService;
 use App\Services\SettlementService;
@@ -15,6 +17,7 @@ use App\Services\TransferService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class CallbackController extends Controller
 {
@@ -160,23 +163,97 @@ class CallbackController extends Controller
     }
 
     /**
-     * Airtel Money collection callback (wired when credentials land).
+     * Airtel Money collection callback. It must carry our token
+     * (AIRTEL_CALLBACK_TOKEN), and even then only names the transaction:
+     * Airtel is asked what became of it, and that answer decides.
      */
-    public function airtel(Request $request): JsonResponse
+    public function airtel(Request $request, AirtelDriver $airtel, CheckoutService $checkout): JsonResponse
     {
-        Log::info('Airtel callback received.', ['payload' => $request->all()]);
+        if (! $this->carriesToken($request, (string) config('services.airtel.callback_token'))) {
+            Log::warning('Rejected an Airtel callback without our token.', ['ip' => $request->ip()]);
+
+            return response()->json(['status' => 'rejected'], 403);
+        }
+
+        $id = (string) $request->input('transaction.id', '');
+        $payment = $id === '' ? null : $this->attempt('airtel', $id);
+        if (! $payment) {
+            Log::warning("Airtel callback for unknown transaction {$id}.");
+
+            return response()->json(['status' => 'unknown']);
+        }
+
+        $answer = $airtel->query($payment, $id);
+        if ($answer !== null) {
+            $checkout->settle($payment, $id, $answer);
+        }
 
         return response()->json(['status' => 'accepted']);
     }
 
     /**
-     * Card acquirer webhook (wired when credentials land).
+     * Pesapal payment notification (IPN) for a card payment. It must carry
+     * our token (PESAPAL_IPN_TOKEN), and even then only names the order:
+     * Pesapal is asked what became of it, and that answer decides. Pesapal
+     * expects its notification echoed back with status 200, or retries.
      */
-    public function card(Request $request): JsonResponse
+    public function card(Request $request, CardDriver $card, CheckoutService $checkout): JsonResponse
     {
-        Log::info('Card webhook received.', ['payload' => $request->except('card')]);
+        $tracking = (string) $request->input('OrderTrackingId', '');
+        $ack = fn (int $status): JsonResponse => response()->json([
+            'orderNotificationType' => $request->input('OrderNotificationType'),
+            'orderTrackingId' => $tracking,
+            'orderMerchantReference' => $request->input('OrderMerchantReference'),
+            'status' => $status,
+        ], $status === 403 ? 403 : 200);
 
-        return response()->json(['status' => 'accepted']);
+        if (! $this->carriesToken($request, (string) config('services.pesapal.ipn_token'))) {
+            Log::warning('Rejected a Pesapal notification without our token.', ['ip' => $request->ip()]);
+
+            return $ack(403);
+        }
+
+        $payment = $tracking === '' ? null : $this->attempt('card', $tracking);
+        if (! $payment) {
+            Log::warning("Pesapal notification for unknown order {$tracking}.");
+
+            return $ack(200);
+        }
+
+        try {
+            $answer = $card->query($payment, $tracking);
+        } catch (Throwable $e) {
+            // Pesapal will notify again.
+            report($e);
+
+            return $ack(500);
+        }
+
+        if ($answer !== null) {
+            $checkout->settle($payment, $tracking, $answer);
+        }
+
+        return $ack(200);
+    }
+
+    /** The payment an Airtel or Pesapal reference belongs to, including attempts since replaced. */
+    private function attempt(string $provider, string $reference): ?Payment
+    {
+        return Payment::where('provider', $provider)->where('provider_reference', $reference)->first()
+            ?? Payment::whereJsonContains('meta->earlier_prompts', $reference)->first();
+    }
+
+    /**
+     * The request carries our token, when one is configured. In production
+     * one must be, or nothing is trusted.
+     */
+    private function carriesToken(Request $request, string $token): bool
+    {
+        if ($token === '') {
+            return ! app()->isProduction();
+        }
+
+        return hash_equals($token, (string) $request->query('token'));
     }
 
     /**

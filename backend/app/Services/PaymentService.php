@@ -290,8 +290,10 @@ class PaymentService
     /**
      * Ask the payment's provider to collect it and keep the provider's
      * reference. The checkout URL is the provider's own page when it has one
-     * (card acquirers), TrioPay's hosted checkout otherwise. Throws when the
-     * provider can't be reached.
+     * (Pesapal's card page), TrioPay's hosted checkout otherwise; a payment
+     * already on TrioPay's checkout keeps it, and the customer goes on to
+     * the provider's page from there. Throws when the provider can't be
+     * reached.
      */
     public function send(Payment $payment): void
     {
@@ -301,9 +303,11 @@ class PaymentService
             default => $this->mpesa->charge($payment),
         };
 
+        $providerUrl = $dispatch['checkout_url'] ?? null;
         $payment->update([
             'provider_reference' => $dispatch['provider_reference'] ?? null,
-            'checkout_url' => $dispatch['checkout_url'] ?? $payment->hostedCheckoutUrl(),
+            'checkout_url' => ($payment->meta['via_checkout'] ?? false) ? $payment->hostedCheckoutUrl() : ($providerUrl ?? $payment->hostedCheckoutUrl()),
+            'meta' => [...($payment->meta ?? []), 'provider_url' => $providerUrl],
         ]);
     }
 

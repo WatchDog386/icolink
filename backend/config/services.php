@@ -57,17 +57,30 @@ return [
         'b2c_security_credential' => env('DARAJA_B2C_SECURITY_CREDENTIAL'),
     ],
 
+    // Airtel Money Open API (collections). UAT credentials when AIRTEL_ENV
+    // is sandbox, production credentials when it is production.
     'airtel' => [
+        'env' => env('AIRTEL_ENV', 'sandbox'),
         'client_id' => env('AIRTEL_CLIENT_ID'),
         'client_secret' => env('AIRTEL_CLIENT_SECRET'),
-        'shortcode' => env('AIRTEL_SHORTCODE'),
+        // The callback URL is set on the app in Airtel's developer portal:
+        // add ?token=<this> to it. Callbacks without it are rejected.
+        'callback_token' => env('AIRTEL_CALLBACK_TOKEN'),
     ],
 
-    'card' => [
-        'provider' => env('CARD_PROVIDER'),
-        'secret_key' => env('CARD_SECRET_KEY'),
-        'public_key' => env('CARD_PUBLIC_KEY'),
-        'webhook_secret' => env('CARD_WEBHOOK_SECRET'),
+    // Cards through Pesapal (API 3.0). Sandbox keys when PESAPAL_ENV is
+    // sandbox, production keys when it is production.
+    'pesapal' => [
+        'env' => env('PESAPAL_ENV', 'sandbox'),
+        'consumer_key' => env('PESAPAL_CONSUMER_KEY'),
+        'consumer_secret' => env('PESAPAL_CONSUMER_SECRET'),
+        // Where Pesapal sends payment notifications (IPN). Defaults to
+        // APP_URL/api/v1/callbacks/card, and is registered with Pesapal on
+        // first use unless PESAPAL_IPN_ID is set.
+        'ipn_url' => env('PESAPAL_IPN_URL'),
+        'ipn_id' => env('PESAPAL_IPN_ID'),
+        // Added to the IPN URL; notifications without it are rejected.
+        'ipn_token' => env('PESAPAL_IPN_TOKEN'),
     ],
 
     'webhooks' => [

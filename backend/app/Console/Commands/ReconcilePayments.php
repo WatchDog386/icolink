@@ -4,6 +4,8 @@ namespace App\Console\Commands;
 
 use App\Models\Payment;
 use App\Services\CheckoutService;
+use App\Services\Payments\AirtelDriver;
+use App\Services\Payments\CardDriver;
 use App\Services\Payments\MpesaDriver;
 use App\Services\PaymentService;
 use Illuminate\Console\Command;
@@ -14,6 +16,8 @@ use Throwable;
  *
  * - an M-Pesa checkout still pending a few minutes after the prompt is
  *   asked about (STK Push Query), and finished with Daraja's answer;
+ * - an Airtel Money or Pesapal card payment still pending a few minutes
+ *   after it started is asked about the same way, until it is abandoned;
  * - a checkout nobody paid within a day is abandoned.
  *
  * Scheduled every five minutes in routes/console.php.
@@ -34,7 +38,7 @@ class ReconcilePayments extends Command
 
     private const ABANDON_AFTER_HOURS = 24;
 
-    public function handle(PaymentService $payments, MpesaDriver $mpesa, CheckoutService $checkout): int
+    public function handle(PaymentService $payments, MpesaDriver $mpesa, AirtelDriver $airtel, CardDriver $card, CheckoutService $checkout): int
     {
         $queried = 0;
         $answered = 0;
@@ -61,6 +65,26 @@ class ReconcilePayments extends Command
                 }
             });
 
+        // Airtel and Pesapal keep answering for as long as the payment is open.
+        foreach (['airtel' => $airtel, 'card' => $card] as $provider => $driver) {
+            Payment::where('provider', $provider)
+                ->where('status', 'pending')
+                ->whereNotNull('provider_reference')
+                ->where('updated_at', '<=', now()->subMinutes(self::QUERY_AFTER_MINUTES))
+                ->lazyById()
+                ->each(function (Payment $payment) use ($driver, $checkout, &$queried, &$answered): void {
+                    try {
+                        $queried++;
+                        $answer = $driver->query($payment);
+                        if ($answer !== null && $checkout->settle($payment, (string) $payment->provider_reference, $answer, ['reconciled' => true])) {
+                            $answered++;
+                        }
+                    } catch (Throwable $e) {
+                        report($e);
+                    }
+                });
+        }
+
         $abandoned = 0;
         Payment::whereIn('status', PaymentService::OPEN_STATUSES)
             ->where('created_at', '<', now()->subHours(self::ABANDON_AFTER_HOURS))
@@ -71,7 +95,7 @@ class ReconcilePayments extends Command
                 }
             });
 
-        $this->info("Asked M-Pesa about {$queried} payment(s), {$answered} finished; {$abandoned} abandoned.");
+        $this->info("Asked providers about {$queried} payment(s), {$answered} finished; {$abandoned} abandoned.");
 
         return self::SUCCESS;
     }

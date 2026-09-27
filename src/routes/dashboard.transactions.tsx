@@ -135,11 +135,7 @@ function Transactions() {
   const selected = selectedIndex >= 0 ? payments[selectedIndex] : undefined;
   if (selected) {
     return (
-      <TransactionDetail
-        key={selected.id}
-        payment={selected}
-        onBack={() => setSelectedId(null)}
-      />
+      <TransactionDetail key={selected.id} payment={selected} onBack={() => setSelectedId(null)} />
     );
   }
 

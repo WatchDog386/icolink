@@ -203,7 +203,6 @@ function CustomerDetail({ customer: c, onBack }: { customer: Customer; onBack: (
             </li>
           ))}
         </ul>
-
       </div>
     </Page>
   );

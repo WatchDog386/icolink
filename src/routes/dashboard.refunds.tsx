@@ -102,11 +102,7 @@ function Refunds() {
       key: "on",
       header: "Refunded On",
       cell: (r) =>
-        r.refundedAt ? (
-          shortDate(r.refundedAt)
-        ) : (
-          <span className="text-dash-faint">—</span>
-        ),
+        r.refundedAt ? shortDate(r.refundedAt) : <span className="text-dash-faint">—</span>,
     },
   ];
 

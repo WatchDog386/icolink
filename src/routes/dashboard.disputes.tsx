@@ -262,15 +262,7 @@ function Disputes() {
           onClick={() =>
             downloadCsv(
               "disputes.csv",
-              [
-                "Transaction",
-                "Customer",
-                "Email",
-                "Reason",
-                "Status",
-                "Amount (KES)",
-                "Opened",
-              ],
+              ["Transaction", "Customer", "Email", "Reason", "Status", "Amount (KES)", "Opened"],
               visible.map((d) => [
                 d.payment,
                 d.customer,

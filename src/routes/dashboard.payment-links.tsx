@@ -90,7 +90,7 @@ function PaymentPages() {
     queryKey: ["live", "payment-pages", "classic"],
     queryFn: () => liveApi.paymentPages({ per_page: 200 }),
   });
-  const rows = query.data?.data ?? [];
+  const rows = useMemo(() => query.data?.data ?? [], [query.data]);
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState<Record<string, string>>({ status: "" });
   const [creating, setCreating] = useState(false);

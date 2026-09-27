@@ -8,7 +8,9 @@ use App\Services\Payments\AirtelDriver;
 use App\Services\Payments\CardDriver;
 use App\Services\Payments\MpesaDriver;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
@@ -29,6 +31,11 @@ class CheckoutService
 
     /** @var list<string> */
     public const CHANNELS = ['mpesa', 'airtel', 'card'];
+
+    private const LABELS = ['mpesa' => 'M-Pesa', 'airtel' => 'Airtel Money', 'card' => 'Pesapal'];
+
+    /** How often the checkout page may ask a provider about a payment. */
+    private const SYNC_SECONDS = 10;
 
     public function __construct(
         private PaymentService $payments,
@@ -86,12 +93,17 @@ class CheckoutService
         return (int) ($payment->meta['base_amount'] ?? $payment->amount);
     }
 
-    /** Whether a prompt was sent recently enough that the customer may still be answering it. */
+    /**
+     * Whether a phone prompt was sent recently enough that the customer may
+     * still be answering it. A card customer is on the card page instead,
+     * and can come back and choose again at any time.
+     */
     public function awaitingCustomer(Payment $payment): bool
     {
         $at = $payment->meta['prompted_at'] ?? null;
 
         return $payment->status === 'pending'
+            && $payment->provider !== 'card'
             && $payment->provider_reference !== null
             && $at !== null
             && CarbonImmutable::parse($at)->addSeconds(self::PROMPT_SECONDS)->isFuture();
@@ -190,14 +202,111 @@ class CheckoutService
                 return;
             }
 
+            // Kept, so a provider that changes its mind (or money paid late)
+            // still finds this payment.
+            $earlier = $locked->meta['earlier_prompts'] ?? [];
+            if ($locked->provider_reference !== null && ! str_starts_with($locked->provider_reference, 'sim_')) {
+                $earlier[] = $locked->provider_reference;
+            }
+
             $locked->update([
                 'provider_reference' => null,
                 'meta' => [
                     ...($locked->meta ?? []),
                     'prompted_at' => null,
                     'last_attempt' => ['channel' => $locked->provider, 'reason' => $reason, 'at' => now()->toISOString()],
+                    'earlier_prompts' => array_values(array_unique($earlier)),
                 ],
             ]);
         });
+    }
+
+    /**
+     * Record what Airtel or Pesapal said became of an attempt: asked by us
+     * after their callback, on the checkout page, or by reconciliation.
+     *
+     * An attempt the customer has since replaced (they tried again) that
+     * turns out paid is held for review, as is money that doesn't match
+     * what was asked. Returns whether the payment changed.
+     *
+     * @param  array{outcome: 'success'|'failed', receipt?: ?string, paid_amount?: int, currency?: ?string, method?: ?string, reason?: ?string, reversed?: bool}  $answer
+     * @param  array<string, mixed>  $details  more facts to keep on the payment
+     */
+    public function settle(Payment $payment, string $reference, array $answer, array $details = []): bool
+    {
+        $payment = $payment->fresh() ?? $payment;
+        $earlier = $payment->provider_reference !== $reference;
+        $label = self::LABELS[$payment->provider] ?? $payment->provider;
+
+        if ($answer['outcome'] !== 'success') {
+            if (($answer['reversed'] ?? false) && $payment->status === 'success') {
+                Log::critical("{$label} reversed {$payment->reference} ({$reference}) after it was credited; recover the money from the business.");
+            }
+            // An earlier attempt failing changes nothing: the customer has already tried again.
+            if ($earlier || $payment->status !== 'pending') {
+                return false;
+            }
+            $this->decline($payment, $answer['reason'] ?? 'The payment was not completed.', [...$details, 'result_desc' => $answer['reason'] ?? null]);
+
+            return true;
+        }
+
+        $paid = $answer['paid_amount'] ?? null;
+        $currency = $answer['currency'] ?? $payment->currency;
+        $review = match (true) {
+            $earlier => "Paid through an earlier {$label} attempt ({$reference}) after the customer had tried again",
+            $paid !== null && ($paid !== $payment->amount || $currency !== $payment->currency) => "{$label} reported {$currency} {$paid}, expected {$payment->currency} {$payment->amount}",
+            default => null,
+        };
+
+        $resolved = $this->payments->resolve($payment, $review === null ? 'success' : 'review', [
+            ...$details,
+            'receipt' => $answer['receipt'] ?? null,
+            'paid_amount' => $paid,
+            'paid_with' => $answer['method'] ?? null,
+            'review_reason' => $review,
+        ]);
+
+        // Not a repeat of the answer that decided it: the customer paid a
+        // payment that was already paid (or abandoned), and needs their
+        // money back.
+        if (! $resolved && ($payment->fresh()->meta['receipt'] ?? null) !== ($answer['receipt'] ?? null)) {
+            Log::critical("{$label} payment {$reference} for {$payment->reference} arrived after the payment was decided; refund the customer.", [
+                'receipt' => $answer['receipt'] ?? null,
+                'amount' => $paid,
+            ]);
+        }
+
+        return $resolved;
+    }
+
+    /**
+     * Ask Airtel or Pesapal about a payment the customer is waiting on, at
+     * most every SYNC_SECONDS. Their notifications can lag, and a customer
+     * back from Pesapal's page shouldn't wait for reconciliation.
+     */
+    public function refresh(Payment $payment): Payment
+    {
+        $driver = match ($payment->provider) {
+            'airtel' => $this->airtel,
+            'card' => $this->card,
+            default => null,
+        };
+
+        if ($driver === null || $payment->status !== 'pending' || $payment->provider_reference === null
+            || ! Cache::add("checkout:refresh:{$payment->id}", true, self::SYNC_SECONDS)) {
+            return $payment;
+        }
+
+        try {
+            $answer = $driver->query($payment);
+            if ($answer !== null) {
+                $this->settle($payment, $payment->provider_reference, $answer);
+            }
+        } catch (Throwable $e) {
+            report($e);
+        }
+
+        return $payment->fresh(['merchant', 'customer', 'paymentLink']) ?? $payment;
     }
 }

@@ -209,10 +209,7 @@ export function TransactionDetail({
           <DetailRow label="Channel" value={channelLabel(p.provider)} />
           <DetailRow label="Fees" value={formatMoney(p.fee_amount, p.currency)} />
           <DetailRow label="Net Amount" value={formatMoney(p.net_amount, p.currency)} />
-          <DetailRow
-            label="Created At"
-            value={p.created_at ? dateTime(p.created_at) : "—"}
-          />
+          <DetailRow label="Created At" value={p.created_at ? dateTime(p.created_at) : "—"} />
           <DetailRow label="Message" value={message(p)} />
         </div>
 
@@ -269,7 +266,9 @@ export function TransactionDetail({
                 void queryClient.invalidateQueries({ queryKey: ["live", "refunds"] });
                 setRefundOpen(false);
                 setTab("refunds");
-                toast.success(`Refund of ${formatMoney(minor, p.currency)} queued for ${p.reference}`);
+                toast.success(
+                  `Refund of ${formatMoney(minor, p.currency)} queued for ${p.reference}`,
+                );
               },
               (err: unknown) =>
                 toast.error(err instanceof ApiError ? err.message : "Couldn't queue the refund"),

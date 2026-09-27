@@ -23,7 +23,13 @@ export default defineConfig({
       },
       // Transform the SSR graph at startup instead of on the first page request.
       warmup: {
-        ssrFiles: ["./src/server.ts", "./src/start.ts", "./src/router.tsx", "./src/routeTree.gen.ts", "./src/routes/**/*.tsx"],
+        ssrFiles: [
+          "./src/server.ts",
+          "./src/start.ts",
+          "./src/router.tsx",
+          "./src/routeTree.gen.ts",
+          "./src/routes/**/*.tsx",
+        ],
       },
     },
   },

@@ -49,6 +49,8 @@ class ReconcilePaymentsTest extends TestCase
             'fee_amount' => 0,
             'net_amount' => 10_000,
             'created_at' => now()->subMinutes($minutesAgo),
+            // The command times its query from the latest prompt.
+            'updated_at' => now()->subMinutes($minutesAgo),
         ]);
         app(LedgerService::class)->post($this->merchant, $payment, [
             ['account' => 'clearing', 'debit' => 10_000],

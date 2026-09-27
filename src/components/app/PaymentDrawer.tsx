@@ -151,7 +151,11 @@ export function PaymentDrawer({
                   if (!payment) return;
                   setBusy(true);
                   void liveApi
-                    .createRefund({ payment: payment.reference, amount: payment.amount, type: "full" })
+                    .createRefund({
+                      payment: payment.reference,
+                      amount: payment.amount,
+                      type: "full",
+                    })
                     .then(
                       () => {
                         setRefunded(true);
@@ -161,7 +165,9 @@ export function PaymentDrawer({
                         );
                       },
                       (err: unknown) =>
-                        toast.error(err instanceof ApiError ? err.message : "Couldn't queue the refund"),
+                        toast.error(
+                          err instanceof ApiError ? err.message : "Couldn't queue the refund",
+                        ),
                     )
                     .finally(() => setBusy(false));
                 }}

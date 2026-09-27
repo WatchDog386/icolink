@@ -24,9 +24,13 @@ class CheckoutController extends Controller
 {
     public function __construct(private CheckoutService $checkout) {}
 
+    /**
+     * The checkout page polls this while the customer answers a prompt or
+     * returns from the card page, so the provider is asked too (throttled).
+     */
     public function show(string $code): JsonResponse
     {
-        return response()->json(['data' => $this->payload($this->payment($code))]);
+        return response()->json(['data' => $this->payload($this->checkout->refresh($this->payment($code)))]);
     }
 
     /**
@@ -191,6 +195,10 @@ class CheckoutController extends Controller
             'fee_bearer' => $merchant->setting('collections.feeBearer'),
             // A prompt is out and the customer may still be answering it.
             'awaiting' => $this->checkout->awaitingCustomer($payment),
+            // Pesapal's page, where a card customer enters their card.
+            'card_url' => $open && $payment->provider === 'card' && $payment->provider_reference !== null
+                ? ($payment->meta['provider_url'] ?? null)
+                : null,
             'prompted_at' => $payment->meta['prompted_at'] ?? null,
             'last_attempt' => $payment->meta['last_attempt'] ?? null,
             'receipt' => $payment->meta['receipt'] ?? null,
