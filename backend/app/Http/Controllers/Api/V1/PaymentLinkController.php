@@ -21,8 +21,9 @@ class PaymentLinkController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         $links = PaymentLink::where('merchant_id', $this->merchant($request)->id)
+            ->where('livemode', $this->livemode($request))
             ->latest()
-            ->paginate($request->integer('per_page', 15));
+            ->paginate($this->perPage($request));
 
         return PaymentLinkResource::collection($links);
     }
@@ -36,6 +37,7 @@ class PaymentLinkController extends Controller
 
         $data = $request->validate([
             'title' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string', 'max:1000'],
             'amount' => ['required', 'integer', 'min:100'],
             'currency' => ['sometimes', 'string', 'size:3'],
             'expires' => ['nullable', 'date'],
@@ -43,8 +45,11 @@ class PaymentLinkController extends Controller
 
         $link = PaymentLink::create([
             'merchant_id' => $merchant->id,
-            'public_id' => 'lnk_'.Str::lower(Str::random(6)),
+            // A link takes the money of the mode it was made in.
+            'livemode' => $this->livemode($request),
+            'public_id' => 'lnk_'.Str::lower(Str::random(10)),
             'title' => $data['title'],
+            'description' => $data['description'] ?? null,
             'amount' => $data['amount'],
             'currency' => $data['currency'] ?? 'KES',
             'status' => 'active',
@@ -61,7 +66,7 @@ class PaymentLinkController extends Controller
     public function show(Request $request, string $id): PaymentLinkResource
     {
         $link = PaymentLink::where('merchant_id', $this->merchant($request)->id)
-            ->where(fn ($q) => $q->where('public_id', $id)->orWhere('id', $id))
+            ->where('public_id', $id)
             ->firstOrFail();
 
         return new PaymentLinkResource($link);

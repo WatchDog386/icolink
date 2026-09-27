@@ -687,11 +687,7 @@ function CodePanel() {
 
 export function DeveloperSection() {
   return (
-    <section className="relative overflow-hidden bg-ink">
-      <div
-        className="pointer-events-none absolute -right-[10%] top-[-30%] h-[520px] w-[520px] rounded-full bg-fx-sky/25 blur-[120px]"
-        aria-hidden
-      />
+    <section className="relative overflow-hidden bg-edb-navy">
       <div
         className={cn(
           "page-container relative grid items-center gap-[40px] lg:grid-cols-2 lg:gap-[60px]",

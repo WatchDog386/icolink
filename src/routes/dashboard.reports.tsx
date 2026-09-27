@@ -1,12 +1,13 @@
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Download, FileSpreadsheet, FileText, Plus } from "lucide-react";
+import { Download, FileSpreadsheet } from "lucide-react";
 import { Button } from "@/components/app/Button";
-import { NewItemDialog } from "@/components/app/NewItemDialog";
 import { EmptyState, Page, SectionCard } from "@/components/app/PageHeader";
 import { StatusText } from "@/components/app/StatusPill";
-import { formatMoney, payments, payouts, refunds, settlements, volumeSeries } from "@/lib/mock";
-import { downloadCsv, toast } from "@/lib/actions";
+import { ApiError } from "@/lib/api";
+import { liveApi, type LiveReport } from "@/lib/live-api";
+import { toast } from "@/lib/actions";
 
 export const Route = createFileRoute("/dashboard/reports")({
   head: () => ({
@@ -15,187 +16,123 @@ export const Route = createFileRoute("/dashboard/reports")({
       {
         name: "description",
         content:
-          "Queue CSV and PDF exports for transactions, revenue, fees, payouts, refunds and settlements.",
+          "Queue CSV exports of transactions, revenue, fees, payouts, refunds, settlements and customers.",
       },
       { property: "og:title", content: "Reports — TrioPay" },
       {
         property: "og:description",
-        content: "Background-generated CSV and PDF financial exports.",
+        content: "Background-generated CSV financial exports.",
       },
     ],
   }),
   component: Reports,
 });
 
-const reports = [
-  { name: "Transactions", desc: "Every payment attempt with fees and net amounts" },
-  { name: "Revenue", desc: "Gross and net revenue by day, method and currency" },
-  { name: "Fees", desc: "Gateway, provider and merchant fee breakdown" },
-  { name: "Payouts", desc: "Payout requests, states and destinations" },
-  { name: "Refunds", desc: "Full and partial refunds with reasons" },
-  { name: "Settlements", desc: "Settlement batches and their payout links" },
+/** The exports the API can generate, in its own names. */
+const REPORTS = [
+  {
+    kind: "transactions",
+    name: "Transactions",
+    desc: "Every payment attempt with fees and net amounts",
+  },
+  { kind: "revenue", name: "Revenue", desc: "Successful payments by day, method and currency" },
+  { kind: "fees", name: "Fees", desc: "The fee and net amount of every successful payment" },
+  {
+    kind: "payouts",
+    name: "Payouts",
+    desc: "Transfers from your balance, their states and channels",
+  },
+  { kind: "refunds", name: "Refunds", desc: "Full and partial refunds with reasons" },
+  { kind: "settlements", name: "Settlements", desc: "Settlement batches paid to your bank" },
+  { kind: "customers", name: "Customers", desc: "Everyone who has paid you, with lifetime spend" },
 ];
 
-const stamp = () => new Date().toISOString().slice(0, 10);
-
-function datasetFor(name: string): { headers: string[]; rows: (string | number)[][] } {
-  switch (name) {
-    case "Payouts":
-      return {
-        headers: ["Payout", "Channel", "Requested", "Status", "Amount (KES)"],
-        rows: payouts.map((p) => [
-          p.id,
-          p.channel,
-          p.requested,
-          p.status,
-          (p.amount / 100).toFixed(2),
-        ]),
-      };
-    case "Refunds":
-      return {
-        headers: ["Refund", "Payment", "Type", "Status", "Amount (KES)", "Created"],
-        rows: refunds.map((r) => [
-          r.id,
-          r.payment,
-          r.type,
-          r.status,
-          (r.amount / 100).toFixed(2),
-          r.created,
-        ]),
-      };
-    case "Settlements":
-      return {
-        headers: ["Settlement", "Period", "Gross (KES)", "Fees (KES)", "Net (KES)", "Status"],
-        rows: settlements.map((s) => [
-          s.id,
-          s.period,
-          (s.gross / 100).toFixed(2),
-          (s.fees / 100).toFixed(2),
-          (s.net / 100).toFixed(2),
-          s.status,
-        ]),
-      };
-    case "Revenue":
-      return {
-        headers: ["Day", "Volume (KES)", "Count"],
-        rows: volumeSeries.map((d) => [d.day, (d.volume / 100).toFixed(2), d.count]),
-      };
-    case "Fees":
-      return {
-        headers: ["Reference", "Customer", "Fee (KES)", "Net (KES)"],
-        rows: payments.map((p) => [
-          p.reference,
-          p.customer,
-          (p.fee_amount / 100).toFixed(2),
-          (p.net_amount / 100).toFixed(2),
-        ]),
-      };
-    case "Transactions":
-    default:
-      return {
-        headers: ["Reference", "Customer", "Method", "Status", "Amount (KES)", "Created at"],
-        rows: payments.map((p) => [
-          p.reference,
-          p.customer,
-          p.provider,
-          p.status,
-          (p.amount / 100).toFixed(2),
-          p.created_at,
-        ]),
-      };
-  }
-}
-
-interface ExportJob {
-  id: string;
-  filename: string;
-  kind: string;
-  format: "CSV" | "PDF";
-  status: "Processing" | "Ready";
-}
+const nameOf = (kind: string) => REPORTS.find((r) => r.kind === kind)?.name ?? kind;
+const isDone = (r: LiveReport) => r.status === "ready" || r.status === "failed";
 
 function Reports() {
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [exports, setExports] = useState<ExportJob[]>([
-    {
-      id: "exp_1",
-      filename: "transactions_2026-09-01_2026-09-16.csv",
-      kind: "Transactions",
-      format: "CSV",
-      status: "Ready",
-    },
-  ]);
+  const queryClient = useQueryClient();
+  const [busy, setBusy] = useState<string | null>(null);
+  const reports = useQuery({
+    queryKey: ["live", "reports", "classic"],
+    queryFn: () => liveApi.reports({ per_page: 20 }),
+    // Poll while a job is still rendering.
+    refetchInterval: (q) => (q.state.data?.data.some((r) => !isDone(r)) ? 3000 : false),
+  });
 
-  const downloadDataset = (kind: string, filename: string) => {
-    const { headers, rows } = datasetFor(kind);
-    downloadCsv(filename, headers, rows);
+  const queue = (kind: string) => {
+    setBusy(kind);
+    void liveApi
+      .createReport({ kind, format: "csv" })
+      .then(
+        () => {
+          void queryClient.invalidateQueries({ queryKey: ["live", "reports"] });
+          toast.success(`${nameOf(kind)} export queued. It'll be listed below when it's ready`);
+        },
+        (err: unknown) =>
+          toast.error(err instanceof ApiError ? err.message : "Couldn't queue the export"),
+      )
+      .finally(() => setBusy(null));
   };
 
-  const queueExport = (kind: string, format: "CSV" | "PDF") => {
-    const id = `exp_${Date.now().toString(36)}`;
-    const filename = `${kind.toLowerCase()}_${stamp()}.${format.toLowerCase()}`;
-    if (format === "CSV") {
-      downloadDataset(kind, filename);
-      setExports((prev) => [{ id, filename, kind, format, status: "Ready" }, ...prev]);
-    } else {
-      setExports((prev) => [{ id, filename, kind, format, status: "Processing" }, ...prev]);
-      toast.success(`${kind} PDF queued — download starts when rendering finishes`);
-      setTimeout(() => {
-        setExports((prev) =>
-          prev.map((e) => (e.id === id ? { ...e, status: "Ready" as const } : e)),
-        );
-        downloadDataset(kind, filename.replace(/\.pdf$/, ".csv"));
-      }, 2500);
-    }
+  const download = (r: LiveReport) => {
+    setBusy(r.id);
+    void liveApi
+      .downloadReport(r.id)
+      .then(
+        (text) => {
+          const url = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = r.filename ?? `${r.kind}.csv`;
+          a.click();
+          URL.revokeObjectURL(url);
+        },
+        (err: unknown) =>
+          toast.error(err instanceof ApiError ? err.message : "Couldn't download the file"),
+      )
+      .finally(() => setBusy(null));
   };
+
+  const exports = reports.data?.data ?? [];
 
   return (
     <Page
       title="Reports"
-      help="Large exports run as queued jobs and notify you when the file is ready to download."
-      actions={
-        <Button icon={Plus} onClick={() => setDialogOpen(true)}>
-          New Report
-        </Button>
-      }
+      help="Exports run as background jobs. The file is listed under Recent exports when it's ready."
     >
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {reports.map((r) => (
+        {REPORTS.map((r) => (
           <div
-            key={r.name}
+            key={r.kind}
             className="flex flex-col gap-3 rounded-md border border-gray-200 bg-white p-4"
           >
             <h2 className="text-sm font-medium text-gray-900">{r.name}</h2>
             <p className="flex-1 text-xs text-gray-500">{r.desc}</p>
-            <div className="flex gap-2">
+            <div>
               <Button
                 size="sm"
                 variant="outline"
                 icon={FileSpreadsheet}
-                onClick={() => queueExport(r.name, "CSV")}
+                onClick={() => queue(r.kind)}
+                disabled={busy === r.kind}
               >
-                CSV
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                icon={FileText}
-                onClick={() => queueExport(r.name, "PDF")}
-              >
-                PDF
+                Export CSV
               </Button>
             </div>
           </div>
         ))}
       </div>
 
-      <SectionCard title="Recent exports" description="Generated by queued jobs">
-        {exports.length === 0 ? (
+      <SectionCard title="Recent exports" description="Generated by background jobs">
+        {reports.isLoading ? (
+          <p className="text-sm text-gray-500">Loading exports…</p>
+        ) : exports.length === 0 ? (
           <EmptyState
             compact
             icon={Download}
-            title="No exports yet"
-            description="Queue a report above and the generated file will be listed here."
+            title={reports.error ? "Couldn't load your exports" : "No exports yet"}
+            description="Export a report above and the file will be listed here."
           />
         ) : (
           <div className="space-y-2">
@@ -205,23 +142,32 @@ function Reports() {
                 className="flex items-center justify-between gap-3 rounded-md border border-gray-200 px-4 py-3 text-sm"
               >
                 <span className="flex min-w-0 items-center gap-2">
-                  <span className="truncate font-mono text-xs text-gray-700">{e.filename}</span>
+                  <span className="truncate font-mono text-xs text-gray-700">
+                    {e.filename ?? `${nameOf(e.kind)} export`}
+                  </span>
                   <StatusText
-                    status={e.status === "Ready" ? "ACTIVE" : "PROCESSING"}
-                    label={e.status}
+                    status={
+                      e.status === "ready"
+                        ? "ACTIVE"
+                        : e.status === "failed"
+                          ? "FAILED"
+                          : "PROCESSING"
+                    }
+                    label={
+                      e.status === "ready"
+                        ? "Ready"
+                        : e.status === "failed"
+                          ? "Failed"
+                          : "Rendering"
+                    }
                   />
                 </span>
                 <Button
                   size="sm"
                   variant="ghost"
                   icon={Download}
-                  onClick={() => {
-                    if (e.status !== "Ready") {
-                      toast.info("Still rendering — download starts automatically");
-                      return;
-                    }
-                    downloadDataset(e.kind, e.filename.replace(/\.pdf$/, ".csv"));
-                  }}
+                  onClick={() => download(e)}
+                  disabled={e.status !== "ready" || busy === e.id}
                 >
                   Download
                 </Button>
@@ -230,32 +176,6 @@ function Reports() {
           </div>
         )}
       </SectionCard>
-
-      <NewItemDialog
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
-        title="New report"
-        description="Queue a custom export. Large jobs notify you when ready."
-        fields={[
-          {
-            id: "kind",
-            label: "Report type",
-            placeholder: "Select report",
-            options: reports.map((r) => ({ value: r.name, label: r.name })),
-          },
-          {
-            id: "format",
-            label: "Format",
-            placeholder: "Select format",
-            options: [
-              { value: "CSV", label: "CSV" },
-              { value: "PDF", label: "PDF" },
-            ],
-          },
-        ]}
-        submitLabel="Queue export"
-        onSubmit={(v) => queueExport(v["kind"]!, (v["format"] as "CSV" | "PDF") ?? "CSV")}
-      />
     </Page>
   );
 }

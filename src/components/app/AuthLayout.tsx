@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
  *
  * `tagline` is the heading's muted second line ("Welcome back!"); `subtitle`
  * is an optional smaller paragraph for screens that need to explain more.
+ * `wide` widens the column to 760px for long forms that lay fields out in pairs.
  *
  * Sizes the layout is matched on are in px: the root font size is 14px, so
  * rem utilities would render at 87.5% of Paystack's measurements.
@@ -27,6 +28,7 @@ export function AuthLayout({
   children,
   footer,
   backdrop = true,
+  wide = false,
 }: {
   title: string;
   tagline?: string;
@@ -34,13 +36,14 @@ export function AuthLayout({
   children: ReactNode;
   footer: ReactNode;
   backdrop?: boolean | undefined;
+  wide?: boolean;
 }) {
   return (
     <div className="marketing-type relative flex min-h-screen flex-col overflow-hidden bg-ink">
       <header className="relative z-10 flex justify-center px-4 pt-8">
-        <Link to="/" className="flex items-center gap-2" aria-label="TrioPay home">
-          <LogoMark className="h-9" />
-          <span className="text-2xl font-black leading-none tracking-tight">
+        <Link to="/" className="flex items-center gap-2.5" aria-label="TrioPay home">
+          <LogoMark className="h-12" />
+          <span className="text-3xl font-normal leading-none tracking-tight">
             <span className="text-white">Trio</span>
             <span className="text-brand">Pay</span>
           </span>
@@ -53,10 +56,16 @@ export function AuthLayout({
           backdrop ? "pb-48 sm:pb-72" : "pb-16 sm:pb-24",
         )}
       >
-        <div className="w-full max-w-[400px]">
-          {/* 26px is the largest size that keeps the longest title ("Modern
-              payments for Kenya.") on one line in this 400px column. */}
-          <h1 className="text-center text-[22px] font-light leading-[1.2] text-white sm:text-[26px]">
+        <div className={cn("w-full", wide ? "max-w-[760px]" : "max-w-[400px]")}>
+          {/* Kept small so the longest title ("Modern
+              payments for Kenya.") stays on one line in the 400px column; the
+              wide column has room for a larger one. */}
+          <h1
+            className={cn(
+              "text-center font-light leading-[1.2] text-white",
+              wide ? "text-[28px] sm:text-[34px]" : "text-[18px] sm:text-[20px]",
+            )}
+          >
             {title}
             {tagline ? (
               <>
@@ -121,11 +130,11 @@ export function TextField({
           id={inputId}
           type={isPassword && reveal ? "text" : type}
           className={cn(
-            "h-[44px] w-full rounded-lg border bg-transparent px-[12px] text-[16px] text-white outline-none transition-colors",
-            "placeholder:text-white/35 focus:ring-2",
+            "h-[44px] w-full rounded-xl border bg-white px-[12px] text-[16px] text-gray-900 outline-none transition-colors",
+            "placeholder:text-gray-400 focus:ring-2",
             error
-              ? "border-red-400 focus:border-red-400 focus:ring-red-400/25"
-              : "border-white/20 focus:border-brand focus:ring-brand/25",
+              ? "border-red-400 focus:border-red-500 focus:ring-red-500/20"
+              : "border-gray-300 focus:border-brand focus:ring-brand/20",
             // Edge draws its own reveal eye inside password fields; hide it so
             // only the toggle below shows.
             isPassword && "pr-11 [&::-ms-clear]:hidden [&::-ms-reveal]:hidden",
@@ -138,7 +147,7 @@ export function TextField({
             type="button"
             onClick={() => setReveal((r) => !r)}
             aria-label={reveal ? "Hide password" : "Show password"}
-            className="absolute inset-y-0 right-0 grid w-11 place-items-center text-white/75 transition-colors hover:text-white"
+            className="absolute inset-y-0 right-0 grid w-11 place-items-center text-gray-400 transition-colors hover:text-gray-900"
           >
             {reveal ? <EyeOff className="size-[18px]" /> : <Eye className="size-[18px]" />}
           </button>
@@ -153,7 +162,7 @@ export function TextField({
   );
 }
 
-/** Full-width 40px button in the site's CTA green, with 8px corners. */
+/** Full-width submit matching the homepage hero CTA: 48px, fx-green. Always solid — never faded. */
 export function AuthButton({
   children,
   className,
@@ -162,8 +171,8 @@ export function AuthButton({
   return (
     <button
       className={cn(
-        "block h-[44px] w-full rounded-lg bg-[#1fc341] text-center text-[15px] font-semibold text-white transition-colors",
-        "hover:bg-[#1aab39] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-[#1fc341]",
+        "inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-fx-green px-8 text-center text-[13px] font-normal text-white transition-colors duration-200",
+        "hover:bg-fx-green-hover disabled:cursor-not-allowed",
         className,
       )}
       {...rest}

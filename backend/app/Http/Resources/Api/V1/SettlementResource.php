@@ -16,12 +16,20 @@ class SettlementResource extends JsonResource
     {
         return [
             'id' => $this->public_id,
+            // settlement (scheduled) or withdrawal (asked for).
+            'kind' => $this->kind,
             'period' => $this->period?->toDateString(),
             'gross' => $this->gross,
             'fees' => $this->fees,
+            // Refunds and transfers already paid out of these collections.
+            'deductions' => $this->deductions,
             'net' => $this->net,
             'currency' => $this->currency,
             'status' => $this->status,
+            'destination' => $this->payoutAccount?->describe(),
+            'reference' => $this->reference,
+            'failure_reason' => $this->failure_reason,
+            'settled_at' => $this->settled_at?->toISOString(),
         ];
     }
 }

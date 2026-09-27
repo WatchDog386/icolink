@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\FlushesMerchantCache;
 use Database\Factories\DisputeFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Dispute extends Model
 {
     /** @use HasFactory<DisputeFactory> */
-    use HasFactory;
+    use FlushesMerchantCache, HasFactory;
 
     /** @var list<string> */
     protected $fillable = [
@@ -23,6 +24,8 @@ class Dispute extends Model
         'status',
         'reason',
         'respond_by',
+        'evidence',
+        'responded_at',
     ];
 
     /** @return array<string, string> */
@@ -31,6 +34,7 @@ class Dispute extends Model
         return [
             'amount' => 'integer',
             'respond_by' => 'date',
+            'responded_at' => 'datetime',
         ];
     }
 

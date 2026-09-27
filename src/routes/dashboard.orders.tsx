@@ -5,7 +5,7 @@ import { Button } from "@/components/app/Button";
 import { Avatar, Card, Page, RailRow, RailStat, Tabs } from "@/components/app/PageHeader";
 import { StatusDot, StatusText } from "@/components/app/StatusPill";
 import { FilterMenu, MenuButton, SearchField } from "@/components/app/Toolbar";
-import { formatMoney, orders as seed } from "@/lib/mock";
+import { formatMoney, type orders as fixtures } from "@/lib/mock";
 import { dateTime, shortDate } from "@/lib/format";
 import { downloadCsv, toast } from "@/lib/actions";
 import { cn } from "@/lib/utils";
@@ -25,7 +25,7 @@ export const Route = createFileRoute("/dashboard/orders")({
   component: Orders,
 });
 
-type Order = (typeof seed)[number];
+type Order = (typeof fixtures)[number];
 
 const total = (o: Order) => o.items.reduce((s, i) => s + i.qty * i.price, 0) + o.shipping;
 
@@ -191,7 +191,8 @@ function OrderPanel({
 }
 
 function Orders() {
-  const [rows, setRows] = useState(seed);
+  // Storefront checkout doesn't record orders in the API yet, so there are none to list.
+  const [rows, setRows] = useState<Order[]>([]);
   const [query, setQuery] = useState("");
   const [filters, setFilters] = useState<Record<string, string>>({ status: "" });
   const [selectedId, setSelectedId] = useState<string | null>(null);

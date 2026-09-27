@@ -21,6 +21,7 @@ class ReportFactory extends Factory
         $kind = $this->faker->randomElement(['transactions', 'revenue', 'fees', 'payouts', 'refunds', 'settlements']);
 
         return [
+            'livemode' => true,
             'merchant_id' => Merchant::factory(),
             'requested_by' => null,
             'kind' => $kind,

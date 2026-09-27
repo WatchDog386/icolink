@@ -25,7 +25,7 @@ class SubscriptionController extends Controller
         $subscriptions = Subscription::with(['customer', 'plan'])
             ->where('merchant_id', $this->merchant($request)->id)
             ->latest()
-            ->paginate($request->integer('per_page', 15));
+            ->paginate($this->perPage($request));
 
         return SubscriptionResource::collection($subscriptions);
     }
@@ -59,5 +59,28 @@ class SubscriptionController extends Controller
         $this->audit($request, 'subscription_started', $subscription->public_id);
 
         return response()->json(['data' => new SubscriptionResource($subscription->load(['customer', 'plan']))], 201);
+    }
+
+    /**
+     * Stop a subscription: no further charges. Already-cancelled ones answer
+     * 409 rather than pretending to cancel twice.
+     */
+    public function cancel(Request $request, string $id): JsonResponse
+    {
+        $merchant = $this->merchant($request);
+
+        $subscription = Subscription::with(['customer', 'plan'])
+            ->where('merchant_id', $merchant->id)
+            ->where(fn ($q) => $q->where('public_id', $id)->orWhere('id', $id))
+            ->firstOrFail();
+
+        if ($subscription->status === 'cancelled') {
+            return response()->json(['message' => 'This subscription is already cancelled.'], 409);
+        }
+
+        $subscription->update(['status' => 'cancelled', 'cancel_at' => now()]);
+        $this->audit($request, 'subscription_cancelled', $subscription->public_id);
+
+        return response()->json(['data' => new SubscriptionResource($subscription->fresh(['customer', 'plan']))]);
     }
 }

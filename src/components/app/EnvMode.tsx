@@ -1,29 +1,83 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { FlaskConical } from "lucide-react";
+import { setApiMode } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 export type EnvMode = "test" | "live";
 
-const EnvContext = createContext<{ mode: EnvMode; setMode: (m: EnvMode) => void }>({
+const EnvContext = createContext<{
+  mode: EnvMode;
+  setMode: (m: EnvMode) => void;
+  /** True while the mode can't be changed, e.g. test-only during review. */
+  locked: boolean;
+}>({
   mode: "test",
   setMode: () => {},
+  locked: false,
 });
 
 const KEY = "pf-env-mode";
 
-export function EnvProvider({ children }: { children: ReactNode }) {
+export function EnvProvider({
+  children,
+  defaultMode = "test",
+  storageKey = KEY,
+  lockedMode,
+}: {
+  children: ReactNode;
+  /** Used until the merchant picks a mode; the live dashboard opens in live. */
+  defaultMode?: EnvMode;
+  /**
+   * The live dashboard keeps its own choice, so a merchant who sat in test
+   * mode during review still lands in live mode once approved. Keep the
+   * "pf-env" prefix: sign-out preserves those keys.
+   */
+  storageKey?: string;
+  /**
+   * Forces a mode and disables switching. A business awaiting review is
+   * test-only, as on Paystack: live mode unlocks when it is approved.
+   */
+  lockedMode?: EnvMode | undefined;
+}) {
   const [mode, setModeState] = useState<EnvMode>(() => {
     try {
-      return (localStorage.getItem(KEY) as EnvMode) === "live" ? "live" : "test";
+      const stored = localStorage.getItem(storageKey);
+      return stored === "live" || stored === "test" ? stored : defaultMode;
     } catch {
-      return "test";
+      return defaultMode;
     }
   });
 
+  // Every API call says which mode the switch is on; after a switch, what's
+  // on screen belongs to the other mode, so it is fetched again.
+  const queryClient = useQueryClient();
+  const effective = lockedMode ?? mode;
+  // Set while rendering, not in an effect: the pages' queries start in their
+  // own effects, which run before this component's.
+  setApiMode(effective);
+  const previous = useRef(effective);
+  useEffect(() => {
+    if (previous.current !== effective) {
+      previous.current = effective;
+      void queryClient.invalidateQueries();
+    }
+  }, [effective, queryClient]);
+  useEffect(() => () => setApiMode(null), []);
+
+  // When the lock lifts (the business was just approved), go to the default
+  // mode straight away, as Paystack switches a business to live on approval.
+  const wasLocked = useRef(lockedMode);
+  useEffect(() => {
+    if (wasLocked.current && !lockedMode) setModeState(defaultMode);
+    wasLocked.current = lockedMode;
+  }, [lockedMode, defaultMode]);
+
   const setMode = (m: EnvMode) => {
+    if (lockedMode) return;
     setModeState(m);
     try {
-      localStorage.setItem(KEY, m);
+      localStorage.setItem(storageKey, m);
     } catch {
       /* private mode */
     }
@@ -34,10 +88,11 @@ export function EnvProvider({ children }: { children: ReactNode }) {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === "m") {
         e.preventDefault();
+        if (lockedMode) return;
         setModeState((m) => {
           const next = m === "test" ? "live" : "test";
           try {
-            localStorage.setItem(KEY, next);
+            localStorage.setItem(storageKey, next);
           } catch {
             /* noop */
           }
@@ -47,9 +102,15 @@ export function EnvProvider({ children }: { children: ReactNode }) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [storageKey, lockedMode]);
 
-  return <EnvContext.Provider value={{ mode, setMode }}>{children}</EnvContext.Provider>;
+  return (
+    <EnvContext.Provider
+      value={{ mode: lockedMode ?? mode, setMode, locked: lockedMode !== undefined }}
+    >
+      {children}
+    </EnvContext.Provider>
+  );
 }
 
 export const useEnvMode = () => useContext(EnvContext);

@@ -1,14 +1,17 @@
-import { History, Info, Monitor, Smartphone } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Avatar, Card, DetailRow, Page, Tabs } from "@/components/app/PageHeader";
 import { NewItemDialog } from "@/components/app/NewItemDialog";
-import { StatusPill, statusLabel } from "@/components/app/StatusPill";
+import { StatusPill, StatusText, statusLabel } from "@/components/app/StatusPill";
+import { useDisputes, useRefunds } from "@/lib/classic-data";
+import { ApiError } from "@/lib/api";
+import { liveApi } from "@/lib/live-api";
 import { channelLabel, customerName, formatMoney, type Payment } from "@/lib/mock";
 import { dateTime } from "@/lib/format";
 import { toast } from "@/lib/actions";
 import { cn } from "@/lib/utils";
 
-type Tab = "analytics" | "refunds" | "disputes";
+type Tab = "timeline" | "refunds" | "disputes";
 
 /** Human outcome, as in Paystack's "Message" row. */
 function message(p: Payment) {
@@ -19,7 +22,7 @@ function message(p: Payment) {
     case "PARTIALLY_REFUNDED":
       return "Approved · Refunded";
     case "FAILED":
-      return p.provider === "card" ? "Declined by the bank" : "Customer cancelled the prompt";
+      return "Failed";
     case "PENDING":
     case "PROCESSING":
       return "Waiting for the customer";
@@ -37,204 +40,140 @@ function displayStatus(p: Payment) {
   return p.status;
 }
 
-/** Deterministic checkout analytics for the fixture payment. */
-function analytics(p: Payment, index: number) {
-  const failed = p.status === "FAILED";
-  const abandoned = displayStatus(p) === "ABANDONED";
-  const wallet = p.provider === "mpesa" ? "M-Pesa" : "Airtel Money";
-  const phone = p.provider === "mpesa" ? "0712 ••• 204" : "0733 ••• 418";
-  const events: [string, string][] =
-    p.provider === "card"
-      ? [
-          ["00:01", "Set payment method to: card"],
-          ["00:06", "Filled in card details"],
-          ["00:11", "Completed 3D Secure authentication"],
-        ]
-      : [
-          ["00:01", `Set payment method to: ${p.provider}`],
-          ["00:03", `Sent a ${wallet} prompt to ${phone}`],
-          ["00:09", `Customer entered their ${wallet} PIN`],
-        ];
-  if (failed) {
-    events[2] = [
-      events[2]![0],
-      p.provider === "card"
-        ? "Error: Card declined by the bank (05)"
-        : "Error: The customer cancelled the prompt (1032)",
-    ];
-  } else if (abandoned) {
-    events.splice(2, 1, ["00:40", "Customer closed checkout"]);
-  } else if (p.status === "PENDING" || p.status === "PROCESSING") {
-    events.splice(2, 1, ["00:05", "Waiting for the customer to confirm"]);
+/**
+ * What is known about the checkout, from the payment record alone: when it
+ * started, on which channel, and how it ended.
+ */
+function timeline(p: Payment): { at: string | null; text: string; error?: boolean }[] {
+  const channel = channelLabel(p.provider);
+  const events: { at: string | null; text: string; error?: boolean }[] = [
+    { at: p.created_at || null, text: `Checkout started on ${channel}` },
+  ];
+  const status = displayStatus(p);
+  if (status === "SUCCESS" || status === "REVERSED") {
+    events.push({ at: null, text: `Paid with ${channel}` });
+    if (status === "REVERSED") events.push({ at: null, text: "Refunded to the customer" });
+  } else if (status === "FAILED") {
+    events.push({ at: null, text: `Error: ${channel} did not complete the payment`, error: true });
+  } else if (status === "PENDING" || status === "PROCESSING") {
+    events.push({ at: null, text: "Waiting for the customer to confirm" });
+  } else {
+    events.push({ at: null, text: "The customer left before paying" });
   }
-  return {
-    seconds: 6 + ((index * 7) % 38),
-    device: index % 3 === 0 ? "Mobile" : "Desktop",
-    attempts: failed ? 2 : 1,
-    errors: failed ? 1 : 0,
-    account:
-      p.provider === "card"
-        ? { label: "Card", value: "•••• 4081 (Visa)" }
-        : { label: "Mobile Money Number", value: phone },
-    bank:
-      p.provider === "card"
-        ? "Equity Bank (KE)"
-        : p.provider === "mpesa"
-          ? "M-PESA (KE)"
-          : "Airtel (KE)",
-    authorization: `AUTH_${p.id.slice(-6).toLowerCase()}`,
-    ip: `41.90.${(index * 13 + 64) % 255}.${(index * 29 + 17) % 255}`,
-    events,
-  };
+  return events;
 }
 
 /**
  * Transaction detail, laid out like Paystack's: amount and status on top,
- * label/value rows, the customer card; a grey panel with Analytics, Refunds
- * and Disputes tabs on the right. Opens in place of the list.
+ * label/value rows, the customer card; a grey panel with the timeline and
+ * this payment's refunds and disputes on the right. Opens in place of the list.
  */
 export function TransactionDetail({
   payment: p,
-  index,
   onBack,
 }: {
   payment: Payment;
-  index: number;
   onBack: () => void;
 }) {
-  const [tab, setTab] = useState<Tab>("analytics");
+  const queryClient = useQueryClient();
+  const [tab, setTab] = useState<Tab>("timeline");
   const [refundOpen, setRefundOpen] = useState(false);
-  const [refunds, setRefunds] = useState<{ amount: number; reason: string }[]>([]);
-  const a = analytics(p, index);
+  const refunds = useRefunds().rows.filter((r) => r.payment === p.reference);
+  const disputes = useDisputes().rows.filter((d) => d.payment === p.reference);
   const status = displayStatus(p);
   const name = customerName(p.customer);
-  const refundable = p.status === "SUCCESS" && refunds.length === 0;
+  const refunded = refunds.reduce((sum, r) => sum + r.amount, 0);
+  const refundable = p.status === "SUCCESS" && refunded < p.amount;
 
   const rail = (
     <div className="px-[16px] pb-[40px] sm:px-[30px]">
       <Tabs<Tab>
         tabs={[
-          { id: "analytics", label: "Analytics" },
-          { id: "refunds", label: "Refunds" },
-          { id: "disputes", label: "Disputes" },
+          { id: "timeline", label: "Timeline" },
+          { id: "refunds", label: `Refunds${refunds.length ? ` (${refunds.length})` : ""}` },
+          { id: "disputes", label: `Disputes${disputes.length ? ` (${disputes.length})` : ""}` },
         ]}
         value={tab}
         onChange={setTab}
         className="mt-[14px]"
       />
 
-      {tab === "analytics" ? (
-        <div className="max-w-[560px]">
-          <dl className="grid grid-cols-2 gap-x-[30px] gap-y-[22px] border-b border-dash-line py-[26px]">
-            {(
-              [
-                [a.account.label, a.account.value],
-                ["Authorization", a.authorization],
-                ["Bank and Country", a.bank],
-                ["IP Address", a.ip],
-              ] as const
-            ).map(([k, v]) => (
-              <div key={k}>
-                <dt className="text-[15px] font-medium text-dash-text">{k}</dt>
-                <dd className="mt-[6px] text-[16px] text-dash-text">{v}</dd>
-              </div>
-            ))}
-          </dl>
-
-          <div className="grid grid-cols-2 items-center gap-[20px] border-b border-dash-line py-[26px]">
-            <p className="text-center text-dash-text">
-              <span className="numeric block text-[34px] leading-none">{a.seconds}</span>
-              <span className="mt-[4px] block text-[18px]">seconds</span>
-            </p>
-            <ul className="space-y-[16px]">
-              {(
-                [
-                  [a.device === "Mobile" ? Smartphone : Monitor, "Device type", a.device, false],
-                  [History, "Attempts", `${a.attempts} attempt${a.attempts > 1 ? "s" : ""}`, false],
-                  [Info, "Errors", `${a.errors} error${a.errors === 1 ? "" : "s"}`, true],
-                ] as const
-              ).map(([Icon, k, v, danger]) => (
-                <li key={k} className="flex items-center gap-[14px]">
-                  <Icon size={22} strokeWidth={1.4} className="shrink-0 text-dash-text" />
-                  <span>
-                    <span
-                      className={cn(
-                        "block text-[12px] font-medium uppercase tracking-[0.08em]",
-                        danger ? "text-dash-red" : "text-dash-blue",
-                      )}
-                    >
-                      {k}
-                    </span>
-                    <span className="block text-[15px] text-dash-text">{v}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <ol className="py-[20px]">
-            {a.events.map(([t, e], i) => (
-              <li key={`${t}-${i}`} className="relative flex gap-[18px] py-[8px]">
-                <span className="numeric w-[44px] shrink-0 text-right text-[14px] text-dash-text">
-                  {t}
-                </span>
-                <span className="relative w-[10px] shrink-0">
-                  <span className="absolute inset-y-[-8px] left-1/2 w-px -translate-x-1/2 bg-dash-line" />
-                  <span
-                    className={cn(
-                      "absolute left-1/2 top-[6px] size-[7px] -translate-x-1/2 rounded-full",
-                      e.startsWith("Error") ? "bg-dash-red" : "bg-dash-blue",
-                    )}
-                  />
-                </span>
+      {tab === "timeline" ? (
+        <ol className="max-w-[560px] py-[20px]">
+          {timeline(p).map((e, i) => (
+            <li key={i} className="relative flex gap-[18px] py-[8px]">
+              <span className="numeric w-[120px] shrink-0 text-right text-[14px] text-dash-muted">
+                {e.at ? dateTime(e.at) : ""}
+              </span>
+              <span className="relative w-[10px] shrink-0">
+                <span className="absolute inset-y-[-8px] left-1/2 w-px -translate-x-1/2 bg-dash-line" />
                 <span
                   className={cn(
-                    "text-[15px]",
-                    e.startsWith("Error") ? "text-dash-red" : "text-dash-text",
+                    "absolute left-1/2 top-[6px] size-[7px] -translate-x-1/2 rounded-full",
+                    e.error ? "bg-dash-red" : "bg-dash-blue",
                   )}
-                >
-                  {e}
-                </span>
-              </li>
-            ))}
-          </ol>
-        </div>
+                />
+              </span>
+              <span className={cn("text-[15px]", e.error ? "text-dash-red" : "text-dash-text")}>
+                {e.text}
+              </span>
+            </li>
+          ))}
+        </ol>
       ) : tab === "refunds" ? (
         <Card padded={false} className="mt-[24px] max-w-[560px]">
-          {refunds.length === 0 ? (
-            <div className="flex items-center justify-between gap-4 px-[24px] py-[26px]">
-              <span className="text-[15px] text-dash-muted">No refund attempts</span>
-              {refundable ? (
-                <button
-                  onClick={() => setRefundOpen(true)}
-                  className="text-[15px] font-medium text-dash-blue hover:underline"
-                >
-                  New Refund
-                </button>
-              ) : null}
+          {refunds.map((r) => (
+            <div
+              key={r.id}
+              className="flex items-center justify-between gap-4 border-b border-dash-row px-[24px] py-[20px]"
+            >
+              <span>
+                <span className="numeric block text-[15px] font-medium text-dash-text">
+                  {formatMoney(r.amount)}
+                </span>
+                <span className="block text-[13px] text-dash-muted">
+                  {r.merchantNote !== "—" ? r.merchantNote : statusLabel(r.type)}
+                </span>
+              </span>
+              <StatusText status={r.status} />
             </div>
+          ))}
+          <div className="flex items-center justify-between gap-4 px-[24px] py-[20px]">
+            <span className="text-[15px] text-dash-muted">
+              {refunds.length === 0 ? "No refund attempts" : `${formatMoney(refunded)} refunded`}
+            </span>
+            {refundable ? (
+              <button
+                onClick={() => setRefundOpen(true)}
+                className="text-[15px] font-medium text-dash-blue hover:underline"
+              >
+                New Refund
+              </button>
+            ) : null}
+          </div>
+        </Card>
+      ) : (
+        <Card padded={false} className="mt-[24px] max-w-[560px]">
+          {disputes.length === 0 ? (
+            <p className="px-[24px] py-[26px] text-[15px] text-dash-muted">
+              No disputes on this transaction
+            </p>
           ) : (
-            refunds.map((r, i) => (
+            disputes.map((d) => (
               <div
-                key={i}
+                key={d.id}
                 className="flex items-center justify-between gap-4 border-b border-dash-row px-[24px] py-[20px] last:border-0"
               >
                 <span>
                   <span className="numeric block text-[15px] font-medium text-dash-text">
-                    {formatMoney(r.amount)}
+                    {formatMoney(d.amount)}
                   </span>
-                  <span className="block text-[13px] text-dash-muted">{r.reason}</span>
+                  <span className="block text-[13px] text-dash-muted">{d.reason}</span>
                 </span>
-                <span className="text-[14px] text-dash-amber">Pending</span>
+                <StatusText status={d.status} />
               </div>
             ))
           )}
-        </Card>
-      ) : (
-        <Card padded={false} className="mt-[24px] max-w-[560px]">
-          <p className="px-[24px] py-[26px] text-[15px] text-dash-muted">
-            No disputes on this transaction
-          </p>
         </Card>
       )}
     </div>
@@ -254,7 +193,7 @@ export function TransactionDetail({
           <div>
             <p className="text-[15px] text-dash-muted">Amount</p>
             <p className="numeric mt-[6px] text-[26px] leading-[32px] text-dash-text">
-              {formatMoney(p.amount)}
+              {formatMoney(p.amount, p.currency)}
             </p>
           </div>
           <StatusPill status={status} label={statusLabel(status)} />
@@ -268,48 +207,40 @@ export function TransactionDetail({
             {...(p.provider_reference ? { copy: p.provider_reference } : {})}
           />
           <DetailRow label="Channel" value={channelLabel(p.provider)} />
-          <DetailRow label="Fees" value={formatMoney(p.fee_amount)} />
-          <DetailRow label="Net Amount" value={formatMoney(p.net_amount)} />
+          <DetailRow label="Fees" value={formatMoney(p.fee_amount, p.currency)} />
+          <DetailRow label="Net Amount" value={formatMoney(p.net_amount, p.currency)} />
           <DetailRow
-            label={p.status === "SUCCESS" || status === "REVERSED" ? "Paid At" : "Created At"}
-            value={dateTime(p.created_at)}
+            label="Created At"
+            value={p.created_at ? dateTime(p.created_at) : "—"}
           />
           <DetailRow label="Message" value={message(p)} />
         </div>
 
-        <Card padded={false} className="mt-[30px]">
-          <div className="flex items-center gap-[16px] px-[24px] py-[20px]">
-            <Avatar name={name} size={48} />
-            <div className="min-w-0">
-              <p className="truncate text-[16px] font-medium text-dash-text">{name}</p>
-              <p className="truncate text-[15px] text-dash-text">{p.customer}</p>
+        {p.customer ? (
+          <Card padded={false} className="mt-[30px]">
+            <div className="flex items-center gap-[16px] px-[24px] py-[20px]">
+              <Avatar name={name} size={48} />
+              <div className="min-w-0">
+                <p className="truncate text-[16px] font-medium text-dash-text">{name}</p>
+                <p className="truncate text-[15px] text-dash-text">{p.customer}</p>
+              </div>
             </div>
-          </div>
-          <div className="flex justify-end border-t border-dash-line px-[24px] py-[16px]">
-            <button
-              onClick={() =>
-                toast.success(`${name} is blacklisted — future payments will be blocked`)
-              }
-              className="text-[15px] text-dash-muted transition-colors hover:text-dash-red"
-            >
-              Blacklist customer
-            </button>
-          </div>
-        </Card>
+          </Card>
+        ) : null}
       </div>
 
       <NewItemDialog
         open={refundOpen}
         onOpenChange={setRefundOpen}
         title="New Refund"
-        description={`Refund ${name} for ${p.reference}. M-Pesa and Airtel Money refunds arrive in minutes; card refunds take 5–10 business days.`}
-        initialValues={{ amount: (p.amount / 100).toFixed(2), reason: "" }}
+        description={`Refund ${p.reference}. M-Pesa and Airtel Money refunds arrive in minutes; card refunds take 5–10 business days.`}
+        initialValues={{ amount: ((p.amount - refunded) / 100).toFixed(2), reason: "" }}
         fields={[
           {
             id: "amount",
-            label: "Refund amount (KES)",
+            label: `Refund amount (${p.currency})`,
             type: "number",
-            hint: `Up to ${formatMoney(p.amount)}`,
+            hint: `Up to ${formatMoney(p.amount - refunded, p.currency)}`,
           },
           {
             id: "reason",
@@ -321,13 +252,30 @@ export function TransactionDetail({
         submitLabel="Refund"
         onSubmit={(v) => {
           const minor = Math.round(parseFloat(v["amount"] ?? "0") * 100);
-          if (!(minor > 0 && minor <= p.amount)) {
-            toast.error(`Enter an amount up to ${formatMoney(p.amount)}`);
+          const left = p.amount - refunded;
+          if (!(minor >= 100 && minor <= left)) {
+            toast.error(`Enter an amount between 1.00 and ${formatMoney(left, p.currency)}`);
             return false;
           }
-          setRefunds([{ amount: minor, reason: v["reason"] || "No reason given" }]);
-          toast.success(`Refund of ${formatMoney(minor)} queued for ${p.reference}`);
-          return true;
+          void liveApi
+            .createRefund({
+              payment: p.reference,
+              amount: minor,
+              type: minor === p.amount ? "full" : "partial",
+              ...(v["reason"] ? { reason: v["reason"] } : {}),
+            })
+            .then(
+              () => {
+                void queryClient.invalidateQueries({ queryKey: ["live", "refunds"] });
+                setRefundOpen(false);
+                setTab("refunds");
+                toast.success(`Refund of ${formatMoney(minor, p.currency)} queued for ${p.reference}`);
+              },
+              (err: unknown) =>
+                toast.error(err instanceof ApiError ? err.message : "Couldn't queue the refund"),
+            );
+          // Stays open until the API answers.
+          return false;
         }}
       />
     </Page>

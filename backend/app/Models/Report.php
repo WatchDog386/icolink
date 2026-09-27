@@ -15,6 +15,7 @@ class Report extends Model
     /** @var list<string> */
     protected $fillable = [
         'merchant_id',
+        'livemode',
         'requested_by',
         'kind',
         'format',
@@ -22,6 +23,14 @@ class Report extends Model
         'filename',
         'path',
     ];
+
+    /** @return array<string, string> */
+    protected function casts(): array
+    {
+        return [
+            'livemode' => 'boolean',
+        ];
+    }
 
     public function merchant(): BelongsTo
     {

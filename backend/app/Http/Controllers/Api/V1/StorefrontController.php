@@ -22,7 +22,7 @@ class StorefrontController extends Controller
     {
         $storefronts = Storefront::where('merchant_id', $this->merchant($request)->id)
             ->latest()
-            ->paginate($request->integer('per_page', 15));
+            ->paginate($this->perPage($request));
 
         return StorefrontResource::collection($storefronts);
     }

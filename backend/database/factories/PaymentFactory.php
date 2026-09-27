@@ -6,6 +6,7 @@ use App\Models\Customer;
 use App\Models\Merchant;
 use App\Models\Payment;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Str;
 
 /**
  * @extends Factory<Payment>
@@ -23,9 +24,11 @@ class PaymentFactory extends Factory
         $fee = (int) round($amount * 0.015) + 1000;
 
         return [
+            'livemode' => true,
             'merchant_id' => Merchant::factory(),
             'customer_id' => Customer::factory(),
             'reference' => 'ORDER-'.$this->faker->unique()->numberBetween(10000, 99999),
+            'access_code' => Str::random(24),
             'provider_reference' => 'QHK'.$this->faker->unique()->bothify('#####'),
             'amount' => $amount,
             'fee_amount' => $fee,
@@ -37,5 +40,11 @@ class PaymentFactory extends Factory
             'idempotency_key' => null,
             'created_at' => $this->faker->dateTimeBetween('-30 days'),
         ];
+    }
+
+    /** A test-mode payment: never reaches a live balance or settlement. */
+    public function test(): static
+    {
+        return $this->state(fn (): array => ['livemode' => false]);
     }
 }

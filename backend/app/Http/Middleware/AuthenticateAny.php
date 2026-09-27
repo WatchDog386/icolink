@@ -4,10 +4,16 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Auth\Middleware\Authenticate;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-class AuthenticateAny
+/**
+ * Implements AuthenticatesRequests so the router's middleware priority runs it
+ * before throttle:*, which counts per API key, user or merchant and so needs
+ * to know who is calling.
+ */
+class AuthenticateAny implements AuthenticatesRequests
 {
     /**
      * Accept either a Sanctum dashboard token (or acting user) or a

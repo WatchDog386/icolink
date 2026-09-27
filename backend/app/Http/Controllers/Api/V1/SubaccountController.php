@@ -22,7 +22,7 @@ class SubaccountController extends Controller
     {
         $subaccounts = Subaccount::where('merchant_id', $this->merchant($request)->id)
             ->latest()
-            ->paginate($request->integer('per_page', 15));
+            ->paginate($this->perPage($request));
 
         return SubaccountResource::collection($subaccounts);
     }

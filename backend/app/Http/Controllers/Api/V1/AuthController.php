@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\Api\V1\MerchantResource;
 use App\Http\Resources\Api\V1\UserResource;
 use App\Models\AuditLog;
 use App\Models\Merchant;
@@ -35,20 +36,32 @@ class AuthController extends Controller
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:12'],
             'country' => ['required', 'string', 'size:2'],
-            'trading_name' => ['nullable', 'string', 'max:255'],
+            // The business's own name: never derived from the person's.
+            'trading_name' => ['required', 'string', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:20'],
+            'business_type' => ['nullable', 'string', Rule::in(['starter', 'registered'])],
+            'is_developer' => ['nullable', 'boolean'],
         ]);
 
         return DB::transaction(function () use ($data): JsonResponse {
             $merchant = Merchant::create([
                 'public_id' => 'mch_'.Str::lower(Str::random(6)),
-                'trading_name' => $data['trading_name'] ?? "{$data['first_name']}'s Business",
+                'trading_name' => trim($data['trading_name']),
                 'email' => $data['email'],
+                'phone' => $data['phone'] ?? null,
                 'country' => strtoupper($data['country']),
                 'status' => 'pending',
             ]);
 
+            // Start the compliance application with what sign-up already asked.
             $merchant->complianceProfile()->create([
                 'country' => strtoupper($data['country']),
+                'trading_name' => trim($data['trading_name']),
+                'business_type' => $data['business_type'] ?? null,
+                'contact_name' => "{$data['first_name']} {$data['last_name']}",
+                'contact_email' => $data['email'],
+                'support_email' => $data['email'],
+                'contact_phone' => $data['phone'] ?? null,
                 'status' => 'draft',
             ]);
 
@@ -58,6 +71,7 @@ class AuthController extends Controller
                 'password' => $data['password'],
                 'merchant_id' => $merchant->id,
                 'role' => 'admin',
+                'is_developer' => $data['is_developer'] ?? null,
             ]);
 
             $token = $user->createToken('dashboard')->plainTextToken;
@@ -72,12 +86,18 @@ class AuthController extends Controller
 
     /**
      * Sign in with rate limiting and audit logging.
+     *
+     * One email address may own several businesses, so the password is
+     * checked against every row for the address. A single match signs straight
+     * in; several matches without a `merchant_id` hint come back as a 409 with
+     * the chooser list instead of guessing.
      */
     public function login(Request $request): JsonResponse
     {
         $data = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
+            'merchant_id' => ['nullable', 'string'],
         ]);
 
         $throttleKey = 'login:'.Str::lower($data['email']).'|'.$request->ip();
@@ -85,13 +105,16 @@ class AuthController extends Controller
             return response()->json(['message' => 'Too many attempts. Try again later.'], 429);
         }
 
-        $user = User::where('email', $data['email'])->first();
+        $candidates = User::where('email', $data['email'])->with('merchant')->get();
+        $matching = $candidates->filter(
+            fn (User $row): bool => Hash::check($data['password'], $row->password)
+        )->values();
 
-        if (! $user || ! Hash::check($data['password'], $user->password)) {
+        if ($matching->isEmpty()) {
             RateLimiter::hit($throttleKey, 300);
             AuditLog::create([
-                'merchant_id' => $user?->merchant_id,
-                'user_id' => $user?->id,
+                'merchant_id' => null,
+                'user_id' => null,
                 'actor' => $data['email'],
                 'action' => 'login_failed',
                 'ip' => $request->ip(),
@@ -99,6 +122,38 @@ class AuthController extends Controller
             ]);
 
             return response()->json(['message' => 'Invalid credentials.'], 401);
+        }
+
+        if (filled($data['merchant_id'] ?? null)) {
+            $user = $matching->first(
+                fn (User $row): bool => (string) $row->merchant?->public_id === (string) $data['merchant_id']
+            );
+
+            if (! $user) {
+                RateLimiter::hit($throttleKey, 300);
+                AuditLog::create([
+                    'merchant_id' => null,
+                    'user_id' => null,
+                    'actor' => $data['email'],
+                    'action' => 'login_failed',
+                    'ip' => $request->ip(),
+                    'user_agent' => substr((string) $request->userAgent(), 0, 255),
+                ]);
+
+                return response()->json(['message' => 'Invalid credentials.'], 401);
+            }
+        } elseif ($matching->count() > 1) {
+            RateLimiter::clear($throttleKey);
+
+            return response()->json([
+                'multiple_businesses' => true,
+                'businesses' => $matching->map(fn (User $row): array => [
+                    'merchant_id' => $row->merchant?->public_id,
+                    'trading_name' => $row->merchant?->trading_name ?? $row->email,
+                ])->values(),
+            ], 409);
+        } else {
+            $user = $matching->first();
         }
 
         RateLimiter::clear($throttleKey);
@@ -255,6 +310,122 @@ class AuthController extends Controller
     }
 
     /**
+     * Every business this email address can sign into, for the workspace
+     * switcher. The signed-in row is flagged so the client can mark it.
+     */
+    public function businesses(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        $rows = User::where('email', $user->email)->with('merchant')->orderBy('id')->get();
+
+        return response()->json([
+            'businesses' => $rows->map(fn (User $row): array => [
+                'merchant_id' => $row->merchant?->public_id,
+                'trading_name' => $row->merchant?->trading_name ?? $row->email,
+                'status' => $row->merchant?->status,
+                'current' => $row->id === $user->id,
+            ])->values(),
+        ]);
+    }
+
+    /**
+     * Add another business to the signed-in email address. The current
+     * password must still be known, and the new workspace starts in review
+     * exactly like a fresh signup. Returns a token already scoped to it.
+     */
+    public function storeBusiness(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'trading_name' => ['required', 'string', 'max:255'],
+            'country' => ['required', 'string', 'size:2'],
+            'password' => ['required', 'string'],
+        ]);
+
+        $user = $request->user();
+
+        if (! Hash::check($data['password'], $user->password)) {
+            return response()->json(['message' => 'That password is not correct.'], 422);
+        }
+
+        return DB::transaction(function () use ($request, $data, $user): JsonResponse {
+            $merchant = Merchant::create([
+                'public_id' => 'mch_'.Str::lower(Str::random(6)),
+                'trading_name' => $data['trading_name'],
+                'email' => $user->email,
+                'country' => strtoupper($data['country']),
+                'status' => 'pending',
+            ]);
+
+            $merchant->complianceProfile()->create([
+                'country' => strtoupper($data['country']),
+                'trading_name' => $data['trading_name'],
+                'status' => 'draft',
+            ]);
+
+            $member = User::create([
+                'name' => $user->name,
+                'email' => $user->email,
+                'password' => $data['password'],
+                'merchant_id' => $merchant->id,
+                'role' => 'admin',
+            ]);
+
+            AuditLog::create([
+                'merchant_id' => $merchant->id,
+                'user_id' => $member->id,
+                'actor' => $user->email,
+                'action' => 'business_created',
+                'ip' => $request->ip(),
+                'user_agent' => substr((string) $request->userAgent(), 0, 255),
+            ]);
+
+            return response()->json([
+                'merchant' => new MerchantResource($merchant),
+                'user' => new UserResource($member->load('merchant')),
+                'token' => $member->createToken('dashboard')->plainTextToken,
+            ], 201);
+        });
+    }
+
+    /**
+     * Swap the session to a sibling business owned by the same email address.
+     * Anything else answers 404, so one account can never wander into
+     * another's workspace.
+     */
+    public function switchBusiness(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'merchant_id' => ['required', 'string'],
+        ]);
+
+        $user = $request->user();
+
+        $target = User::where('email', $user->email)
+            ->whereHas('merchant', fn ($query) => $query->where('public_id', $data['merchant_id']))
+            ->with('merchant')
+            ->first();
+
+        if (! $target) {
+            return response()->json(['message' => 'No business found for this account.'], 404);
+        }
+
+        AuditLog::create([
+            'merchant_id' => $target->merchant_id,
+            'user_id' => $target->id,
+            'actor' => $user->email,
+            'action' => 'business_switched',
+            'ip' => $request->ip(),
+            'user_agent' => substr((string) $request->userAgent(), 0, 255),
+        ]);
+
+        return response()->json([
+            'user' => new UserResource($target),
+            'token' => $target->createToken('dashboard')->plainTextToken,
+        ]);
+    }
+
+    /**
      * Update the signed-in user's own name and email. Role, merchant and
      * platform access are never mass-assignable here.
      */
@@ -264,7 +435,14 @@ class AuthController extends Controller
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+            'email' => [
+                'required',
+                'email',
+                'max:255',
+                Rule::unique('users', 'email')
+                    ->where(fn ($query) => $query->where('merchant_id', $user->merchant_id))
+                    ->ignore($user->id),
+            ],
         ]);
 
         $user->fill($data);

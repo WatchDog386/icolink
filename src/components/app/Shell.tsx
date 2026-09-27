@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -31,6 +32,7 @@ import {
   Search,
   Settings,
   ShoppingCart,
+  Sparkles,
   Split,
   SquareStack,
   Store,
@@ -43,9 +45,11 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { ApiError, authApi, type ApiUser, type BusinessSummary } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { CommandPalette, openPalette } from "@/components/app/CommandPalette";
 import { EnvProvider, useEnvMode } from "@/components/app/EnvMode";
+import { ContentLoader } from "@/components/app/LoadingOverlay";
 import { PageMetaProvider, usePageMeta } from "@/components/app/PageHeader";
 import {
   AlertDialog,
@@ -58,7 +62,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { useAuth } from "@/lib/auth";
+import { isApprovedMerchant, isBusinessAdmin, useAuth } from "@/lib/auth";
 import { toast } from "@/lib/actions";
 
 interface NavItem {
@@ -120,6 +124,13 @@ export const bottomNav: NavItem[] = [
   { to: "/dashboard/audit-logs", label: "Audit Logs", icon: Eye },
   { to: "/dashboard/settings", label: "Settings", icon: Settings },
 ];
+
+/** Under Settings, for the owner of an approved business. */
+const commandCenterItem: NavItem = {
+  to: "/v2/command-center/conversations",
+  label: "Command Center",
+  icon: Sparkles,
+};
 
 /**
  * Pages Paystack's sidebar has no slot for. They stay reachable: API keys and
@@ -193,14 +204,53 @@ function NavLinks({ groups, onNavigate }: { groups: NavGroup[]; onNavigate?: () 
   );
 }
 
-const workspaces = ["Duka Fresh", "Safiri Travel", "Nuru Health"];
-
 /** Business name and ID in the lighter navy box at the top of the sidebar. */
 function BusinessSwitcher({ account, merchantId }: { account: string; merchantId: string }) {
-  const [current, setCurrent] = useState(account);
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const { signIn } = useAuth();
   const [open, setOpen] = useState(false);
+  const [businesses, setBusinesses] = useState<BusinessSummary[]>([]);
+  const [switching, setSwitching] = useState(false);
 
-  useEffect(() => setCurrent(account), [account]);
+  // Reload the email's businesses each time the menu opens, so a business
+  // created moments ago is already listed.
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    authApi.businesses.list().then(
+      (res) => {
+        if (!cancelled) setBusinesses(res.businesses);
+      },
+      () => {
+        if (!cancelled) setBusinesses([]);
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [open]);
+
+  const adopt = (token: string, user: ApiUser, tradingName: string) => {
+    signIn(token, user);
+    setOpen(false);
+    void queryClient.invalidateQueries();
+    void navigate({ to: "/dashboard" });
+    toast.success(`Switched to ${tradingName}`);
+  };
+
+  const switchTo = async (merchant_id: string | null, tradingName: string) => {
+    if (!merchant_id || switching) return;
+    setSwitching(true);
+    try {
+      const res = await authApi.businesses.switch(merchant_id);
+      adopt(res.token, res.user, tradingName);
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : "Could not switch business");
+    } finally {
+      setSwitching(false);
+    }
+  };
 
   return (
     <div className="relative shrink-0 p-[6px]">
@@ -212,7 +262,7 @@ function BusinessSwitcher({ account, merchantId }: { account: string; merchantId
       >
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[15px] font-semibold leading-[20px] text-white">
-            {current}
+            {account}
           </span>
           <span className="numeric block text-[12px] leading-[16px] text-dash-nav-label">
             {merchantId}
@@ -234,19 +284,16 @@ function BusinessSwitcher({ account, merchantId }: { account: string; merchantId
             role="menu"
             className="absolute inset-x-[6px] top-full z-50 overflow-hidden rounded-[4px] bg-white py-[6px] shadow-[0_8px_24px_rgb(0_0_0/0.25)]"
           >
-            {workspaces.map((w) => (
+            {businesses.map((b) => (
               <button
-                key={w}
+                key={b.merchant_id ?? b.trading_name}
                 role="menuitem"
-                onClick={() => {
-                  setCurrent(w);
-                  setOpen(false);
-                  toast.success(`Switched to ${w}`);
-                }}
-                className="flex w-full items-center justify-between px-[14px] py-[9px] text-left text-[14px] text-dash-text transition-colors hover:bg-[#f5f5f5]"
+                disabled={b.current || switching}
+                onClick={() => void switchTo(b.merchant_id, b.trading_name)}
+                className="flex w-full items-center justify-between px-[14px] py-[9px] text-left text-[14px] text-dash-text transition-colors hover:bg-[#f5f5f5] disabled:cursor-default disabled:hover:bg-transparent"
               >
-                <span className={cn(w === current && "font-medium")}>{w}</span>
-                {w === current ? <Check size={15} className="text-dash-green" /> : null}
+                <span className={cn(b.current && "font-medium")}>{b.trading_name}</span>
+                {b.current ? <Check size={15} className="text-dash-green" /> : null}
               </button>
             ))}
             <div className="mt-[6px] border-t border-dash-line pt-[6px]">
@@ -254,7 +301,7 @@ function BusinessSwitcher({ account, merchantId }: { account: string; merchantId
                 role="menuitem"
                 onClick={() => {
                   setOpen(false);
-                  toast.info("New businesses are added from your account owner's profile.");
+                  void navigate({ to: "/businesses/new" });
                 }}
                 className="flex w-full items-center gap-[8px] px-[14px] py-[9px] text-left text-[14px] text-dash-blue transition-colors hover:bg-[#f5f5f5]"
               >
@@ -321,25 +368,37 @@ function PageTitle() {
   );
 }
 
-/** Paystack's live/test switch: a grey toggle with red "Test", or green "Live". */
+/**
+ * Paystack's live/test switch: a grey toggle with red "Test", or green "Live".
+ * While the business is in review it is locked to Test, greyed out, and says
+ * why when hovered.
+ */
 function EnvSwitch() {
-  const { mode, setMode } = useEnvMode();
+  const { mode, setMode, locked } = useEnvMode();
   const live = mode === "live";
-  return (
+  const control = (
     <button
       role="switch"
       aria-checked={live}
-      aria-label="Live mode"
+      aria-label={
+        locked ? "Test mode. Live mode unlocks once your business is approved." : "Live mode"
+      }
+      aria-disabled={locked}
       onClick={() => {
+        if (locked) {
+          toast.info("Live mode unlocks once we approve your business.");
+          return;
+        }
         setMode(live ? "test" : "live");
         toast.success(live ? "Switched to Test mode" : "Switched to Live mode");
       }}
-      className="flex shrink-0 items-center gap-[10px]"
+      className={cn("flex shrink-0 items-center gap-[10px]", locked && "cursor-not-allowed")}
     >
       <span
         className={cn(
           "relative h-[20px] w-[36px] rounded-full transition-colors",
           live ? "bg-dash-green" : "bg-[#e3e3e3]",
+          locked && "opacity-60",
         )}
       >
         <span
@@ -353,6 +412,18 @@ function EnvSwitch() {
         {live ? "Live" : "Test"}
       </span>
     </button>
+  );
+  if (!locked) return control;
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{control}</TooltipTrigger>
+      <TooltipContent
+        side="bottom"
+        className="max-w-[240px] bg-dash-nav text-[13px] leading-[18px]"
+      >
+        You&apos;re in test mode. Live mode unlocks once we approve your business.
+      </TooltipContent>
+    </Tooltip>
   );
 }
 
@@ -478,7 +549,7 @@ function UserMenu({ account }: { account: string }) {
     await signOut();
     try {
       Object.keys(localStorage).forEach((k) => {
-        if (!k.startsWith("pf-env")) localStorage.removeItem(k);
+        if (!k.startsWith("pf-env") && !k.startsWith("pf-live:")) localStorage.removeItem(k);
       });
       sessionStorage.clear();
     } catch {
@@ -519,18 +590,24 @@ function UserMenu({ account }: { account: string }) {
               <p className="truncate text-[13px] text-dash-muted">{user?.email ?? account}</p>
             </div>
             <div className="py-[6px]">
-              {accountMenuItems.map((item) => (
-                <Link
-                  key={item.label}
-                  to={item.to}
-                  onClick={() => setOpen(false)}
-                  role="menuitem"
-                  className="flex items-center gap-[10px] px-[16px] py-[9px] text-[14px] text-dash-text transition-colors hover:bg-[#f5f5f5]"
-                >
-                  <item.icon size={16} strokeWidth={1.7} className="text-dash-muted" />
-                  {item.label}
-                </Link>
-              ))}
+              {accountMenuItems
+                .filter(
+                  (item) =>
+                    item.to !== "/dashboard/compliance" ||
+                    (isBusinessAdmin(user) && !isApprovedMerchant(user)),
+                )
+                .map((item) => (
+                  <Link
+                    key={item.label}
+                    to={item.to}
+                    onClick={() => setOpen(false)}
+                    role="menuitem"
+                    className="flex items-center gap-[10px] px-[16px] py-[9px] text-[14px] text-dash-text transition-colors hover:bg-[#f5f5f5]"
+                  >
+                    <item.icon size={16} strokeWidth={1.7} className="text-dash-muted" />
+                    {item.label}
+                  </Link>
+                ))}
             </div>
             <div className="border-t border-dash-line py-[6px]">
               <button
@@ -713,8 +790,15 @@ export function Shell({
   environment?: string;
   account: string;
 }) {
+  const { user } = useAuth();
   return (
-    <EnvProvider>
+    // In review: test only. Approved: live by default, as Paystack switches a
+    // business to live on approval; the merchant can still flip to test.
+    <EnvProvider
+      lockedMode={isApprovedMerchant(user) ? undefined : "test"}
+      defaultMode={isApprovedMerchant(user) ? "live" : "test"}
+      storageKey="pf-env-mode:dashboard"
+    >
       <PageMetaProvider>
         <TooltipProvider delayDuration={150}>
           <ShellInner groups={groups} account={account} />
@@ -729,7 +813,18 @@ function ShellInner({ groups, account }: { groups: NavGroup[]; account: string }
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { user } = useAuth();
   const merchantId = businessId(user?.merchant?.id);
-  const underReview = user?.merchant && !["active", "approved"].includes(user.merchant.status);
+  const underReview = user?.merchant && !isApprovedMerchant(user);
+  const owner = isBusinessAdmin(user);
+  const canUseCommandCenter = owner && isApprovedMerchant(user);
+  // Compliance is the owner's job, and only until the business is approved;
+  // it comes back when they add another business, which starts in review.
+  const showCompliance = owner && !isApprovedMerchant(user);
+  const visibleGroups = showCompliance
+    ? groups
+    : groups.map((g) => ({
+        ...g,
+        items: g.items.filter((item) => item.to !== "/dashboard/compliance"),
+      }));
 
   // Close the mobile drawer on navigation.
   useEffect(() => {
@@ -739,9 +834,12 @@ function ShellInner({ groups, account }: { groups: NavGroup[]; account: string }
   const sidebar = (onNavigate?: () => void) => (
     <>
       <BusinessSwitcher account={account} merchantId={merchantId} />
-      <NavLinks groups={groups} {...(onNavigate ? { onNavigate } : {})} />
+      <NavLinks groups={visibleGroups} {...(onNavigate ? { onNavigate } : {})} />
       <div className="shrink-0 border-t border-white/10 py-[8px]">
-        {bottomNav.map((item) => (
+        {/* The Command Center sits under Settings once the business is
+            approved: the owner's second workspace, with the assistant. It
+            reads the same API, so both always show the same data. */}
+        {(canUseCommandCenter ? [...bottomNav, commandCenterItem] : bottomNav).map((item) => (
           <NavItemRow
             key={item.label}
             item={item}
@@ -792,13 +890,20 @@ function ShellInner({ groups, account }: { groups: NavGroup[]; account: string }
             {underReview ? (
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Link
-                    to="/dashboard/compliance"
-                    className="hidden h-[26px] items-center gap-[6px] rounded-full bg-[#fff6e6] px-[10px] text-[13px] font-medium text-[#b7791f] md:inline-flex"
-                  >
-                    <Flag size={13} strokeWidth={2} aria-hidden />
-                    Awaiting review
-                  </Link>
+                  {owner ? (
+                    <Link
+                      to="/dashboard/compliance"
+                      className="hidden h-[26px] items-center gap-[6px] rounded-full bg-[#fff6e6] px-[10px] text-[13px] font-medium text-[#b7791f] md:inline-flex"
+                    >
+                      <Flag size={13} strokeWidth={2} aria-hidden />
+                      Awaiting review
+                    </Link>
+                  ) : (
+                    <span className="hidden h-[26px] items-center gap-[6px] rounded-full bg-[#fff6e6] px-[10px] text-[13px] font-medium text-[#b7791f] md:inline-flex">
+                      <Flag size={13} strokeWidth={2} aria-hidden />
+                      Awaiting review
+                    </span>
+                  )}
                 </TooltipTrigger>
                 <TooltipContent
                   side="bottom"
@@ -823,9 +928,14 @@ function ShellInner({ groups, account }: { groups: NavGroup[]; account: string }
           </div>
         </header>
 
-        <main className="flex min-w-0 flex-1 flex-col overflow-y-auto bg-dash-canvas">
-          <Outlet />
-        </main>
+        {/* The loader sits beside the scroll container, not in it, so it
+            covers the visible content area and stays centred in it. */}
+        <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
+          <main className="flex min-w-0 flex-1 flex-col overflow-y-auto bg-dash-canvas">
+            <Outlet />
+          </main>
+          <ContentLoader />
+        </div>
       </div>
 
       <SupportButton />

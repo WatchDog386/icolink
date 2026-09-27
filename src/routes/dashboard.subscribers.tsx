@@ -5,7 +5,7 @@ import { DataTable, type Column } from "@/components/app/DataTable";
 import { Avatar, Card, DetailRow, Page } from "@/components/app/PageHeader";
 import { StatusText, statusLabel } from "@/components/app/StatusPill";
 import { FilterMenu, SearchField, ToolbarDivider } from "@/components/app/Toolbar";
-import { formatMoney, subscribers } from "@/lib/mock";
+import { useSubscribers, type Subscriber } from "@/lib/classic-data";
 import { shortDate } from "@/lib/format";
 import { downloadCsv } from "@/lib/actions";
 
@@ -27,13 +27,11 @@ export const Route = createFileRoute("/dashboard/subscribers")({
   component: Subscribers,
 });
 
-type Subscriber = (typeof subscribers)[number];
-
 const STATUS_OPTIONS = [
   { value: "", label: "All subscribers" },
   { value: "ACTIVE", label: "Active" },
-  { value: "NON_RENEWING", label: "Non-renewing" },
-  { value: "ATTENTION", label: "Needs attention" },
+  { value: "PAST_DUE", label: "Needs attention" },
+  { value: "CANCELLED", label: "Cancelled" },
 ];
 
 const columns: Column<Subscriber>[] = [
@@ -41,24 +39,24 @@ const columns: Column<Subscriber>[] = [
   { key: "email", header: "Email", cell: (r) => r.email },
   { key: "plan", header: "Plan", cell: (r) => r.plan },
   {
-    key: "spent",
-    header: "Total Spent",
-    cell: (r) => <span className="numeric font-semibold">{formatMoney(r.spent)}</span>,
+    key: "next",
+    header: "Next Billing",
+    cell: (r) => (r.nextBilling ? shortDate(r.nextBilling) : "—"),
   },
-  { key: "next", header: "Next Billing", cell: (r) => shortDate(r.nextBilling) },
   {
     key: "status",
     header: "Status",
     cell: (r) => (
       <StatusText
         status={r.status}
-        {...(r.status === "ATTENTION" ? { label: "Payment failed" } : {})}
+        {...(r.status === "PAST_DUE" ? { label: "Payment failed" } : {})}
       />
     ),
   },
 ];
 
 function Subscribers() {
+  const { rows: subscribers, loading, error } = useSubscribers();
   const [query, setQuery] = useState("");
   const [filters, setFilters] = useState<Record<string, string>>({ status: "" });
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -70,7 +68,7 @@ function Subscribers() {
         (!filters["status"] || s.status === filters["status"]) &&
         (!q || `${s.email} ${s.customer}`.toLowerCase().includes(q)),
     );
-  }, [query, filters]);
+  }, [subscribers, query, filters]);
 
   const selected = subscribers.find((s) => s.id === selectedId);
   if (selected) {
@@ -87,17 +85,20 @@ function Subscribers() {
             <Avatar name={selected.customer} size={52} />
             <div>
               <p className="text-[18px] font-medium text-dash-text">{selected.customer}</p>
-              <p className="text-[14px] text-dash-muted">
-                Subscribed since {shortDate(selected.since)}
-              </p>
+              {selected.since ? (
+                <p className="text-[14px] text-dash-muted">
+                  Subscribed since {shortDate(selected.since)}
+                </p>
+              ) : null}
             </div>
           </div>
           <div className="border-t border-dash-line">
             <DetailRow label="Email" value={selected.email} copy={selected.email} />
             <DetailRow label="Plan" value={selected.plan} />
-            <DetailRow label="Subscriptions" value={selected.subscriptions} />
-            <DetailRow label="Total spent" value={formatMoney(selected.spent)} />
-            <DetailRow label="Next billing" value={shortDate(selected.nextBilling)} />
+            <DetailRow
+              label="Next billing"
+              value={selected.nextBilling ? shortDate(selected.nextBilling) : "—"}
+            />
             <DetailRow label="Status" value={statusLabel(selected.status)} />
           </div>
           <div className="flex justify-end pt-[24px]">
@@ -131,15 +132,8 @@ function Subscribers() {
           onClick={() =>
             downloadCsv(
               "subscribers.csv",
-              ["Customer", "Email", "Plan", "Total spent (KES)", "Next billing", "Status"],
-              rows.map((s) => [
-                s.customer,
-                s.email,
-                s.plan,
-                (s.spent / 100).toFixed(2),
-                s.nextBilling,
-                s.status,
-              ]),
+              ["Customer", "Email", "Plan", "Next billing", "Status"],
+              rows.map((s) => [s.customer, s.email, s.plan, s.nextBilling ?? "", s.status]),
             )
           }
         >
@@ -156,7 +150,8 @@ function Subscribers() {
         pageSize={10}
         noun="subscribers"
         minWidth={820}
-        emptyTitle="No subscribers"
+        loading={loading}
+        emptyTitle={error ? "Couldn't load subscribers" : "No subscribers"}
         emptyDescription="Customers who subscribe to one of your plans will appear here."
       />
     </Page>

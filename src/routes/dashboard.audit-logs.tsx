@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { Button } from "@/components/app/Button";
 import { Avatar, DetailRow, Page, RailPrompt } from "@/components/app/PageHeader";
 import { FilterMenu, SearchField, ToolbarDivider } from "@/components/app/Toolbar";
-import { auditLogs } from "@/lib/mock";
+import { useAuditLogs, type AuditEntry } from "@/lib/classic-data";
 import { clockTime, dateTime, shortDate } from "@/lib/format";
 import { downloadCsv } from "@/lib/actions";
 import { cn } from "@/lib/utils";
@@ -24,22 +24,26 @@ export const Route = createFileRoute("/dashboard/audit-logs")({
   component: AuditLogs,
 });
 
-type Log = (typeof auditLogs)[number];
+type Log = AuditEntry;
 
+/** Event-name prefixes the API records, grouped for the filter. */
 const AREAS: Record<string, string> = {
-  page: "Payment pages",
+  payment: "Payments",
   refund: "Refunds",
-  subaccount: "Subaccounts",
+  dispute: "Disputes",
+  payout: "Payouts",
   api_key: "API keys",
-  team: "Team",
-  customer: "Customers",
-  session: "Sign-ins",
+  webhook: "Webhooks",
+  settings: "Settings",
+  compliance: "Compliance",
+  business: "Businesses",
 };
 
 function AuditLogs() {
   const [query, setQuery] = useState("");
   const [filters, setFilters] = useState<Record<string, string>>({ actor: "", area: "" });
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const { rows: auditLogs, loading, error } = useAuditLogs();
 
   const actors = [...new Set(auditLogs.map((l) => l.actor))];
 
@@ -48,10 +52,10 @@ function AuditLogs() {
     return auditLogs.filter(
       (l) =>
         (!filters["actor"] || l.actor === filters["actor"]) &&
-        (!filters["area"] || l.action.startsWith(`${filters["area"]}.`)) &&
+        (!filters["area"] || l.action.startsWith(filters["area"])) &&
         (!q || `${l.actor} ${l.activity} ${l.ip}`.toLowerCase().includes(q)),
     );
-  }, [query, filters]);
+  }, [auditLogs, query, filters]);
 
   const selected: Log | undefined = auditLogs.find((l) => l.id === selectedId);
 
@@ -187,7 +191,13 @@ function AuditLogs() {
       </table>
       {rows.length === 0 ? (
         <p className="py-[60px] text-center text-[15px] text-dash-muted">
-          No activity matches your filters
+          {loading
+            ? "Loading activity…"
+            : error
+              ? "Couldn't load activity. Check your connection and try again."
+              : auditLogs.length === 0
+                ? "No activity yet. Changes made by you and your team are logged here."
+                : "No activity matches your filters"}
         </p>
       ) : null}
     </Page>

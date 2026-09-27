@@ -19,6 +19,7 @@ class ApiKey extends Model
         'label',
         'prefix',
         'key_hash',
+        'lookup_hash',
         'env',
         'status',
         'last_used_at',
@@ -30,6 +31,18 @@ class ApiKey extends Model
         return [
             'last_used_at' => 'datetime',
         ];
+    }
+
+    /** @var list<string> */
+    protected $hidden = ['key_hash', 'lookup_hash'];
+
+    /**
+     * The indexed lookup hash of a secret key. Keys are long random strings,
+     * so SHA-256 is enough; bcrypt (key_hash) is kept for keys issued before.
+     */
+    public static function lookupHash(string $secret): string
+    {
+        return hash('sha256', $secret);
     }
 
     public function merchant(): BelongsTo

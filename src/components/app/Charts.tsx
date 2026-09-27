@@ -14,7 +14,8 @@ function niceMax(max: number) {
 function compact(v: number) {
   if (v >= 1_000_000) return `${+(v / 1_000_000).toFixed(1)}M`;
   if (v >= 1_000) return `${+(v / 1_000).toFixed(1)}K`;
-  return String(v);
+  // Rounded, so a fractional grid step never prints as 0.6000000000000001.
+  return String(+v.toFixed(2));
 }
 
 export function BarChart({

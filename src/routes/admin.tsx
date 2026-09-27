@@ -2,6 +2,7 @@ import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tan
 import {
   Activity,
   ArrowLeftRight,
+  Banknote,
   Building2,
   Gauge,
   LogOut,
@@ -12,7 +13,7 @@ import {
   Users,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { LoadingOverlay } from "@/components/app/LoadingOverlay";
+import { ContentLoader, ScreenLoader } from "@/components/app/LoadingOverlay";
 import { LogoMark } from "@/components/app/Logo";
 import { PageMetaProvider } from "@/components/app/PageHeader";
 import {
@@ -52,6 +53,7 @@ const NAV: {
     heading: "Money",
     items: [
       { to: "/admin/transactions", label: "Transactions", icon: ArrowLeftRight, exact: false },
+      { to: "/admin/payouts", label: "Money out", icon: Banknote, exact: false },
     ],
   },
   {
@@ -79,12 +81,8 @@ const ALL_ITEMS = NAV.flatMap((g) => g.items);
  * Prefers what the current Page declared — including its count and crumbs —
  * and falls back to the nav label before the first page has registered.
  */
-function ConsoleTitle({ fallback }: { fallback: string }) {
-  return (
-    <h2 className="text-[16px] font-semibold text-fx-navy">
-      Overview
-    </h2>
-  );
+function ConsoleTitle() {
+  return <h2 className="text-[16px] font-semibold text-fx-navy">Overview</h2>;
 }
 
 /**
@@ -113,7 +111,7 @@ function AdminLayout() {
   }, [status, user, navigate]);
 
   if (status !== "authenticated" || !user?.is_platform_admin) {
-    return <LoadingOverlay />;
+    return <ScreenLoader />;
   }
 
   const logout = async () => {
@@ -228,8 +226,9 @@ function AdminLayout() {
             </nav>
           </header>
 
-          <main className="min-w-0 flex-1">
+          <main className="relative min-w-0 flex-1">
             <Outlet />
+            <ContentLoader />
           </main>
         </div>
       </div>

@@ -3,7 +3,6 @@ import { TriangleAlert } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/app/Button";
 import { DataTable, type Column } from "@/components/app/DataTable";
-import { NewItemDialog } from "@/components/app/NewItemDialog";
 import { Card, DetailRow, Page } from "@/components/app/PageHeader";
 import { StatusPill, StatusText, statusLabel } from "@/components/app/StatusPill";
 import {
@@ -13,9 +12,10 @@ import {
   SearchField,
   ToolbarDivider,
 } from "@/components/app/Toolbar";
-import { formatMoney, refunds as seed } from "@/lib/mock";
+import { useRefunds } from "@/lib/classic-data";
+import { formatMoney, type Refund } from "@/lib/mock";
 import { dateTime, shortDate } from "@/lib/format";
-import { downloadCsv, toast } from "@/lib/actions";
+import { downloadCsv } from "@/lib/actions";
 
 export const Route = createFileRoute("/dashboard/refunds")({
   head: () => ({
@@ -32,8 +32,6 @@ export const Route = createFileRoute("/dashboard/refunds")({
   component: Refunds,
 });
 
-type Refund = (typeof seed)[number];
-
 const STATUS_FILTER = [
   { value: "", label: "All refunds" },
   { value: "PROCESSED", label: "Processed" },
@@ -41,15 +39,7 @@ const STATUS_FILTER = [
   { value: "NEEDS_ATTENTION", label: "Needs attention" },
 ];
 
-function RefundDetail({
-  refund: r,
-  onBack,
-  onRetry,
-}: {
-  refund: Refund;
-  onBack: () => void;
-  onRetry: () => void;
-}) {
+function RefundDetail({ refund: r, onBack }: { refund: Refund; onBack: () => void }) {
   return (
     <Page title="Refunds" crumbs={[{ label: "Refunds", onClick: onBack }, { label: r.id }]}>
       <Card className="max-w-[720px]">
@@ -77,24 +67,16 @@ function RefundDetail({
           <DetailRow label="Customer note" value={r.customerNote} />
           <DetailRow label="Merchant note" value={r.merchantNote} />
         </div>
-        {r.status === "NEEDS_ATTENTION" ? (
-          <div className="flex justify-center pt-[24px]">
-            <Button variant="danger" onClick={onRetry}>
-              Retry refund
-            </Button>
-          </div>
-        ) : null}
       </Card>
     </Page>
   );
 }
 
 function Refunds() {
-  const [rows, setRows] = useState(seed);
+  const { rows, loading, error } = useRefunds();
   const [query, setQuery] = useState("");
   const [filters, setFilters] = useState<Record<string, string>>({ status: "" });
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [retrying, setRetrying] = useState<Refund | null>(null);
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -120,17 +102,7 @@ function Refunds() {
       key: "on",
       header: "Refunded On",
       cell: (r) =>
-        r.status === "NEEDS_ATTENTION" ? (
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              setRetrying(r);
-            }}
-            className="font-medium text-dash-blue hover:underline"
-          >
-            Retry refund
-          </button>
-        ) : r.refundedAt ? (
+        r.refundedAt ? (
           shortDate(r.refundedAt)
         ) : (
           <span className="text-dash-faint">—</span>
@@ -140,22 +112,7 @@ function Refunds() {
 
   const selected = rows.find((r) => r.id === selectedId);
   if (selected) {
-    return (
-      <>
-        <RefundDetail
-          refund={selected}
-          onBack={() => setSelectedId(null)}
-          onRetry={() => setRetrying(selected)}
-        />
-        <RetryDialog refund={retrying} onClose={() => setRetrying(null)} onDone={markRetried} />
-      </>
-    );
-  }
-
-  function markRetried(r: Refund) {
-    setRows((prev) =>
-      prev.map((x) => (x.id === r.id ? { ...x, status: "PENDING", issue: null } : x)),
-    );
+    return <RefundDetail refund={selected} onBack={() => setSelectedId(null)} />;
   }
 
   const exportCsv = (list: Refund[]) =>
@@ -232,60 +189,14 @@ function Refunds() {
         onRowClick={(r) => setSelectedId(r.id)}
         pageSize={10}
         noun="refunds"
-        emptyTitle="No refunds"
-        emptyDescription="Refunds you start from a transaction will appear here."
+        loading={loading}
+        emptyTitle={error ? "Couldn't load refunds" : "No refunds"}
+        emptyDescription={
+          error
+            ? "Check your connection and try again."
+            : "Refunds you start from a transaction will appear here."
+        }
       />
-
-      <RetryDialog refund={retrying} onClose={() => setRetrying(null)} onDone={markRetried} />
     </Page>
-  );
-}
-
-/** Paystack's "Retry Refund": send a stuck refund to a bank account instead. */
-function RetryDialog({
-  refund,
-  onClose,
-  onDone,
-}: {
-  refund: Refund | null;
-  onClose: () => void;
-  onDone: (r: Refund) => void;
-}) {
-  return (
-    <NewItemDialog
-      key={refund?.id ?? "none"}
-      open={refund !== null}
-      onOpenChange={(o) => (o ? null : onClose())}
-      title="Retry Refund"
-      description={
-        refund
-          ? `Send ${formatMoney(refund.amount)} to ${refund.customer}'s bank account instead.`
-          : undefined
-      }
-      fields={[
-        {
-          id: "bank",
-          label: "Customer's bank",
-          placeholder: "-- Choose a Bank --",
-          options: [
-            "Equity Bank Kenya",
-            "KCB Bank Kenya",
-            "Co-operative Bank of Kenya",
-            "NCBA Bank Kenya",
-            "Absa Bank Kenya",
-            "Stanbic Bank Kenya",
-          ].map((b) => ({ value: b, label: b })),
-        },
-        { id: "account", label: "Customer's account number", placeholder: "0123456789" },
-        { id: "name", label: "Customer's name", placeholder: refund?.customer ?? "" },
-      ]}
-      submitLabel="Confirm"
-      onSubmit={(v) => {
-        if (!refund) return false;
-        onDone(refund);
-        toast.success(`Refund ${refund.id} retried to ${v["bank"]}`);
-        return true;
-      }}
-    />
   );
 }

@@ -1,18 +1,36 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Check, ChevronDown, ClipboardList } from "lucide-react";
-import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { createFileRoute, Link, Navigate, useNavigate } from "@tanstack/react-router";
+import { Check, CircleAlert, ClipboardList, Clock, ShieldCheck } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/app/Button";
-import { Page } from "@/components/app/PageHeader";
-import { complianceSteps, initialComplianceProfile, type ComplianceStep } from "@/lib/mock";
+import { ComplianceField } from "@/components/app/ComplianceField";
+import { DocumentsStep } from "@/components/app/ComplianceDocuments";
+import { PeopleStep } from "@/components/app/CompliancePeople";
+import { EmptyState, Page } from "@/components/app/PageHeader";
 import { toast } from "@/lib/actions";
+import { ApiError } from "@/lib/api";
+import { isApprovedMerchant, isBusinessAdmin, useAuth } from "@/lib/auth";
+import {
+  complianceApi,
+  fieldErrors,
+  STEP_IDS,
+  stepComplete,
+  stepForMissing,
+  stepLabel,
+  stepPayload,
+  toAnswers,
+  visibleFields,
+  visibleSteps,
+  type Answers,
+  type ComplianceProfile,
+} from "@/lib/compliance";
+import { longDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
-
-const STEP_IDS = complianceSteps.map((s) => s.id);
 
 export const Route = createFileRoute("/dashboard/compliance")({
   validateSearch: (search: Record<string, unknown>): { step?: string } =>
     typeof search["step"] === "string" &&
-    STEP_IDS.includes(search["step"]) &&
+    (STEP_IDS as string[]).includes(search["step"]) &&
     search["step"] !== STEP_IDS[0]
       ? { step: search["step"] }
       : {},
@@ -26,176 +44,243 @@ export const Route = createFileRoute("/dashboard/compliance")({
       { property: "og:title", content: "Compliance — TrioPay" },
       {
         property: "og:description",
-        content: "Business profile, contacts, owners and payout account for activation.",
+        content:
+          "Business profile, contacts, owners, registration documents and payout account for activation.",
       },
     ],
   }),
   component: Compliance,
 });
 
-type Answers = Record<string, string>;
-
-/** Fields that get a "Help" link beside their label, as on Paystack. */
-const HELP: Record<string, string> = {
-  industry: "Pick the industry most of your revenue comes from.",
-  category: "Be as specific as you can — it decides which payment methods we can enable.",
-  businessType: "Registered businesses need a CR12 or business registration certificate.",
-};
-
-const COUNTRIES = [
-  { value: "KE", label: "Kenya" },
-  { value: "UG", label: "Uganda" },
-  { value: "TZ", label: "Tanzania" },
-];
-
-function stepComplete(step: ComplianceStep, answers: Answers) {
-  return step.fields.every((f) => !f.required || Boolean(answers[f.id]?.trim()));
+/**
+ * Only the owner of a business that isn't approved yet sees compliance. Team
+ * members, and owners once approved, go back to the dashboard; it returns
+ * when the owner adds another business.
+ */
+function Compliance() {
+  const { user } = useAuth();
+  if (!isBusinessAdmin(user) || isApprovedMerchant(user)) {
+    return <Navigate to="/dashboard" replace />;
+  }
+  return <ComplianceForm />;
 }
 
-const inputCls =
-  "h-[40px] w-full rounded-[4px] border border-[#dcdcdc] bg-white px-[12px] text-[15px] text-dash-text outline-none transition-colors placeholder:text-dash-faint focus:border-dash-blue";
+const COMPLIANCE_KEY = ["compliance"] as const;
 
-function Field({
-  field,
-  value,
-  onChange,
-  showError,
+function errorMessage(err: unknown, fallback: string) {
+  return Object.values(fieldErrors(err))[0] ?? (err instanceof ApiError ? err.message : fallback);
+}
+
+/** A coloured notice across the top of the form. */
+function Notice({
+  tone,
+  icon: Icon,
+  title,
+  children,
 }: {
-  field: ComplianceStep["fields"][number];
-  value: string;
-  onChange: (v: string) => void;
-  showError: boolean;
+  tone: "amber" | "red" | "green";
+  icon: typeof Clock;
+  title: string;
+  children: ReactNode;
 }) {
-  const id = `kyc-${field.id}`;
-  const error = showError && field.required && !value.trim();
   return (
-    <div>
-      <div className="mb-[8px] flex items-center justify-between gap-3">
-        <label htmlFor={id} className="text-[15px] text-dash-muted">
-          {field.label}
-          {field.required ? <span className="text-dash-red">*</span> : null}
-        </label>
-        {HELP[field.id] ? (
-          <button
-            type="button"
-            onClick={() => toast.info(HELP[field.id]!)}
-            className="text-[15px] text-dash-blue hover:underline"
-          >
-            Help
-          </button>
-        ) : null}
-      </div>
-      {field.type === "select" ? (
-        <span className="relative block">
-          <select
-            id={id}
-            value={value}
-            onChange={(e) => onChange(e.target.value)}
-            className={cn(inputCls, "appearance-none pr-[34px]", error && "border-dash-red")}
-          >
-            <option value="">{field.placeholder ?? ""}</option>
-            {field.options?.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-          <svg
-            width="9"
-            height="5"
-            viewBox="0 0 9 5"
-            aria-hidden
-            className="pointer-events-none absolute right-[14px] top-1/2 -translate-y-1/2 fill-dash-muted"
-          >
-            <path d="M0 0h9L4.5 5z" />
-          </svg>
-        </span>
-      ) : field.type === "textarea" ? (
-        <textarea
-          id={id}
-          value={value}
-          rows={5}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={field.placeholder}
-          className={cn(inputCls, "h-auto py-[10px] leading-[22px]", error && "border-dash-red")}
-        />
-      ) : (
-        <input
-          id={id}
-          type={field.type === "number" ? "number" : "text"}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={field.placeholder}
-          className={cn(inputCls, error && "border-dash-red")}
-        />
+    <div
+      role="status"
+      className={cn(
+        "flex gap-[12px] rounded-[4px] border px-[18px] py-[14px] text-[14px] leading-[21px]",
+        tone === "amber" && "border-[#f3d9a8] bg-[#fff8ec] text-[#8a5a00]",
+        tone === "red" && "border-[#f5c2c2] bg-[#fff4f4] text-[#b42318]",
+        tone === "green" && "border-[#bfe6cb] bg-dash-green-soft text-[#1d7a3d]",
       )}
-      {field.id === "businessType" ? (
-        <p className="mt-[10px] text-[14px] leading-[20px] text-dash-muted">
-          Upload valid business registration documents and get access to full features.{" "}
-          <button
-            type="button"
-            onClick={() => toast.info(HELP["businessType"]!)}
-            className="text-dash-blue hover:underline"
-          >
-            Learn more.
-          </button>
-        </p>
-      ) : null}
-      {error ? <p className="mt-[6px] text-[13px] text-dash-red">This field is required</p> : null}
+    >
+      <Icon size={18} strokeWidth={1.8} className="mt-[1px] shrink-0" aria-hidden />
+      <div>
+        <p className="font-semibold">{title}</p>
+        <div className="mt-[2px]">{children}</div>
+      </div>
     </div>
   );
 }
 
-function Compliance() {
+function ComplianceForm() {
   const { step: stepParam } = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
-  const [answers, setAnswers] = useState<Answers>(() => ({ ...initialComplianceProfile }));
-  const [submitted, setSubmitted] = useState(false);
-  const [touched, setTouched] = useState(false);
+  const queryClient = useQueryClient();
+  const { refresh } = useAuth();
+  const query = useQuery({ queryKey: COMPLIANCE_KEY, queryFn: complianceApi.get });
+  const profile = query.data?.data;
 
-  const index = Math.max(0, STEP_IDS.indexOf(stepParam ?? STEP_IDS[0]!));
-  const step = complianceSteps[index]!;
-  const done = complianceSteps.filter((s) => stepComplete(s, answers)).length;
-  const allDone = done === complianceSteps.length;
-  const isAgreement = step.id === "agreement";
+  const [answers, setAnswers] = useState<Answers | null>(null);
+  const [touched, setTouched] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [saving, setSaving] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  // Fill the form once, from what the owner saved last time.
+  useEffect(() => {
+    if (profile && answers === null) setAnswers(toAnswers(profile));
+  }, [profile, answers]);
+
+  // Which steps show depends on the answers: only registered businesses
+  // upload registration documents.
+  const steps = visibleSteps(answers ?? {});
+  const index = Math.max(
+    0,
+    steps.findIndex((s) => s.id === (stepParam ?? steps[0]?.id)),
+  );
+  const step = steps[index]!;
 
   const goTo = (i: number) => {
     setTouched(false);
-    const id = STEP_IDS[i]!;
+    setErrors({});
+    const id = steps[i]!.id;
     void navigate({ search: i === 0 ? {} : { step: id } });
   };
-  const set = (id: string, v: string) => setAnswers((a) => ({ ...a, [id]: v }));
 
-  const saveStep = () => {
-    if (!stepComplete(step, answers)) {
-      setTouched(true);
-      toast.error("Fill in the required fields to continue");
+  if (query.isLoading || (profile && !answers)) {
+    return (
+      <Page title="Compliance">
+        <p className="py-[60px] text-center text-[15px] text-dash-muted">
+          Loading your application…
+        </p>
+      </Page>
+    );
+  }
+
+  if (query.error || !profile || !answers) {
+    return (
+      <Page title="Compliance" surface="white">
+        <EmptyState
+          title="We couldn't load your application"
+          description={errorMessage(query.error, "Check your connection and try again.")}
+          action={<Button onClick={() => void query.refetch()}>Try again</Button>}
+        />
+      </Page>
+    );
+  }
+
+  const editable = profile.editable;
+  const done = steps.filter((s) => stepComplete(s, answers, profile)).length;
+  const allDone = done === steps.length;
+  const last = index === steps.length - 1;
+  const label = stepLabel(step, answers);
+  const set = (id: string, v: string) => {
+    setAnswers((a) => ({ ...(a ?? {}), [id]: v }));
+    setErrors(({ [id]: _, ...rest }) => rest);
+  };
+  const adopt = (next: ComplianceProfile) =>
+    queryClient.setQueryData(COMPLIANCE_KEY, { data: next });
+
+  const saveStep = async () => {
+    if (!editable) {
+      if (!last) goTo(index + 1);
       return;
     }
-    toast.success(`${step.label} saved`);
-    if (index < complianceSteps.length - 1) goTo(index + 1);
+    if (!stepComplete(step, answers, profile)) {
+      setTouched(true);
+      toast.error(
+        step.kind === "people"
+          ? "Add everyone this step asks for, with a copy of their ID, to continue"
+          : step.kind === "documents"
+            ? "Upload the required documents to continue"
+            : "Fill in the required fields to continue",
+      );
+      return;
+    }
+    // People and documents are saved as they're added.
+    if (step.kind !== "fields") {
+      if (!last) goTo(index + 1);
+      return;
+    }
+    setSaving(true);
+    try {
+      const res = await complianceApi.update(stepPayload(step, answers));
+      adopt(res.data);
+      // The sidebar shows the business name from the session.
+      if (step.fields.some((f) => f.id === "trading_name")) void refresh();
+      toast.success(`${label} saved`);
+      if (!last) goTo(index + 1);
+    } catch (err) {
+      setErrors(fieldErrors(err));
+      toast.error(errorMessage(err, `Couldn't save ${label.toLowerCase()}. Try again.`));
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const fields = step.fields.filter((f) => f.id !== "country");
+  const submit = async () => {
+    setSubmitting(true);
+    try {
+      // Save every section as it stands on screen, so nothing typed but not
+      // yet saved is left behind, then submit.
+      await complianceApi.update(
+        Object.assign(
+          {},
+          ...steps.filter((s) => s.kind === "fields").map((s) => stepPayload(s, answers)),
+        ),
+      );
+      const res = await complianceApi.submit();
+      adopt(res.data);
+      void refresh();
+      toast.success("Submitted. We'll review your business within 2 business days.");
+    } catch (err) {
+      const missing =
+        err instanceof ApiError ? ((err.body as { missing?: string[] } | null)?.missing ?? []) : [];
+      const invalid = Object.keys(fieldErrors(err));
+      const target = [...invalid, ...missing]
+        .map((code) => stepForMissing(code, answers))
+        .find((id) => id !== null);
+      const first = steps.findIndex((s) => s.id === target);
+      toast.error(errorMessage(err, "Couldn't submit your application. Try again."));
+      if (first >= 0) {
+        goTo(first);
+        setTouched(true);
+        setErrors(fieldErrors(err));
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const submitted = profile.submitted_at ? longDateTime(profile.submitted_at) : null;
 
   return (
     <Page
       title="Compliance"
       help="Complete every section so we can activate live payments and payouts for your business."
     >
-      <div className="grid gap-[30px] lg:grid-cols-[220px_minmax(0,500px)_1fr] lg:gap-[40px] lg:pt-[20px]">
+      {profile.status === "in_review" ? (
+        <Notice tone="amber" icon={Clock} title="Your application is being reviewed">
+          {submitted ? `Submitted ${submitted}. ` : null}
+          We&apos;ll email you within 2 business days. Your answers are locked until then.
+        </Notice>
+      ) : profile.status === "rejected" ? (
+        <Notice tone="red" icon={CircleAlert} title="We couldn't approve your application yet">
+          {profile.review_notes ?? "Please check your details."} Update the sections below and
+          resubmit.
+        </Notice>
+      ) : profile.status === "approved" ? (
+        <Notice tone="green" icon={ShieldCheck} title="Your business is approved and live">
+          Contact support if any of these details change.{" "}
+          <Link to="/dashboard" className="font-semibold underline">
+            Go to your dashboard
+          </Link>
+        </Notice>
+      ) : null}
+
+      <div className="grid gap-[30px] lg:grid-cols-[220px_minmax(0,560px)_1fr] lg:gap-[40px] lg:pt-[20px]">
         {/* Stepper */}
         <nav aria-label="Compliance sections" className="lg:pt-[30px]">
           <span className="grid size-[56px] place-items-center rounded-[4px] border border-dash-line bg-white shadow-[0_1px_2px_rgb(0_0_0/0.04)]">
             <ClipboardList size={28} strokeWidth={1.5} className="text-[#4aa3df]" aria-hidden />
           </span>
           <ol className="mt-[34px]">
-            {complianceSteps.map((s, i) => {
-              const complete = stepComplete(s, answers);
+            {steps.map((s, i) => {
+              const complete = stepComplete(s, answers, profile);
               const active = i === index;
               return (
                 <li key={s.id} className="relative pb-[16px] last:pb-0">
-                  {i < complianceSteps.length - 1 ? (
+                  {i < steps.length - 1 ? (
                     <span
                       aria-hidden
                       className="absolute left-[7px] top-[20px] h-[calc(100%-18px)] border-l border-dashed border-[#cfcfcf]"
@@ -226,7 +311,7 @@ function Compliance() {
                           : "text-dash-muted hover:text-dash-text",
                       )}
                     >
-                      {s.label}
+                      {stepLabel(s, answers)}
                     </span>
                   </button>
                 </li>
@@ -237,102 +322,112 @@ function Compliance() {
 
         {/* Form card */}
         <section className="rounded-[4px] border border-dash-line bg-white shadow-[0_1px_2px_rgb(0_0_0/0.03)]">
-          <div className="flex items-center justify-between py-[24px] pl-[28px]">
-            <h2 className="text-[15px] font-semibold text-dash-text">{step.label}</h2>
-            {step.id === "profile" ? (
-              <span className="relative">
-                <select
-                  aria-label="Country"
-                  value={answers["country"] ?? "KE"}
-                  onChange={(e) => set("country", e.target.value)}
-                  className="h-[34px] appearance-none rounded-l-full border border-r-0 border-dash-line bg-white pl-[18px] pr-[30px] text-[15px] text-dash-muted outline-none"
-                >
-                  {COUNTRIES.map((c) => (
-                    <option key={c.value} value={c.value}>
-                      {c.value}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown
-                  size={13}
-                  className="pointer-events-none absolute right-[12px] top-1/2 -translate-y-1/2 text-dash-muted"
-                />
-              </span>
-            ) : (
-              <span className="pr-[28px] text-[14px] text-dash-muted">{step.detail}</span>
-            )}
+          <div className="flex items-center justify-between gap-3 py-[24px] pl-[28px] pr-[28px]">
+            <h2 className="text-[15px] font-semibold text-dash-text">{label}</h2>
+            <span className="text-[14px] text-dash-muted">{step.detail}</span>
           </div>
 
-          <div className="space-y-[22px] px-[28px] pb-[30px]">
-            {isAgreement ? (
-              <>
-                <p className="text-[14px] leading-[21px] text-dash-text">
-                  Please read and accept each agreement. They form part of your merchant contract
-                  with TrioPay.
-                </p>
-                {fields.map((f) => (
-                  <label
-                    key={f.id}
-                    className="flex cursor-pointer items-start gap-[12px] text-[15px] text-dash-text"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={answers[f.id] === "yes"}
-                      onChange={(e) => set(f.id, e.target.checked ? "yes" : "")}
-                      className="mt-[3px] size-[16px] accent-dash-green"
-                    />
-                    <span>
-                      I accept the <span className="text-dash-blue">{f.label}</span>
-                      {f.required ? <span className="text-dash-red">*</span> : null}
-                    </span>
-                  </label>
-                ))}
-              </>
+          <form
+            className="px-[28px] pb-[30px]"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void saveStep();
+            }}
+          >
+            {step.kind === "people" ? (
+              <PeopleStep
+                key={`${answers["business_type"]}-${answers["registration_type"]}`}
+                answers={answers}
+                profile={profile}
+                editable={editable}
+                showErrors={touched}
+                onChange={adopt}
+              />
+            ) : step.kind === "documents" ? (
+              <DocumentsStep
+                answers={answers}
+                profile={profile}
+                editable={editable}
+                showErrors={touched}
+                onChange={adopt}
+              />
             ) : (
-              fields.map((f) => (
-                <Field
-                  key={f.id}
-                  field={f}
-                  value={answers[f.id] ?? ""}
-                  onChange={(v) => set(f.id, v)}
-                  showError={touched}
-                />
-              ))
+              <div className="grid grid-cols-1 gap-x-[16px] gap-y-[22px] sm:grid-cols-2">
+                {step.id === "agreement" ? (
+                  <p className="text-[14px] leading-[21px] text-dash-text sm:col-span-2">
+                    Please read and accept each agreement. They form part of your merchant contract
+                    with TrioPay, signed by the person named below on the business&apos;s behalf.
+                  </p>
+                ) : null}
+                {visibleFields(step, answers).map((f) => (
+                  <ComplianceField
+                    key={f.id}
+                    field={f}
+                    value={answers[f.id] ?? ""}
+                    answers={answers}
+                    onChange={(v) => set(f.id, v)}
+                    showError={touched}
+                    error={errors[f.id]}
+                    disabled={!editable || saving}
+                  />
+                ))}
+              </div>
             )}
 
-            <div className="flex gap-[10px] pt-[6px]">
+            <div className="flex gap-[10px] pt-[28px]">
               {index > 0 ? (
                 <Button variant="secondary" size="lg" onClick={() => goTo(index - 1)}>
                   Back
                 </Button>
               ) : null}
-              <Button size="lg" className="flex-1" onClick={saveStep}>
-                {index === complianceSteps.length - 1 ? "Save" : "Save and continue"}
-              </Button>
+              {editable || !last ? (
+                <Button type="submit" size="lg" className="flex-1" disabled={saving}>
+                  {!editable
+                    ? "Next"
+                    : saving
+                      ? "Saving…"
+                      : step.kind !== "fields"
+                        ? last
+                          ? "Done"
+                          : "Continue"
+                        : last
+                          ? "Save"
+                          : "Save and continue"}
+                </Button>
+              ) : null}
             </div>
-          </div>
+          </form>
         </section>
 
         {/* Progress / activation */}
         <aside className="lg:pt-[50px]">
-          {allDone ? (
+          {profile.status === "in_review" || profile.status === "approved" ? (
             <div className="lg:text-center">
-              <Button
-                size="lg"
-                disabled={submitted}
-                onClick={() => {
-                  setSubmitted(true);
-                  toast.success(
-                    "Activation request sent — we'll review your business within 2 business days",
-                  );
-                }}
+              <span
+                className={cn(
+                  "inline-flex h-[30px] items-center rounded-full px-[14px] text-[14px] font-medium",
+                  profile.status === "approved"
+                    ? "bg-dash-green-soft text-dash-green"
+                    : "bg-[#fff6e6] text-[#b7791f]",
+                )}
               >
-                {submitted ? "Awaiting review" : "Activate Business"}
+                {profile.status === "approved" ? "Approved" : "Awaiting review"}
+              </span>
+              {submitted ? (
+                <p className="mt-[10px] text-[14px] text-dash-muted">Submitted {submitted}</p>
+              ) : null}
+            </div>
+          ) : allDone ? (
+            <div className="lg:text-center">
+              <Button size="lg" disabled={submitting} onClick={() => void submit()}>
+                {submitting
+                  ? "Submitting…"
+                  : profile.status === "rejected"
+                    ? "Resubmit for review"
+                    : "Activate Business"}
               </Button>
               <p className="mt-[10px] text-[14px] text-dash-muted">
-                {submitted
-                  ? "We'll email you once we've reviewed your details"
-                  : "All sections complete"}
+                All sections complete. Submit when you&apos;re ready.
               </p>
             </div>
           ) : (
@@ -340,18 +435,18 @@ function Compliance() {
               <div
                 role="progressbar"
                 aria-valuemin={0}
-                aria-valuemax={complianceSteps.length}
+                aria-valuemax={steps.length}
                 aria-valuenow={done}
                 aria-label="Compliance progress"
                 className="h-[9px] overflow-hidden rounded-full bg-[#e6e6e6]"
               >
                 <div
                   className="h-full rounded-full bg-dash-green transition-all"
-                  style={{ width: `${(done / complianceSteps.length) * 100}%` }}
+                  style={{ width: `${(done / steps.length) * 100}%` }}
                 />
               </div>
               <p className="mt-[10px] text-center text-[15px] text-dash-muted">
-                {done} of {complianceSteps.length} complete
+                {done} of {steps.length} complete
               </p>
             </div>
           )}

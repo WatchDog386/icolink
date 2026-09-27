@@ -6,11 +6,17 @@ use App\Http\Controllers\Api\V1\Concerns\ResolvesMerchant;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\V1\PayoutResource;
 use App\Models\Payout;
+use App\Models\TransferRecipient;
+use App\Services\TransferService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Support\Str;
 
+/**
+ * Transfers (the API's payouts): money a business sends from its balance
+ * to one of its recipients. TransferService checks the balance, takes the
+ * money and sends it.
+ */
 class PayoutController extends Controller
 {
     use ResolvesMerchant;
@@ -20,39 +26,48 @@ class PayoutController extends Controller
      */
     public function index(Request $request): AnonymousResourceCollection
     {
-        $payouts = Payout::where('merchant_id', $this->merchant($request)->id)
+        $payouts = Payout::with('recipient')
+            ->where('merchant_id', $this->merchant($request)->id)
+            ->where('livemode', $this->livemode($request))
             ->when($request->string('status')->toString(), fn ($q, $status) => $q->where('status', strtolower($status)))
             ->latest()
-            ->paginate($request->integer('per_page', 15));
+            ->paginate($this->perPage($request));
 
         return PayoutResource::collection($payouts);
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Send money from the balance to a recipient.
      */
-    public function store(Request $request): JsonResponse
+    public function store(Request $request, TransferService $transfers): JsonResponse
     {
         $merchant = $this->merchant($request);
+        $this->ensureLiveMoneyAllowed($request);
 
         $data = $request->validate([
+            'recipient' => ['required', 'string'],
             'amount' => ['required', 'integer', 'min:100'],
-            'channel' => ['required', 'string', 'max:64'],
             'currency' => ['sometimes', 'string', 'size:3'],
+            'reason' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $payout = Payout::create([
-            'merchant_id' => $merchant->id,
-            'requested_by' => $request->user()?->id,
-            'public_id' => 'po_'.Str::upper(Str::random(6)),
-            'amount' => $data['amount'],
-            'currency' => $data['currency'] ?? 'KES',
-            'channel' => $data['channel'],
-            'status' => 'requested',
-        ]);
-        $this->audit($request, 'payout_requested', $payout->public_id);
+        $recipient = TransferRecipient::where('merchant_id', $merchant->id)
+            ->where('public_id', $data['recipient'])
+            ->first();
+        abort_if($recipient === null, 422, 'Choose one of your saved recipients.');
 
-        return response()->json(['data' => new PayoutResource($payout)], 201);
+        $payout = $transfers->create(
+            $merchant,
+            $recipient,
+            $data['amount'],
+            strtoupper($data['currency'] ?? 'KES'),
+            $data['reason'] ?? null,
+            $this->livemode($request),
+            $request->user(),
+        );
+        $this->audit($request, 'transfer_created', $payout->public_id);
+
+        return response()->json(['data' => new PayoutResource($payout->load('recipient'))], 201);
     }
 
     /**
@@ -60,8 +75,10 @@ class PayoutController extends Controller
      */
     public function show(Request $request, string $id): PayoutResource
     {
-        $payout = Payout::where('merchant_id', $this->merchant($request)->id)
-            ->where(fn ($q) => $q->where('public_id', $id)->orWhere('id', $id))
+        $payout = Payout::with('recipient')
+            ->where('merchant_id', $this->merchant($request)->id)
+            ->where('livemode', $this->livemode($request))
+            ->where('public_id', $id)
             ->firstOrFail();
 
         return new PayoutResource($payout);

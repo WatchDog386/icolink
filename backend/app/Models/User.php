@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'password', 'merchant_id', 'role', 'two_factor_enabled', 'is_platform_admin'])]
+#[Fillable(['name', 'email', 'password', 'merchant_id', 'role', 'is_developer', 'two_factor_enabled', 'is_platform_admin'])]
 #[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'])]
 class User extends Authenticatable
 {
@@ -35,6 +35,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_developer' => 'boolean',
             'two_factor_enabled' => 'boolean',
             'is_platform_admin' => 'boolean',
             'two_factor_secret' => 'encrypted',

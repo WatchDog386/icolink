@@ -12,4 +12,19 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  vite: {
+    server: {
+      watch: {
+        // The Laravel app (vendor/, storage/logs, framework caches) and build output live in
+        // this repo but are never imported by src/. Watching them floods the dev server's event
+        // loop with chokidar work, which pushes the first SSR request past Vite's fixed 60s
+        // module-runner timeout ("transport invoke timed out after 60000ms").
+        ignored: ["**/backend/**", "**/.output/**", "**/.wrangler/**", "**/.kilo/**"],
+      },
+      // Transform the SSR graph at startup instead of on the first page request.
+      warmup: {
+        ssrFiles: ["./src/server.ts", "./src/start.ts", "./src/router.tsx", "./src/routeTree.gen.ts", "./src/routes/**/*.tsx"],
+      },
+    },
+  },
 });

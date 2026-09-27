@@ -3,11 +3,17 @@
 namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\Api\V1\ComplianceDocumentResource;
+use App\Http\Resources\Api\V1\CompliancePersonResource;
 use App\Models\AuditLog;
+use App\Models\ComplianceDocument;
 use App\Models\Merchant;
 use App\Models\Payment;
+use App\Models\PayoutAccount;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Every merchant on the gateway, for the operator console.
@@ -41,10 +47,10 @@ class MerchantController extends Controller
             });
         }
 
-        $merchants = $query->latest()->paginate(min((int) $request->query('per_page', '25'), 100));
+        $merchants = $query->latest()->paginate($this->perPage($request, 25));
 
         // Settled volume per merchant, fetched in one query rather than per row.
-        $totals = Payment::where('status', 'success')
+        $totals = Payment::where('livemode', true)->where('status', 'success')
             ->whereIn('merchant_id', $merchants->pluck('id'))
             ->selectRaw('merchant_id, SUM(amount) as volume, SUM(fee_amount) as fees, COUNT(*) as count')
             ->groupBy('merchant_id')
@@ -77,11 +83,11 @@ class MerchantController extends Controller
     public function show(string $publicId): JsonResponse
     {
         $merchant = Merchant::where('public_id', $publicId)
-            ->with(['users', 'complianceProfile', 'reviewer:id,name,email'])
+            ->with(['users', 'complianceProfile.people.documents', 'complianceProfile.documents', 'reviewer:id,name,email'])
             ->firstOrFail();
         $profile = $merchant->complianceProfile;
 
-        $payments = Payment::where('merchant_id', $merchant->id);
+        $payments = Payment::where('merchant_id', $merchant->id)->where('livemode', true);
 
         return response()->json([
             'id' => $merchant->public_id,
@@ -99,43 +105,63 @@ class MerchantController extends Controller
             'application' => $profile === null ? null : [
                 'status' => $profile->status,
                 'submitted_at' => $profile->submitted_at,
+                // Still outstanding, so an operator can see why it isn't complete.
+                'missing' => $profile->missingFields(),
                 'business' => [
                     'trading_name' => $profile->trading_name,
+                    'legal_name' => $profile->legal_name,
                     'business_type' => $profile->business_type,
+                    'registration_type' => $profile->registration_type,
+                    'registration_number' => $profile->registration_number,
+                    'registration_date' => $profile->registration_date?->toDateString(),
+                    'tax_pin' => $profile->tax_pin,
+                    'vat_number' => $profile->vat_number,
                     'industry' => $profile->industry,
                     'category' => $profile->category,
                     'size' => $profile->size,
                     'annual_volume' => $profile->annual_volume,
                     'description' => $profile->description,
-                    'website' => $profile->website,
                     'country' => $profile->country,
-                    'address' => $profile->address,
                 ],
                 'contact' => [
                     'name' => $profile->contact_name,
                     'email' => $profile->contact_email,
                     'phone' => $profile->contact_phone,
+                    'support_email' => $profile->support_email,
+                    'dispute_email' => $profile->dispute_email,
+                    'address' => $profile->address,
+                    'city' => $profile->city,
+                    'county' => $profile->county,
+                    'postal_code' => $profile->postal_code,
+                    'registered_address' => $profile->registered_address_same === false
+                        ? $profile->registered_address
+                        : ($profile->registered_address_same ? 'Same as office address' : null),
+                    'website' => $profile->website,
+                    'twitter' => $profile->twitter,
+                    'facebook' => $profile->facebook,
+                    'instagram' => $profile->instagram,
                 ],
-                'owner' => [
-                    'name' => $profile->owner_name,
-                    'id_type' => $profile->owner_id_type,
-                    'id_number' => $profile->owner_id_number,
-                    'dob' => $profile->owner_dob,
-                    'nationality' => $profile->owner_nationality,
-                    'ownership_percent' => $profile->ownership_percent,
-                ],
+                'people' => CompliancePersonResource::collection($profile->people)->resolve(),
+                'documents' => ComplianceDocumentResource::collection(
+                    $profile->documents->whereNull('compliance_person_id')->values(),
+                )->resolve(),
                 'settlement' => [
+                    'method' => $profile->settlement_method,
+                    'currency' => $profile->settlement_currency,
                     'bank_name' => $profile->bank_name,
                     'account_name' => $profile->account_name,
                     'account_number' => $profile->account_number,
                     'branch_code' => $profile->branch_code,
                     'account_type' => $profile->account_type,
+                    'mpesa_number' => $profile->mpesa_number,
                 ],
                 'declarations' => [
                     'terms_accepted' => (bool) $profile->terms_accepted,
                     'privacy_accepted' => (bool) $profile->privacy_accepted,
                     'aml_acknowledged' => (bool) $profile->aml_acknowledged,
                     'data_processing_accepted' => (bool) $profile->data_processing_accepted,
+                    'signatory_name' => $profile->signatory_name,
+                    'signatory_title' => $profile->signatory_title,
                 ],
             ],
             'volume' => (int) (clone $payments)->where('status', 'success')->sum('amount'),
@@ -149,6 +175,20 @@ class MerchantController extends Controller
                 'two_factor_enabled' => (bool) $u->two_factor_enabled,
             ]),
         ]);
+    }
+
+    /**
+     * Stream one document from a merchant's application for review.
+     */
+    public function document(string $publicId, int $documentId): StreamedResponse
+    {
+        $merchant = Merchant::where('public_id', $publicId)->with('complianceProfile')->firstOrFail();
+        $profileId = $merchant->complianceProfile?->id;
+        abort_if($profileId === null, 404);
+
+        $document = ComplianceDocument::where('compliance_profile_id', $profileId)->findOrFail($documentId);
+
+        return Storage::disk('local')->download($document->path, $document->original_name);
     }
 
     /**
@@ -174,6 +214,22 @@ class MerchantController extends Controller
             'reviewed_at' => now(),
             'reviewed_by' => $request->user()->id,
         ]);
+
+        // Keep the owner's application in step: approving locks it, declining
+        // hands it back to them to fix and resubmit.
+        $profileStatus = match ($data['status']) {
+            'active' => 'approved',
+            'rejected' => 'rejected',
+            default => null,
+        };
+        if ($profileStatus !== null) {
+            $merchant->complianceProfile()->update(['status' => $profileStatus]);
+        }
+
+        // An approved business is paid into the account it applied with.
+        if ($data['status'] === 'active' && $merchant->complianceProfile !== null) {
+            PayoutAccount::fromApplication($merchant->complianceProfile);
+        }
 
         AuditLog::create([
             'merchant_id' => $merchant->id,

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Merchant;
 use App\Models\Payment;
 use App\Models\User;
+use App\Services\LedgerService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -24,6 +25,11 @@ class RefundValidationTest extends TestCase
             'reference' => 'ORDER-10240',
             'amount' => 250000,
             'status' => 'success',
+        ]);
+        // The refund is paid from the balance, which this payment funded.
+        app(LedgerService::class)->post($merchant, $payment, [
+            ['account' => 'mpesa_suspense', 'debit' => 250000],
+            ['account' => 'merchant_balance', 'credit' => 250000],
         ]);
 
         $this->postJson('/api/v1/refunds', [

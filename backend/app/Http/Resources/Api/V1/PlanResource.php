@@ -22,6 +22,7 @@ class PlanResource extends JsonResource
             'interval' => $this->interval,
             'status' => $this->status,
             'subscribers' => $this->subscribers_count,
+            'created' => $this->created_at?->toDateString(),
         ];
     }
 }

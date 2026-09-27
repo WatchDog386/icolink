@@ -21,6 +21,7 @@ class ProductResource extends JsonResource
             'price' => $this->price,
             'currency' => $this->currency,
             'active' => (bool) $this->active,
+            'created' => $this->created_at?->toDateString(),
         ];
     }
 }

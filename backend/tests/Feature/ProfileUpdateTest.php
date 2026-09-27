@@ -43,10 +43,19 @@ class ProfileUpdateTest extends TestCase
         ]);
     }
 
-    public function test_user_cannot_take_another_users_email(): void
+    public function test_user_cannot_take_an_email_used_in_the_same_business(): void
     {
-        $user = $this->user();
-        $other = $this->user(['email' => 'taken@example.co.ke']);
+        $merchant = Merchant::factory()->create();
+        $user = User::factory()->create([
+            'email' => 'owner@example.co.ke',
+            'merchant_id' => $merchant->id,
+            'role' => 'admin',
+        ]);
+        $other = User::factory()->create([
+            'email' => 'taken@example.co.ke',
+            'merchant_id' => $merchant->id,
+            'role' => 'member',
+        ]);
 
         $this->actingAs($user)->patchJson('/api/v1/auth/profile', [
             'name' => 'Grace Wanjiru',
@@ -54,6 +63,19 @@ class ProfileUpdateTest extends TestCase
         ])->assertUnprocessable();
 
         $this->assertSame('owner@example.co.ke', $user->fresh()?->email);
+    }
+
+    public function test_user_may_reuse_an_email_from_another_business(): void
+    {
+        $user = $this->user();
+        $other = $this->user(['email' => 'sibling@example.co.ke']);
+
+        $this->actingAs($user)->patchJson('/api/v1/auth/profile', [
+            'name' => 'Grace Wanjiru',
+            'email' => $other->email,
+        ])->assertOk();
+
+        $this->assertSame('sibling@example.co.ke', $user->fresh()?->email);
     }
 
     public function test_user_cannot_escalate_role_or_merchant_through_profile(): void

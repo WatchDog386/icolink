@@ -22,8 +22,9 @@ class ReportController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         $reports = Report::where('merchant_id', $this->merchant($request)->id)
+            ->where('livemode', $this->livemode($request))
             ->latest()
-            ->paginate($request->integer('per_page', 15));
+            ->paginate($this->perPage($request));
 
         return ReportResource::collection($reports);
     }
@@ -42,6 +43,7 @@ class ReportController extends Controller
 
         $report = Report::create([
             'merchant_id' => $merchant->id,
+            'livemode' => $this->livemode($request),
             'requested_by' => $request->user()?->id,
             'kind' => $data['kind'],
             'format' => $data['format'] ?? 'csv',
@@ -60,6 +62,7 @@ class ReportController extends Controller
     public function download(Request $request, string $id): mixed
     {
         $report = Report::where('merchant_id', $this->merchant($request)->id)
+            ->where('livemode', $this->livemode($request))
             ->findOrFail($id);
 
         abort_unless($report->status === 'ready' && $report->path, 409, 'Report is still rendering.');

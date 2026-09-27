@@ -21,6 +21,8 @@ class AuditLogResource extends JsonResource
             'resource' => $this->resource,
             'ip' => $this->ip,
             'at' => $this->created_at?->format('Y-m-d H:i'),
+            'created_at' => $this->created_at?->toISOString(),
+            'user_agent' => $this->user_agent,
         ];
     }
 }

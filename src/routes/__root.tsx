@@ -95,7 +95,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Roboto:wght@300;400;500;600;700&display=swap",
       },
       {
         rel: "stylesheet",
@@ -124,6 +124,9 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+/** Signed-in areas, which show their own centred loader while a page's data loads. */
+const APP_AREAS = /^\/(dashboard|admin|v2|businesses)(\/|$)/;
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const location = useLocation();
@@ -137,13 +140,14 @@ function RootComponent() {
       const timer = setTimeout(() => setIsNavigating(false), 300);
       return () => clearTimeout(timer);
     }
+    return undefined;
   }, [location.pathname]);
 
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <Outlet />
-        {isNavigating && <LoadingOverlay />}
+        {isNavigating && !APP_AREAS.test(location.pathname) && <LoadingOverlay />}
         <Toaster position="top-right" richColors closeButton />
       </AuthProvider>
     </QueryClientProvider>

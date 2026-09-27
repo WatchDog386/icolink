@@ -8,6 +8,15 @@ use Illuminate\Support\Facades\Log;
 class CardDriver
 {
     /**
+     * Whether cards can be taken in this mode. Test mode runs on the
+     * simulator; live cards need an acquirer, not wired yet.
+     */
+    public function available(bool $livemode): bool
+    {
+        return ! $livemode;
+    }
+
+    /**
      * Initialize a card checkout session.
      *
      * Simulator until card acquirer keys are pasted into .env.

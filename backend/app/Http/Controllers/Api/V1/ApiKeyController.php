@@ -23,7 +23,7 @@ class ApiKeyController extends Controller
     {
         $keys = ApiKey::where('merchant_id', $this->merchant($request)->id)
             ->latest()
-            ->paginate($request->integer('per_page', 15));
+            ->paginate($this->perPage($request));
 
         return ApiKeyResource::collection($keys);
     }
@@ -48,6 +48,7 @@ class ApiKeyController extends Controller
             'label' => $data['label'],
             'prefix' => substr($secret, 0, 12).'…',
             'key_hash' => Hash::make($secret),
+            'lookup_hash' => ApiKey::lookupHash($secret),
             'env' => $data['env'],
             'status' => 'active',
         ]);
@@ -78,6 +79,7 @@ class ApiKeyController extends Controller
             'label' => $old->label,
             'prefix' => substr($secret, 0, 12).'…',
             'key_hash' => Hash::make($secret),
+            'lookup_hash' => ApiKey::lookupHash($secret),
             'env' => $old->env,
             'status' => 'active',
         ]);

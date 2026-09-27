@@ -25,7 +25,7 @@ class WebhookController extends Controller
     {
         $endpoints = WebhookEndpoint::where('merchant_id', $this->merchant($request)->id)
             ->latest()
-            ->paginate($request->integer('per_page', 15));
+            ->paginate($this->perPage($request));
 
         return WebhookEndpointResource::collection($endpoints);
     }
@@ -83,7 +83,7 @@ class WebhookController extends Controller
         $deliveries = WebhookDelivery::with('endpoint')
             ->where('merchant_id', $this->merchant($request)->id)
             ->latest()
-            ->paginate($request->integer('per_page', 15));
+            ->paginate($this->perPage($request));
 
         return WebhookDeliveryResource::collection($deliveries);
     }

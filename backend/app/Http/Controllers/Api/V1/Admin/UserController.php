@@ -32,7 +32,7 @@ class UserController extends Controller
             default => null,
         };
 
-        $users = $query->latest()->paginate(min((int) $request->query('per_page', '25'), 100));
+        $users = $query->latest()->paginate($this->perPage($request, 25));
 
         return response()->json([
             'data' => $users->getCollection()->map(fn (User $u): array => [

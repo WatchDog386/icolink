@@ -25,6 +25,8 @@ class PaymentResource extends JsonResource
             'currency' => $this->currency,
             'provider' => $this->provider,
             'status' => $this->status,
+            'livemode' => (bool) $this->livemode,
+            'receipt' => $this->meta['receipt'] ?? null,
             'checkout_url' => $this->checkout_url,
             'created_at' => $this->created_at?->toISOString(),
         ];

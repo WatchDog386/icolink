@@ -1,6 +1,7 @@
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { ChevronDown, Info, Plus, Trash2 } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/app/Button";
 import { DataTable, type Column } from "@/components/app/DataTable";
 import { NewItemDialog, fieldCls } from "@/components/app/NewItemDialog";
@@ -8,8 +9,19 @@ import { Card, Page, Toggle } from "@/components/app/PageHeader";
 import { SettingsTabs, type SettingsTab } from "@/components/app/SettingsTabs";
 import { StatusText } from "@/components/app/StatusPill";
 import { TwoFactorSetup } from "@/components/app/TwoFactorSetup";
-import { teamMembers } from "@/lib/mock";
+import {
+  describeAccount,
+  usePayoutAccounts,
+  type PayoutAccount,
+} from "@/components/app/live/payout-accounts";
+import { usePreferences } from "@/components/app/live/preferences";
+import { toMsisdn } from "@/components/app/live/recipients";
+import { ROLES, roleLabel } from "@/components/app/live/settings";
+import { errorText } from "@/components/app/live/ui";
+import { ApiError, authApi } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { liveApi, type TeamMember } from "@/lib/live-api";
+import { shortDate } from "@/lib/format";
 import { toast } from "@/lib/actions";
 import { cn } from "@/lib/utils";
 
@@ -37,25 +49,22 @@ export const Route = createFileRoute("/dashboard/settings")({
 
 const SETTINGS_KEY = "pf-settings";
 
+type ContactKey = "disputeEmails" | "supportEmail" | "generalEmail";
+
+/** A team member keyed by a string id, as the table expects. */
+type Member = Omit<TeamMember, "id"> & { id: string };
+
+/**
+ * This browser's display preferences. The business's own settings (payment
+ * channels, receipts, payout schedule, currency, contacts) are kept by the
+ * API and shared with the Command Center's settings.
+ */
 type Settings = Record<string, string | boolean>;
 
 const defaults: Settings = {
-  phone: "712 000 204",
+  phone: "",
   developer: false,
-  disputeEmails: "disputes@dukafresh.co.ke",
-  supportEmail: "support@duka.co.ke",
-  generalEmail: "hello@dukafresh.co.ke",
-  schedule: "auto",
-  currency: "KES",
-  accept_mpesa: true,
-  accept_airtel: true,
-  accept_card: true,
-  accept_pesalink: false,
-  accept_applepay: false,
-  receipt_me: true,
-  receipt_customer: true,
   international: false,
-  payout_receipt: true,
   ipAllowlist: false,
   sessionTimeout: true,
   loginAlerts: true,
@@ -181,16 +190,40 @@ function PrefRow({ label, children }: { label: string; children: ReactNode }) {
 function Settings() {
   const { tab: tabParam } = Route.useSearch();
   const tab: SettingsTab = tabParam ?? "profile";
-  const { user } = useAuth();
+  const { user, refresh } = useAuth();
   const [s, setS] = useState<Settings>(load);
+  const [contact, saveContact] = usePreferences("contact");
+  const [collections, saveCollections] = usePreferences("collections");
+  const [notifications, saveNotifications] = usePreferences("notifications");
+  const [payoutPrefs, savePayoutPrefs] = usePreferences("payouts");
+  const [system, saveSystem] = usePreferences("system");
+  const [contactDraft, setContactDraft] = useState(contact);
+  useEffect(() => setContactDraft(contact), [contact]);
+  const [savingProfile, setSavingProfile] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [inviteOpen, setInviteOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
-  const [team, setTeam] = useState(teamMembers);
-  const [accounts, setAccounts] = useState([
-    { id: "acc_1", label: "Equity Bank Kenya", detail: "••••4821 · Duka Fresh Ltd", primary: true },
-    { id: "acc_2", label: "M-Pesa", detail: "0712 ••• 204 · Grace Wanjiru", primary: false },
-  ]);
+  const teamQuery = useQuery({
+    queryKey: ["live", "team", "classic"],
+    queryFn: () => liveApi.team(),
+  });
+  const team: Member[] = (teamQuery.data?.data ?? []).map((m) => ({ ...m, id: String(m.id) }));
+  // Shared with the Command Center's payout settings and the withdraw dialog.
+  const queryClient = useQueryClient();
+  const accountsQuery = usePayoutAccounts();
+  const accounts = accountsQuery.data?.data ?? [];
+  const accountAction = async (run: () => Promise<unknown>, done: string) => {
+    try {
+      await run();
+      await queryClient.invalidateQueries({ queryKey: ["live", "payout-accounts"] });
+      toast.success(done);
+      return true;
+    } catch (err) {
+      toast.error(errorText(err, "That didn't save. Try again."));
+      return false;
+    }
+  };
+  const business = user?.merchant?.trading_name ?? "your business";
 
   const [first = "", ...rest] = (user?.name ?? "").split(" ");
   const [firstName, setFirstName] = useState(first);
@@ -208,6 +241,33 @@ function Settings() {
     persist(s);
     toast.success("Changes saved");
   };
+  const saveProfile = () => {
+    const name = `${firstName} ${lastName}`.trim();
+    if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      toast.error("Enter your name and a valid email address");
+      return;
+    }
+    setSavingProfile(true);
+    void authApi.profile
+      .update({ name, email: email.trim() })
+      .then(async () => {
+        persist(s);
+        await refresh();
+        toast.success("Your profile was saved");
+      })
+      .catch((err: unknown) =>
+        toast.error(err instanceof ApiError ? err.message : "Couldn't save your profile"),
+      )
+      .finally(() => setSavingProfile(false));
+  };
+  const contactField = (k: ContactKey, placeholder: string) => (
+    <input
+      value={contactDraft[k]}
+      onChange={(e) => setContactDraft((prev) => ({ ...prev, [k]: e.target.value }))}
+      placeholder={placeholder}
+      className={cn(fieldCls, "mt-0 h-[40px] max-w-[460px]")}
+    />
+  );
 
   const text = (k: string, placeholder = "") => (
     <input
@@ -219,40 +279,28 @@ function Settings() {
   );
   const bool = (k: string) => s[k] === true;
 
-  const teamColumns: Column<(typeof team)[number]>[] = [
-    { key: "name", header: "Name", cell: (r) => r.name },
-    { key: "email", header: "Email", cell: (r) => r.email },
-    { key: "role", header: "Role", cell: (r) => r.role },
+  const teamColumns: Column<Member>[] = [
     {
-      key: "status",
-      header: "Status",
+      key: "name",
+      header: "Name",
+      cell: (r) => (r.you ? `${r.name} (you)` : r.name),
+    },
+    { key: "email", header: "Email", cell: (r) => r.email },
+    { key: "role", header: "Role", cell: (r) => roleLabel(r.role) },
+    {
+      key: "2fa",
+      header: "Two-factor",
       cell: (r) => (
-        <StatusText status={r.status} {...(r.status === "PENDING" ? { label: "Invited" } : {})} />
+        <StatusText
+          status={r.two_factor_enabled ? "ACTIVE" : "INACTIVE"}
+          label={r.two_factor_enabled ? "On" : "Off"}
+        />
       ),
     },
     {
-      key: "last",
-      header: "Last active",
-      cell: (r) => <span className="text-dash-muted">{r.lastActive}</span>,
-    },
-    {
-      key: "actions",
-      header: "",
-      align: "right",
-      cell: (r) =>
-        r.role === "Owner" ? (
-          <span className="text-dash-faint">—</span>
-        ) : (
-          <button
-            onClick={() => {
-              setTeam((prev) => prev.filter((m) => m.id !== r.id));
-              toast.success(`${r.email} was removed from the team`);
-            }}
-            className="text-dash-faint transition-colors hover:text-dash-red"
-          >
-            Remove
-          </button>
-        ),
+      key: "joined",
+      header: "Joined",
+      cell: (r) => <span className="text-dash-muted">{r.joined ? shortDate(r.joined) : "—"}</span>,
     },
   ];
 
@@ -331,8 +379,8 @@ function Settings() {
               <TwoFactorSetup variant="toggle" />
             </Row>
             <div className="flex justify-end pt-[20px]">
-              <Button variant="secondary" size="lg" onClick={save}>
-                Save Changes
+              <Button variant="secondary" size="lg" onClick={saveProfile} disabled={savingProfile}>
+                {savingProfile ? "Saving…" : "Save Changes"}
               </Button>
             </div>
           </div>
@@ -347,12 +395,20 @@ function Settings() {
           </p>
           <div className="mx-auto mt-[20px] max-w-[760px]">
             <Row label="Dispute emails">
-              {text("disputeEmails", "Enter emails, separated by commas")}
+              {contactField("disputeEmails", "Enter emails, separated by commas")}
             </Row>
-            <Row label="Support email">{text("supportEmail", "support@yourbusiness.co.ke")}</Row>
-            <Row label="General email">{text("generalEmail", "hello@yourbusiness.co.ke")}</Row>
+            <Row label="Support email">
+              {contactField("supportEmail", "support@yourbusiness.co.ke")}
+            </Row>
+            <Row label="General email">
+              {contactField("generalEmail", "hello@yourbusiness.co.ke")}
+            </Row>
             <div className="flex justify-end pt-[20px]">
-              <Button variant="secondary" size="lg" onClick={save}>
+              <Button
+                variant="secondary"
+                size="lg"
+                onClick={() => void saveContact(contactDraft, "Contact emails saved")}
+              >
                 Save Changes
               </Button>
             </div>
@@ -362,6 +418,18 @@ function Settings() {
         <div className="mx-auto flex w-full max-w-[1000px] flex-col gap-[30px]">
           <Section title="Payout Accounts" info="Where we send your money">
             <ul>
+              {accountsQuery.isLoading ? (
+                <li className="py-[6px] text-[14px] text-dash-muted">Loading…</li>
+              ) : accountsQuery.error ? (
+                <li className="py-[6px] text-[14px] text-dash-red">
+                  {errorText(accountsQuery.error, "Couldn't load your payout accounts")}
+                </li>
+              ) : accounts.length === 0 ? (
+                <li className="py-[6px] text-[14px] text-dash-muted">
+                  No payout accounts yet. Add the bank account or M-Pesa number you want to be paid
+                  into.
+                </li>
+              ) : null}
               {accounts.map((a) => (
                 <li
                   key={a.id}
@@ -369,34 +437,38 @@ function Settings() {
                 >
                   <span>
                     <span className="flex items-center gap-[8px] text-[15px] font-medium text-dash-text">
-                      {a.label}
+                      {a.provider}
                       {a.primary ? (
                         <span className="rounded-full bg-dash-green-soft px-[8px] py-[1px] text-[12px] text-dash-green">
                           Primary
                         </span>
                       ) : null}
                     </span>
-                    <span className="numeric block text-[14px] text-dash-muted">{a.detail}</span>
+                    <span className="numeric block text-[14px] text-dash-muted">
+                      {describeAccount(a)} · {a.name}
+                    </span>
                   </span>
                   {a.primary ? null : (
                     <span className="flex gap-[16px] text-[14px]">
                       <button
-                        onClick={() => {
-                          setAccounts((prev) =>
-                            prev.map((x) => ({ ...x, primary: x.id === a.id })),
-                          );
-                          toast.success(`${a.label} is now your primary payout account`);
-                        }}
+                        onClick={() =>
+                          void accountAction(
+                            () => liveApi.makePrimaryPayoutAccount(a.id),
+                            `${a.provider} is now your primary payout account`,
+                          )
+                        }
                         className="text-dash-blue hover:underline"
                       >
                         Make primary
                       </button>
                       <button
-                        onClick={() => {
-                          setAccounts((prev) => prev.filter((x) => x.id !== a.id));
-                          toast.success(`${a.label} removed`);
-                        }}
-                        aria-label={`Remove ${a.label}`}
+                        onClick={() =>
+                          void accountAction(
+                            () => liveApi.removePayoutAccount(a.id),
+                            `${a.provider} removed`,
+                          )
+                        }
+                        aria-label={`Remove ${a.provider}`}
                         className="text-dash-faint hover:text-dash-red"
                       >
                         <Trash2 size={16} />
@@ -417,22 +489,34 @@ function Settings() {
           </Section>
           <Section title="Payout Schedule">
             <div className="space-y-[12px]">
-              <Radio
-                name="schedule"
-                label="Automatic — paid out every business day (T+1)"
-                checked={s["schedule"] === "auto"}
-                onChange={() =>
-                  setAndSave("schedule", "auto", "Payouts will be automatic, every business day")
-                }
-              />
-              <Radio
-                name="schedule"
-                label="Settle to balance — I'll withdraw manually"
-                checked={s["schedule"] === "manual"}
-                onChange={() =>
-                  setAndSave("schedule", "manual", "Payouts will wait in your balance")
-                }
-              />
+              {(
+                [
+                  [
+                    "daily",
+                    "Automatic — paid out every business day (T+1)",
+                    "Payouts will be automatic, every business day",
+                  ],
+                  ["weekly", "Weekly — paid out every Monday", "Payouts will be sent every Monday"],
+                  [
+                    "monthly",
+                    "Monthly — paid out on the first business day",
+                    "Payouts will be sent monthly",
+                  ],
+                  [
+                    "manual",
+                    "Settle to balance — I'll withdraw manually",
+                    "Payouts will wait in your balance",
+                  ],
+                ] as const
+              ).map(([value, label, done]) => (
+                <Radio
+                  key={value}
+                  name="schedule"
+                  label={label}
+                  checked={payoutPrefs.schedule === value}
+                  onChange={() => void savePayoutPrefs({ schedule: value }, done)}
+                />
+              ))}
             </div>
           </Section>
         </div>
@@ -441,8 +525,10 @@ function Settings() {
           <Section title="Payments">
             <PrefRow label="Default Currency">
               <select
-                value={String(s["currency"])}
-                onChange={(e) => setAndSave("currency", e.target.value, "Default currency updated")}
+                value={system.currency}
+                onChange={(e) =>
+                  void saveSystem({ currency: e.target.value }, "Default currency updated")
+                }
                 className={cn(fieldCls, "mt-0 h-[36px] w-[120px]")}
                 aria-label="Default currency"
               >
@@ -454,33 +540,46 @@ function Settings() {
             <PrefRow label="Accept payments via">
               {(
                 [
-                  ["accept_mpesa", "M-Pesa"],
-                  ["accept_airtel", "Airtel Money"],
-                  ["accept_card", "Card"],
-                  ["accept_pesalink", "Pesalink bank transfer"],
-                  ["accept_applepay", "Apple Pay"],
+                  ["mpesa", "M-Pesa"],
+                  ["airtel", "Airtel Money"],
+                  ["card", "Card"],
+                  ["pesalink", "Pesalink bank transfer"],
                 ] as const
               ).map(([k, label]) => (
                 <Check
                   key={k}
                   label={label}
-                  checked={bool(k)}
-                  onChange={(v) =>
-                    setAndSave(k, v, `${label} ${v ? "turned on" : "turned off"} at checkout`)
-                  }
+                  checked={collections[k]}
+                  onChange={(v) => {
+                    const on = (["mpesa", "airtel", "card", "pesalink"] as const).filter(
+                      (c) => collections[c],
+                    );
+                    if (!v && on.length === 1) {
+                      toast.error("Keep at least one payment channel switched on.");
+                      return;
+                    }
+                    void saveCollections(
+                      { [k]: v },
+                      `${label} ${v ? "turned on" : "turned off"} at checkout`,
+                    );
+                  }}
                 />
               ))}
             </PrefRow>
             <PrefRow label="Transaction receipts">
               <Check
                 label="Send to me"
-                checked={bool("receipt_me")}
-                onChange={(v) => setAndSave("receipt_me", v, "Receipt preference saved")}
+                checked={notifications.successfulPayments}
+                onChange={(v) =>
+                  void saveNotifications({ successfulPayments: v }, "Receipt preference saved")
+                }
               />
               <Check
                 label="Send to customers"
-                checked={bool("receipt_customer")}
-                onChange={(v) => setAndSave("receipt_customer", v, "Receipt preference saved")}
+                checked={notifications.customerReceipts}
+                onChange={(v) =>
+                  void saveNotifications({ customerReceipts: v }, "Receipt preference saved")
+                }
               />
             </PrefRow>
             <PrefRow label="International payments">
@@ -499,8 +598,10 @@ function Settings() {
             <PrefRow label="Payout receipts">
               <Check
                 label="Send to me"
-                checked={bool("payout_receipt")}
-                onChange={(v) => setAndSave("payout_receipt", v, "Payout receipt preference saved")}
+                checked={payoutPrefs.receipts}
+                onChange={(v) =>
+                  void savePayoutPrefs({ receipts: v }, "Payout receipt preference saved")
+                }
               />
             </PrefRow>
           </Section>
@@ -591,24 +692,7 @@ function Settings() {
             </PrefRow>
           </Section>
 
-          <Section title="Logo">
-            <Button
-              variant="secondary"
-              onClick={() => toast.info("Logo upload opens once your business is activated")}
-            >
-              Add Logo
-            </Button>
-          </Section>
-
           <div className="flex flex-col items-center gap-[10px] pb-[20px] text-[14px]">
-            <button
-              onClick={() =>
-                toast.success("Test data deleted — your test transactions and customers are gone")
-              }
-              className="text-dash-muted hover:text-dash-text"
-            >
-              Delete test data
-            </button>
             <button
               onClick={() =>
                 toast.info(
@@ -635,8 +719,10 @@ function Settings() {
             columns={teamColumns}
             rows={team}
             caption="Team members"
-            status={(m) => m.status}
             noun="members"
+            loading={teamQuery.isLoading}
+            emptyTitle={teamQuery.error ? "Couldn't load your team" : "No team members"}
+            emptyDescription="People who can sign in to this business appear here."
           />
         </div>
       )}
@@ -651,14 +737,29 @@ function Settings() {
         ]}
         submitLabel="Change Password"
         onSubmit={(v) => {
-          if ((v["next"] ?? "").length < 12) {
+          const next = v["next"] ?? "";
+          if (next.length < 12) {
             toast.error("Use at least 12 characters");
             return false;
           }
-          toast.info(
-            "Password changes aren't connected to the API yet. Use “Forgot password” to reset it.",
-          );
-          return true;
+          void authApi.profile
+            .changePassword({
+              current_password: v["current"] ?? "",
+              password: next,
+              password_confirmation: next,
+            })
+            .then(
+              () => {
+                setPasswordOpen(false);
+                toast.success("Your password was changed");
+              },
+              (err: unknown) =>
+                toast.error(
+                  err instanceof ApiError ? err.message : "Couldn't change your password",
+                ),
+            );
+          // Closes once the API accepts it.
+          return false;
         }}
       />
 
@@ -666,40 +767,38 @@ function Settings() {
         open={inviteOpen}
         onOpenChange={setInviteOpen}
         title="Invite Team Member"
-        description="They'll get an email to join Duka Fresh on TrioPay."
+        description={`Send us their details and our team will add them to ${business} with the role you choose.`}
         fields={[
+          { id: "name", label: "Full name", placeholder: "Brian Otieno" },
           {
             id: "email",
-            label: "Email address",
+            label: "Work email",
             type: "email",
-            placeholder: "colleague@dukafresh.co.ke",
+            placeholder: "brian@yourbusiness.co.ke",
           },
           {
             id: "role",
             label: "Role",
             placeholder: "Choose a role",
-            options: ["Admin", "Operations", "Customer Support", "Developer", "Viewer"].map(
-              (r) => ({
-                value: r,
-                label: r,
-              }),
-            ),
+            options: ROLES.map((r) => ({ value: r.value, label: r.label })),
           },
         ]}
-        submitLabel="Send Invite"
+        submitLabel="Email request"
         onSubmit={(v) => {
-          setTeam((prev) => [
-            ...prev,
-            {
-              id: `usr_${Date.now().toString(36)}`,
-              name: "—",
-              email: v["email"]!.trim(),
-              role: v["role"]!,
-              status: "PENDING",
-              lastActive: "Invite sent just now",
-            },
-          ]);
-          toast.success(`Invite sent to ${v["email"]}`);
+          const subject = `Add a team member to ${business} (${user?.merchant?.id ?? ""})`;
+          const body = [
+            `Please add this person to ${business}:`,
+            "",
+            `Name: ${v["name"]}`,
+            `Email: ${v["email"]}`,
+            `Role: ${roleLabel(v["role"] ?? "support")}`,
+            "",
+            `Requested by ${user?.name ?? ""} <${user?.email ?? ""}>`,
+          ].join("\n");
+          window.location.href = `mailto:hello@triopay.io?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+          toast.success(
+            "Your email app is open with the request. Send it and we'll take it from there.",
+          );
         }}
       />
 
@@ -707,34 +806,56 @@ function Settings() {
         open={accountOpen}
         onOpenChange={setAccountOpen}
         title="Add payout account"
-        description="We'll confirm the account name with your bank before paying into it."
+        description="Where your settlements and withdrawals are paid."
         fields={[
           {
-            id: "bank",
+            id: "provider",
             label: "Bank or wallet",
             placeholder: "Choose one",
             options: [
-              "Equity Bank Kenya",
-              "KCB Bank Kenya",
-              "Co-operative Bank of Kenya",
-              "NCBA Bank Kenya",
+              "Equity Bank",
+              "KCB",
+              "Co-operative Bank",
+              "NCBA",
+              "ABSA",
+              "Stanbic",
               "M-Pesa",
+              "M-Pesa Paybill",
+              "M-Pesa Till",
             ].map((b) => ({ value: b, label: b })),
           },
-          { id: "number", label: "Account or phone number", placeholder: "0123456789" },
+          {
+            id: "number",
+            label: "Account, phone, Paybill or Till number",
+            placeholder: "0123456789012",
+          },
+          { id: "name", label: "Account name", placeholder: business },
         ]}
         submitLabel="Add account"
         onSubmit={(v) => {
-          setAccounts((prev) => [
-            ...prev,
-            {
-              id: `acc_${Date.now().toString(36)}`,
-              label: v["bank"]!,
-              detail: `••••${v["number"]!.trim().slice(-4)} · pending verification`,
-              primary: false,
-            },
-          ]);
-          toast.success(`${v["bank"]} added — we'll verify it within an hour`);
+          const provider = v["provider"] ?? "";
+          let number = (v["number"] ?? "").replace(/\s+/g, "");
+          if (provider === "M-Pesa") {
+            const msisdn = toMsisdn(number);
+            if (!msisdn) {
+              toast.error("Enter a Kenyan mobile number, like 0712 345 678");
+              return false;
+            }
+            number = msisdn;
+          } else if (!/^\d{5,20}$/.test(number)) {
+            toast.error("Use digits only for the account number");
+            return false;
+          }
+          const account: Omit<PayoutAccount, "id" | "primary" | "branch" | "currency"> = {
+            kind: provider.startsWith("M-Pesa") ? "mpesa" : "bank",
+            provider,
+            name: (v["name"] ?? "").trim(),
+            number,
+          };
+          void accountAction(() => liveApi.createPayoutAccount(account), `${provider} added`).then(
+            (saved) => saved && setAccountOpen(false),
+          );
+          return false;
         }}
       />
     </Page>

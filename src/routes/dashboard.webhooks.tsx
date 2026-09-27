@@ -1,4 +1,6 @@
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { Plus, RotateCw, Send } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/app/Button";
 import { DataTable, type Column } from "@/components/app/DataTable";
@@ -6,9 +8,10 @@ import { NewItemDialog } from "@/components/app/NewItemDialog";
 import { Page, SectionCard } from "@/components/app/PageHeader";
 import { ApiNav, SettingsTabs } from "@/components/app/SettingsTabs";
 import { StatusText } from "@/components/app/StatusPill";
-import { webhookDeliveries } from "@/lib/mock";
+import { ApiError } from "@/lib/api";
+import { useWebhookDeliveries } from "@/lib/classic-data";
+import { liveApi, type LiveWebhookDelivery, type LiveWebhookEndpoint } from "@/lib/live-api";
 import { toast } from "@/lib/actions";
-import { Plus, RotateCw, Send } from "lucide-react";
 
 export const Route = createFileRoute("/dashboard/webhooks")({
   head: () => ({
@@ -16,7 +19,7 @@ export const Route = createFileRoute("/dashboard/webhooks")({
       { title: "Webhooks — TrioPay" },
       {
         name: "description",
-        content: "Signed, retried webhook events with full delivery logs and replay protection.",
+        content: "Signed, retried webhook events with delivery logs and replay.",
       },
       { property: "og:title", content: "Webhooks — TrioPay" },
       {
@@ -28,92 +31,104 @@ export const Route = createFileRoute("/dashboard/webhooks")({
   component: Webhooks,
 });
 
-type Delivery = (typeof webhookDeliveries)[number];
+/** The events TrioPay sends today. */
+const EVENTS = ["payment.success", "payment.failed"];
 
-const buildColumns = (onReplay: (row: Delivery) => void): Column<Delivery>[] => [
-  { key: "id", header: "Event ID", cell: (r) => <span className="font-mono text-xs">{r.id}</span> },
-  {
-    key: "event",
-    header: "Event",
-    cell: (r) => <span className="font-mono text-xs">{r.event}</span>,
-  },
-  {
-    key: "url",
-    header: "Endpoint",
-    cell: (r) => <span className="text-xs text-gray-500">{r.url}</span>,
-  },
-  {
-    key: "code",
-    header: "Response",
-    cell: (r) => <span className="numeric text-xs">{r.code || "—"}</span>,
-  },
-  { key: "att", header: "Attempts", align: "right", cell: (r) => r.attempts },
-  { key: "status", header: "Status", cell: (r) => <StatusText status={r.status} /> },
-  {
-    key: "act",
-    header: "",
-    align: "right",
-    cell: (r) => (
-      <Button size="sm" variant="outline" icon={RotateCw} onClick={() => onReplay(r)}>
-        Replay
-      </Button>
-    ),
-  },
-];
-
-const events = [
-  "payment.created",
-  "payment.pending",
-  "payment.success",
-  "payment.failed",
-  "refund.created",
-  "refund.success",
-  "refund.failed",
-  "payout.created",
-  "payout.success",
-  "payout.failed",
-  "settlement.created",
-  "settlement.completed",
-];
+const failed = (fallback: string) => (err: unknown) =>
+  toast.error(err instanceof ApiError ? err.message : fallback);
 
 function Webhooks() {
-  const [endpoint, setEndpoint] = useState("https://merchant.co.ke/hooks");
-  const [rows, setRows] = useState<Delivery[]>(webhookDeliveries);
+  const queryClient = useQueryClient();
+  const endpoints = useQuery({
+    queryKey: ["live", "webhook-endpoints", "classic"],
+    queryFn: () => liveApi.webhookEndpoints({ per_page: 50 }),
+  });
+  const deliveries = useWebhookDeliveries();
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
 
-  const sendTest = () => {
-    if (!/^https?:\/\/.+\..+/.test(endpoint.trim())) {
-      toast.error("Enter a valid https endpoint URL first");
-      return;
-    }
-    const id = `evt_${Math.floor(1000 + Math.random() * 9000)}`;
-    const now = new Date();
-    const at = now.toTimeString().slice(0, 8);
-    setRows((prev) => [
-      {
-        id,
-        event: "payment.success",
-        url: endpoint.trim(),
-        code: 200,
-        attempts: 1,
-        status: "DELIVERED",
-        at,
-      },
-      ...prev,
-    ]);
-    toast.success(`Test event ${id} delivered to endpoint (200)`);
+  const refresh = () => {
+    void queryClient.invalidateQueries({ queryKey: ["live", "webhook-endpoints"] });
+    void queryClient.invalidateQueries({ queryKey: ["live", "webhook-deliveries"] });
   };
 
-  const replay = (row: Delivery) => {
-    setRows((prev) =>
-      prev.map((r) =>
-        r.id === row.id ? { ...r, code: 200, attempts: r.attempts + 1, status: "DELIVERED" } : r,
+  const sendTest = (endpoint: LiveWebhookEndpoint) => {
+    setBusy(`endpoint-${endpoint.id}`);
+    void liveApi
+      .testWebhookEndpoint(endpoint.id)
+      .then((res) => {
+        refresh();
+        toast.success(`Test event ${res.data.id} queued for ${endpoint.url}`);
+      }, failed("Couldn't send a test event"))
+      .finally(() => setBusy(null));
+  };
+
+  const replay = (row: LiveWebhookDelivery) => {
+    setBusy(row.id);
+    void liveApi
+      .replayWebhook(row.id)
+      .then(() => {
+        refresh();
+        toast.success(`Event ${row.id} queued to send again`);
+      }, failed("Couldn't replay the event"))
+      .finally(() => setBusy(null));
+  };
+
+  const addEndpoint = (v: Record<string, string>) => {
+    const url = (v["url"] ?? "").trim();
+    void liveApi.createWebhookEndpoint({ url }).then(() => {
+      refresh();
+      setDialogOpen(false);
+      toast.success("Endpoint added. Send a test event to check it");
+    }, failed("Couldn't add the endpoint"));
+    // Closes once the API accepts it.
+    return false;
+  };
+
+  const columns: Column<LiveWebhookDelivery>[] = [
+    {
+      key: "id",
+      header: "Event ID",
+      cell: (r) => <span className="font-mono text-xs">{r.id}</span>,
+    },
+    {
+      key: "event",
+      header: "Event",
+      cell: (r) => <span className="font-mono text-xs">{r.event}</span>,
+    },
+    {
+      key: "url",
+      header: "Endpoint",
+      cell: (r) => <span className="text-xs text-gray-500">{r.url ?? "—"}</span>,
+    },
+    {
+      key: "code",
+      header: "Response",
+      cell: (r) => <span className="numeric text-xs">{r.code ?? "—"}</span>,
+    },
+    { key: "att", header: "Attempts", align: "right", cell: (r) => r.attempts },
+    {
+      key: "status",
+      header: "Status",
+      cell: (r) => <StatusText status={r.status.toUpperCase()} />,
+    },
+    {
+      key: "act",
+      header: "",
+      align: "right",
+      cell: (r) => (
+        <Button
+          size="sm"
+          variant="outline"
+          icon={RotateCw}
+          onClick={() => replay(r)}
+          disabled={busy === r.id}
+        >
+          Replay
+        </Button>
       ),
-    );
-    toast.success(`Event ${row.id} replayed — delivered (200)`);
-  };
-
-  const columns = buildColumns(replay);
+    },
+  ];
 
   const actionButton = (
     <Button icon={Plus} onClick={() => setDialogOpen(true)}>
@@ -121,33 +136,48 @@ function Webhooks() {
     </Button>
   );
 
-  const addEndpoint = (v: Record<string, string>) => {
-    setEndpoint(v["url"]!.trim());
-    toast.success("Endpoint updated — test events will use the new URL");
-  };
+  const list = endpoints.data?.data ?? [];
 
   return (
     <Page
       title="Settings"
       tabs={<SettingsTabs value="api" />}
       filters={<ApiNav current="webhooks" />}
-      help="Every event is signed with your webhook secret and carries a timestamp and unique event ID. Retries back off exponentially over 5 attempts."
+      help="Every event is signed with your endpoint's secret (the X-TrioPay-Signature header) and carries a timestamp and a unique event ID. Failed deliveries are retried up to 5 times, backing off between attempts."
       actions={actionButton}
     >
-      <SectionCard title="Endpoint" description="Queued delivery via Redis workers">
-        <div className="flex flex-wrap items-center gap-3">
-          <input
-            value={endpoint}
-            onChange={(e) => setEndpoint(e.target.value)}
-            placeholder="https://your-domain.com/hooks"
-            className="h-9 min-w-64 flex-1 rounded-md border border-gray-300 bg-white px-3 font-mono text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/30"
-          />
-          <Button variant="outline" icon={Send} onClick={sendTest}>
-            Send Test
-          </Button>
-        </div>
+      <SectionCard title="Endpoints" description="Events are queued and sent in the background">
+        {endpoints.isLoading ? (
+          <p className="text-sm text-gray-500">Loading endpoints…</p>
+        ) : list.length === 0 ? (
+          <p className="text-sm text-gray-500">
+            {endpoints.error
+              ? "Couldn't load your endpoints."
+              : "No endpoints yet. Add one to start receiving events."}
+          </p>
+        ) : (
+          <ul className="divide-y divide-gray-100">
+            {list.map((e) => (
+              <li
+                key={e.id}
+                className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0"
+              >
+                <span className="min-w-0 flex-1 truncate font-mono text-sm">{e.url}</span>
+                <StatusText status={e.status.toUpperCase()} />
+                <Button
+                  variant="outline"
+                  icon={Send}
+                  onClick={() => sendTest(e)}
+                  disabled={busy === `endpoint-${e.id}`}
+                >
+                  Send Test
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
         <div className="mt-4 flex flex-wrap gap-2">
-          {events.map((e) => (
+          {EVENTS.map((e) => (
             <span
               key={e}
               className="rounded-full border border-gray-200 bg-gray-50 px-2.5 py-1 text-[11px] text-gray-600"
@@ -161,9 +191,10 @@ function Webhooks() {
       <SectionCard padded={false} title="Delivery log">
         <DataTable
           columns={columns}
-          rows={rows}
+          rows={deliveries.rows}
           caption="Webhook deliveries"
-          emptyTitle="No webhook deliveries found"
+          loading={deliveries.loading}
+          emptyTitle={deliveries.error ? "Couldn't load deliveries" : "No webhook deliveries found"}
           emptyDescription="Webhook deliveries appear here when events are sent to your endpoints."
           emptyAction={actionButton}
         />
@@ -173,7 +204,7 @@ function Webhooks() {
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         title="Add endpoint"
-        description="Signed events will be POSTed to this URL with retries."
+        description="Signed events will be POSTed to this URL, with retries."
         fields={[
           { id: "url", label: "Endpoint URL", placeholder: "https://your-domain.com/hooks" },
         ]}

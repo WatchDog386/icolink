@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/app/Button";
@@ -7,7 +8,10 @@ import { Page, SectionCard } from "@/components/app/PageHeader";
 import { PaymentDrawer } from "@/components/app/PaymentDrawer";
 import { StatCard } from "@/components/app/StatCard";
 import { StatusText } from "@/components/app/StatusPill";
-import { formatMoney, payments, type Payment, type Provider } from "@/lib/mock";
+import { ApiError } from "@/lib/api";
+import { usePayments } from "@/lib/classic-data";
+import { liveApi } from "@/lib/live-api";
+import { formatMoney, type Payment } from "@/lib/mock";
 import { toast } from "@/lib/actions";
 import { CheckCircle2, Clock, Plus, TimerOff, XCircle } from "lucide-react";
 
@@ -48,15 +52,12 @@ const columns: Column<Payment>[] = [
 ];
 
 function Payments() {
-  const [rows, setRows] = useState(payments.slice(0, 14));
+  const queryClient = useQueryClient();
+  const { rows, loading, error } = usePayments();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selected, setSelected] = useState<Payment | null>(null);
 
-  /**
-   * Derived from the rows the table below actually renders. These tiles used
-   * to be hardcoded ("1,284", "37", "52", "11") and contradicted the 14-row
-   * fixture rendered underneath them.
-   */
+  /** Counted from the payments below, which are this business's real ones. */
   const counts = useMemo(() => {
     const base = { SUCCESS: 0, PENDING: 0, FAILED: 0, EXPIRED: 0 };
     for (const r of rows) {
@@ -65,26 +66,43 @@ function Payments() {
     return base;
   }, [rows]);
 
+  /**
+   * Starts a real payment: M-Pesa and Airtel Money send the customer a prompt,
+   * card opens checkout. The idempotency key makes a double click harmless.
+   */
   const createPayment = (v: Record<string, string>) => {
-    const amountKes = Math.max(1, Math.round(Number(v["amount"]) || 0));
-    const amount = amountKes * 100;
-    const fee = Math.round(amount * 0.015) + 1000;
-    const n = rows.length + 10248;
-    const payment: Payment = {
-      id: `pay_01J${Date.now().toString(36).toUpperCase().slice(-6)}`,
-      reference: `ORDER-${n}`,
-      provider_reference: null,
-      customer: v["customer"]!,
-      amount,
-      currency: "KES",
-      fee_amount: fee,
-      net_amount: amount - fee,
-      provider: (v["method"] as Provider) ?? "mpesa",
-      status: "PENDING",
-      created_at: new Date().toISOString(),
-    };
-    setRows((prev) => [payment, ...prev]);
-    toast.success(`Payment ${payment.reference} initialized — STK push sent`);
+    const amount = Math.round((Number(v["amount"]) || 0) * 100);
+    if (amount < 100) {
+      toast.error("The amount must be at least KES 1.00");
+      return false;
+    }
+    const method = (v["method"] ?? "mpesa") as "mpesa" | "airtel" | "card";
+    const phone = v["phone"]?.trim();
+    if (method !== "card" && !phone) {
+      toast.error("Add the customer's phone number to send the prompt");
+      return false;
+    }
+    void liveApi
+      .createPayment(
+        {
+          amount,
+          email: (v["customer"] ?? "").trim(),
+          payment_method: method,
+          ...(phone ? { phone } : {}),
+        },
+        crypto.randomUUID(),
+      )
+      .then(
+        (res) => {
+          void queryClient.invalidateQueries({ queryKey: ["live", "payments"] });
+          setDialogOpen(false);
+          toast.success(`Payment ${res.data.reference} started`);
+        },
+        (err: unknown) =>
+          toast.error(err instanceof ApiError ? err.message : "Couldn't start the payment"),
+      );
+    // Closes once the API accepts it.
+    return false;
   };
 
   const verifyColumns: Column<Payment>[] = [
@@ -99,8 +117,14 @@ function Payments() {
           variant="outline"
           onClick={(e) => {
             e.stopPropagation();
-            setSelected(r);
-            toast.success(`${r.reference} verified — status ${r.status.toLowerCase()}`);
+            void liveApi.verifyPayment(r.reference).then(
+              (res) => {
+                void queryClient.invalidateQueries({ queryKey: ["live", "payments"] });
+                toast.success(`${r.reference}: ${res.data.status}`);
+              },
+              (err: unknown) =>
+                toast.error(err instanceof ApiError ? err.message : "Couldn't verify the payment"),
+            );
           }}
         >
           Verify
@@ -144,7 +168,8 @@ function Payments() {
           rows={rows}
           caption="Payment log"
           onRowClick={setSelected}
-          emptyTitle="No payments found"
+          loading={loading}
+          emptyTitle={error ? "Couldn't load payments" : "No payments found"}
           emptyDescription="Payments appear here when customers complete checkout via M-Pesa, Airtel Money or card."
           emptyAction={actionButton}
         />
@@ -163,6 +188,13 @@ function Payments() {
             placeholder: "customer@example.co.ke",
           },
           { id: "amount", label: "Amount (KES)", type: "number", placeholder: "5000" },
+          {
+            id: "phone",
+            label: "Customer phone",
+            placeholder: "+254 712 345 678",
+            required: false,
+            hint: "Needed for M-Pesa and Airtel Money.",
+          },
           {
             id: "method",
             label: "Payment method",

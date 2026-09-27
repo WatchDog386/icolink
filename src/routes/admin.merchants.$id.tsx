@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
-import { ArrowLeft, Check, X } from "lucide-react";
+import { ArrowLeft, Check, FileText, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import {
   AdminPageFrame,
@@ -12,6 +12,22 @@ import {
 } from "@/components/app/admin/AdminUi";
 import { adminApi, type AdminApplication, type MerchantStatus } from "@/lib/api";
 import { toast } from "@/lib/actions";
+import {
+  ANNUAL_VOLUMES,
+  BUSINESS_TYPES,
+  categoryLabel,
+  COUNTRIES,
+  DOCUMENTS,
+  documentSlots,
+  ID_TYPES,
+  INDUSTRIES,
+  KENYAN_BANKS,
+  labelOf,
+  REGISTRATION_TYPES,
+  ROLE_LABEL,
+  SIZES,
+  type CompliancePerson,
+} from "@/lib/compliance";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/admin/merchants/$id")({
@@ -63,68 +79,249 @@ function Declaration({ label, accepted }: { label: string; accepted: boolean }) 
   );
 }
 
-function ApplicationBody({ application }: { application: AdminApplication }) {
-  const { business, contact, owner, settlement, declarations } = application;
+/** Opens a KYC document with the operator's token. */
+function ViewButton({ merchantId, documentId }: { merchantId: string; documentId: number }) {
   return (
-    <div className="mt-[16px] grid gap-[14px] lg:grid-cols-2">
-      <Card title="Business">
-        <Field label="Trading name" value={business.trading_name} />
-        <Field label="Type" value={business.business_type} />
-        <Field label="Industry" value={business.industry} />
-        <Field label="Category" value={business.category} />
-        <Field label="Team size" value={business.size} />
-        <Field label="Expected annual volume" value={business.annual_volume} />
-        <Field label="Country" value={business.country} />
-        <Field label="Address" value={business.address} />
-        <Field label="Website" value={business.website} />
-        <Field label="What they do" value={business.description} />
-      </Card>
+    <button
+      type="button"
+      onClick={() =>
+        adminApi
+          .openDocument(merchantId, documentId)
+          .catch(() => toast.error("Could not open that document."))
+      }
+      className="inline-flex items-center gap-[5px] text-[14px] font-medium text-dash-action hover:underline"
+    >
+      <FileText size={14} strokeWidth={2} aria-hidden />
+      View
+    </button>
+  );
+}
 
-      <div className="grid gap-[14px]">
-        <Card title="Contact">
-          <Field label="Name" value={contact.name} />
-          <Field label="Email" value={contact.email} />
-          <Field label="Phone" value={contact.phone} />
+/** The API's missing-item codes, in words an operator can scan. */
+function describeMissing(code: string, people: CompliancePerson[]): string {
+  if (code === "people") return "Owners / directors";
+  const person = /^people\.(\d+)\.(.+)$/.exec(code);
+  if (person) {
+    const who = people.find((p) => String(p.id) === person[1]);
+    const name = who ? `${who.first_name} ${who.last_name}` : "A person";
+    return `${name}: ${person[2] === "id_document" ? "ID copy" : person[2]!.replace(/_/g, " ")}`;
+  }
+  if (code.startsWith("documents.")) {
+    const type = code.slice("documents.".length);
+    return DOCUMENTS[type]?.label ?? type;
+  }
+  return code.replace(/_/g, " ");
+}
+
+function ApplicationBody({
+  merchantId,
+  application,
+}: {
+  merchantId: string;
+  application: AdminApplication;
+}) {
+  const { business, contact, people, documents, settlement, declarations, missing } = application;
+  const registered = business.business_type === "registered";
+  const office = [contact.address, contact.city, contact.county, contact.postal_code]
+    .filter(Boolean)
+    .join(", ");
+  const socials = [
+    contact.twitter && `X ${contact.twitter}`,
+    contact.instagram && `Instagram ${contact.instagram}`,
+    contact.facebook && `Facebook ${contact.facebook}`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const requiredDocs = documentSlots({
+    business_type: business.business_type ?? "",
+    registration_type: business.registration_type ?? "",
+  });
+
+  return (
+    <div className="mt-[16px] grid gap-[14px]">
+      {missing.length > 0 ? (
+        <div className="rounded-[8px] border border-dash-amber/40 bg-dash-amber/8 px-[18px] py-[14px]">
+          <p className="text-[13px] font-bold uppercase tracking-[0.06em] text-dash-amber">
+            {missing.length} {missing.length === 1 ? "item" : "items"} still missing
+          </p>
+          <p className="mt-[6px] text-[14px] leading-[21px] text-dash-text">
+            {missing.map((code) => describeMissing(code, people)).join(" · ")}
+          </p>
+        </div>
+      ) : null}
+
+      <div className="grid gap-[14px] lg:grid-cols-2">
+        <Card title="Business">
+          <Field label="Trading name" value={business.trading_name} />
+          <Field label="Type" value={labelOf(BUSINESS_TYPES, business.business_type)} />
+          {registered ? (
+            <>
+              <Field label="Legal name" value={business.legal_name} />
+              <Field
+                label="Registered as"
+                value={labelOf(REGISTRATION_TYPES, business.registration_type)}
+              />
+              <Field label="Registration number" value={business.registration_number} />
+              <Field label="Registered on" value={business.registration_date} />
+              <Field
+                label={business.country === "KE" ? "KRA PIN" : "Tax ID"}
+                value={business.tax_pin}
+              />
+              <Field label="VAT number" value={business.vat_number} />
+            </>
+          ) : null}
+          <Field
+            label="Industry"
+            value={INDUSTRIES[business.industry ?? ""]?.label ?? business.industry}
+          />
+          <Field label="Category" value={categoryLabel(business.industry, business.category)} />
+          <Field label="Staff size" value={labelOf(SIZES, business.size)} />
+          <Field
+            label="Expected annual volume"
+            value={labelOf(ANNUAL_VOLUMES, business.annual_volume)}
+          />
+          <Field label="Country" value={labelOf(COUNTRIES, business.country)} />
+          <Field label="What they do" value={business.description} />
         </Card>
 
-        <Card title="Owner">
-          <Field label="Name" value={owner.name} />
-          <Field label="ID type" value={owner.id_type} />
-          <Field label="ID number" value={owner.id_number} />
-          <Field label="Date of birth" value={owner.dob} />
-          <Field label="Nationality" value={owner.nationality} />
-          <Field
-            label="Ownership"
-            value={owner.ownership_percent === null ? null : `${owner.ownership_percent}%`}
-          />
+        <Card title="Contact">
+          <Field label="Contact person" value={contact.name} />
+          <Field label="Business email" value={contact.email} />
+          <Field label="Phone" value={contact.phone} />
+          <Field label="Support email" value={contact.support_email} />
+          <Field label="Disputes email" value={contact.dispute_email} />
+          <Field label="Office address" value={office} />
+          {registered ? (
+            <Field label="Registered address" value={contact.registered_address} />
+          ) : null}
+          <Field label="Website" value={contact.website} />
+          <Field label="Social" value={socials} />
         </Card>
       </div>
 
-      <Card title="Settlement account">
-        <Field label="Bank" value={settlement.bank_name} />
-        <Field label="Account name" value={settlement.account_name} />
-        <Field label="Account number" value={settlement.account_number} />
-        <Field label="Branch code" value={settlement.branch_code} />
-        <Field label="Account type" value={settlement.account_type} />
-      </Card>
-
       <section className="rounded-[8px] border border-dash-line bg-white">
         <h2 className="border-b border-dash-line px-[20px] py-[14px] text-[15px] font-semibold text-dash-text">
-          Declarations
+          Owners and directors
         </h2>
-        <div className="px-[20px] py-[8px]">
-          <Declaration label="Terms accepted" accepted={declarations.terms_accepted} />
-          <Declaration label="Privacy policy accepted" accepted={declarations.privacy_accepted} />
-          <Declaration
-            label="AML obligations acknowledged"
-            accepted={declarations.aml_acknowledged}
-          />
-          <Declaration
-            label="Data processing accepted"
-            accepted={declarations.data_processing_accepted}
-          />
-        </div>
+        {people.length === 0 ? (
+          <p className="px-[20px] py-[16px] text-[14px] italic text-dash-faint">None added</p>
+        ) : (
+          <div className="divide-y divide-dash-line">
+            {people.map((p) => (
+              <div key={p.id} className="px-[20px] py-[14px]">
+                <div className="flex flex-wrap items-center justify-between gap-[10px]">
+                  <p className="text-[15px] font-medium text-dash-text">
+                    {p.first_name} {p.last_name}
+                    <span className="ml-[8px] text-[13px] font-normal text-dash-muted">
+                      {ROLE_LABEL(p.role)}
+                      {p.ownership_percent !== null ? ` · ${p.ownership_percent}%` : ""}
+                    </span>
+                  </p>
+                  {p.is_pep ? (
+                    <span className="rounded-full bg-dash-amber/12 px-[9px] py-[2px] text-[12px] font-semibold text-dash-amber">
+                      Politically exposed
+                    </span>
+                  ) : null}
+                </div>
+                <dl className="mt-[6px] grid gap-x-[20px] sm:grid-cols-2">
+                  <Field label="Date of birth" value={p.dob} />
+                  <Field label="Nationality" value={p.nationality} />
+                  <Field label={labelOf(ID_TYPES, p.id_type) ?? "ID"} value={p.id_number} />
+                  <Field label="KRA PIN" value={p.kra_pin} />
+                  <Field label="Phone" value={p.phone} />
+                  <Field label="Email" value={p.email} />
+                  <Field label="Address" value={p.address} />
+                  <Field
+                    label="ID copy"
+                    value={
+                      p.id_document ? (
+                        <ViewButton merchantId={merchantId} documentId={p.id_document.id} />
+                      ) : null
+                    }
+                  />
+                </dl>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
+
+      <div className="grid gap-[14px] lg:grid-cols-2">
+        {registered ? (
+          <Card title="Registration documents">
+            {requiredDocs.length === 0 && documents.length === 0 ? (
+              <Field label="Documents" value={null} />
+            ) : null}
+            {requiredDocs
+              .filter((slot) => slot.required || documents.some((d) => d.type === slot.type))
+              .map((slot) => {
+                const doc = documents.find((d) => d.type === slot.type);
+                return (
+                  <Field
+                    key={slot.type}
+                    label={DOCUMENTS[slot.type]?.label ?? slot.type}
+                    value={doc ? <ViewButton merchantId={merchantId} documentId={doc.id} /> : null}
+                  />
+                );
+              })}
+          </Card>
+        ) : null}
+
+        <Card title="Settlement account">
+          <Field
+            label="Paid to"
+            value={
+              settlement.method === "mpesa"
+                ? "M-Pesa"
+                : settlement.method === "bank"
+                  ? "Bank account"
+                  : null
+            }
+          />
+          {settlement.method === "mpesa" ? (
+            <Field label="M-Pesa number" value={settlement.mpesa_number} />
+          ) : (
+            <>
+              <Field label="Bank" value={labelOf(KENYAN_BANKS, settlement.bank_name)} />
+              <Field label="Account number" value={settlement.account_number} />
+              <Field label="Branch" value={settlement.branch_code} />
+              <Field label="Account type" value={settlement.account_type} />
+              <Field label="Currency" value={settlement.currency} />
+            </>
+          )}
+          <Field label="Account name" value={settlement.account_name} />
+        </Card>
+
+        <section className="rounded-[8px] border border-dash-line bg-white">
+          <h2 className="border-b border-dash-line px-[20px] py-[14px] text-[15px] font-semibold text-dash-text">
+            Service agreement
+          </h2>
+          <div className="px-[20px] py-[8px]">
+            <Declaration label="Terms accepted" accepted={declarations.terms_accepted} />
+            <Declaration label="Privacy policy accepted" accepted={declarations.privacy_accepted} />
+            <Declaration
+              label="AML obligations acknowledged"
+              accepted={declarations.aml_acknowledged}
+            />
+            <Declaration
+              label="Data processing accepted"
+              accepted={declarations.data_processing_accepted}
+            />
+          </div>
+          <dl className="border-t border-dash-line px-[20px] py-[4px]">
+            <Field
+              label="Signed by"
+              value={
+                declarations.signatory_name
+                  ? [declarations.signatory_name, declarations.signatory_title]
+                      .filter(Boolean)
+                      .join(", ")
+                  : null
+              }
+            />
+          </dl>
+        </section>
+      </div>
     </div>
   );
 }
@@ -311,7 +508,7 @@ function MerchantReviewPage() {
               <span>not submitted yet</span>
             )}
           </div>
-          <ApplicationBody application={data.application} />
+          <ApplicationBody merchantId={data.id} application={data.application} />
         </>
       )}
 

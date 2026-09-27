@@ -20,7 +20,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { formatMoney, invoices as seed } from "@/lib/mock";
+import { usePersisted } from "@/components/app/live/ui";
+import { ApiError } from "@/lib/api";
+import { liveApi } from "@/lib/live-api";
+import { formatMoney } from "@/lib/mock";
 import { shortDate } from "@/lib/format";
 import { copyText, toast } from "@/lib/actions";
 import { cn } from "@/lib/utils";
@@ -43,13 +46,37 @@ export const Route = createFileRoute("/dashboard/invoices")({
   component: Invoices,
 });
 
-type Invoice = (typeof seed)[number];
+/**
+ * An invoice is a real payment link (created through the API) plus who it's
+ * for. The API has no invoices resource yet, so the list is kept per business
+ * in this browser; the payment itself shows up in Transactions.
+ */
+interface Invoice {
+  id: string;
+  /** The payment link's id: customers pay at /pay/<link>. */
+  link: string;
+  customer: string;
+  email: string;
+  amount: number;
+  status: "PENDING" | "PAID";
+  type: string;
+  description: string;
+  created: string;
+  due: string;
+}
+
+const payUrl = (link: string) =>
+  typeof window === "undefined" ? `/pay/${link}` : `${window.location.origin}/pay/${link}`;
+
+/** Unpaid invoices past their due date read as overdue. */
+const statusOf = (i: Invoice) =>
+  i.status === "PENDING" && i.due < new Date().toISOString().slice(0, 10) ? "OVERDUE" : i.status;
 
 const TYPES = [
   {
     id: "Professional",
     title: "Professional Invoice",
-    detail: "Set line items, tax, and more, and invoice a customer. PDF included.",
+    detail: "List line items and invoice a customer.",
   },
   {
     id: "Simple",
@@ -68,6 +95,7 @@ function RequestPaymentDialog({
   onOpenChange: (o: boolean) => void;
   onCreate: (invoice: Invoice) => void;
 }) {
+  const [saving, setSaving] = useState(false);
   const [type, setType] = useState<(typeof TYPES)[number]["id"]>("Professional");
   const [form, setForm] = useState({
     customer: "",
@@ -91,7 +119,8 @@ function RequestPaymentDialog({
         <DialogHeader>
           <DialogTitle className={modalTitleCls}>Request Payment</DialogTitle>
           <DialogDescription className={modalDescCls}>
-            Your customer gets an email with a link to pay by M-Pesa, Airtel Money or card.
+            We create a payment link for the invoice. Send it to your customer to pay by M-Pesa,
+            Airtel Money or card.
           </DialogDescription>
         </DialogHeader>
         <div role="radiogroup" aria-label="Invoice type" className="grid gap-[12px] sm:grid-cols-2">
@@ -187,23 +216,46 @@ function RequestPaymentDialog({
         </label>
         <DialogActions
           onCancel={close}
-          disabled={!valid}
-          confirmLabel="Send Invoice"
+          disabled={!valid || saving}
+          confirmLabel={saving ? "Creating…" : "Create Invoice"}
           onConfirm={() => {
-            const invoice: Invoice = {
-              id: `INV_${String(18 + Math.floor(Math.random() * 80)).padStart(4, "0")}`,
-              customer: form.customer.trim() || form.email.split("@")[0]!,
-              email: form.email.trim(),
-              amount,
-              status: "PENDING",
-              type,
-              description: form.description.trim().split("\n")[0]!,
-              created: new Date().toISOString().slice(0, 10),
-              due: form.due || new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10),
-            };
-            onCreate(invoice);
-            toast.success(`Invoice ${invoice.id} sent to ${invoice.email}`);
-            close();
+            const customer = form.customer.trim() || form.email.split("@")[0]!;
+            const description = form.description.trim().split("\n")[0]!;
+            const due = form.due || new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10);
+            setSaving(true);
+            void liveApi
+              .createPaymentPage({
+                title: `Invoice for ${customer}: ${description}`,
+                amount,
+                expires: due,
+              })
+              .then(
+                (res) => {
+                  const invoice: Invoice = {
+                    id: `INV_${Date.now().toString(36).toUpperCase()}`,
+                    link: res.data.id,
+                    customer,
+                    email: form.email.trim(),
+                    amount,
+                    status: "PENDING",
+                    type,
+                    description,
+                    created: new Date().toISOString().slice(0, 10),
+                    due,
+                  };
+                  onCreate(invoice);
+                  void copyText(
+                    payUrl(invoice.link),
+                    `Invoice created. Its payment link is copied: send it to ${invoice.email}`,
+                  );
+                  close();
+                },
+                (err: unknown) =>
+                  toast.error(
+                    err instanceof ApiError ? err.message : "Couldn't create the invoice",
+                  ),
+              )
+              .finally(() => setSaving(false));
           }}
         />
       </DialogContent>
@@ -216,11 +268,10 @@ const STATUS_OPTIONS = [
   { value: "PAID", label: "Paid" },
   { value: "PENDING", label: "Pending" },
   { value: "OVERDUE", label: "Overdue" },
-  { value: "DRAFT", label: "Draft" },
 ];
 
 function Invoices() {
-  const [rows, setRows] = useState(seed);
+  const [rows, setRows] = usePersisted<Invoice[]>("invoices", []);
   const [query, setQuery] = useState("");
   const [filters, setFilters] = useState<Record<string, string>>({ status: "" });
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -230,17 +281,15 @@ function Invoices() {
     const q = query.trim().toLowerCase();
     return rows.filter(
       (i) =>
-        (!filters["status"] || i.status === filters["status"]) &&
+        (!filters["status"] || statusOf(i) === filters["status"]) &&
         (!q || `${i.id} ${i.email} ${i.customer}`.toLowerCase().includes(q)),
     );
   }, [rows, query, filters]);
 
   const received = rows.filter((i) => i.status === "PAID").reduce((s, i) => s + i.amount, 0);
-  const pending = rows
-    .filter((i) => i.status === "PENDING" || i.status === "OVERDUE")
-    .reduce((s, i) => s + i.amount, 0);
+  const pending = rows.filter((i) => i.status === "PENDING").reduce((s, i) => s + i.amount, 0);
 
-  const setStatus = (id: string, status: string) =>
+  const setStatus = (id: string, status: Invoice["status"]) =>
     setRows((prev) => prev.map((i) => (i.id === id ? { ...i, status } : i)));
 
   const newButton = (
@@ -259,7 +308,7 @@ function Invoices() {
 
   const selected = rows.find((i) => i.id === selectedId);
   if (selected) {
-    const open = selected.status === "PENDING" || selected.status === "OVERDUE";
+    const open = selected.status === "PENDING";
     return (
       <Page
         title="Invoices"
@@ -273,7 +322,7 @@ function Invoices() {
                 {formatMoney(selected.amount)}
               </p>
             </div>
-            <StatusPill status={selected.status} />
+            <StatusPill status={statusOf(selected)} />
           </div>
           <div className="border-t border-dash-line">
             <DetailRow label="Invoice ID" value={selected.id} copy={selected.id} />
@@ -287,33 +336,12 @@ function Invoices() {
           <div className="flex flex-wrap justify-end gap-[10px] pt-[24px]">
             <Button
               variant="secondary"
-              onClick={() =>
-                void copyText(
-                  `https://pay.triopay.io/invoice/${selected.id.toLowerCase()}`,
-                  "Payment link copied",
-                )
-              }
+              onClick={() => void copyText(payUrl(selected.link), "Payment link copied")}
             >
               Copy payment link
             </Button>
-            {selected.status === "DRAFT" ? (
-              <Button
-                onClick={() => {
-                  setStatus(selected.id, "PENDING");
-                  toast.success(`Invoice sent to ${selected.email}`);
-                }}
-              >
-                Send invoice
-              </Button>
-            ) : null}
             {open ? (
               <>
-                <Button
-                  variant="secondary"
-                  onClick={() => toast.success(`Reminder sent to ${selected.email}`)}
-                >
-                  Send reminder
-                </Button>
                 <Button
                   onClick={() => {
                     setStatus(selected.id, "PAID");
@@ -338,14 +366,14 @@ function Invoices() {
     },
     { key: "customer", header: "Customer", cell: (r) => r.customer },
     { key: "id", header: "Invoice ID", cell: (r) => r.id },
-    { key: "status", header: "Status", cell: (r) => <StatusText status={r.status} /> },
+    { key: "status", header: "Status", cell: (r) => <StatusText status={statusOf(r)} /> },
     { key: "due", header: "Due Date", cell: (r) => shortDate(r.due) },
   ];
 
   return (
     <Page
       title="Invoices"
-      help="Send invoices by email. Customers pay online with M-Pesa, Airtel Money or card, and you see it here."
+      help="Each invoice comes with a payment link to send your customer. They pay online with M-Pesa, Airtel Money or card."
       filters={
         <>
           <FilterMenu
@@ -375,7 +403,7 @@ function Invoices() {
     >
       {rows.length === 0 ? (
         <EmptyState
-          title="No invoices sent"
+          title="No invoices yet"
           description="Use this feature to bill your customers easily or send professional invoices."
           action={newButton}
         />
@@ -384,7 +412,7 @@ function Invoices() {
           columns={columns}
           rows={visible}
           caption="Invoices"
-          status={(i) => i.status}
+          status={statusOf}
           onRowClick={(i) => setSelectedId(i.id)}
           pageSize={10}
           noun="invoices"

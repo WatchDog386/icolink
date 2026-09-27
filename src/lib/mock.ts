@@ -23,7 +23,7 @@ export interface Payment {
   provider_reference: string | null;
   customer: string;
   amount: number; // minor units
-  currency: "KES";
+  currency: string;
   fee_amount: number;
   net_amount: number;
   provider: Provider;
@@ -1088,15 +1088,27 @@ export const customers = [
 ];
 
 /** Display name for a payment's customer email, from the directory above. */
-export function customerName(email: string) {
-  const known = customers.find((c) => c.email === email);
-  if (known) return known.name;
+/** A display name from an email address ("otieno@…" → "Otieno"); "—" when unknown. */
+export function customerName(email: string | null | undefined) {
+  if (!email) return "—";
+  // "njeri.wambui@gmail.com" reads as "Njeri Wambui".
   const local = email.split("@")[0] ?? email;
-  return local.charAt(0).toUpperCase() + local.slice(1);
+  return local
+    .split(/[._-]+/)
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
 }
 
-export function channelLabel(provider: Provider) {
-  return provider === "mpesa" ? "M-Pesa" : provider === "airtel" ? "Airtel Money" : "Card";
+export function channelLabel(provider: Provider | string | null | undefined) {
+  if (!provider) return "—";
+  return provider === "mpesa"
+    ? "M-Pesa"
+    : provider === "airtel"
+      ? "Airtel Money"
+      : provider === "card"
+        ? "Card"
+        : provider;
 }
 
 /* ------------------------------------------------------------------ */
@@ -1238,51 +1250,43 @@ export interface TimelineEvent {
   done: boolean;
 }
 
+/**
+ * What the payment record shows, and nothing more: when it was created,
+ * whether the provider acknowledged it, and how it ended.
+ */
 export function paymentTimeline(p: Payment): TimelineEvent[] {
   const failed = p.status === "FAILED" || p.status === "EXPIRED" || p.status === "CANCELLED";
   const refunded = p.status === "REFUNDED" || p.status === "PARTIALLY_REFUNDED";
   const pending = p.status === "PENDING" || p.status === "PROCESSING" || p.status === "CREATED";
+  const channel = channelLabel(p.provider);
   return [
     {
       at: p.created_at,
       label: "Payment created",
-      detail: `POST /api/v1/payments · ${p.reference}`,
+      detail: p.reference,
       done: true,
     },
     {
       at: p.created_at,
-      label: p.provider === "card" ? "Card authorized" : "STK push sent",
-      detail: p.provider_reference ?? "awaiting provider reference",
-      done: !pending || failed,
+      label: `Sent to ${channel}`,
+      detail: p.provider_reference ?? "Waiting for the provider's reference",
+      done: Boolean(p.provider_reference),
     },
     failed
       ? {
           at: p.created_at,
           label: "Payment failed",
-          detail: "declined_by_provider · retry scheduled",
+          detail: `${channel} did not complete the payment`,
           done: true,
         }
       : {
           at: p.created_at,
-          label: "Payment captured",
-          detail: `net ${formatMoney(p.net_amount)} · fee ${formatMoney(p.fee_amount)}`,
+          label: pending ? "Waiting for the customer" : "Payment captured",
+          detail: `Net ${formatMoney(p.net_amount, p.currency)} · fee ${formatMoney(p.fee_amount, p.currency)}`,
           done: !pending,
         },
-    {
-      at: p.created_at,
-      label: "Webhook delivered",
-      detail: "payment.success → your endpoint · 200",
-      done: !pending && !failed,
-    },
     ...(refunded
-      ? [
-          {
-            at: p.created_at,
-            label: "Refund issued",
-            detail: "ledger reversal posted",
-            done: true,
-          } as TimelineEvent,
-        ]
+      ? [{ at: p.created_at, label: "Refunded", detail: "Returned to the customer", done: true }]
       : []),
   ];
 }
@@ -1375,319 +1379,6 @@ export const apiLogs: ApiLog[] = [
     key: "sk_live_…9f2c",
   },
 ];
-
-export interface ComplianceStep {
-  id: string;
-  label: string;
-  detail?: string;
-  fields: ComplianceField[];
-}
-
-export interface ComplianceField {
-  id: string;
-  label: string;
-  type: "text" | "select" | "textarea" | "number";
-  required: boolean;
-  options?: { value: string; label: string }[];
-  placeholder?: string;
-}
-
-export interface ComplianceProfile {
-  id: string;
-  country: string;
-  industry: string;
-  category: string;
-  tradingName: string;
-  size: string;
-  annualVolume: string;
-  description: string;
-  businessType: string;
-}
-
-export const complianceSteps: ComplianceStep[] = [
-  {
-    id: "profile",
-    label: "Profile",
-    detail: "Basic business information",
-    fields: [
-      {
-        id: "country",
-        label: "Country",
-        type: "select",
-        required: true,
-        options: [
-          { value: "KE", label: "Kenya" },
-          { value: "UG", label: "Uganda" },
-          { value: "TZ", label: "Tanzania" },
-        ],
-        placeholder: "Select country",
-      },
-      {
-        id: "industry",
-        label: "Industry",
-        type: "select",
-        required: true,
-        options: [
-          { value: "digital", label: "Digital services" },
-          { value: "retail", label: "Retail" },
-          { value: "hospitality", label: "Hospitality" },
-          { value: "professional", label: "Professional services" },
-        ],
-        placeholder: "Select industry",
-      },
-      {
-        id: "category",
-        label: "Category",
-        type: "text",
-        required: true,
-        placeholder: "e.g. Web development and programming",
-      },
-      {
-        id: "tradingName",
-        label: "Trading name",
-        type: "text",
-        required: true,
-        placeholder: "Business trading name",
-      },
-      {
-        id: "size",
-        label: "Size",
-        type: "select",
-        required: true,
-        options: [
-          { value: "1-5", label: "1 - 5 people" },
-          { value: "6-20", label: "6 - 20 people" },
-          { value: "21-50", label: "21 - 50 people" },
-          { value: "51-200", label: "51 - 200 people" },
-          { value: "200+", label: "200+ people" },
-        ],
-        placeholder: "Select size",
-      },
-      {
-        id: "annualVolume",
-        label: "Annual projected sales volume",
-        type: "text",
-        required: true,
-        placeholder: "e.g. KES 100,000",
-      },
-      {
-        id: "description",
-        label: "Description",
-        type: "textarea",
-        required: true,
-        placeholder: "Describe your business activities",
-      },
-      {
-        id: "businessType",
-        label: "Business type",
-        type: "select",
-        required: true,
-        options: [
-          { value: "starter", label: "Starter Business" },
-          { value: "growth", label: "Growth Business" },
-          { value: "enterprise", label: "Enterprise" },
-        ],
-        placeholder: "Select business type",
-      },
-    ],
-  },
-  {
-    id: "contact",
-    label: "Contact",
-    detail: "Primary contact information",
-    fields: [
-      {
-        id: "contactName",
-        label: "Contact name",
-        type: "text",
-        required: true,
-        placeholder: "Full name",
-      },
-      {
-        id: "contactEmail",
-        label: "Email",
-        type: "text",
-        required: true,
-        placeholder: "email@company.com",
-      },
-      {
-        id: "contactPhone",
-        label: "Phone",
-        type: "text",
-        required: true,
-        placeholder: "+254 7xx xxx xxx",
-      },
-      {
-        id: "address",
-        label: "Physical address",
-        type: "textarea",
-        required: true,
-        placeholder: "Street, City, County",
-      },
-      {
-        id: "website",
-        label: "Website",
-        type: "text",
-        required: false,
-        placeholder: "https://company.com",
-      },
-    ],
-  },
-  {
-    id: "owner",
-    label: "Owner",
-    detail: "Beneficial owner details",
-    fields: [
-      {
-        id: "ownerName",
-        label: "Owner name",
-        type: "text",
-        required: true,
-        placeholder: "Full legal name",
-      },
-      {
-        id: "ownerIdType",
-        label: "ID type",
-        type: "select",
-        required: true,
-        options: [
-          { value: "national_id", label: "National ID" },
-          { value: "passport", label: "Passport" },
-        ],
-        placeholder: "Select ID type",
-      },
-      {
-        id: "ownerIdNumber",
-        label: "ID number",
-        type: "text",
-        required: true,
-        placeholder: "ID/passport number",
-      },
-      {
-        id: "ownerDob",
-        label: "Date of birth",
-        type: "text",
-        required: true,
-        placeholder: "YYYY-MM-DD",
-      },
-      {
-        id: "ownerNationality",
-        label: "Nationality",
-        type: "text",
-        required: true,
-        placeholder: "Kenyan",
-      },
-      {
-        id: "ownershipPercent",
-        label: "Ownership %",
-        type: "number",
-        required: true,
-        placeholder: "100",
-      },
-    ],
-  },
-  {
-    id: "account",
-    label: "Account",
-    detail: "Bank account for settlements",
-    fields: [
-      {
-        id: "bankName",
-        label: "Bank name",
-        type: "select",
-        required: true,
-        options: [
-          { value: "equity", label: "Equity Bank" },
-          { value: "kcb", label: "KCB" },
-          { value: "coop", label: "Co-operative Bank" },
-          { value: "abs", label: "ABSA" },
-          { value: "standard", label: "Standard Chartered" },
-        ],
-        placeholder: "Select bank",
-      },
-      {
-        id: "accountName",
-        label: "Account name",
-        type: "text",
-        required: true,
-        placeholder: "As on bank records",
-      },
-      {
-        id: "accountNumber",
-        label: "Account number",
-        type: "text",
-        required: true,
-        placeholder: "Account number",
-      },
-      {
-        id: "branchCode",
-        label: "Branch code",
-        type: "text",
-        required: true,
-        placeholder: "Branch/sort code",
-      },
-      {
-        id: "accountType",
-        label: "Account type",
-        type: "select",
-        required: true,
-        options: [
-          { value: "current", label: "Current" },
-          { value: "savings", label: "Savings" },
-        ],
-        placeholder: "Select type",
-      },
-    ],
-  },
-  {
-    id: "agreement",
-    label: "Service agreement",
-    detail: "Terms and compliance agreements",
-    fields: [
-      {
-        id: "termsAccepted",
-        label: "Terms of service",
-        type: "text",
-        required: true,
-        placeholder: "Accept terms",
-      },
-      {
-        id: "privacyAccepted",
-        label: "Privacy policy",
-        type: "text",
-        required: true,
-        placeholder: "Accept privacy policy",
-      },
-      {
-        id: "amlAcknowledged",
-        label: "AML compliance",
-        type: "text",
-        required: true,
-        placeholder: "Acknowledge AML obligations",
-      },
-      {
-        id: "dataProcessing",
-        label: "Data processing agreement",
-        type: "text",
-        required: true,
-        placeholder: "Accept DPA",
-      },
-    ],
-  },
-];
-
-export const initialComplianceProfile: ComplianceProfile = {
-  id: "prof_001",
-  country: "KE",
-  industry: "digital",
-  category: "Web development and programming",
-  tradingName: "Invotech solutions",
-  size: "1-5",
-  annualVolume: "KES 100,000",
-  description:
-    "Invotech Solutions is a Nairobi-based freelance digital solutions business specializing in custom website development, mobile applications, and software solutions for businesses and individuals. We help clients build modern, responsive, and scalable digital products including business websites, web applications, e-commerce platforms, and custom software systems tailored to their needs. Our services focus on delivering reliable, user-friendly, and high-performance technology solutions for startups, small businesses, and growing brands.",
-  businessType: "starter",
-};
 
 export const onboardingSteps = [
   {

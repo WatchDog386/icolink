@@ -119,6 +119,29 @@
   --color-dash-nav-active: #48a8e0;
   --color-dash-support: #1a3d5d;
 
+  /* Live dashboard (/v2), shown once a business is approved. After
+     dashboard.paystack.com/v2: a light rail on a pale grey canvas, white
+     rounded panels, near-black type and one blue for the active state. */
+  --color-lv-canvas: #f5f5f6;
+  --color-lv-line: #e7e7ea;
+  --color-lv-soft: #f1f1f3;
+  --color-lv-text: #1a1f2b;
+  --color-lv-body: #3d4350;
+  --color-lv-muted: #6c717c;
+  --color-lv-faint: #a0a4ad;
+  --color-lv-blue: #1c6ae4;
+  --color-lv-blue-hover: #1557c2;
+  --color-lv-blue-soft: #edf3fe;
+  --color-lv-green: #12825f;
+  --color-lv-green-soft: #e6f5ee;
+  --color-lv-red: #cc3b35;
+  --color-lv-red-soft: #fdeceb;
+  --color-lv-amber: #a86400;
+  --color-lv-amber-soft: #fff3de;
+  /* The Command Center rail's one accent: the green among the profile
+     icon's colours, behind the page you're on and the business initial. */
+  --color-lv-rail-accent: #2f7d5b;
+
   /* Homepage sections below the hero, after forex.com: one navy, a pale
      blue-grey page, a green pill for the main action, blue for links and
      icons, and two blue gradients for tab bars and banners. */
@@ -129,6 +152,14 @@
   --color-fx-blue: #0954b5;
   --color-fx-sky: #0e89c8;
   --color-fx-line: #d9dde6;
+
+  /* The homepage platform blade, after enterprisedb.com's resources page: a
+     charcoal strip, deep teal-navy and slate-teal blocks, and one gold for
+     every action. Gold buttons carry slate text, as on the reference. */
+  --color-edb-charcoal: #364144;
+  --color-edb-navy: #133040;
+  --color-edb-slate: #28495a;
+  --color-edb-gold: #e7c568;
 
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04);
   --shadow-pop: 0 4px 12px rgb(0 0 0 / 0.06);
@@ -564,6 +595,17 @@
 }
 .marketing-type .font-sans,
 .marketing-type .font-display {
+  font-family: var(--font-sans);
+}
+
+/* The platform blade keeps its reference's type: Roboto, with light (300)
+   headings and body copy and bold gold links. Declared after .marketing-type
+   so it wins inside the blade. */
+.edb-type {
+  --font-sans: "Roboto", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--font-sans);
+}
+.edb-type .font-sans {
   font-family: var(--font-sans);
 }
 

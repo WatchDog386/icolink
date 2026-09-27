@@ -19,6 +19,7 @@ class PayoutFactory extends Factory
     public function definition(): array
     {
         return [
+            'livemode' => true,
             'merchant_id' => Merchant::factory(),
             'requested_by' => null,
             'public_id' => 'po_'.$this->faker->unique()->lexify('??????'),

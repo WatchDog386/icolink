@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PaystackHeroMap } from "@/components/app/WorldMap";
 import { fxH2 } from "@/components/app/marketing/fx";
+import { PlatformBlade } from "@/components/app/marketing/PlatformBlade";
 import { PrimaryLink } from "@/components/app/marketing/ui";
 import { cn } from "@/lib/utils";
 import {
@@ -81,25 +82,7 @@ function Hero() {
           >
             Modern online and offline
             <br />
-            payments{" "}
-            <span className="relative whitespace-nowrap">
-              for Africa
-              <svg
-                className="absolute -bottom-1.5 left-0 w-full"
-                viewBox="0 0 220 10"
-                preserveAspectRatio="none"
-                aria-hidden
-              >
-                <path
-                  d="M3 7 C 60 2, 160 2, 217 6"
-                  fill="none"
-                  stroke="#00b87a"
-                  strokeWidth="5"
-                  strokeLinecap="round"
-                  opacity="0.85"
-                />
-              </svg>
-            </span>
+            payments <span className="whitespace-nowrap">for Africa</span>
           </h1>
           <p className="mt-5 max-w-lg text-base leading-relaxed text-white/65">
             TrioPay helps businesses get paid by anyone, anywhere in the world. One integration for
@@ -135,7 +118,12 @@ function Hero() {
           mobile. The fourth name drops off on the narrowest screens. */}
       <div className="relative z-10 pb-14 lg:absolute lg:inset-x-0 lg:bottom-0 lg:pb-12">
         <div className="page-container">
-          <p className="text-lg font-semibold text-white">Trusted by 2,400+ businesses</p>
+          <p
+            className="text-[26px] font-normal leading-[1.2] tracking-tight text-white"
+            style={{ fontFamily: "'Poppins', sans-serif" }}
+          >
+            Trusted by <span className="text-brand">2,400+ businesses</span>
+          </p>
           <div className="mt-5 flex flex-wrap items-center gap-x-9 gap-y-5">
             {heroLogos.map(({ name, url, logo }) => (
               <a
@@ -197,6 +185,7 @@ function Home() {
       <Advantage />
       <LatestArticles />
       <TrustSection />
+      <PlatformBlade />
       <FaqSection />
       <NewsletterBand />
       <StepsBand />

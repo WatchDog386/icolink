@@ -8,6 +8,15 @@ use Illuminate\Support\Facades\Log;
 class AirtelDriver
 {
     /**
+     * Whether Airtel Money can take payments in this mode. Test mode runs on
+     * the simulator; live collections aren't wired yet.
+     */
+    public function available(bool $livemode): bool
+    {
+        return ! $livemode;
+    }
+
+    /**
      * Dispatch an Airtel Money collection prompt.
      *
      * Simulator until Airtel credentials are pasted into .env.

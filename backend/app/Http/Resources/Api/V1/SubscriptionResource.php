@@ -21,6 +21,9 @@ class SubscriptionResource extends JsonResource
             'status' => $this->status,
             'currentPeriodEnd' => $this->current_period_end?->toDateString(),
             'cancelAt' => $this->cancel_at?->toDateString(),
+            'amount' => $this->plan?->amount,
+            'currency' => $this->plan?->currency,
+            'created' => $this->created_at?->toDateString(),
         ];
     }
 }

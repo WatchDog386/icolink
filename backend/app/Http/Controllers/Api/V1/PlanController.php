@@ -22,7 +22,7 @@ class PlanController extends Controller
     {
         $plans = Plan::where('merchant_id', $this->merchant($request)->id)
             ->latest()
-            ->paginate($request->integer('per_page', 15));
+            ->paginate($this->perPage($request));
 
         return PlanResource::collection($plans);
     }

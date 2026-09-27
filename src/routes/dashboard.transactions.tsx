@@ -15,14 +15,8 @@ import {
   ToolbarSelect,
 } from "@/components/app/Toolbar";
 import { TransactionDetail } from "@/components/app/TransactionDetail";
-import {
-  channelLabel,
-  customerName,
-  formatMoney,
-  payments,
-  subaccounts,
-  type Payment,
-} from "@/lib/mock";
+import { usePayments } from "@/lib/classic-data";
+import { channelLabel, customerName, formatMoney, type Payment } from "@/lib/mock";
 import { longDateTime } from "@/lib/format";
 import { downloadCsv, toast } from "@/lib/actions";
 
@@ -66,12 +60,6 @@ function dotStatus(p: Payment) {
   return p.status;
 }
 
-// Fixture payments carry no account, so spread them across the main account
-// and two subaccounts to give "All Accounts" something to filter.
-const ACCOUNT_OF = new Map(
-  payments.map((p, i) => [p.id, ["main", "sub_001", "main", "sub_002"][i % 4]!]),
-);
-
 const PERIODS = [
   { value: "all", label: "All Time" },
   { value: "today", label: "Today" },
@@ -106,7 +94,7 @@ const columns: Column<Payment>[] = [
 function Transactions() {
   const { status } = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
-  const [account, setAccount] = useState("all");
+  const { rows: payments, loading, error } = usePayments();
   const [period, setPeriod] = useState<Period>("all");
   const [channel, setChannel] = useState("");
   const [query, setQuery] = useState("");
@@ -121,7 +109,7 @@ function Transactions() {
       const id = sessionStorage.getItem("pf:open-payment");
       if (id) {
         sessionStorage.removeItem("pf:open-payment");
-        if (payments.some((p) => p.id === id)) setSelectedId(id);
+        setSelectedId(id);
       }
     } catch {
       /* storage unavailable */
@@ -130,19 +118,18 @@ function Transactions() {
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const now = Math.max(...payments.map((p) => new Date(p.created_at).getTime()));
+    const now = Date.now();
     const windowMs =
       period === "today" ? 864e5 : period === "7d" ? 7 * 864e5 : period === "30d" ? 30 * 864e5 : 0;
     return payments.filter((p) => {
       if (windowMs && now - new Date(p.created_at).getTime() >= windowMs) return false;
-      if (account !== "all" && ACCOUNT_OF.get(p.id) !== account) return false;
       if (status && !(STATUSES[status].match as readonly string[]).includes(p.status)) return false;
       if (channel && p.provider !== channel) return false;
       if (q && ![p.reference, p.id, p.provider_reference ?? ""].join(" ").toLowerCase().includes(q))
         return false;
       return true;
     });
-  }, [query, status, channel, period, account]);
+  }, [payments, query, status, channel, period]);
 
   const selectedIndex = payments.findIndex((p) => p.id === selectedId);
   const selected = selectedIndex >= 0 ? payments[selectedIndex] : undefined;
@@ -151,7 +138,6 @@ function Transactions() {
       <TransactionDetail
         key={selected.id}
         payment={selected}
-        index={selectedIndex}
         onBack={() => setSelectedId(null)}
       />
     );
@@ -182,7 +168,6 @@ function Transactions() {
     setQuery("");
     setChannel("");
     setPeriod("all");
-    setAccount("all");
     setStatus("");
   };
 
@@ -193,16 +178,6 @@ function Transactions() {
       help="Every payment attempt on your business. Select a transaction for its timeline, refunds and disputes."
       filters={
         <>
-          <ToolbarSelect
-            label="Account"
-            value={account}
-            onChange={setAccount}
-            options={[
-              { value: "all", label: "All Accounts" },
-              { value: "main", label: "Duka Fresh (main)" },
-              ...subaccounts.slice(0, 2).map((s) => ({ value: s.id, label: s.name })),
-            ]}
-          />
           <ToolbarSelect
             label="Date range"
             value={period}
@@ -276,8 +251,15 @@ function Transactions() {
         pageSize={10}
         noun="transactions"
         minWidth={860}
-        emptyTitle="No transactions found"
-        emptyDescription="Try another date range or clear your filters to see more transactions."
+        loading={loading}
+        emptyTitle={error ? "Couldn't load transactions" : "No transactions found"}
+        emptyDescription={
+          error
+            ? "Check your connection and try again."
+            : payments.length === 0
+              ? "Payments your customers make will show up here."
+              : "Try another date range or clear your filters to see more transactions."
+        }
         emptyAction={
           <Button variant="secondary" onClick={clearAll}>
             Clear filters

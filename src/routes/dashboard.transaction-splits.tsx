@@ -1,37 +1,25 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ChevronRight, Pencil, Plus, Trash2 } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ChevronRight, Copy, Pencil, Plus, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/app/Button";
 import { NewItemDialog } from "@/components/app/NewItemDialog";
-import { Card, EmptyState, Page, RailPrompt, Tabs } from "@/components/app/PageHeader";
-import { StatusDot } from "@/components/app/StatusPill";
-import { FilterChip, FilterChips, FilterMenu, SearchField } from "@/components/app/Toolbar";
+import { Card, EmptyState, Page, RailPrompt } from "@/components/app/PageHeader";
+import { SearchField } from "@/components/app/Toolbar";
+import { describeAccount, usePayoutAccounts } from "@/components/app/live/payout-accounts";
 import {
-  customerName,
-  formatMoney,
-  payments,
-  subaccounts,
-  transactionSplits,
-  type SplitAccount,
-} from "@/lib/mock";
+  BEARERS,
+  randomSplitCode,
+  shareLabel,
+  useTransactionSplits,
+  type SplitShare,
+  type TransactionSplit,
+} from "@/components/app/live/transaction-splits";
+import { useSubaccounts } from "@/lib/classic-data";
 import { shortDate } from "@/lib/format";
-import { toast } from "@/lib/actions";
+import { copyText, toast } from "@/lib/actions";
 import { cn } from "@/lib/utils";
 
-type SplitSearch = { active?: boolean; is_dynamic?: boolean };
-
-const asBool = (v: unknown) =>
-  v === true || v === "true" ? true : v === false || v === "false" ? false : undefined;
-
 export const Route = createFileRoute("/dashboard/transaction-splits")({
-  validateSearch: (search: Record<string, unknown>): SplitSearch => {
-    const active = asBool(search["active"]);
-    const dynamic = asBool(search["is_dynamic"]);
-    return {
-      ...(active !== undefined ? { active } : {}),
-      ...(dynamic !== undefined ? { is_dynamic: dynamic } : {}),
-    };
-  },
   head: () => ({
     meta: [
       { title: "Transaction Splits — TrioPay" },
@@ -49,208 +37,188 @@ export const Route = createFileRoute("/dashboard/transaction-splits")({
   component: TransactionSplits,
 });
 
-type Split = (typeof transactionSplits)[number];
+/** A new subaccount's starting share, before the merchant edits it. */
+const STARTING_SHARE = { percentage: 10, flat: 100 } as const;
 
-const BEARERS = [
-  { value: "all", label: "All accounts" },
-  { value: "all-proportional", label: "All proportional" },
-  { value: "account", label: "Your account" },
-];
-
-const subName = (id: string) => subaccounts.find((s) => s.id === id)?.name ?? id;
-const subBank = (id: string) => subaccounts.find((s) => s.id === id)?.bank ?? "";
-
-function shareLabel(split: Split, share: number) {
-  return split.type === "percentage" ? `${share}%` : formatMoney(share);
-}
-
-function SplitPanel({ split, onChange }: { split: Split; onChange: (next: Split) => void }) {
-  const [tab, setTab] = useState<"accounts" | "transactions">("accounts");
+function SplitPanel({
+  split,
+  onChange,
+  onDelete,
+}: {
+  split: TransactionSplit;
+  onChange: (next: TransactionSplit) => void;
+  onDelete: () => void;
+}) {
+  const subaccounts = useSubaccounts();
+  const payoutAccounts = usePayoutAccounts().data?.data ?? [];
   const [adding, setAdding] = useState("");
-  const [editing, setEditing] = useState<SplitAccount | null>(null);
-  const used = split.accounts.reduce((s, a) => s + a.share, 0);
-  const available = subaccounts.filter((s) => !split.accounts.some((a) => a.subaccount === s.id));
-  const txns = payments.filter((p) => p.status === "SUCCESS").slice(0, 5);
+  const [editing, setEditing] = useState<SplitShare | null>(null);
+  const used = split.shares.reduce((t, s) => t + s.share, 0);
+  const available = subaccounts.rows.filter(
+    (s) => !split.shares.some((a) => a.subaccount === s.id),
+  );
+  const payoutAccount = payoutAccounts.find((a) => a.primary) ?? payoutAccounts[0];
+  const emailOf = (id: string) => subaccounts.rows.find((s) => s.id === id)?.email ?? "";
 
   const addSubaccount = (id: string) => {
-    if (!id) return;
-    const share = split.type === "percentage" ? 10 : 5_000;
-    if (split.type === "percentage" && used + share > 100) {
-      toast.error("The shares already add up to 100%");
+    const sub = subaccounts.rows.find((s) => s.id === id);
+    if (!sub) return;
+    const share = STARTING_SHARE[split.type];
+    // Percentage splits leave your business a share, as the Command Center requires.
+    if (split.type === "percentage" && used + share >= 100) {
+      toast.error("The subaccounts already take almost everything. Lower a share first.");
       return;
     }
-    onChange({ ...split, accounts: [...split.accounts, { subaccount: id, share }] });
+    onChange({ ...split, shares: [...split.shares, { subaccount: id, name: sub.name, share }] });
     setAdding("");
-    toast.success(`${subName(id)} added to ${split.name}`);
+    toast.success(`${sub.name} added to ${split.name}`);
   };
 
   return (
-    <div className="px-[16px] pb-[40px] sm:px-[30px]">
-      <Tabs
-        tabs={[
-          { id: "accounts", label: "Accounts" },
-          { id: "transactions", label: "Transactions" },
-        ]}
-        value={tab}
-        onChange={setTab}
-        className="mt-[14px]"
-      />
-
-      {tab === "accounts" ? (
-        <>
-          <Card padded={false} className="mt-[14px]">
-            <div className="flex flex-wrap gap-[10px] px-[20px] py-[20px] sm:px-[30px]">
-              <select
-                value={adding}
-                onChange={(e) => addSubaccount(e.target.value)}
-                aria-label="Add subaccount"
-                className="h-[36px] min-w-0 flex-1 rounded-[3px] border border-[#e3e3e3] bg-white px-[10px] text-[14px] text-dash-muted outline-none focus:border-dash-blue"
-              >
-                <option value="">Add Subaccount</option>
-                {available.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
-              <Button
-                variant="secondary"
-                icon={Plus}
-                onClick={() =>
-                  toast.info("Create subaccounts on the Subaccounts page, then add them here.")
-                }
-              >
-                New Subaccount
-              </Button>
-            </div>
-            <ul>
-              {split.accounts.map((a) => (
-                <li
-                  key={a.subaccount}
-                  className="flex items-center gap-[16px] border-t border-dash-row px-[20px] py-[14px] sm:px-[30px]"
-                >
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[15px] font-medium text-dash-text">
-                      {subName(a.subaccount)}
-                    </span>
-                    <span className="block truncate text-[14px] text-dash-muted">
-                      {subBank(a.subaccount)}
-                    </span>
-                  </span>
-                  <span className="numeric w-[90px] text-[15px] text-dash-text">
-                    {shareLabel(split, a.share)}
-                  </span>
-                  <span className="flex gap-[8px]">
-                    <button
-                      onClick={() => setEditing(a)}
-                      aria-label={`Edit ${subName(a.subaccount)}'s share`}
-                      className="grid size-[36px] place-items-center rounded-[4px] border border-dash-line bg-[#f7f7f7] text-dash-muted hover:text-dash-text"
-                    >
-                      <Pencil size={15} strokeWidth={1.7} />
-                    </button>
-                    <button
-                      onClick={() => {
-                        onChange({
-                          ...split,
-                          accounts: split.accounts.filter((x) => x.subaccount !== a.subaccount),
-                        });
-                        toast.success(`${subName(a.subaccount)} removed from ${split.name}`);
-                      }}
-                      aria-label={`Remove ${subName(a.subaccount)}`}
-                      className="grid size-[36px] place-items-center rounded-[4px] border border-dash-line bg-[#f7f7f7] text-dash-muted hover:text-dash-red"
-                    >
-                      <Trash2 size={15} strokeWidth={1.7} />
-                    </button>
-                  </span>
-                </li>
-              ))}
-              <li className="flex items-center gap-[16px] border-t border-dash-row px-[20px] py-[14px] sm:px-[30px]">
-                <span className="min-w-0 flex-1">
-                  <span className="flex items-center gap-[8px] text-[15px] font-medium text-dash-text">
-                    Your Payout Account
-                    <span className="grid size-[18px] place-items-center rounded-full bg-dash-green-soft text-[10px] font-semibold text-dash-green">
-                      P
-                    </span>
-                  </span>
-                  <span className="block text-[14px] text-dash-muted">Equity Bank Kenya</span>
-                </span>
-                <span className="numeric w-[90px] text-[15px] text-dash-text">
-                  {split.type === "percentage" ? `${100 - used}%` : "The rest"}
-                </span>
-                <span className="w-[80px]" />
-              </li>
-            </ul>
-          </Card>
-
-          <Card className="mt-[20px]">
-            <p className="text-[15px] text-dash-muted">Transaction Fee</p>
-            <div className="mt-[18px] grid grid-cols-[120px_1fr] gap-y-[18px] text-[15px] text-dash-text">
-              <span className="font-medium">Amount</span>
-              <span className="numeric">1.5% + KES 10.00</span>
-              <span className="font-medium">Deduct from</span>
-              <fieldset className="space-y-[10px]">
-                <legend className="sr-only">Deduct the transaction fee from</legend>
-                {[
-                  ...BEARERS,
-                  ...split.accounts.map((a) => ({
-                    value: a.subaccount,
-                    label: subName(a.subaccount),
-                  })),
-                ].map((b) => (
-                  <label key={b.value} className="flex cursor-pointer items-center gap-[10px]">
-                    <input
-                      type="radio"
-                      name={`bearer-${split.id}`}
-                      checked={split.bearer === b.value}
-                      onChange={() => {
-                        onChange({ ...split, bearer: b.value });
-                        toast.success(
-                          `Fees on ${split.name} now come from ${b.label.toLowerCase()}`,
-                        );
-                      }}
-                      className="size-[16px] accent-dash-blue"
-                    />
-                    {b.label}
-                  </label>
-                ))}
-              </fieldset>
-            </div>
-          </Card>
-        </>
-      ) : (
-        <Card padded={false} className="mt-[14px]">
-          <ul>
-            {txns.map((p) => (
-              <li
-                key={p.id}
-                className="flex items-center gap-[14px] border-b border-dash-row px-[20px] py-[14px] text-[14px] last:border-0"
-              >
-                <StatusDot status={p.status} />
-                <span className="numeric w-[110px] font-semibold">{formatMoney(p.amount)}</span>
-                <span className="min-w-0 flex-1 truncate">{customerName(p.customer)}</span>
-                <span className="text-dash-muted">{p.reference}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="border-t border-dash-line px-[20px] py-[12px] text-[13px] text-dash-muted">
-            {split.transactions} transactions used this split since {shortDate(split.created)}
+    <div className="px-[16px] pb-[40px] pt-[14px] sm:px-[30px]">
+      <div className="flex flex-wrap items-center justify-between gap-[10px]">
+        <div className="min-w-0">
+          <p className="truncate text-[16px] font-medium text-dash-text">{split.name}</p>
+          <p className="numeric text-[13px] text-dash-muted">
+            {split.code} · created {shortDate(split.created)}
           </p>
-        </Card>
-      )}
+        </div>
+        <div className="flex gap-[8px]">
+          <Button
+            variant="secondary"
+            icon={Copy}
+            onClick={() => void copyText(split.code, "Split code copied")}
+          >
+            Copy code
+          </Button>
+          <button
+            onClick={onDelete}
+            aria-label={`Delete ${split.name}`}
+            className="grid size-[36px] place-items-center rounded-[4px] border border-dash-line bg-[#f7f7f7] text-dash-muted hover:text-dash-red"
+          >
+            <Trash2 size={15} strokeWidth={1.7} />
+          </button>
+        </div>
+      </div>
+
+      <Card padded={false} className="mt-[14px]">
+        <div className="flex flex-wrap gap-[10px] px-[20px] py-[20px] sm:px-[30px]">
+          {subaccounts.loading || available.length ? (
+            <select
+              value={adding}
+              onChange={(e) => addSubaccount(e.target.value)}
+              aria-label="Add subaccount"
+              disabled={subaccounts.loading}
+              className="h-[36px] min-w-0 flex-1 rounded-[3px] border border-[#e3e3e3] bg-white px-[10px] text-[14px] text-dash-muted outline-none focus:border-dash-blue"
+            >
+              <option value="">
+                {subaccounts.loading ? "Loading subaccounts…" : "Add Subaccount"}
+              </option>
+              {available.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <p className="min-w-0 flex-1 self-center text-[14px] text-dash-muted">
+              {subaccounts.rows.length
+                ? "Every subaccount is already in this split."
+                : "You don't have any subaccounts yet."}
+            </p>
+          )}
+          <Link
+            to="/dashboard/subaccounts"
+            className="inline-flex h-[36px] items-center gap-[6px] rounded-[4px] border border-dash-line bg-white px-[14px] text-[14px] font-medium text-dash-text hover:bg-[#fafafa]"
+          >
+            <Plus size={15} aria-hidden /> New Subaccount
+          </Link>
+        </div>
+        <ul>
+          {split.shares.map((a) => (
+            <li
+              key={a.subaccount}
+              className="flex items-center gap-[16px] border-t border-dash-row px-[20px] py-[14px] sm:px-[30px]"
+            >
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[15px] font-medium text-dash-text">
+                  {a.name}
+                </span>
+                <span className="block truncate text-[14px] text-dash-muted">
+                  {emailOf(a.subaccount) || a.subaccount}
+                </span>
+              </span>
+              <span className="numeric w-[90px] text-[15px] text-dash-text">
+                {shareLabel(split, a.share)}
+              </span>
+              <span className="flex gap-[8px]">
+                <button
+                  onClick={() => setEditing(a)}
+                  aria-label={`Edit ${a.name}'s share`}
+                  className="grid size-[36px] place-items-center rounded-[4px] border border-dash-line bg-[#f7f7f7] text-dash-muted hover:text-dash-text"
+                >
+                  <Pencil size={15} strokeWidth={1.7} />
+                </button>
+                <button
+                  onClick={() => {
+                    onChange({
+                      ...split,
+                      shares: split.shares.filter((x) => x.subaccount !== a.subaccount),
+                    });
+                    toast.success(`${a.name} removed from ${split.name}`);
+                  }}
+                  aria-label={`Remove ${a.name}`}
+                  className="grid size-[36px] place-items-center rounded-[4px] border border-dash-line bg-[#f7f7f7] text-dash-muted hover:text-dash-red"
+                >
+                  <Trash2 size={15} strokeWidth={1.7} />
+                </button>
+              </span>
+            </li>
+          ))}
+          <li className="flex items-center gap-[16px] border-t border-dash-row px-[20px] py-[14px] sm:px-[30px]">
+            <span className="min-w-0 flex-1">
+              <span className="block text-[15px] font-medium text-dash-text">Your business</span>
+              <span className="block truncate text-[14px] text-dash-muted">
+                {payoutAccount ? describeAccount(payoutAccount) : "Your payout account"}
+              </span>
+            </span>
+            <span className="numeric w-[90px] text-[15px] text-dash-text">
+              {split.type === "percentage" ? `${100 - used}%` : "The rest"}
+            </span>
+            <span className="w-[80px]" />
+          </li>
+        </ul>
+      </Card>
+
+      <Card className="mt-[20px]">
+        <p className="text-[15px] text-dash-muted">Transaction fees</p>
+        <fieldset className="mt-[16px] space-y-[10px] text-[15px] text-dash-text">
+          <legend className="sr-only">Who pays the transaction fees</legend>
+          {BEARERS.map((b) => (
+            <label key={b.value} className="flex cursor-pointer items-center gap-[10px]">
+              <input
+                type="radio"
+                name={`bearer-${split.id}`}
+                checked={split.bearer === b.value}
+                onChange={() => {
+                  onChange({ ...split, bearer: b.value });
+                  toast.success(`${split.name}: ${b.label.toLowerCase()}`);
+                }}
+                className="size-[16px] accent-dash-blue"
+              />
+              {b.label}
+            </label>
+          ))}
+        </fieldset>
+      </Card>
 
       <NewItemDialog
         key={editing?.subaccount ?? "none"}
         open={editing !== null}
         onOpenChange={(o) => (o ? null : setEditing(null))}
         title="Edit share"
-        description={
-          editing ? `How much of each payment goes to ${subName(editing.subaccount)}.` : undefined
-        }
-        initialValues={{
-          share: editing
-            ? String(split.type === "percentage" ? editing.share : editing.share / 100)
-            : "",
-        }}
+        description={editing ? `How much of each payment goes to ${editing.name}.` : undefined}
+        initialValues={{ share: editing ? String(editing.share) : "" }}
         fields={[
           {
             id: "share",
@@ -262,15 +230,21 @@ function SplitPanel({ split, onChange }: { split: Split; onChange: (next: Split)
         onSubmit={(v) => {
           if (!editing) return false;
           const raw = parseFloat(v["share"] ?? "");
-          const share = split.type === "percentage" ? Math.round(raw) : Math.round(raw * 100);
+          const share = split.type === "percentage" ? Math.round(raw) : raw;
           const others = used - editing.share;
-          if (!(share > 0) || (split.type === "percentage" && others + share > 100)) {
-            toast.error("Shares must be above zero and add up to at most 100%");
+          if (!(share > 0)) {
+            toast.error("A share must be more than 0");
+            return false;
+          }
+          if (split.type === "percentage" && others + share >= 100) {
+            toast.error(
+              "Subaccount shares must add up to less than 100%, so your business keeps a share",
+            );
             return false;
           }
           onChange({
             ...split,
-            accounts: split.accounts.map((a) =>
+            shares: split.shares.map((a) =>
               a.subaccount === editing.subaccount ? { ...a, share } : a,
             ),
           });
@@ -282,24 +256,15 @@ function SplitPanel({ split, onChange }: { split: Split; onChange: (next: Split)
 }
 
 function TransactionSplits() {
-  const search = Route.useSearch();
-  const navigate = useNavigate({ from: Route.fullPath });
-  const [splits, setSplits] = useState(transactionSplits);
+  const [splits, setSplits] = useTransactionSplits();
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
 
-  const setSearch = (next: SplitSearch) => void navigate({ search: next, replace: true });
-
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return splits.filter(
-      (s) =>
-        (search.active === undefined || s.active === search.active) &&
-        (search.is_dynamic === undefined || s.dynamic === search.is_dynamic) &&
-        (!q || `${s.name} ${s.code}`.toLowerCase().includes(q)),
-    );
-  }, [splits, query, search.active, search.is_dynamic]);
+    return splits.filter((s) => !q || `${s.name} ${s.code}`.toLowerCase().includes(q));
+  }, [splits, query]);
 
   const selected = splits.find((s) => s.id === selectedId) ?? null;
 
@@ -309,17 +274,11 @@ function TransactionSplits() {
     </Button>
   );
 
-  const without = (key: keyof SplitSearch): SplitSearch => {
-    const next = { ...search };
-    delete next[key];
-    return next;
-  };
-
   return (
     <Page
       title="Transaction Splits"
       count={rows.length}
-      help="Split groups share each payment between your payout account and one or more subaccounts, by percentage or a flat amount."
+      help="Split groups share each payment between your business and one or more subaccounts, by percentage or a flat amount. The same groups appear in the Command Center."
       surface="white"
       padded={false}
       railWidth="half"
@@ -329,49 +288,19 @@ function TransactionSplits() {
             key={selected.id}
             split={selected}
             onChange={(next) => setSplits((prev) => prev.map((s) => (s.id === next.id ? next : s)))}
+            onDelete={() => {
+              setSplits((prev) => prev.filter((s) => s.id !== selected.id));
+              setSelectedId(null);
+              toast.success(`${selected.name} was deleted`);
+            }}
           />
         ) : (
-          <RailPrompt>Select a split group to see its accounts and transactions</RailPrompt>
+          <RailPrompt>Select a split group to see its subaccounts and fees</RailPrompt>
         )
       }
     >
       <div className="flex flex-col gap-[16px] px-[16px] py-[24px] sm:px-[30px]">
         <div className="flex flex-wrap items-center gap-[12px]">
-          <FilterMenu
-            variant="box"
-            fields={[
-              {
-                id: "active",
-                label: "Status",
-                options: [
-                  { value: "", label: "Any status" },
-                  { value: "true", label: "Active" },
-                  { value: "false", label: "Inactive" },
-                ],
-              },
-              {
-                id: "is_dynamic",
-                label: "Category",
-                options: [
-                  { value: "", label: "Any category" },
-                  { value: "false", label: "Static" },
-                  { value: "true", label: "Dynamic" },
-                ],
-              },
-            ]}
-            values={{
-              active: search.active === undefined ? "" : String(search.active),
-              is_dynamic: search.is_dynamic === undefined ? "" : String(search.is_dynamic),
-            }}
-            onApply={(v) => {
-              const active = asBool(v["active"]);
-              const dynamic = asBool(v["is_dynamic"]);
-              setSearch({
-                ...(active !== undefined ? { active } : {}),
-                ...(dynamic !== undefined ? { is_dynamic: dynamic } : {}),
-              });
-            }}
-          />
           <SearchField
             value={query}
             onChange={setQuery}
@@ -381,27 +310,10 @@ function TransactionSplits() {
           <div className="ml-auto">{newButton}</div>
         </div>
 
-        {search.active !== undefined || search.is_dynamic !== undefined ? (
-          <FilterChips>
-            {search.active !== undefined ? (
-              <FilterChip
-                label={`Status: ${search.active ? "Active" : "Inactive"}`}
-                onClear={() => setSearch(without("active"))}
-              />
-            ) : null}
-            {search.is_dynamic !== undefined ? (
-              <FilterChip
-                label={`Category: ${search.is_dynamic ? "Dynamic" : "Static"}`}
-                onClear={() => setSearch(without("is_dynamic"))}
-              />
-            ) : null}
-          </FilterChips>
-        ) : null}
-
         {rows.length === 0 ? (
           <EmptyState
             compact
-            title="Transaction Splits"
+            title={query ? "No matching split groups" : "Transaction Splits"}
             description="Split transaction payouts across multiple subaccounts."
             action={newButton}
           />
@@ -417,13 +329,12 @@ function TransactionSplits() {
                     selectedId === s.id && "bg-dash-rail hover:bg-dash-rail",
                   )}
                 >
-                  <StatusDot status={s.active ? "ACTIVE" : "INACTIVE"} />
                   <span className="min-w-0 flex-1 truncate font-medium">{s.name}</span>
                   <span className="hidden w-[150px] sm:block">
                     {s.type === "percentage" ? "Percentage Split" : "Flat Split"}
                   </span>
-                  <span className="hidden w-[80px] text-[13px] text-dash-muted md:block">
-                    {s.dynamic ? "Dynamic" : "Static"}
+                  <span className="hidden w-[110px] text-[13px] text-dash-muted md:block">
+                    {s.shares.length} {s.shares.length === 1 ? "subaccount" : "subaccounts"}
                   </span>
                   <ChevronRight size={18} className="shrink-0 text-dash-muted" aria-hidden />
                 </button>
@@ -446,30 +357,20 @@ function TransactionSplits() {
             placeholder: "Choose a split type",
             options: [
               { value: "percentage", label: "Percentage split" },
-              { value: "flat", label: "Flat split" },
+              { value: "flat", label: "Flat split (KES)" },
             ],
-          },
-          {
-            id: "currency",
-            label: "Currency",
-            placeholder: "Choose a currency",
-            options: [{ value: "KES", label: "Kenyan Shilling (KES)" }],
           },
         ]}
         submitLabel="Create Split Group"
         onSubmit={(v) => {
-          const split: Split = {
-            id: `spl_${Date.now().toString(36)}`,
-            code: `SPL_${Math.random().toString(36).slice(2, 12)}`,
-            name: v["name"]!.trim(),
+          const split: TransactionSplit = {
+            id: `split_${Math.random().toString(36).slice(2, 10)}`,
+            code: randomSplitCode(),
+            name: (v["name"] ?? "").trim(),
             type: v["type"] === "flat" ? "flat" : "percentage",
-            currency: "KES",
-            active: true,
-            dynamic: false,
-            bearer: "all",
-            accounts: [],
-            transactions: 0,
-            created: new Date().toISOString().slice(0, 10),
+            bearer: "account",
+            shares: [],
+            created: new Date().toISOString(),
           };
           setSplits((prev) => [split, ...prev]);
           setSelectedId(split.id);

@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { Check, Copy, FileJson, RefreshCcw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -9,6 +10,8 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { StatusPill } from "@/components/app/StatusPill";
+import { ApiError } from "@/lib/api";
+import { liveApi } from "@/lib/live-api";
 import { formatMoney, paymentTimeline, type Payment } from "@/lib/mock";
 import { cn } from "@/lib/utils";
 
@@ -29,8 +32,10 @@ export function PaymentDrawer({
   payment: Payment | null;
   onClose: () => void;
 }) {
+  const queryClient = useQueryClient();
   const [copied, setCopied] = useState(false);
   const [refunded, setRefunded] = useState(false);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (payment) setRefunded(false);
@@ -104,7 +109,7 @@ export function PaymentDrawer({
               <section className="rounded-xl border border-gray-200 bg-slate-50 px-4 py-2">
                 <div className="divide-y divide-gray-100">
                   <Row k="Gross" v={formatMoney(payment.amount)} mono />
-                  <Row k={`Fee (1.5% + KES 10)`} v={`− ${formatMoney(payment.fee_amount)}`} mono />
+                  <Row k="Fee" v={`− ${formatMoney(payment.fee_amount, payment.currency)}`} mono />
                   <Row k="Net settled" v={formatMoney(payment.net_amount)} mono />
                 </div>
               </section>
@@ -131,28 +136,39 @@ export function PaymentDrawer({
 
               <section>
                 <h3 className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.12em] text-gray-400">
-                  <FileJson className="size-3.5" /> API request
+                  <FileJson className="size-3.5" /> Look it up with the API
                 </h3>
                 <pre className="numeric mt-2 overflow-x-auto rounded-xl bg-ink p-4 text-[11.5px] leading-relaxed text-emerald-100/90">
-                  {`GET /api/v1/payments/${payment.id}\nAuthorization: Bearer sk_live_••••\n\n200 OK · req_7f21c9a · 184ms`}
+                  {`GET /api/v1/payments/${payment.reference}/verify\nAuthorization: Bearer sk_live_…`}
                 </pre>
               </section>
             </div>
 
             <div className="flex gap-2 border-t border-gray-100 px-6 py-4">
               <button
-                disabled={refunded || payment.status === "REFUNDED"}
+                disabled={refunded || busy || payment.status !== "SUCCESS"}
                 onClick={() => {
                   if (!payment) return;
-                  setRefunded(true);
-                  toast.success(
-                    `Refund rfd_${payment.id.slice(-4)} queued for ${payment.reference} — ${formatMoney(payment.amount)}`,
-                  );
+                  setBusy(true);
+                  void liveApi
+                    .createRefund({ payment: payment.reference, amount: payment.amount, type: "full" })
+                    .then(
+                      () => {
+                        setRefunded(true);
+                        void queryClient.invalidateQueries({ queryKey: ["live", "refunds"] });
+                        toast.success(
+                          `Refund queued for ${payment.reference} — ${formatMoney(payment.amount, payment.currency)}`,
+                        );
+                      },
+                      (err: unknown) =>
+                        toast.error(err instanceof ApiError ? err.message : "Couldn't queue the refund"),
+                    )
+                    .finally(() => setBusy(false));
                 }}
                 className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-lg border border-gray-200 text-sm font-medium text-ink transition-colors hover:border-ink disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <RefreshCcw className="size-4" />
-                {refunded || payment.status === "REFUNDED" ? "Refunded" : "Refund"}
+                {refunded || payment.status === "REFUNDED" ? "Refund queued" : "Refund"}
               </button>
               <button
                 onClick={() => copy(payment.reference)}

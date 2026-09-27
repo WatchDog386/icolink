@@ -2,11 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Models\ComplianceDocument;
+use App\Models\CompliancePerson;
 use App\Models\ComplianceProfile;
 use App\Models\Merchant;
 use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -121,17 +124,63 @@ class PlatformAdminTest extends TestCase
     public function test_show_returns_the_application_for_review(): void
     {
         $merchant = Merchant::factory()->create(['status' => 'pending']);
-        ComplianceProfile::factory()->create([
+        $profile = ComplianceProfile::factory()->create([
             'merchant_id' => $merchant->id,
-            'owner_name' => 'Grace Wanjiru',
             'bank_name' => 'Equity Bank',
+            'business_type' => 'registered',
+            'registration_type' => 'limited_company',
         ]);
+        CompliancePerson::factory()->director()->create([
+            'compliance_profile_id' => $profile->id,
+            'first_name' => 'Grace',
+            'last_name' => 'Wanjiru',
+        ]);
+        ComplianceDocument::factory()->create(['compliance_profile_id' => $profile->id, 'type' => 'cr12']);
         Sanctum::actingAs($this->admin());
 
-        $this->getJson("/api/v1/admin/merchants/{$merchant->public_id}")
+        $response = $this->getJson("/api/v1/admin/merchants/{$merchant->public_id}")
             ->assertOk()
-            ->assertJsonPath('application.owner.name', 'Grace Wanjiru')
+            ->assertJsonPath('application.people.0.first_name', 'Grace')
+            ->assertJsonPath('application.people.0.role', 'director')
+            ->assertJsonPath('application.documents.0.type', 'cr12')
             ->assertJsonPath('application.settlement.bank_name', 'Equity Bank');
+
+        $this->assertContains('documents.certificate_of_incorporation', $response->json('application.missing'));
+        $this->assertNotContains('documents.cr12', $response->json('application.missing'));
+    }
+
+    public function test_an_operator_can_download_an_application_document(): void
+    {
+        Storage::fake('local');
+        $merchant = Merchant::factory()->create(['status' => 'pending']);
+        $profile = ComplianceProfile::factory()->create(['merchant_id' => $merchant->id]);
+        $document = ComplianceDocument::factory()->create([
+            'compliance_profile_id' => $profile->id,
+            'original_name' => 'cr12.pdf',
+        ]);
+        Storage::disk('local')->put($document->path, '%PDF-1.4');
+        $other = Merchant::factory()->create();
+        Sanctum::actingAs($this->admin());
+
+        $this->get("/api/v1/admin/merchants/{$merchant->public_id}/documents/{$document->id}")
+            ->assertOk()
+            ->assertDownload('cr12.pdf');
+
+        // A document is only found under the merchant it belongs to.
+        $this->get("/api/v1/admin/merchants/{$other->public_id}/documents/{$document->id}")
+            ->assertNotFound();
+    }
+
+    public function test_a_merchant_cannot_download_documents_through_the_operator_console(): void
+    {
+        $merchant = Merchant::factory()->create(['status' => 'pending']);
+        $document = ComplianceDocument::factory()->create([
+            'compliance_profile_id' => ComplianceProfile::factory()->create(['merchant_id' => $merchant->id])->id,
+        ]);
+        Sanctum::actingAs(User::factory()->create(['merchant_id' => $merchant->id, 'role' => 'admin']));
+
+        $this->get("/api/v1/admin/merchants/{$merchant->public_id}/documents/{$document->id}")
+            ->assertNotFound();
     }
 
     public function test_status_must_be_one_of_the_known_values(): void

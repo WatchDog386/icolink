@@ -32,7 +32,7 @@ class AuditController extends Controller
             $query->where('action', 'like', 'platform.%');
         }
 
-        $logs = $query->latest()->paginate(min((int) $request->query('per_page', '40'), 100));
+        $logs = $query->latest()->paginate($this->perPage($request, 40));
 
         return response()->json([
             'data' => $logs->getCollection()->map(fn (AuditLog $l): array => [

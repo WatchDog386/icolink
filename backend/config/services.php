@@ -42,6 +42,19 @@ return [
         'shortcode' => env('DARAJA_SHORTCODE'),
         'passkey' => env('DARAJA_PASSKEY'),
         'callback_url' => env('DARAJA_CALLBACK_URL'),
+        // A long random secret added to the callback URL; callbacks without
+        // it are rejected. Required in production (with or without the IPs).
+        'callback_token' => env('DARAJA_CALLBACK_TOKEN'),
+        // Comma-separated IPs Safaricom posts callbacks from. Empty: any IP
+        // (the token still applies). Behind a proxy, set TRUSTED_PROXIES so
+        // the real sender's IP is seen.
+        'allowed_ips' => env('DARAJA_ALLOWED_IPS'),
+        // B2C (money out to M-Pesa numbers: transfers and refunds). The
+        // security credential is the initiator password encrypted with
+        // Safaricom's certificate, as the Daraja portal generates it.
+        'b2c_shortcode' => env('DARAJA_B2C_SHORTCODE'),
+        'b2c_initiator' => env('DARAJA_B2C_INITIATOR'),
+        'b2c_security_credential' => env('DARAJA_B2C_SECURITY_CREDENTIAL'),
     ],
 
     'airtel' => [

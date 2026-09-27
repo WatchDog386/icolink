@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -12,15 +13,18 @@ import {
   SearchField,
   ToolbarDivider,
 } from "@/components/app/Toolbar";
-import { formatMoney, plans as seed } from "@/lib/mock";
+import { ApiError } from "@/lib/api";
+import { usePlans, type Plan } from "@/lib/classic-data";
+import { liveApi } from "@/lib/live-api";
+import { formatMoney } from "@/lib/mock";
 import { shortDate } from "@/lib/format";
 import { toast } from "@/lib/actions";
 
-type PlanStatus = "active" | "archived";
+type PlanStatus = "active" | "inactive";
 
 export const Route = createFileRoute("/dashboard/plans")({
   validateSearch: (search: Record<string, unknown>): { status?: PlanStatus } =>
-    search["status"] === "active" || search["status"] === "archived"
+    search["status"] === "active" || search["status"] === "inactive"
       ? { status: search["status"] }
       : {},
   head: () => ({
@@ -40,21 +44,21 @@ export const Route = createFileRoute("/dashboard/plans")({
   component: Plans,
 });
 
-type Plan = (typeof seed)[number];
-
-const INTERVALS = ["daily", "weekly", "monthly", "quarterly", "biannually", "annually"];
+/** The intervals the API bills on. */
+const INTERVALS = ["monthly", "quarterly", "yearly"];
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 function Plans() {
   const { status } = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
-  const [rows, setRows] = useState(seed);
+  const queryClient = useQueryClient();
+  const { rows, loading, error } = usePlans();
   const [query, setQuery] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const setStatus = (s: string) =>
     void navigate({
-      search: s === "active" || s === "archived" ? { status: s } : {},
+      search: s === "active" || s === "inactive" ? { status: s } : {},
       replace: true,
     });
 
@@ -67,18 +71,14 @@ function Plans() {
     );
   }, [rows, query, status]);
 
-  const toggleArchive = (p: Plan) => {
-    const next = p.status === "ACTIVE" ? "ARCHIVED" : "ACTIVE";
-    setRows((prev) => prev.map((x) => (x.id === p.id ? { ...x, status: next } : x)));
-    toast.success(next === "ARCHIVED" ? `${p.name} archived` : `${p.name} restored`);
-  };
-
   const columns: Column<Plan>[] = [
     { key: "name", header: "Name", cell: (r) => <span className="font-medium">{r.name}</span> },
     {
       key: "amount",
       header: "Amount",
-      cell: (r) => <span className="numeric font-semibold">{formatMoney(r.amount)}</span>,
+      cell: (r) => (
+        <span className="numeric font-semibold">{formatMoney(r.amount, r.currency)}</span>
+      ),
     },
     { key: "interval", header: "Interval", cell: (r) => capital(r.interval) },
     {
@@ -86,22 +86,7 @@ function Plans() {
       header: "Subscribers",
       cell: (r) => <span className="numeric">{r.subscribers}</span>,
     },
-    {
-      key: "revenue",
-      header: "Total Revenue",
-      cell: (r) => <span className="numeric">{formatMoney(r.revenue)}</span>,
-    },
-    { key: "created", header: "Created", cell: (r) => shortDate(r.created) },
-    {
-      key: "actions",
-      header: "",
-      align: "right",
-      cell: (r) => (
-        <button onClick={() => toggleArchive(r)} className="text-dash-blue hover:underline">
-          {r.status === "ACTIVE" ? "Archive" : "Restore"}
-        </button>
-      ),
-    },
+    { key: "created", header: "Created", cell: (r) => (r.created ? shortDate(r.created) : "—") },
   ];
 
   const newButton = (
@@ -125,7 +110,7 @@ function Plans() {
                 options: [
                   { value: "", label: "All plans" },
                   { value: "active", label: "Active" },
-                  { value: "archived", label: "Archived" },
+                  { value: "inactive", label: "Inactive" },
                 ],
               },
             ]}
@@ -156,9 +141,14 @@ function Plans() {
         status={(p) => p.status}
         pageSize={10}
         noun="plans"
-        minWidth={880}
-        emptyTitle="Plans"
-        emptyDescription="Set up schedules for collecting recurring payments from your customers."
+        minWidth={720}
+        loading={loading}
+        emptyTitle={error ? "Couldn't load plans" : "Plans"}
+        emptyDescription={
+          error
+            ? "Check your connection and try again."
+            : "Set up schedules for collecting recurring payments from your customers."
+        }
         emptyAction={newButton}
       />
 
@@ -176,38 +166,32 @@ function Plans() {
             placeholder: "Choose an interval",
             options: INTERVALS.map((i) => ({ value: i, label: capital(i) })),
           },
-          {
-            id: "description",
-            label: "Description",
-            type: "textarea",
-            required: false,
-            placeholder: "What subscribers get each time they're charged",
-          },
         ]}
         submitLabel="Create Plan"
         onSubmit={(v) => {
           const amount = Math.round(parseFloat(v["amount"] ?? "0") * 100);
-          if (!(amount > 0)) {
-            toast.error("Enter an amount above zero");
+          if (!(amount >= 100)) {
+            toast.error("The amount must be at least KES 1.00");
             return false;
           }
-          setRows((prev) => [
-            {
-              id: `plan_${Date.now().toString(36)}`,
-              code: `PLN_${Math.random().toString(36).slice(2, 17)}`,
-              name: v["name"]!.trim(),
+          void liveApi
+            .createPlan({
+              name: (v["name"] ?? "").trim(),
               amount,
-              interval: v["interval"]!,
+              interval: v["interval"] ?? "monthly",
               currency: "KES",
-              subscribers: 0,
-              revenue: 0,
-              status: "ACTIVE",
-              created: new Date().toISOString().slice(0, 10),
-            },
-            ...prev,
-          ]);
-          toast.success(`Plan "${v["name"]}" created`);
-          return true;
+            })
+            .then(
+              () => {
+                void queryClient.invalidateQueries({ queryKey: ["live", "plans"] });
+                setDialogOpen(false);
+                toast.success(`Plan "${v["name"]}" created`);
+              },
+              (err: unknown) =>
+                toast.error(err instanceof ApiError ? err.message : "Couldn't create the plan"),
+            );
+          // Closes once the API accepts it.
+          return false;
         }}
       />
     </Page>

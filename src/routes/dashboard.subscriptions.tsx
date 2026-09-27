@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/app/Button";
@@ -11,17 +12,18 @@ import {
   SearchField,
   ToolbarDivider,
 } from "@/components/app/Toolbar";
-import { formatMoney, plans, subscriptions as seed } from "@/lib/mock";
+import { ApiError } from "@/lib/api";
+import { usePlans, useSubscriptions, type Subscription } from "@/lib/classic-data";
+import { liveApi } from "@/lib/live-api";
+import { formatMoney } from "@/lib/mock";
 import { shortDate } from "@/lib/format";
 import { downloadCsv, toast } from "@/lib/actions";
 
-/** Paystack's subscription states, as used in its ?status= query. */
+/** The subscription states the API records, as used in the ?status= query. */
 const STATUSES = {
   active: { label: "Active", value: "ACTIVE" },
-  "non-renewing": { label: "Non-renewing", value: "NON_RENEWING" },
-  attention: { label: "Attention", value: "ATTENTION" },
+  attention: { label: "Attention", value: "PAST_DUE" },
   cancelled: { label: "Cancelled", value: "CANCELLED" },
-  completed: { label: "Completed", value: "COMPLETED" },
 } as const;
 type StatusKey = keyof typeof STATUSES;
 const isStatus = (s: unknown): s is StatusKey => typeof s === "string" && s in STATUSES;
@@ -45,15 +47,14 @@ export const Route = createFileRoute("/dashboard/subscriptions")({
   component: Subscriptions,
 });
 
-type Subscription = (typeof seed)[number];
-
 const columns: Column<Subscription>[] = [
   { key: "customer", header: "Customer", cell: (r) => r.customer },
   { key: "plan", header: "Plan", cell: (r) => r.plan },
   {
     key: "amount",
     header: "Amount",
-    cell: (r) => <span className="numeric font-semibold">{formatMoney(r.amount)}</span>,
+    cell: (r) =>
+      r.amount ? <span className="numeric font-semibold">{formatMoney(r.amount)}</span> : "—",
   },
   {
     key: "next",
@@ -68,13 +69,20 @@ const columns: Column<Subscription>[] = [
       <StatusText status={r.status} label={STATUSES[keyOf(r.status) ?? "active"].label} />
     ),
   },
-  { key: "created", header: "Subscribed On", cell: (r) => shortDate(r.created) },
+  {
+    key: "created",
+    header: "Subscribed On",
+    cell: (r) => (r.created ? shortDate(r.created) : "—"),
+  },
 ];
 
 function Subscriptions() {
   const { status } = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
-  const [rows, setRows] = useState(seed);
+  const queryClient = useQueryClient();
+  const { rows, loading, error } = useSubscriptions();
+  const plans = usePlans().rows;
+  const [cancelling, setCancelling] = useState(false);
   const [plan, setPlan] = useState("");
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -94,7 +102,7 @@ function Subscriptions() {
 
   const selected = rows.find((s) => s.id === selectedId);
   if (selected) {
-    const live = ["ACTIVE", "ATTENTION", "NON_RENEWING"].includes(selected.status);
+    const live = selected.status === "ACTIVE" || selected.status === "PAST_DUE";
     return (
       <Page
         title="Subscriptions"
@@ -108,7 +116,7 @@ function Subscriptions() {
             <div>
               <p className="text-[15px] text-dash-muted">{selected.plan}</p>
               <p className="numeric mt-[6px] text-[26px] text-dash-text">
-                {formatMoney(selected.amount)}
+                {selected.amount ? formatMoney(selected.amount) : "—"}
               </p>
             </div>
             <StatusPill
@@ -116,10 +124,9 @@ function Subscriptions() {
               label={STATUSES[keyOf(selected.status) ?? "active"].label}
             />
           </div>
-          {selected.status === "ATTENTION" ? (
+          {selected.status === "PAST_DUE" ? (
             <p className="mb-[16px] rounded-[4px] border border-dash-red/40 bg-[#fff6f6] px-[14px] py-[12px] text-[14px] text-dash-red">
-              The last charge failed: the customer&apos;s M-Pesa balance was too low. We&apos;ll
-              retry in 24 hours.
+              The last charge didn&apos;t go through, so this subscription is past due.
             </p>
           ) : null}
           <div className="border-t border-dash-line">
@@ -130,34 +137,36 @@ function Subscriptions() {
               label="Next payment"
               value={selected.nextPayment ? shortDate(selected.nextPayment) : "—"}
             />
-            <DetailRow label="Subscribed on" value={shortDate(selected.created)} />
+            <DetailRow
+              label="Subscribed on"
+              value={selected.created ? shortDate(selected.created) : "—"}
+            />
           </div>
           {live ? (
             <div className="flex flex-wrap justify-end gap-[10px] pt-[24px]">
-              {selected.status === "ATTENTION" ? (
-                <Button
-                  variant="secondary"
-                  onClick={() =>
-                    toast.success(
-                      `We emailed ${selected.email} a link to update their payment method`,
-                    )
-                  }
-                >
-                  Send card update link
-                </Button>
-              ) : null}
               <Button
                 variant="danger"
+                disabled={cancelling}
                 onClick={() => {
-                  setRows((prev) =>
-                    prev.map((s) =>
-                      s.id === selected.id ? { ...s, status: "CANCELLED", nextPayment: null } : s,
-                    ),
-                  );
-                  toast.success(`${selected.customer}'s subscription was cancelled`);
+                  setCancelling(true);
+                  void liveApi
+                    .cancelSubscription(selected.id)
+                    .then(
+                      () => {
+                        void queryClient.invalidateQueries({ queryKey: ["live", "subscriptions"] });
+                        toast.success(`${selected.customer}'s subscription was cancelled`);
+                      },
+                      (err: unknown) =>
+                        toast.error(
+                          err instanceof ApiError
+                            ? err.message
+                            : "Couldn't cancel the subscription",
+                        ),
+                    )
+                    .finally(() => setCancelling(false));
                 }}
               >
-                Cancel subscription
+                {cancelling ? "Cancelling…" : "Cancel subscription"}
               </Button>
             </div>
           ) : null}
@@ -230,7 +239,7 @@ function Subscriptions() {
                 s.customer,
                 s.email,
                 s.plan,
-                (s.amount / 100).toFixed(2),
+                ((s.amount ?? 0) / 100).toFixed(2),
                 s.status,
                 s.nextPayment ?? "",
                 s.created,
@@ -260,7 +269,8 @@ function Subscriptions() {
         pageSize={10}
         noun="subscriptions"
         minWidth={860}
-        emptyTitle="No subscriptions"
+        loading={loading}
+        emptyTitle={error ? "Couldn't load subscriptions" : "No subscriptions"}
         emptyDescription="When customers subscribe to your plans, their subscriptions show up here."
       />
     </Page>

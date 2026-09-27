@@ -20,14 +20,18 @@ class AuthFlowTest extends TestCase
             'password' => 'supersecretpassword',
             'country' => 'KE',
             'trading_name' => 'Duka Fresh',
+            'phone' => '+254712345678',
+            'business_type' => 'starter',
+            'is_developer' => false,
         ]);
 
         $response->assertCreated()
             ->assertJsonPath('user.email', 'grace@example.co.ke')
             ->assertJsonStructure(['user', 'token']);
 
-        $this->assertDatabaseHas('merchants', ['trading_name' => 'Duka Fresh']);
-        $this->assertDatabaseHas('compliance_profiles', ['status' => 'draft']);
+        $this->assertDatabaseHas('merchants', ['trading_name' => 'Duka Fresh', 'phone' => '+254712345678']);
+        $this->assertDatabaseHas('compliance_profiles', ['status' => 'draft', 'business_type' => 'starter']);
+        $this->assertDatabaseHas('users', ['email' => 'grace@example.co.ke', 'is_developer' => false]);
     }
 
     public function test_login_me_and_logout_flow(): void

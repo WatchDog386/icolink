@@ -15,6 +15,7 @@ class JournalLine extends Model
     /** @var list<string> */
     protected $fillable = [
         'merchant_id',
+        'livemode',
         'payment_id',
         'account',
         'debit',
@@ -27,6 +28,7 @@ class JournalLine extends Model
     protected function casts(): array
     {
         return [
+            'livemode' => 'boolean',
             'debit' => 'integer',
             'credit' => 'integer',
         ];

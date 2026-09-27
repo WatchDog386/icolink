@@ -21,6 +21,7 @@ class JournalLineFactory extends Factory
         $amount = $this->faker->numberBetween(1000, 500000);
 
         return [
+            'livemode' => true,
             'merchant_id' => Merchant::factory(),
             'payment_id' => null,
             'account' => $this->faker->randomElement(['clearing', 'mpesa_suspense', 'fees_receivable', 'revenue_fees']),

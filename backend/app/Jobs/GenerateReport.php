@@ -8,13 +8,26 @@ use App\Models\Payout;
 use App\Models\Refund;
 use App\Models\Report;
 use App\Models\Settlement;
+use Closure;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Storage;
+use Throwable;
 
+/**
+ * Renders an export to CSV on the private disk.
+ *
+ * Rows are streamed in chunks straight into the file, so a merchant with a
+ * million payments costs the worker the same memory as one with ten. Each
+ * report covers the mode (live or test) it was requested in.
+ */
 class GenerateReport implements ShouldQueue
 {
     use Queueable;
+
+    /** Rows fetched per query while streaming. */
+    private const CHUNK = 1000;
 
     /**
      * Create a new job instance.
@@ -29,109 +42,113 @@ class GenerateReport implements ShouldQueue
         $report = Report::findOrFail($this->reportId);
         $report->update(['status' => 'processing']);
 
-        [$headers, $rows] = match ($report->kind) {
-            'payouts' => $this->payouts($report->merchant_id),
-            'refunds' => $this->refunds($report->merchant_id),
-            'settlements' => $this->settlements($report->merchant_id),
-            'customers' => $this->customers($report->merchant_id),
-            default => $this->transactions($report->merchant_id),
+        [$headers, $query, $row] = match ($report->kind) {
+            'payouts' => $this->payouts($report),
+            'refunds' => $this->refunds($report),
+            'settlements' => $this->settlements($report),
+            'customers' => $this->customers($report),
+            default => $this->transactions($report),
         };
 
-        $csv = $this->toCsv($headers, $rows);
-        $filename = strtolower($report->kind).'_'.now()->format('Y-m-d').'.csv';
-        $path = "reports/{$report->merchant_id}/{$filename}";
-        Storage::disk('local')->put($path, $csv);
+        $stream = fopen('php://temp', 'w+b');
+        fputcsv($stream, $headers, escape: '');
+        foreach ($query->lazyByIdDesc(self::CHUNK) as $record) {
+            fputcsv($stream, array_map($this->safeCell(...), $row($record)), escape: '');
+        }
+        rewind($stream);
+
+        $filename = strtolower($report->kind).'_'.($report->livemode ? '' : 'test_').now()->format('Y-m-d').'.csv';
+        $path = "reports/{$report->merchant_id}/{$report->id}_{$filename}";
+        Storage::disk('local')->writeStream($path, $stream);
+        fclose($stream);
 
         $report->update(['status' => 'ready', 'filename' => $filename, 'path' => $path]);
     }
 
-    /** @return array{0: list<string>, 1: list<list<string>>} */
-    private function transactions(int $merchantId): array
+    /**
+     * Tell the merchant the export failed instead of leaving it "processing".
+     */
+    public function failed(?Throwable $exception): void
     {
-        $rows = Payment::where('merchant_id', $merchantId)->latest()->get()->map(
-            fn (Payment $p): array => [
-                $p->reference, $p->customer?->email ?? '', $p->provider, $p->status,
-                number_format($p->amount / 100, 2, '.', ''),
-                number_format($p->fee_amount / 100, 2, '.', ''),
-                number_format($p->net_amount / 100, 2, '.', ''),
-                $p->created_at?->toISOString() ?? '',
-            ]
-        )->all();
-
-        return [['reference', 'customer', 'method', 'status', 'amount', 'fee', 'net', 'created_at'], $rows];
-    }
-
-    /** @return array{0: list<string>, 1: list<list<string>>} */
-    private function payouts(int $merchantId): array
-    {
-        $rows = Payout::where('merchant_id', $merchantId)->latest()->get()->map(
-            fn (Payout $p): array => [
-                $p->public_id, $p->channel, $p->status,
-                number_format($p->amount / 100, 2, '.', ''),
-                $p->created_at?->toISOString() ?? '',
-            ]
-        )->all();
-
-        return [['payout', 'channel', 'status', 'amount', 'requested'], $rows];
-    }
-
-    /** @return array{0: list<string>, 1: list<list<string>>} */
-    private function refunds(int $merchantId): array
-    {
-        $rows = Refund::where('merchant_id', $merchantId)->latest()->get()->map(
-            fn (Refund $r): array => [
-                $r->public_id, $r->payment?->reference ?? '', $r->type, $r->status,
-                number_format($r->amount / 100, 2, '.', ''),
-            ]
-        )->all();
-
-        return [['refund', 'payment', 'type', 'status', 'amount'], $rows];
-    }
-
-    /** @return array{0: list<string>, 1: list<list<string>>} */
-    private function settlements(int $merchantId): array
-    {
-        $rows = Settlement::where('merchant_id', $merchantId)->latest()->get()->map(
-            fn (Settlement $s): array => [
-                $s->public_id, $s->period?->toDateString() ?? '',
-                number_format($s->gross / 100, 2, '.', ''),
-                number_format($s->fees / 100, 2, '.', ''),
-                number_format($s->net / 100, 2, '.', ''),
-                $s->status,
-            ]
-        )->all();
-
-        return [['settlement', 'period', 'gross', 'fees', 'net', 'status'], $rows];
-    }
-
-    /** @return array{0: list<string>, 1: list<list<string>>} */
-    private function customers(int $merchantId): array
-    {
-        $rows = Customer::where('merchant_id', $merchantId)->latest()->get()->map(
-            fn (Customer $c): array => [
-                $c->email, $c->phone ?? '', (string) $c->payments_count,
-                number_format($c->lifetime_spend / 100, 2, '.', ''),
-            ]
-        )->all();
-
-        return [['email', 'phone', 'payments', 'lifetime_spend'], $rows];
+        Report::whereKey($this->reportId)->update(['status' => 'failed']);
     }
 
     /**
-     * @param  list<string>  $headers
-     * @param  list<list<string>>  $rows
+     * A cell a spreadsheet will show as text: values starting with = + - @
+     * (a customer's email or a reference, say) would otherwise run as
+     * formulas when the file is opened (CSV injection).
      */
-    private function toCsv(array $headers, array $rows): string
+    private function safeCell(string $value): string
     {
-        $escape = fn (string $v): string => str_contains($v, ',') || str_contains($v, '"') || str_contains($v, "\n")
-            ? '"'.str_replace('"', '""', $v).'"'
-            : $v;
+        return $value !== '' && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true) ? "'".$value : $value;
+    }
 
-        $lines = [implode(',', array_map($escape, $headers))];
-        foreach ($rows as $row) {
-            $lines[] = implode(',', array_map($escape, $row));
-        }
+    private function money(int $minor): string
+    {
+        return number_format($minor / 100, 2, '.', '');
+    }
 
-        return implode("\n", $lines)."\n";
+    /** @return array{0: list<string>, 1: Builder<Payment>, 2: Closure(Payment): list<string>} */
+    private function transactions(Report $report): array
+    {
+        return [
+            ['reference', 'customer', 'method', 'status', 'amount', 'fee', 'net', 'receipt', 'created_at'],
+            Payment::with('customer:id,email')->where('merchant_id', $report->merchant_id)->where('livemode', $report->livemode),
+            fn (Payment $p): array => [
+                $p->reference, $p->customer?->email ?? '', $p->provider, $p->status,
+                $this->money($p->amount), $this->money($p->fee_amount), $this->money($p->net_amount),
+                (string) ($p->meta['receipt'] ?? ''), $p->created_at?->toISOString() ?? '',
+            ],
+        ];
+    }
+
+    /** @return array{0: list<string>, 1: Builder<Payout>, 2: Closure(Payout): list<string>} */
+    private function payouts(Report $report): array
+    {
+        return [
+            ['transfer', 'recipient', 'status', 'amount', 'requested'],
+            Payout::where('merchant_id', $report->merchant_id)->where('livemode', $report->livemode),
+            fn (Payout $p): array => [
+                $p->public_id, $p->channel, $p->status, $this->money($p->amount), $p->created_at?->toISOString() ?? '',
+            ],
+        ];
+    }
+
+    /** @return array{0: list<string>, 1: Builder<Refund>, 2: Closure(Refund): list<string>} */
+    private function refunds(Report $report): array
+    {
+        return [
+            ['refund', 'payment', 'type', 'status', 'amount'],
+            Refund::with('payment:id,reference')->where('merchant_id', $report->merchant_id)->where('livemode', $report->livemode),
+            fn (Refund $r): array => [
+                $r->public_id, $r->payment?->reference ?? '', $r->type, $r->status, $this->money($r->amount),
+            ],
+        ];
+    }
+
+    /** @return array{0: list<string>, 1: Builder<Settlement>, 2: Closure(Settlement): list<string>} */
+    private function settlements(Report $report): array
+    {
+        return [
+            ['settlement', 'period', 'gross', 'fees', 'net', 'status'],
+            // Only live money is settled.
+            Settlement::where('merchant_id', $report->merchant_id)->when(! $report->livemode, fn ($q) => $q->whereRaw('1 = 0')),
+            fn (Settlement $s): array => [
+                $s->public_id, $s->period?->toDateString() ?? '',
+                $this->money($s->gross), $this->money($s->fees), $this->money($s->net), $s->status,
+            ],
+        ];
+    }
+
+    /** @return array{0: list<string>, 1: Builder<Customer>, 2: Closure(Customer): list<string>} */
+    private function customers(Report $report): array
+    {
+        return [
+            ['email', 'phone', 'payments', 'lifetime_spend'],
+            Customer::where('merchant_id', $report->merchant_id),
+            fn (Customer $c): array => [
+                $c->email, $c->phone ?? '', (string) $c->payments_count, $this->money((int) $c->lifetime_spend),
+            ],
+        ];
     }
 }

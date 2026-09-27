@@ -21,6 +21,7 @@ class SubscriberResource extends JsonResource
             'plan' => $this->plan?->name ?? $this->plan_name,
             'status' => $this->status,
             'nextBilling' => $this->next_billing?->toDateString(),
+            'since' => $this->created_at?->toDateString(),
         ];
     }
 }

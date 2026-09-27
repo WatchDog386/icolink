@@ -25,7 +25,7 @@ class ComplianceProfileFactory extends Factory
             'category' => 'Web development and programming',
             'trading_name' => $this->faker->company(),
             'size' => '1-5',
-            'annual_volume' => 'KES 100,000',
+            'annual_volume' => 'under_600k',
             'description' => $this->faker->paragraph(),
             'business_type' => 'starter',
             'status' => 'draft',

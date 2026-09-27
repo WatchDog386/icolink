@@ -1,10 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
 import { Button } from "@/components/app/Button";
 import { DataTable, type Column } from "@/components/app/DataTable";
 import { Page, SectionCard } from "@/components/app/PageHeader";
 import { StatusText } from "@/components/app/StatusPill";
-import { settlements, formatMoney } from "@/lib/mock";
+import { useSettlements, type Payout } from "@/lib/classic-data";
+import { formatMoney } from "@/lib/mock";
 import { downloadCsv } from "@/lib/actions";
 import { Download } from "lucide-react";
 
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/dashboard/settlements")({
   component: Settlements,
 });
 
-type Settlement = (typeof settlements)[number];
+type Settlement = Payout;
 
 const columns: Column<Settlement>[] = [
   {
@@ -31,7 +31,7 @@ const columns: Column<Settlement>[] = [
     header: "Settlement",
     cell: (r) => <span className="font-mono text-xs">{r.id}</span>,
   },
-  { key: "period", header: "Period", cell: (r) => r.period },
+  { key: "period", header: "Period", cell: (r) => r.requested || "—" },
   {
     key: "gross",
     header: "Gross",
@@ -48,13 +48,13 @@ const columns: Column<Settlement>[] = [
     key: "net",
     header: "Net",
     align: "right",
-    cell: (r) => <span className="numeric font-medium">{formatMoney(r.net)}</span>,
+    cell: (r) => <span className="numeric font-medium">{formatMoney(r.amount, r.currency)}</span>,
   },
   { key: "status", header: "Status", cell: (r) => <StatusText status={r.status} /> },
 ];
 
 function Settlements() {
-  const [rows] = useState(settlements);
+  const { rows, loading, error } = useSettlements();
 
   const exportSettlements = () =>
     downloadCsv(
@@ -62,10 +62,10 @@ function Settlements() {
       ["Settlement", "Period", "Gross (KES)", "Fees (KES)", "Net (KES)", "Status"],
       rows.map((s) => [
         s.id,
-        s.period,
+        s.requested,
         (s.gross / 100).toFixed(2),
         (s.fees / 100).toFixed(2),
-        (s.net / 100).toFixed(2),
+        (s.amount / 100).toFixed(2),
         s.status,
       ]),
     );
@@ -87,8 +87,13 @@ function Settlements() {
           columns={columns}
           rows={rows}
           caption="Settlements"
-          emptyTitle="No settlements found"
-          emptyDescription="Settlements appear here after payments are processed and batched for T+1 payout."
+          loading={loading}
+          emptyTitle={error ? "Couldn't load settlements" : "No settlements found"}
+          emptyDescription={
+            error
+              ? "Check your connection and try again."
+              : "Settlements appear here after payments are processed and batched for T+1 payout."
+          }
         />
       </SectionCard>
     </Page>

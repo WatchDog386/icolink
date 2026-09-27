@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -6,7 +7,11 @@ import { DataTable, type Column } from "@/components/app/DataTable";
 import { NewItemDialog, type NewItemField } from "@/components/app/NewItemDialog";
 import { Page } from "@/components/app/PageHeader";
 import { SearchField, ToolbarSelect } from "@/components/app/Toolbar";
-import { subaccounts as seed } from "@/lib/mock";
+import { StatusText } from "@/components/app/StatusPill";
+import { ApiError } from "@/lib/api";
+import { useSubaccounts, type Subaccount } from "@/lib/classic-data";
+import { liveApi } from "@/lib/live-api";
+import { shortDate } from "@/lib/format";
 import { toast } from "@/lib/actions";
 
 export const Route = createFileRoute("/dashboard/subaccounts")({
@@ -24,97 +29,50 @@ export const Route = createFileRoute("/dashboard/subaccounts")({
   component: Subaccounts,
 });
 
-type Subaccount = (typeof seed)[number];
-
-const BANKS = [
-  "Equity Bank Kenya",
-  "KCB Bank Kenya",
-  "Co-operative Bank of Kenya",
-  "NCBA Bank Kenya",
-  "Absa Bank Kenya",
-  "Stanbic Bank Kenya",
-  "M-Pesa Paybill",
-];
-
 const FIELDS: NewItemField[] = [
   { id: "name", label: "Business name", placeholder: "Duka Fresh - Kisumu" },
   {
-    id: "bank",
-    label: "Settlement bank",
-    placeholder: "Choose a bank",
-    options: BANKS.map((b) => ({ value: b, label: b })),
-  },
-  { id: "account", label: "Account number", placeholder: "0123456789" },
-  {
-    id: "split",
-    label: "Percentage this subaccount gets",
-    type: "number",
-    placeholder: "80",
-    hint: "Used whenever a payment names this subaccount without a split group.",
+    id: "email",
+    label: "Email address",
+    type: "email",
+    placeholder: "accounts@dukafresh.co.ke",
+    hint: "Where we send this subaccount its settlement notices.",
   },
 ];
 
 const SORTS = [
   { value: "created", label: "Date Created" },
   { value: "name", label: "Name" },
-  { value: "split", label: "Split" },
 ] as const;
 
+const columns: Column<Subaccount>[] = [
+  { key: "name", header: "Name", cell: (r) => r.name },
+  { key: "email", header: "Email", cell: (r) => r.email },
+  { key: "code", header: "Code", cell: (r) => <span className="numeric">{r.id}</span> },
+  { key: "status", header: "Status", cell: (r) => <StatusText status={r.status} /> },
+  {
+    key: "created",
+    header: "Created",
+    align: "right",
+    cell: (r) => (r.created ? shortDate(r.created) : "—"),
+  },
+];
+
 function Subaccounts() {
-  const [rows, setRows] = useState(seed);
+  const queryClient = useQueryClient();
+  const { rows, loading, error } = useSubaccounts();
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<(typeof SORTS)[number]["value"]>("created");
   const [creating, setCreating] = useState(false);
-  const [editing, setEditing] = useState<Subaccount | null>(null);
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
     return rows
-      .filter((s) => !q || `${s.name} ${s.code} ${s.bank}`.toLowerCase().includes(q))
+      .filter((s) => !q || `${s.name} ${s.id} ${s.email}`.toLowerCase().includes(q))
       .sort((a, b) =>
-        sort === "name"
-          ? a.name.localeCompare(b.name)
-          : sort === "split"
-            ? b.split - a.split
-            : b.created.localeCompare(a.created),
+        sort === "name" ? a.name.localeCompare(b.name) : b.created.localeCompare(a.created),
       );
   }, [rows, query, sort]);
-
-  const columns: Column<Subaccount>[] = [
-    { key: "name", header: "Name", cell: (r) => r.name },
-    {
-      key: "bank",
-      header: "Bank Details",
-      cell: (r) => (
-        <span>
-          {r.bank} <span className="numeric text-dash-muted">{r.account}</span>
-        </span>
-      ),
-    },
-    { key: "split", header: "Split", cell: (r) => <span className="numeric">{r.split}%</span> },
-    { key: "code", header: "Code", cell: (r) => <span className="numeric">{r.code}</span> },
-    {
-      key: "actions",
-      header: "",
-      align: "right",
-      cell: (r) => (
-        <span className="inline-flex gap-[20px]">
-          <button onClick={() => setEditing(r)} className="text-dash-blue hover:underline">
-            Update
-          </button>
-          <button
-            onClick={() => {
-              setRows((prev) => prev.filter((s) => s.id !== r.id));
-              toast.success(`${r.name} was deleted`);
-            }}
-            className="text-dash-faint transition-colors hover:text-dash-red"
-          >
-            Delete
-          </button>
-        </span>
-      ),
-    },
-  ];
 
   const newButton = (
     <Button icon={Plus} onClick={() => setCreating(true)}>
@@ -122,18 +80,27 @@ function Subaccounts() {
     </Button>
   );
 
-  const valuesOf = (v: Record<string, string>) => ({
-    name: v["name"]!.trim(),
-    bank: v["bank"]!,
-    account: `••••${v["account"]!.trim().slice(-4)}`,
-    split: Math.min(100, Math.max(0, Math.round(parseFloat(v["split"] ?? "0")))),
-  });
+  const create = (v: Record<string, string>) => {
+    const name = (v["name"] ?? "").trim();
+    const email = (v["email"] ?? "").trim();
+    void liveApi.createSubaccount({ name, email }).then(
+      () => {
+        void queryClient.invalidateQueries({ queryKey: ["live", "subaccounts"] });
+        setCreating(false);
+        toast.success(`Subaccount "${name}" created. It's pending review.`);
+      },
+      (err: unknown) =>
+        toast.error(err instanceof ApiError ? err.message : "Couldn't create the subaccount"),
+    );
+    // Closes once the API accepts it.
+    return false;
+  };
 
   return (
     <Page
       title="Subaccounts"
       count={visible.length}
-      help="Subaccounts receive a share of the payments you split with them, straight into their own bank account."
+      help="Subaccounts receive a share of the payments you split with them."
       filters={
         <>
           <ToolbarSelect
@@ -157,59 +124,22 @@ function Subaccounts() {
         columns={columns}
         rows={visible}
         caption="Subaccounts"
+        status={(s) => s.status}
         pageSize={10}
         noun="subaccounts"
-        emptyTitle="No subaccounts"
+        loading={loading}
+        emptyTitle={error ? "Couldn't load subaccounts" : "No subaccounts"}
         emptyDescription="Add a subaccount to share payments with a branch, supplier or partner."
         emptyAction={newButton}
       />
-
       <NewItemDialog
         open={creating}
         onOpenChange={setCreating}
         title="New Subaccount"
-        description="We'll verify the account with the bank before the first split is paid out."
+        description="New subaccounts start as pending until they're reviewed."
         fields={FIELDS}
         submitLabel="Create Subaccount"
-        onSubmit={(v) => {
-          setRows((prev) => [
-            {
-              id: `sub_${Date.now().toString(36)}`,
-              email: "",
-              code: `ACCT_${Math.random().toString(36).slice(2, 17)}`,
-              status: "PENDING",
-              created: new Date().toISOString().slice(0, 10),
-              ...valuesOf(v),
-            },
-            ...prev,
-          ]);
-          toast.success(`Subaccount "${v["name"]}" created — pending bank verification`);
-        }}
-      />
-
-      <NewItemDialog
-        key={editing?.id ?? "none"}
-        open={editing !== null}
-        onOpenChange={(o) => (o ? null : setEditing(null))}
-        title="Update Subaccount"
-        initialValues={
-          editing
-            ? {
-                name: editing.name,
-                bank: editing.bank,
-                account: editing.account.replace(/\D/g, ""),
-                split: String(editing.split),
-              }
-            : {}
-        }
-        fields={FIELDS}
-        submitLabel="Save Changes"
-        onSubmit={(v) => {
-          if (!editing) return false;
-          setRows((prev) => prev.map((s) => (s.id === editing.id ? { ...s, ...valuesOf(v) } : s)));
-          toast.success(`${v["name"]} was updated`);
-          return true;
-        }}
+        onSubmit={create}
       />
     </Page>
   );

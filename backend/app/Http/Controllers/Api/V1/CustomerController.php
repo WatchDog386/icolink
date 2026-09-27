@@ -22,7 +22,7 @@ class CustomerController extends Controller
         $customers = Customer::where('merchant_id', $this->merchant($request)->id)
             ->when($request->string('search')->toString(), fn ($q, $search) => $q->where('email', 'like', "%{$search}%"))
             ->latest()
-            ->paginate($request->integer('per_page', 15));
+            ->paginate($this->perPage($request));
 
         return CustomerResource::collection($customers);
     }

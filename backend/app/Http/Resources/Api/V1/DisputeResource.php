@@ -23,6 +23,10 @@ class DisputeResource extends JsonResource
             'status' => $this->status,
             'reason' => $this->reason,
             'created' => $this->created_at?->toDateString(),
+            'respond_by' => $this->respond_by?->toDateString(),
+            'evidence' => $this->evidence,
+            'responded_at' => $this->responded_at?->toISOString(),
+            'updated_at' => $this->updated_at?->toISOString(),
         ];
     }
 }

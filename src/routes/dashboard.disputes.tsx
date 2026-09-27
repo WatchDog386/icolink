@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Clock } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -5,9 +6,12 @@ import { Button } from "@/components/app/Button";
 import { DataTable, type Column } from "@/components/app/DataTable";
 import { NewItemDialog } from "@/components/app/NewItemDialog";
 import { Card, DetailRow, Page } from "@/components/app/PageHeader";
-import { StatusPill, StatusText, TypePill } from "@/components/app/StatusPill";
+import { StatusPill, StatusText } from "@/components/app/StatusPill";
 import { FilterMenu, SearchField, ToolbarDivider, ToolbarSelect } from "@/components/app/Toolbar";
-import { disputes as seed, formatMoney } from "@/lib/mock";
+import { ApiError } from "@/lib/api";
+import { useDisputes, type Dispute } from "@/lib/classic-data";
+import { liveApi } from "@/lib/live-api";
+import { formatMoney } from "@/lib/mock";
 import { shortDate } from "@/lib/format";
 import { downloadCsv, toast } from "@/lib/actions";
 
@@ -26,8 +30,6 @@ export const Route = createFileRoute("/dashboard/disputes")({
   }),
   component: Disputes,
 });
-
-type Dispute = (typeof seed)[number];
 
 const STATUS_LABEL: Record<string, string> = {
   NEEDS_RESPONSE: "Awaiting your response",
@@ -61,7 +63,6 @@ function DisputeDetail({
           <DetailRow label="Transaction reference" value={d.payment} copy={d.payment} />
           <DetailRow label="Customer" value={d.customer} />
           <DetailRow label="Customer email" value={d.email} />
-          <DetailRow label="Category" value={d.category} />
           <DetailRow label="Reason" value={d.reason} />
           <DetailRow label="Opened on" value={shortDate(d.created)} />
           {d.dueBy ? <DetailRow label="Respond by" value={shortDate(d.dueBy)} /> : null}
@@ -87,10 +88,11 @@ function DisputeDetail({
 }
 
 function Disputes() {
-  const [rows, setRows] = useState(seed);
+  const queryClient = useQueryClient();
+  const { rows, loading, error } = useDisputes();
   const [query, setQuery] = useState("");
   const [period, setPeriod] = useState("all");
-  const [filters, setFilters] = useState<Record<string, string>>({ status: "", category: "" });
+  const [filters, setFilters] = useState<Record<string, string>>({ status: "" });
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [declining, setDeclining] = useState<Dispute | null>(null);
 
@@ -99,23 +101,29 @@ function Disputes() {
     return rows.filter(
       (d) =>
         (!filters["status"] || d.status === filters["status"]) &&
-        (!filters["category"] || d.category === filters["category"]) &&
-        (period === "all" ||
-          new Date("2026-09-17").getTime() - new Date(d.created).getTime() < 7 * 864e5) &&
+        (period === "all" || Date.now() - new Date(d.created).getTime() < 7 * 864e5) &&
         (!q || `${d.payment} ${d.email} ${d.customer}`.toLowerCase().includes(q)),
     );
   }, [rows, query, filters, period]);
 
   const awaiting = rows.filter((d) => d.status === "NEEDS_RESPONSE");
 
-  const update = (id: string, status: string) =>
-    setRows((prev) =>
-      prev.map((d) =>
-        d.id === id
-          ? { ...d, status, dueBy: null, resolvedAt: status === "LOST" ? "2026-09-17" : null }
-          : d,
-      ),
-    );
+  /** Answer through the API, so both dashboards show the same outcome. */
+  const respond = async (
+    d: Dispute,
+    body: { action: "accept" | "decline"; evidence?: string },
+    done: string,
+  ) => {
+    try {
+      await liveApi.respondDispute(d.id, body);
+      void queryClient.invalidateQueries({ queryKey: ["live", "disputes"] });
+      toast.success(done);
+      return true;
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : "Couldn't send your response");
+      return false;
+    }
+  };
 
   const selected = rows.find((d) => d.id === selectedId);
 
@@ -142,11 +150,26 @@ function Disputes() {
         },
       ]}
       submitLabel="Submit evidence"
-      onSubmit={() => {
+      onSubmit={(v) => {
         if (!declining) return false;
-        update(declining.id, "UNDER_REVIEW");
-        toast.success("Evidence sent. The bank usually decides within 10 business days.");
-        return true;
+        const evidence = [
+          v["evidence"]?.trim(),
+          v["delivery"] ? `Delivered or served on ${v["delivery"]}.` : "",
+        ]
+          .filter(Boolean)
+          .join(" ");
+        if (evidence.length < 10) {
+          toast.error("Describe your evidence in a sentence or two.");
+          return false;
+        }
+        const d = declining;
+        void respond(
+          d,
+          { action: "decline", evidence },
+          "Evidence sent. The bank usually decides within 10 business days.",
+        ).then((ok) => ok && setDeclining(null));
+        // Closes once the API accepts it.
+        return false;
       }}
     />
   );
@@ -157,12 +180,13 @@ function Disputes() {
         <DisputeDetail
           dispute={selected}
           onBack={() => setSelectedId(null)}
-          onAccept={() => {
-            update(selected.id, "LOST");
-            toast.success(
+          onAccept={() =>
+            void respond(
+              selected,
+              { action: "accept" },
               `${formatMoney(selected.amount)} will be refunded to ${selected.customer}`,
-            );
-          }}
+            )
+          }
           onDecline={() => setDeclining(selected)}
         />
         {declineDialog}
@@ -178,7 +202,6 @@ function Disputes() {
     },
     { key: "customer", header: "Customer", cell: (r) => r.customer },
     { key: "ref", header: "Transaction", cell: (r) => r.payment },
-    { key: "category", header: "Category", cell: (r) => <TypePill>{r.category}</TypePill> },
     {
       key: "status",
       header: "Status",
@@ -221,15 +244,6 @@ function Disputes() {
                   Object.entries(STATUS_LABEL).map(([value, label]) => ({ value, label })),
                 ),
               },
-              {
-                id: "category",
-                label: "Category",
-                options: [
-                  { value: "", label: "All categories" },
-                  { value: "Chargeback", label: "Chargeback" },
-                  { value: "Fraud claim", label: "Fraud claim" },
-                ],
-              },
             ]}
             values={filters}
             onApply={setFilters}
@@ -252,7 +266,6 @@ function Disputes() {
                 "Transaction",
                 "Customer",
                 "Email",
-                "Category",
                 "Reason",
                 "Status",
                 "Amount (KES)",
@@ -262,7 +275,6 @@ function Disputes() {
                 d.payment,
                 d.customer,
                 d.email,
-                d.category,
                 d.reason,
                 d.status,
                 (d.amount / 100).toFixed(2),
@@ -300,8 +312,13 @@ function Disputes() {
         pageSize={10}
         noun="disputes"
         minWidth={820}
-        emptyTitle="No disputes"
-        emptyDescription="When a customer's bank or M-Pesa disputes a payment, it appears here."
+        loading={loading}
+        emptyTitle={error ? "Couldn't load disputes" : "No disputes"}
+        emptyDescription={
+          error
+            ? "Check your connection and try again."
+            : "When a customer's bank or M-Pesa disputes a payment, it appears here."
+        }
       />
       {declineDialog}
     </Page>

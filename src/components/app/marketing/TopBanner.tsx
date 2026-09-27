@@ -38,6 +38,7 @@ export function TopBanner() {
         <span className="h-4 w-px bg-gray-200" aria-hidden="true" />
         <Link
           to="/login"
+          preload={false}
           className="font-semibold text-gray-700 transition-colors hover:text-gray-900"
         >
           Login

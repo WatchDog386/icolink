@@ -12,7 +12,10 @@ class PaymentController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $query = Payment::query()->with('merchant:id,public_id,trading_name');
+        // Live payments unless ?mode=test asks for test ones.
+        $query = Payment::query()
+            ->with('merchant:id,public_id,trading_name')
+            ->where('livemode', $request->query('mode') !== 'test');
 
         if ($search = trim((string) $request->query('search', ''))) {
             $query->where(function ($q) use ($search): void {
@@ -29,7 +32,7 @@ class PaymentController extends Controller
             $query->where('provider', $provider);
         }
 
-        $payments = $query->latest()->paginate(min((int) $request->query('per_page', '25'), 100));
+        $payments = $query->latest()->paginate($this->perPage($request, 25));
 
         return response()->json([
             'data' => $payments->getCollection()->map(fn (Payment $p): array => [

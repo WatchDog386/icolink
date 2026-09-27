@@ -84,6 +84,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
+/**
+ * An approved business. Its users get the live dashboard at /v2; everyone
+ * else stays on the onboarding dashboard at /dashboard until review is done.
+ */
+export function isApprovedMerchant(user: ApiUser | null | undefined): boolean {
+  return Boolean(user?.merchant && ["active", "approved"].includes(user.merchant.status));
+}
+
+/**
+ * The business owner: whoever creates a business gets the "admin" role.
+ * Team members have other roles; they use the classic dashboard and never
+ * see compliance.
+ */
+export function isBusinessAdmin(user: ApiUser | null | undefined): boolean {
+  return user?.role === "admin";
+}
+
 export function useAuth(): AuthValue {
   const ctx = useContext(AuthContext);
   if (!ctx) throw new Error("useAuth must be used inside <AuthProvider>");

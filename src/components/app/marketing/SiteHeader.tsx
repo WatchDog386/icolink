@@ -187,15 +187,22 @@ const mobileNavLinks: { label: string; to: string }[] = [
 ];
 
 /** The white, square-cornered card every dropdown is drawn on. */
+/**
+ * The slate card every dropdown is drawn on, in the type and colours of the
+ * homepage's "See why growing businesses trust TrioPay" blade: Roboto
+ * (edb-type), light white copy, gold accents.
+ */
 const panelCard =
-  "rounded-[2px] bg-white p-2 shadow-[0_24px_48px_-16px_rgb(17_24_39/0.28)] ring-1 ring-gray-900/10";
+  "edb-type rounded-[2px] bg-edb-slate p-2 text-white shadow-[0_24px_48px_-16px_rgb(0_0_0/0.45)] ring-1 ring-white/10";
 
 /** Positioning shared by every dropdown: hidden until the group is hovered. */
 const panelWrap =
   "invisible absolute top-full translate-y-2 pt-2 opacity-0 transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100";
 
 /**
- * Dropdown row: a square icon tile beside the title and its one-line summary.
+ * Dropdown row: a square icon tile beside the title and its one-line summary,
+ * sized like the blade's columns (20px light title, 16px light body). The
+ * title turns gold on hover, the blade's link colour.
  *
  * Params are applied conditionally because the project runs with
  * exactOptionalPropertyTypes, so passing an explicit undefined to Link's
@@ -214,15 +221,20 @@ function MenuRow({
   title: string;
   body: string;
 }) {
-  const cls = "flex items-center gap-3 rounded-[2px] p-3 transition-colors hover:bg-gray-100";
+  const cls =
+    "group/row flex items-start gap-3 rounded-[2px] p-3 transition-colors hover:bg-white/[0.07]";
   const inner: ReactNode = (
     <>
-      <span className="grid size-10 shrink-0 place-items-center rounded-[2px] bg-gray-100 text-gray-700">
-        <Icon className="size-5" strokeWidth={2} />
+      <span className="mt-[2px] grid size-10 shrink-0 place-items-center rounded-[2px] bg-edb-navy text-edb-gold">
+        <Icon className="size-5" strokeWidth={1.8} />
       </span>
       <span className="min-w-0">
-        <span className="block text-sm font-bold text-gray-900">{title}</span>
-        <span className="mt-0.5 block text-xs leading-snug text-gray-500">{body}</span>
+        <span className="block text-[20px] font-light leading-[28px] text-white transition-colors group-hover/row:text-edb-gold">
+          {title}
+        </span>
+        <span className="mt-[4px] block text-[16px] font-light leading-[1.5] text-white">
+          {body}
+        </span>
       </span>
     </>
   );
@@ -260,9 +272,12 @@ export function SiteHeader({ dark = false }: { dark?: boolean | undefined }) {
     "whitespace-nowrap rounded-lg px-2.5 py-2 transition-colors 2xl:px-3.5",
     dark ? "hover:bg-white/10 hover:text-white" : "hover:bg-gray-100 hover:text-gray-900",
   );
+  // Same weight and colour as Login / Sign Up in the TopBanner strip above.
   const actionItem = cn(
-    "hidden whitespace-nowrap rounded-full px-2.5 py-2 text-[17px] font-normal transition-colors sm:inline 2xl:px-3.5",
-    dark ? "text-white hover:bg-white/10" : "text-gray-900 hover:bg-gray-900/[0.05]",
+    "hidden whitespace-nowrap rounded-full px-2.5 py-2 text-[17px] font-semibold transition-colors sm:inline 2xl:px-3.5",
+    dark
+      ? "text-white/85 hover:bg-white/10 hover:text-white"
+      : "text-gray-700 hover:bg-gray-900/[0.05] hover:text-gray-900",
   );
 
   return (
@@ -284,18 +299,19 @@ export function SiteHeader({ dark = false }: { dark?: boolean | undefined }) {
           {/* Hero's Poppins, a step down from its scale and set bold. It holds at
               30px through xl, where the full nav leaves no room to grow, and
               takes the last step up at 2xl. */}
-<span className="text-[26px] font-normal leading-[1.2] tracking-tight">
-             <span className={dark ? "text-white" : "text-gray-900"}>Trio</span>
-             <span className="text-brand">Pay</span>
-           </span>
+          <span className="text-[26px] font-normal leading-[1.2] tracking-tight">
+            <span className={dark ? "text-white" : "text-gray-900"}>Trio</span>
+            <span className="text-brand">Pay</span>
+          </span>
         </Link>
 
         {/* Sits directly beside the logo. Developers, Support and Login are the
-            only nav items that live on the right, in the group below. */}
+            only nav items that live on the right, in the group below. Set like
+            Login / Sign Up in the TopBanner: 17px semibold, gray-700. */}
         <nav
           className={cn(
-            "hidden items-center gap-1 text-[17px] xl:ml-4 xl:flex 2xl:ml-10",
-            dark ? "text-white" : "text-gray-900",
+            "hidden items-center gap-1 text-[17px] font-semibold xl:ml-4 xl:flex 2xl:ml-10",
+            dark ? "text-white/85" : "text-gray-700",
           )}
         >
           <div className="group relative">
@@ -306,7 +322,7 @@ export function SiteHeader({ dark = false }: { dark?: boolean | undefined }) {
                 strokeWidth={3}
               />
             </button>
-            <div className={cn(panelWrap, "left-0 w-[600px]")}>
+            <div className={cn(panelWrap, "left-0 w-[680px]")}>
               <div className={cn(panelCard, "grid grid-cols-2 gap-2")}>
                 <div>
                   {whyMenu.map((m) => (
@@ -320,8 +336,10 @@ export function SiteHeader({ dark = false }: { dark?: boolean | undefined }) {
                     />
                   ))}
                 </div>
-                <div className="rounded-[2px] bg-gray-50 p-4 ring-1 ring-gray-900/[0.06]">
-                  <p className="px-1 text-xs font-bold uppercase tracking-wide text-gray-500">
+                {/* The blade's navy, as on its docs bar, with gold for the
+                    heading and icons. */}
+                <div className="rounded-[2px] bg-edb-navy p-4">
+                  <p className="px-1 text-[13px] font-semibold uppercase tracking-wide text-edb-gold">
                     Your growth stage
                   </p>
                   {growthStages.map((s) => (
@@ -329,9 +347,9 @@ export function SiteHeader({ dark = false }: { dark?: boolean | undefined }) {
                       key={s.label}
                       to={s.to}
                       hash={s.hash}
-                      className="mt-1 flex items-center gap-2.5 rounded-[2px] px-2 py-2 text-sm font-semibold text-gray-900 transition-colors hover:bg-white"
+                      className="mt-1 flex items-center gap-2.5 rounded-[2px] px-2 py-2 text-[16px] font-light text-white transition-colors hover:bg-white/10 hover:text-edb-gold"
                     >
-                      <s.icon className="size-4 text-gray-400" /> {s.label}
+                      <s.icon className="size-4 text-edb-gold" /> {s.label}
                     </Link>
                   ))}
                 </div>
@@ -351,7 +369,7 @@ export function SiteHeader({ dark = false }: { dark?: boolean | undefined }) {
                 strokeWidth={3}
               />
             </Link>
-            <div className={cn(panelWrap, "left-0 w-[360px]")}>
+            <div className={cn(panelWrap, "left-0 w-[420px]")}>
               <div className={panelCard}>
                 {learnMenu.map((m) => (
                   <MenuRow key={m.title} to={m.to} icon={m.icon} title={m.title} body={m.body} />
@@ -378,7 +396,7 @@ export function SiteHeader({ dark = false }: { dark?: boolean | undefined }) {
                 strokeWidth={3}
               />
             </Link>
-            <div className={cn(panelWrap, "right-0 w-[360px]")}>
+            <div className={cn(panelWrap, "right-0 w-[420px]")}>
               <div className={panelCard}>
                 {developerMenu.map((m) => (
                   <MenuRow key={m.title} to={m.to} icon={m.icon} title={m.title} body={m.body} />
@@ -395,7 +413,7 @@ export function SiteHeader({ dark = false }: { dark?: boolean | undefined }) {
                 strokeWidth={3}
               />
             </Link>
-            <div className={cn(panelWrap, "right-0 w-[360px]")}>
+            <div className={cn(panelWrap, "right-0 w-[420px]")}>
               <div className={panelCard}>
                 {supportMenu.map((m) => (
                   <MenuRow key={m.title} to={m.to} icon={m.icon} title={m.title} body={m.body} />
@@ -461,8 +479,8 @@ export function SiteHeader({ dark = false }: { dark?: boolean | undefined }) {
         >
           <nav
             className={cn(
-              "grid gap-1 text-base font-normal",
-              dark ? "text-white" : "text-gray-900",
+              "grid gap-1 text-base font-semibold",
+              dark ? "text-white/85" : "text-gray-700",
             )}
           >
             {mobileNavLinks.map((l) => (
@@ -472,7 +490,9 @@ export function SiteHeader({ dark = false }: { dark?: boolean | undefined }) {
                 onClick={() => setMobileOpen(false)}
                 className={cn(
                   "rounded-lg px-3 py-2.5 transition-colors",
-                  dark ? "hover:bg-white/10" : "hover:bg-gray-100",
+                  dark
+                    ? "hover:bg-white/10 hover:text-white"
+                    : "hover:bg-gray-100 hover:text-gray-900",
                 )}
               >
                 {l.label}
@@ -494,7 +514,9 @@ export function SiteHeader({ dark = false }: { dark?: boolean | undefined }) {
                 onClick={() => setMobileOpen(false)}
                 className={cn(
                   "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors",
-                  dark ? "hover:bg-white/10" : "hover:bg-gray-100",
+                  dark
+                    ? "hover:bg-white/10 hover:text-white"
+                    : "hover:bg-gray-100 hover:text-gray-900",
                 )}
               >
                 <m.icon className={cn("size-4", dark ? "text-white/50" : "text-gray-400")} />
@@ -517,7 +539,9 @@ export function SiteHeader({ dark = false }: { dark?: boolean | undefined }) {
                 onClick={() => setMobileOpen(false)}
                 className={cn(
                   "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors",
-                  dark ? "hover:bg-white/10" : "hover:bg-gray-100",
+                  dark
+                    ? "hover:bg-white/10 hover:text-white"
+                    : "hover:bg-gray-100 hover:text-gray-900",
                 )}
               >
                 <m.icon className={cn("size-4", dark ? "text-white/50" : "text-gray-400")} />

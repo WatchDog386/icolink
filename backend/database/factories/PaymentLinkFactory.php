@@ -20,7 +20,7 @@ class PaymentLinkFactory extends Factory
     {
         return [
             'merchant_id' => Merchant::factory(),
-            'public_id' => 'lnk_'.$this->faker->unique()->lexify('??????'),
+            'public_id' => 'lnk_'.$this->faker->unique()->lexify('??????????'),
             'title' => $this->faker->words(3, true),
             'amount' => $this->faker->numberBetween(10000, 5000000),
             'currency' => 'KES',

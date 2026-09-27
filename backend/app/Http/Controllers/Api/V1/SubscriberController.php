@@ -23,7 +23,7 @@ class SubscriberController extends Controller
         $subscribers = Subscriber::with('plan')
             ->where('merchant_id', $this->merchant($request)->id)
             ->latest()
-            ->paginate($request->integer('per_page', 15));
+            ->paginate($this->perPage($request));
 
         return SubscriberResource::collection($subscribers);
     }

@@ -4,21 +4,40 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\Payment;
-use App\Services\LedgerService;
-use App\Services\WebhookDispatcher;
+use App\Models\Payout;
+use App\Models\Refund;
+use App\Models\Settlement;
+use App\Services\CheckoutService;
+use App\Services\PaymentService;
+use App\Services\RefundService;
+use App\Services\SettlementService;
+use App\Services\TransferService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class CallbackController extends Controller
 {
     /**
-     * M-Pesa Daraja STK callback. Finalizes the payment, posts the
-     * settlement legs, and broadcasts a signed merchant webhook.
+     * M-Pesa Daraja STK callback.
+     *
+     * A callback moves money, so it is trusted only when it carries our
+     * shared secret (and, if configured, comes from Safaricom's IPs), only
+     * when the amount paid is the amount asked for, and only once: a repeat
+     * of an already-decided payment is acknowledged and ignored.
+     *
+     * On the hosted checkout a customer can try again, which sends a new
+     * prompt. Money paid through an earlier prompt still finds its payment,
+     * and is held for review rather than credited on its own.
      */
-    public function daraja(Request $request, LedgerService $ledger, WebhookDispatcher $webhooks): JsonResponse
+    public function daraja(Request $request, PaymentService $payments, CheckoutService $checkout): JsonResponse
     {
+        if (! $this->fromSafaricom($request)) {
+            Log::warning('Rejected a Daraja callback that failed the sender check.', ['ip' => $request->ip()]);
+
+            return response()->json(['ResultCode' => 1, 'ResultDesc' => 'Rejected'], 403);
+        }
+
         $callback = $request->input('Body.stkCallback', []);
         $checkoutId = $callback['CheckoutRequestID'] ?? null;
         $resultCode = (int) ($callback['ResultCode'] ?? -1);
@@ -29,7 +48,12 @@ class CallbackController extends Controller
             return response()->json(['ResultCode' => 1, 'ResultDesc' => 'Rejected']);
         }
 
-        $payment = Payment::where('provider_reference', $checkoutId)->first();
+        $payment = Payment::where('provider', 'mpesa')->where('provider_reference', $checkoutId)->first();
+        $earlier = false;
+        if (! $payment) {
+            $payment = Payment::whereJsonContains('meta->earlier_prompts', $checkoutId)->first();
+            $earlier = $payment !== null;
+        }
 
         if (! $payment) {
             Log::warning("Daraja callback for unknown checkout {$checkoutId}.");
@@ -37,28 +61,100 @@ class CallbackController extends Controller
             return response()->json(['ResultCode' => 1, 'ResultDesc' => 'Unknown payment']);
         }
 
-        DB::transaction(function () use ($payment, $resultCode, $ledger, $webhooks): void {
-            if ($resultCode === 0) {
-                $payment->update(['status' => 'success']);
-                $ledger->post($payment->merchant, $payment, [
-                    ['account' => 'mpesa_suspense', 'debit' => $payment->amount, 'narration' => "Release {$payment->reference}"],
-                    ['account' => 'merchant_balance', 'credit' => $payment->net_amount, 'narration' => "Net settlement {$payment->reference}"],
-                    ['account' => 'revenue_fees', 'credit' => $payment->fee_amount, 'narration' => "Fee revenue {$payment->reference}"],
-                ], $payment->currency);
+        if ($resultCode === 0) {
+            $items = collect($callback['CallbackMetadata']['Item'] ?? [])
+                ->filter(fn ($item): bool => is_array($item) && isset($item['Name']))
+                ->mapWithKeys(fn (array $item): array => [$item['Name'] => $item['Value'] ?? null]);
 
-                $webhooks->broadcast($payment->merchant, 'payment.success', [
-                    'reference' => $payment->reference,
-                    'amount' => $payment->amount,
-                    'currency' => $payment->currency,
-                ]);
-            } else {
-                $payment->update(['status' => 'failed']);
-                $webhooks->broadcast($payment->merchant, 'payment.failed', [
-                    'reference' => $payment->reference,
-                    'result_code' => $resultCode,
+            // M-Pesa collects whole shillings: we asked for the amount rounded.
+            $asked = (int) round($payment->amount / 100) * 100;
+            $paid = (int) round(((float) ($items['Amount'] ?? 0)) * 100);
+
+            $receipt = isset($items['MpesaReceiptNumber']) ? (string) $items['MpesaReceiptNumber'] : null;
+            $review = match (true) {
+                $earlier => "Paid through an earlier M-Pesa prompt ({$checkoutId}) after the customer had tried again",
+                $paid !== $asked => "M-Pesa reported {$paid}, expected {$asked}",
+                default => null,
+            };
+
+            $resolved = $payments->resolve($payment, $review === null ? 'success' : 'review', [
+                'receipt' => $receipt,
+                'payer_phone' => isset($items['PhoneNumber']) ? (string) $items['PhoneNumber'] : null,
+                'paid_amount' => $paid,
+                'review_reason' => $review,
+            ]);
+
+            // Not a repeat of the callback that decided it: the customer paid
+            // a payment that was already paid (or abandoned), and needs their
+            // money back.
+            if (! $resolved && ($payment->fresh()->meta['receipt'] ?? null) !== $receipt) {
+                Log::critical("M-Pesa payment {$receipt} for {$payment->reference} arrived after the payment was decided; refund the customer.", [
+                    'checkout_request_id' => $checkoutId,
+                    'amount' => $paid,
                 ]);
             }
-        });
+        } elseif (! $earlier) {
+            // A declined or unanswered prompt. An earlier prompt failing
+            // changes nothing: the customer has already tried again.
+            $checkout->decline($payment, (string) ($callback['ResultDesc'] ?? 'The payment was not completed.'), [
+                'result_code' => $resultCode,
+                'result_desc' => $callback['ResultDesc'] ?? null,
+            ]);
+        }
+
+        return response()->json(['ResultCode' => 0, 'ResultDesc' => 'Accepted']);
+    }
+
+    /**
+     * Daraja B2C result: how a transfer or refund sent to an M-Pesa number
+     * ended. It is found by the reference we sent as OriginatorConversationID
+     * (po_… a transfer, rfd_… a refund, stl_… a settlement to an M-Pesa
+     * number), or by Daraja's ConversationID.
+     */
+    public function darajaB2cResult(Request $request, TransferService $transfers, RefundService $refunds, SettlementService $settlements): JsonResponse
+    {
+        if (! $this->fromSafaricom($request)) {
+            Log::warning('Rejected a Daraja B2C result that failed the sender check.', ['ip' => $request->ip()]);
+
+            return response()->json(['ResultCode' => 1, 'ResultDesc' => 'Rejected'], 403);
+        }
+
+        $result = (array) $request->input('Result', []);
+        $this->finishDisbursement(
+            $transfers,
+            $refunds,
+            $settlements,
+            (string) ($result['OriginatorConversationID'] ?? ''),
+            isset($result['ConversationID']) ? (string) $result['ConversationID'] : null,
+            (int) ($result['ResultCode'] ?? -1) === 0,
+            isset($result['TransactionID']) ? (string) $result['TransactionID'] : null,
+            isset($result['ResultDesc']) ? (string) $result['ResultDesc'] : null,
+        );
+
+        return response()->json(['ResultCode' => 0, 'ResultDesc' => 'Accepted']);
+    }
+
+    /**
+     * Daraja B2C queue timeout: the request expired before M-Pesa sent any
+     * money, so the transfer or refund failed and its money returns.
+     */
+    public function darajaB2cTimeout(Request $request, TransferService $transfers, RefundService $refunds, SettlementService $settlements): JsonResponse
+    {
+        if (! $this->fromSafaricom($request)) {
+            return response()->json(['ResultCode' => 1, 'ResultDesc' => 'Rejected'], 403);
+        }
+
+        $result = (array) $request->input('Result', []);
+        $this->finishDisbursement(
+            $transfers,
+            $refunds,
+            $settlements,
+            (string) ($result['OriginatorConversationID'] ?? ''),
+            isset($result['ConversationID']) ? (string) $result['ConversationID'] : null,
+            false,
+            null,
+            'M-Pesa timed out before sending the money.',
+        );
 
         return response()->json(['ResultCode' => 0, 'ResultDesc' => 'Accepted']);
     }
@@ -81,5 +177,43 @@ class CallbackController extends Controller
         Log::info('Card webhook received.', ['payload' => $request->except('card')]);
 
         return response()->json(['status' => 'accepted']);
+    }
+
+    /**
+     * The callback carries our shared secret (DARAJA_CALLBACK_TOKEN), and
+     * comes from an allowed IP when DARAJA_ALLOWED_IPS is set. In production
+     * a secret or an IP list must be configured, or nothing is trusted.
+     */
+    private function fromSafaricom(Request $request): bool
+    {
+        $token = (string) config('services.daraja.callback_token');
+        $allowed = array_values(array_filter(array_map('trim', explode(',', (string) config('services.daraja.allowed_ips')))));
+
+        if ($token !== '' && ! hash_equals($token, (string) $request->query('token'))) {
+            return false;
+        }
+
+        if ($allowed !== [] && ! in_array($request->ip(), $allowed, true)) {
+            return false;
+        }
+
+        return ! (app()->isProduction() && $token === '' && $allowed === []);
+    }
+
+    private function finishDisbursement(TransferService $transfers, RefundService $refunds, SettlementService $settlements, string $ours, ?string $conversation, bool $succeeded, ?string $receipt, ?string $reason): void
+    {
+        $find = fn (string $model, string $referenceColumn) => $model::query()
+            ->where(fn ($q) => $q->where('public_id', $ours)->when($conversation, fn ($q) => $q->orWhere($referenceColumn, $conversation)))
+            ->first();
+
+        if ($transfer = $find(Payout::class, 'provider_reference')) {
+            $transfers->complete($transfer, $succeeded, $receipt, $reason);
+        } elseif ($refund = $find(Refund::class, 'provider_reference')) {
+            $refunds->complete($refund, $succeeded, $receipt, $reason);
+        } elseif ($settlement = $find(Settlement::class, 'reference')) {
+            $settlements->complete($settlement, $succeeded, $receipt, $reason);
+        } else {
+            Log::warning("Daraja B2C result for unknown reference {$ours}.");
+        }
     }
 }

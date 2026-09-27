@@ -62,7 +62,7 @@ class TrioPaySeeder extends Seeder
             'category' => 'Web development and programming',
             'trading_name' => 'Invotech solutions',
             'size' => '1-5',
-            'annual_volume' => 'KES 100,000',
+            'annual_volume' => 'under_600k',
             'business_type' => 'starter',
             'status' => 'in_review',
         ]);

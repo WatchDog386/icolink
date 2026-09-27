@@ -31,7 +31,9 @@ class WebhookDispatcher
                 'status' => 'queued',
             ]);
 
-            DispatchWebhook::dispatch($delivery->id);
+            // After commit: a worker must never pick up a delivery (or send
+            // news of a payment) that a rolled-back transaction undid.
+            DispatchWebhook::dispatch($delivery->id)->afterCommit();
         }
     }
 

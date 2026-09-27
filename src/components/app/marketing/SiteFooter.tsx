@@ -63,10 +63,10 @@ export function SiteFooter() {
       <div className="page-container py-16">
         <div className="grid gap-12 md:grid-cols-[1.2fr_repeat(5,1fr)]">
           <div>
-            {/* Wordmark set like the header's: Poppins bold, tracking tight. */}
+            {/* Wordmark set like the header's: Poppins regular, tracking tight. */}
             <span className="flex items-center gap-2.5">
               <LogoMark />
-              <span className="text-[26px] font-bold leading-[1.2] tracking-tight">
+              <span className="text-[26px] font-normal leading-[1.2] tracking-tight">
                 <span className="text-white">Trio</span>
                 <span className="text-brand">Pay</span>
               </span>
@@ -76,7 +76,7 @@ export function SiteFooter() {
             </p>
             <a
               href="mailto:hello@triopay.io"
-              className="mt-5 inline-block text-[15px] font-bold text-brand-soft hover:underline"
+              className="mt-5 inline-block text-[15px] text-brand-soft hover:underline"
             >
               hello@triopay.io
             </a>
@@ -86,12 +86,12 @@ export function SiteFooter() {
               {c.titleTo ? (
                 <Link
                   to={c.titleTo}
-                  className="text-[13px] font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:text-brand-soft"
+                  className="text-[13px] uppercase tracking-[0.12em] text-white transition-colors hover:text-brand-soft"
                 >
                   {c.title}
                 </Link>
               ) : (
-                <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-white">
+                <p className="text-[13px] uppercase tracking-[0.12em] text-white">
                   {c.title}
                 </p>
               )}
@@ -116,7 +116,7 @@ export function SiteFooter() {
             <Link to="/dashboard" className="transition-colors hover:text-white">
               Dashboard
             </Link>
-            <Link to="/login" className="transition-colors hover:text-white">
+            <Link to="/login" preload={false} className="transition-colors hover:text-white">
               Sign in
             </Link>
             <Link to="/docs" className="transition-colors hover:text-white">

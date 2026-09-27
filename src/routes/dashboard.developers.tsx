@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Check, Copy, KeyRound, RotateCw, ShieldAlert } from "lucide-react";
 import { useState } from "react";
@@ -8,8 +9,11 @@ import { Page, SectionCard } from "@/components/app/PageHeader";
 import { ApiNav, SettingsTabs } from "@/components/app/SettingsTabs";
 import { StatusText } from "@/components/app/StatusPill";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { apiKeys, apiLogs, testCards, type ApiLog } from "@/lib/mock";
-import { copyText } from "@/lib/actions";
+import { ApiError } from "@/lib/api";
+import { useApiKeys } from "@/lib/classic-data";
+import { liveApi, type LiveApiKey } from "@/lib/live-api";
+import { testCards } from "@/lib/mock";
+import { copyText, toast } from "@/lib/actions";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/dashboard/developers")({
@@ -31,7 +35,7 @@ export const Route = createFileRoute("/dashboard/developers")({
   component: Developers,
 });
 
-type ApiKey = (typeof apiKeys)[number];
+type ApiKey = LiveApiKey & { status: string };
 
 const columns: Column<ApiKey>[] = [
   { key: "label", header: "Label", cell: (r) => <span className="font-medium">{r.label}</span> },
@@ -56,69 +60,13 @@ const columns: Column<ApiKey>[] = [
       </span>
     ),
   },
-  { key: "created", header: "Created", cell: (r) => r.created },
+  { key: "created", header: "Created", cell: (r) => r.created ?? "—" },
   {
     key: "used",
     header: "Last used",
     cell: (r) => <span className="text-gray-500">{r.lastUsed}</span>,
   },
   { key: "status", header: "Status", cell: (r) => <StatusText status={r.status} /> },
-];
-
-const logColumns: Column<ApiLog>[] = [
-  {
-    key: "id",
-    header: "Request",
-    cell: (r) => <span className="font-mono text-xs font-medium">{r.id}</span>,
-  },
-  {
-    key: "req",
-    header: "Endpoint",
-    cell: (r) => (
-      <span className="font-mono text-xs">
-        <span
-          className={cn(
-            "mr-2 inline-block w-11 rounded px-1.5 py-0.5 text-center text-[10px] font-medium",
-            r.method === "GET" ? "bg-sky-50 text-sky-700" : "bg-emerald-50 text-emerald-700",
-          )}
-        >
-          {r.method}
-        </span>
-        {r.path}
-      </span>
-    ),
-  },
-  {
-    key: "key",
-    header: "Key",
-    cell: (r) => <span className="font-mono text-xs text-gray-500">{r.key}</span>,
-  },
-  {
-    key: "code",
-    header: "Status",
-    cell: (r) => (
-      <span
-        className={cn(
-          "rounded-md px-2 py-1 font-mono text-xs font-medium",
-          r.code < 300 ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700",
-        )}
-      >
-        {r.code}
-      </span>
-    ),
-  },
-  {
-    key: "ms",
-    header: "Time",
-    align: "right",
-    cell: (r) => <span className="numeric text-xs">{r.ms}ms</span>,
-  },
-  {
-    key: "at",
-    header: "At",
-    align: "right",
-    cell: (r) => <span className="numeric text-xs text-gray-500">{r.at}</span>,
-  },
 ];
 
 const snippet = `curl https://api.triopay.io/api/v1/payments \\
@@ -153,49 +101,47 @@ function CopyButton({ text }: { text: string }) {
   );
 }
 
-const randomHex = (n: number) =>
-  Array.from({ length: n }, () => "0123456789abcdef"[Math.floor(Math.random() * 16)]).join("");
-
 function Developers() {
-  const [keys, setKeys] = useState(apiKeys);
+  const queryClient = useQueryClient();
+  const { rows: keys, loading, error } = useApiKeys();
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
+
+  const refresh = () => void queryClient.invalidateQueries({ queryKey: ["live", "api-keys"] });
+  const failed = (fallback: string) => (err: unknown) =>
+    toast.error(err instanceof ApiError ? err.message : fallback);
 
   const createKey = (v: Record<string, string>) => {
     const env = v["env"] === "live" ? "live" : "test";
-    const secret = `sk_${env}_${randomHex(24)}`;
-    const id = `key_${env}_${Date.now().toString(36).slice(-4)}`;
-    setKeys((prev) => [
-      {
-        id,
-        label: v["label"]!,
-        prefix: `${env === "live" ? "pk_live" : "pk_test"}_${randomHex(4)}…`,
-        env,
-        created: new Date().toISOString().slice(0, 10),
-        lastUsed: "Never",
-        status: "ACTIVE",
-      },
-      ...prev,
-    ]);
-    copyText(secret, "Secret key created and copied — it won't be shown again");
+    void liveApi.createApiKey({ label: (v["label"] ?? "").trim(), env }).then((res) => {
+      refresh();
+      setDialogOpen(false);
+      void copyText(res.secret, "Secret key created and copied. It won't be shown again");
+    }, failed("Couldn't create the key"));
+    // Closes once the API accepts it.
+    return false;
   };
 
-  const rotateKey = (id: string) => {
-    setKeys((prev) =>
-      prev.map((k) =>
-        k.id === id
-          ? {
-              ...k,
-              prefix: `${k.env === "live" ? "pk_live" : "pk_test"}_${randomHex(4)}…`,
-              lastUsed: "Just now",
-            }
-          : k,
-      ),
-    );
-    const key = keys.find((k) => k.id === id);
-    copyText(
-      `sk_${key?.env ?? "test"}_${randomHex(24)}`,
-      `Key "${key?.label}" rotated — new secret copied`,
-    );
+  const rotateKey = (key: ApiKey) => {
+    setBusy(key.id);
+    void liveApi
+      .rotateApiKey(key.id)
+      .then((res) => {
+        refresh();
+        void copyText(res.secret, `Key "${key.label}" rotated. The new secret is copied`);
+      }, failed("Couldn't rotate the key"))
+      .finally(() => setBusy(null));
+  };
+
+  const revokeKey = (key: ApiKey) => {
+    setBusy(key.id);
+    void liveApi
+      .revokeApiKey(key.id)
+      .then(() => {
+        refresh();
+        toast.success(`Key "${key.label}" revoked`);
+      }, failed("Couldn't revoke the key"))
+      .finally(() => setBusy(null));
   };
 
   const keyColumns: Column<ApiKey>[] = [
@@ -204,17 +150,28 @@ function Developers() {
       key: "act",
       header: "",
       align: "right",
-      cell: (r) => (
-        <Button
-          size="sm"
-          variant="outline"
-          icon={RotateCw}
-          onClick={() => rotateKey(r.id)}
-          disabled={r.status !== "ACTIVE"}
-        >
-          Rotate
-        </Button>
-      ),
+      cell: (r) =>
+        r.status === "ACTIVE" ? (
+          <span className="inline-flex gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              icon={RotateCw}
+              onClick={() => rotateKey(r)}
+              disabled={busy === r.id}
+            >
+              Rotate
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => revokeKey(r)}
+              disabled={busy === r.id}
+            >
+              Revoke
+            </Button>
+          </span>
+        ) : null,
     },
   ];
 
@@ -229,7 +186,7 @@ function Developers() {
       title="Settings"
       tabs={<SettingsTabs value="api" />}
       filters={<ApiNav current="keys" />}
-      help="Sandbox keys never move real money. Secret keys are stored as hashes — copy them at creation time."
+      help="Sandbox keys never move real money. Secret keys are stored as hashes, so copy them when you create them."
       actions={actionButton}
     >
       <div className="flex items-start gap-3 rounded-md border border-amber-200 bg-amber-50 p-4">
@@ -249,9 +206,6 @@ function Developers() {
           <TabsTrigger value="test" className="rounded px-4 text-sm font-medium">
             Test data
           </TabsTrigger>
-          <TabsTrigger value="logs" className="rounded px-4 text-sm font-medium">
-            API logs
-          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="keys" className="space-y-4">
@@ -260,7 +214,8 @@ function Developers() {
               columns={keyColumns}
               rows={keys}
               caption="API keys"
-              emptyTitle="No API keys yet"
+              loading={loading}
+              emptyTitle={error ? "Couldn't load your API keys" : "No API keys yet"}
               emptyDescription="Create a test key to start calling the API from your server."
               emptyAction={actionButton}
             />
@@ -329,38 +284,10 @@ function Developers() {
             title="STK simulator"
             description="Trigger sandbox M-Pesa prompts without a real phone"
           >
-            <ol className="list-decimal space-y-1.5 pl-5 text-sm text-gray-600">
-              <li>
-                Send <span className="font-mono font-medium">254708374149</span> as the phone
-                number.
-              </li>
-              <li>The prompt auto-approves after 5 seconds in test mode.</li>
-              <li>
-                Use <span className="font-mono font-medium">254700000000</span> to simulate a
-                timeout.
-              </li>
-            </ol>
-          </SectionCard>
-        </TabsContent>
-
-        <TabsContent value="logs" className="space-y-4">
-          <SectionCard
-            padded={false}
-            title="API logs"
-            description="Every request with status, latency and key prefix — retained 30 days"
-            actions={
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-gray-500">
-                <span className="size-1.5 rounded-full bg-gray-300" /> Tailing
-              </span>
-            }
-          >
-            <DataTable
-              columns={logColumns}
-              rows={apiLogs}
-              caption="API logs"
-              emptyTitle="No API requests yet"
-              emptyDescription="Requests made with your keys show up here within a few seconds."
-            />
+            <p className="text-sm text-gray-600">
+              In the M-Pesa sandbox, send{" "}
+              <span className="font-mono font-medium">254708374149</span> as the phone number.
+            </p>
           </SectionCard>
         </TabsContent>
       </Tabs>

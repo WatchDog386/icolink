@@ -17,12 +17,15 @@ class PaymentLinkResource extends JsonResource
         return [
             'id' => $this->public_id,
             'title' => $this->title,
+            'description' => $this->description,
             'amount' => $this->amount,
             'currency' => $this->currency,
             'uses' => $this->uses,
             'status' => $this->status,
             'expires' => $this->expires_at?->toDateString(),
-            'url' => url('/pay/'.$this->public_id),
+            'url' => $this->url(),
+            'livemode' => (bool) $this->livemode,
+            'created' => $this->created_at?->toDateString(),
         ];
     }
 }

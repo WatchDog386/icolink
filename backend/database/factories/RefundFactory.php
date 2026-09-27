@@ -20,6 +20,7 @@ class RefundFactory extends Factory
     public function definition(): array
     {
         return [
+            'livemode' => true,
             'merchant_id' => Merchant::factory(),
             'payment_id' => Payment::factory(),
             'public_id' => 'rfd_'.$this->faker->unique()->lexify('????'),

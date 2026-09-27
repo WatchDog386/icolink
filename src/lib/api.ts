@@ -9,6 +9,8 @@
  * dependency on Sanctum's `stateful` domain list matching the Vite port.
  */
 
+import type { ComplianceDocument, CompliancePerson } from "@/lib/compliance";
+
 const TOKEN_KEY = "pf-auth-token";
 
 /** Set VITE_API_URL in .env to point at a non-default backend. */
@@ -33,6 +35,17 @@ export function setToken(token: string | null): void {
   }
 }
 
+/**
+ * The dashboard's Test / Live switch (EnvProvider keeps this in step). Sent
+ * with every call as X-TrioPay-Mode so the API answers from that mode's
+ * payments, balances and figures. Null outside the dashboard.
+ */
+let apiMode: "test" | "live" | null = null;
+
+export function setApiMode(mode: "test" | "live" | null): void {
+  apiMode = mode;
+}
+
 /** An error carrying the HTTP status, so callers can branch on 401 vs 422. */
 export class ApiError extends Error {
   readonly status: number;
@@ -52,6 +65,8 @@ interface RequestOptions {
   /** Send the stored bearer token. Default true. */
   auth?: boolean;
   signal?: AbortSignal;
+  /** Extra headers, e.g. an Idempotency-Key. */
+  headers?: Record<string, string>;
 }
 
 export async function apiFetch<T>(path: string, options: RequestOptions = {}): Promise<T> {
@@ -59,18 +74,22 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
 
   const headers: Record<string, string> = {
     Accept: "application/json",
+    ...options.headers,
   };
-  if (body !== undefined) headers["Content-Type"] = "application/json";
+  // FormData (file uploads) sets its own multipart boundary header.
+  const isForm = body instanceof FormData;
+  if (body !== undefined && !isForm) headers["Content-Type"] = "application/json";
 
   const token = auth ? getToken() : null;
   if (token) headers["Authorization"] = `Bearer ${token}`;
+  if (apiMode) headers["X-TrioPay-Mode"] = apiMode;
 
   let response: Response;
   try {
     response = await fetch(`${API_URL}/api${path}`, {
       method,
       headers,
-      ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+      ...(body !== undefined ? { body: isForm ? body : JSON.stringify(body) } : {}),
       ...(signal ? { signal } : {}),
     });
   } catch {
@@ -99,6 +118,33 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
   }
 
   return payload as T;
+}
+
+/**
+ * Fetch a private file (a compliance document, say) with the bearer token and
+ * open it in a new tab. A plain link can't carry the token, so the file comes
+ * down as a blob first. The tab is opened before the request so pop-up
+ * blockers treat it as part of the click.
+ */
+export async function openFile(path: string): Promise<void> {
+  const tab = window.open("", "_blank");
+  const token = getToken();
+  try {
+    const response = await fetch(`${API_URL}/api${path}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    if (!response.ok) throw new ApiError(response.status, "Couldn't open that file.", null);
+    const url = URL.createObjectURL(await response.blob());
+    if (tab) tab.location.href = url;
+    else window.location.assign(url);
+    // Long enough for the tab to load it.
+    window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  } catch (err) {
+    tab?.close();
+    throw err instanceof ApiError
+      ? err
+      : new ApiError(0, `Cannot reach the API at ${API_URL}. Is the backend running?`, null);
+  }
 }
 
 /* ------------------------------------------------------------------ types */
@@ -159,39 +205,60 @@ export interface AdminMerchant {
 export interface AdminApplication {
   status: string;
   submitted_at: string | null;
+  /** What the API still counts as outstanding (see ComplianceProfile::missingFields). */
+  missing: string[];
   business: {
     trading_name: string | null;
+    legal_name: string | null;
     business_type: string | null;
+    registration_type: string | null;
+    registration_number: string | null;
+    registration_date: string | null;
+    tax_pin: string | null;
+    vat_number: string | null;
     industry: string | null;
     category: string | null;
     size: string | null;
     annual_volume: string | null;
     description: string | null;
-    website: string | null;
     country: string | null;
-    address: string | null;
   };
-  contact: { name: string | null; email: string | null; phone: string | null };
-  owner: {
+  contact: {
     name: string | null;
-    id_type: string | null;
-    id_number: string | null;
-    dob: string | null;
-    nationality: string | null;
-    ownership_percent: number | null;
+    email: string | null;
+    phone: string | null;
+    support_email: string | null;
+    dispute_email: string | null;
+    address: string | null;
+    city: string | null;
+    county: string | null;
+    postal_code: string | null;
+    registered_address: string | null;
+    website: string | null;
+    twitter: string | null;
+    facebook: string | null;
+    instagram: string | null;
   };
+  people: CompliancePerson[];
+  /** The business's own documents; each person's ID is on the person. */
+  documents: ComplianceDocument[];
   settlement: {
+    method: string | null;
+    currency: string | null;
     bank_name: string | null;
     account_name: string | null;
     account_number: string | null;
     branch_code: string | null;
     account_type: string | null;
+    mpesa_number: string | null;
   };
   declarations: {
     terms_accepted: boolean;
     privacy_accepted: boolean;
     aml_acknowledged: boolean;
     data_processing_accepted: boolean;
+    signatory_name: string | null;
+    signatory_title: string | null;
   };
 }
 
@@ -248,6 +315,38 @@ export interface AdminPayment {
   created_at: string;
 }
 
+/**
+ * A live transfer, refund or settlement an operator has to act on: send it by
+ * hand (no automatic rail for that channel) or chase it (the rail never
+ * answered).
+ */
+export interface AdminDisbursement {
+  kind: "transfer" | "refund" | "settlement";
+  id: string;
+  merchant: { id: string | null; name: string | null };
+  amount: number;
+  currency: string;
+  /** Where the money goes, e.g. "Equity Bank 0170298845123 (Duka Fresh Ltd)". */
+  destination: string | null;
+  note: string | null;
+  why: "send_by_hand" | "no_answer";
+  created_at: string | null;
+}
+
+/** A payment held because what arrived didn't match what was asked. */
+export interface AdminPaymentReview {
+  reference: string;
+  merchant: { id: string | null; name: string | null };
+  amount: number;
+  /** What the provider says was actually paid. */
+  paid_amount: number | null;
+  currency: string;
+  reason: string | null;
+  receipt: string | null;
+  livemode: boolean;
+  created_at: string | null;
+}
+
 export interface AdminAuditEntry {
   id: number;
   actor: string;
@@ -290,6 +389,19 @@ export type LoginResult =
   | { two_factor_required: false; user: ApiUser; token: string }
   | { two_factor_required: true; challenge: string; expires_in: number };
 
+/** One row of the 409 chooser returned when an email owns several businesses. */
+export interface BusinessChoice {
+  merchant_id: string | null;
+  trading_name: string;
+}
+
+export interface BusinessSummary {
+  merchant_id: string | null;
+  trading_name: string;
+  status?: string;
+  current: boolean;
+}
+
 export interface ChallengeResult {
   user: ApiUser;
   token: string;
@@ -300,7 +412,7 @@ export interface ChallengeResult {
 /* --------------------------------------------------------------- requests */
 
 /** Builds a query string, dropping empty values. */
-function qs(params: Record<string, string | number | boolean | undefined>): string {
+export function qs(params: Record<string, string | number | boolean | undefined>): string {
   const q = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {
     if (value === undefined || value === "" || value === false) continue;
@@ -322,6 +434,10 @@ export const adminApi = {
 
   merchant: (id: string) => apiFetch<AdminMerchantDetail>(`/v1/admin/merchants/${id}`),
 
+  /** Opens one of the merchant's KYC documents in a new tab. */
+  openDocument: (merchantId: string, documentId: number) =>
+    openFile(`/v1/admin/merchants/${merchantId}/documents/${documentId}`),
+
   /** `reason` is required by the API when declining or suspending. */
   setMerchantStatus: (id: string, status: MerchantStatus, reason?: string) =>
     apiFetch<{ id: string; status: MerchantStatus; review_notes: string | null }>(
@@ -339,14 +455,37 @@ export const adminApi = {
     apiFetch<AdminPage<AdminAuditEntry>>(`/v1/admin/audit${qs(params)}`),
 
   health: (hours = 24) => apiFetch<AdminHealth>(`/v1/admin/health?hours=${hours}`),
+
+  disbursements: () =>
+    apiFetch<{ data: AdminDisbursement[]; reviews: AdminPaymentReview[] }>(
+      "/v1/admin/disbursements",
+    ),
+
+  /** Record that the money was sent (with its reference) or couldn't be (with why). */
+  completeDisbursement: (
+    kind: AdminDisbursement["kind"],
+    id: string,
+    body: { outcome: "success"; reference: string } | { outcome: "failed"; reason: string },
+  ) =>
+    apiFetch<{ id: string; status: string }>(`/v1/admin/disbursements/${kind}/${id}`, {
+      method: "POST",
+      body,
+    }),
+
+  /** Credit a held payment to the merchant, or reject it. */
+  reviewPayment: (reference: string, body: { decision: "credit" | "reject"; note: string }) =>
+    apiFetch<{ reference: string; status: string }>(
+      `/v1/admin/payments/${encodeURIComponent(reference)}/review`,
+      { method: "POST", body },
+    ),
 };
 
 export const authApi = {
-  login: (email: string, password: string) =>
+  login: (email: string, password: string, merchant_id?: string) =>
     apiFetch<LoginResult>("/v1/auth/login", {
       method: "POST",
       auth: false,
-      body: { email, password },
+      body: merchant_id ? { email, password, merchant_id } : { email, password },
     }),
 
   /** Second leg of sign-in: a TOTP, or a recovery code. */
@@ -364,6 +503,9 @@ export const authApi = {
     password: string;
     country: string;
     trading_name?: string;
+    phone?: string;
+    business_type?: "starter" | "registered";
+    is_developer?: boolean;
   }) =>
     apiFetch<{ user: ApiUser; token: string }>("/v1/auth/register", {
       method: "POST",
@@ -386,6 +528,25 @@ export const authApi = {
       password: string;
       password_confirmation: string;
     }) => apiFetch<{ message: string }>("/v1/auth/password", { method: "POST", body }),
+  },
+
+  businesses: {
+    /** Every business this email address can sign into. */
+    list: () => apiFetch<{ businesses: BusinessSummary[] }>("/v1/auth/businesses"),
+
+    /** Add another business to the signed-in email address. */
+    create: (body: { trading_name: string; country: string; password: string }) =>
+      apiFetch<{ merchant: ApiUser["merchant"]; user: ApiUser; token: string }>(
+        "/v1/auth/businesses",
+        { method: "POST", body },
+      ),
+
+    /** Swap the session to a sibling business owned by the same email. */
+    switch: (merchant_id: string) =>
+      apiFetch<{ user: ApiUser; token: string }>("/v1/auth/switch", {
+        method: "POST",
+        body: { merchant_id },
+      }),
   },
 
   twoFactor: {

@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import {
   ArrowRightLeft,
@@ -21,7 +22,9 @@ import {
 } from "@/components/ui/command";
 import { bottomNav, extraPages, merchantNav } from "@/components/app/Shell";
 import { useEnvMode } from "@/components/app/EnvMode";
-import { formatMoney, payments } from "@/lib/mock";
+import { toPayment } from "@/lib/classic-data";
+import { liveApi } from "@/lib/live-api";
+import { customerName, formatMoney } from "@/lib/mock";
 import { StatusText } from "@/components/app/StatusPill";
 
 const ACTIONS = [
@@ -104,6 +107,14 @@ export function CommandPalette() {
     [go],
   );
 
+  // The latest payments, fetched only while the palette is open.
+  const recent = useQuery({
+    queryKey: ["live", "payments", "palette"],
+    queryFn: () => liveApi.payments({ per_page: 6 }),
+    enabled: open,
+  });
+  const payments = (recent.data?.data ?? []).map(toPayment);
+
   // Everything in the sidebar, plus the pages Paystack's sidebar has no slot for.
   const pages = [...merchantNav.flatMap((g) => g.items), ...bottomNav, ...extraPages];
 
@@ -111,7 +122,7 @@ export function CommandPalette() {
     <CommandDialog open={open} onOpenChange={setOpen}>
       <CommandInput placeholder="Search payments, customers, pages…" />
       <CommandList>
-        <CommandEmpty>No results. Try a reference like ORDER-10240.</CommandEmpty>
+        <CommandEmpty>No results. Try a page name or a payment reference.</CommandEmpty>
 
         <CommandGroup heading="Actions">
           {ACTIONS.map((a) => (
@@ -144,13 +155,15 @@ export function CommandPalette() {
         </CommandGroup>
 
         <CommandGroup heading="Payments">
-          {payments.slice(0, 6).map((p) => (
+          {payments.map((p) => (
             <CommandItem key={p.id} onSelect={() => openPayment(p.id)}>
               <CreditCard className="size-4 text-gray-400" />
               <span className="numeric font-medium">{p.reference}</span>
-              <span className="hidden text-xs text-gray-400 sm:inline">{p.customer}</span>
+              <span className="hidden text-xs text-gray-400 sm:inline">
+                {customerName(p.customer)}
+              </span>
               <span className="numeric ml-auto mr-2 text-xs font-medium">
-                {formatMoney(p.amount)}
+                {formatMoney(p.amount, p.currency)}
               </span>
               <span className="text-xs">
                 <StatusText status={p.status} />

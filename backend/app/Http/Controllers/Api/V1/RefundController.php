@@ -7,11 +7,15 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\V1\RefundResource;
 use App\Models\Payment;
 use App\Models\Refund;
+use App\Services\RefundService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Support\Str;
 
+/**
+ * Refunds. RefundService checks what's refundable and what the balance
+ * covers, takes the money and sends it back to the customer.
+ */
 class RefundController extends Controller
 {
     use ResolvesMerchant;
@@ -21,49 +25,44 @@ class RefundController extends Controller
      */
     public function index(Request $request): AnonymousResourceCollection
     {
-        $refunds = Refund::with('payment')
+        $refunds = Refund::with('payment.customer')
             ->where('merchant_id', $this->merchant($request)->id)
+            ->where('livemode', $this->livemode($request))
             ->latest()
-            ->paginate($request->integer('per_page', 15));
+            ->paginate($this->perPage($request));
 
         return RefundResource::collection($refunds);
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Refund a payment in full, or part of it.
      */
-    public function store(Request $request): JsonResponse
+    public function store(Request $request, RefundService $refunds): JsonResponse
     {
         $merchant = $this->merchant($request);
+        $this->ensureLiveMoneyAllowed($request);
 
         $data = $request->validate([
             'payment' => ['required', 'string'],
-            'amount' => ['required', 'integer', 'min:100'],
+            'amount' => ['required_if:type,partial,PARTIAL', 'nullable', 'integer', 'min:100'],
             'type' => ['sometimes', 'string', 'in:full,partial,FULL,PARTIAL'],
             'reason' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $payment = Payment::where('merchant_id', $merchant->id)
+        $payment = Payment::with('merchant')
+            ->where('merchant_id', $merchant->id)
+            ->where('livemode', $this->livemode($request))
             ->where('reference', $data['payment'])
             ->firstOrFail();
 
-        $type = strtolower($data['type'] ?? 'full');
-        $amount = $type === 'full' ? $payment->amount : $data['amount'];
+        // A full refund returns whatever is left of the payment.
+        $amount = strtolower($data['type'] ?? 'full') === 'full'
+            ? $refunds->refundable($payment)
+            : (int) $data['amount'];
 
-        abort_if($amount > $payment->amount, 422, 'Refund exceeds the payment amount.');
+        $refund = $refunds->create($payment, $amount, $data['reason'] ?? null, $request->user());
+        $this->audit($request, 'refund_created', $refund->public_id);
 
-        $refund = Refund::create([
-            'merchant_id' => $merchant->id,
-            'payment_id' => $payment->id,
-            'public_id' => 'rfd_'.Str::upper(Str::random(4)),
-            'amount' => $amount,
-            'currency' => $payment->currency,
-            'type' => strtoupper($type),
-            'status' => 'processing',
-            'reason' => $data['reason'] ?? null,
-        ]);
-        $this->audit($request, 'refund_queued', $refund->public_id);
-
-        return response()->json(['data' => new RefundResource($refund->load('payment'))], 201);
+        return response()->json(['data' => new RefundResource($refund->load('payment.customer'))], 201);
     }
 }

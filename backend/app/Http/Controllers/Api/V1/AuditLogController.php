@@ -21,7 +21,7 @@ class AuditLogController extends Controller
         $logs = AuditLog::where('merchant_id', $this->merchant($request)->id)
             ->when($request->string('action')->toString(), fn ($q, $action) => $q->where('action', 'like', "%{$action}%"))
             ->latest()
-            ->paginate($request->integer('per_page', 15));
+            ->paginate($this->perPage($request));
 
         return AuditLogResource::collection($logs);
     }

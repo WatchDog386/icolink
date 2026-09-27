@@ -1,13 +1,17 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Hash, Mail, Phone, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/app/Button";
 import { DataTable, type Column } from "@/components/app/DataTable";
 import { NewItemDialog } from "@/components/app/NewItemDialog";
-import { Avatar, Card, Page, Tabs, Toggle } from "@/components/app/PageHeader";
+import { Avatar, Card, Page, Tabs } from "@/components/app/PageHeader";
 import { StatusDot, StatusText, TypePill } from "@/components/app/StatusPill";
-import { FilterMenu, SearchField, ToolbarDivider } from "@/components/app/Toolbar";
-import { channelLabel, customers, formatMoney, payments, subscriptions } from "@/lib/mock";
+import { SearchField } from "@/components/app/Toolbar";
+import { ApiError } from "@/lib/api";
+import { useCustomers, usePayments, useSubscriptions, type Customer } from "@/lib/classic-data";
+import { liveApi } from "@/lib/live-api";
+import { channelLabel, formatMoney } from "@/lib/mock";
 import { longDateTime, shortDate } from "@/lib/format";
 import { copyText, downloadCsv, toast } from "@/lib/actions";
 
@@ -29,8 +33,6 @@ export const Route = createFileRoute("/dashboard/customers")({
   component: Customers,
 });
 
-type Customer = (typeof customers)[number];
-
 const columns: Column<Customer>[] = [
   { key: "email", header: "Customer Email", cell: (r) => r.email },
   { key: "name", header: "Full Name", cell: (r) => r.name },
@@ -44,24 +46,20 @@ const columns: Column<Customer>[] = [
         <span className="text-dash-faint">No phone number</span>
       ),
   },
-  { key: "added", header: "Added On", cell: (r) => shortDate(r.first) },
+  {
+    key: "added",
+    header: "Added On",
+    cell: (r) => (r.first ? shortDate(r.first) : <span className="text-dash-faint">—</span>),
+  },
 ];
 
 type DetailTab = "transactions" | "subscriptions";
 
-function CustomerDetail({
-  customer: c,
-  onBack,
-  onBlacklist,
-}: {
-  customer: Customer;
-  onBack: () => void;
-  onBlacklist: (blacklisted: boolean) => void;
-}) {
+function CustomerDetail({ customer: c, onBack }: { customer: Customer; onBack: () => void }) {
   const [tab, setTab] = useState<DetailTab>("transactions");
-  const theirs = payments.filter((p) => p.customer === c.email);
+  const theirs = usePayments().rows.filter((p) => p.customer === c.email);
   const successful = theirs.filter((p) => p.status === "SUCCESS");
-  const subs = subscriptions.filter((s) => s.email === c.email);
+  const subs = useSubscriptions().rows.filter((s) => s.email === c.email);
 
   const contact: [typeof Mail, string, string | null][] = [
     [Mail, "Email", c.email],
@@ -171,7 +169,9 @@ function CustomerDetail({
           <Avatar name={c.name} size={52} />
           <div className="min-w-0">
             <p className="truncate text-[18px] font-medium text-dash-text">{c.name}</p>
-            <p className="text-[14px] text-dash-muted">Added on {shortDate(c.first)}</p>
+            {c.first ? (
+              <p className="text-[14px] text-dash-muted">Added on {shortDate(c.first)}</p>
+            ) : null}
           </div>
         </div>
 
@@ -204,83 +204,57 @@ function CustomerDetail({
           ))}
         </ul>
 
-        <div className="flex items-center justify-between gap-4 py-[20px]">
-          <span>
-            <span className="block text-[15px] text-dash-text">Blacklist this customer</span>
-            <span className="block text-[13px] text-dash-muted">
-              Blacklisted customers can&apos;t pay you on any channel.
-            </span>
-          </span>
-          <Toggle label="Blacklist this customer" checked={c.blacklisted} onChange={onBlacklist} />
-        </div>
       </div>
     </Page>
   );
 }
 
 function Customers() {
-  const [rows, setRows] = useState(customers);
+  const queryClient = useQueryClient();
+  const { rows, loading, error } = useCustomers();
   const [query, setQuery] = useState("");
-  const [filters, setFilters] = useState<Record<string, string>>({ risk: "" });
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return rows.filter((c) => {
-      if (filters["risk"] === "blacklisted" && !c.blacklisted) return false;
-      if (filters["risk"] === "default" && c.blacklisted) return false;
-      return !q || `${c.email} ${c.name}`.toLowerCase().includes(q);
-    });
-  }, [rows, query, filters]);
+    return rows.filter((c) => !q || `${c.email} ${c.name}`.toLowerCase().includes(q));
+  }, [rows, query]);
 
   const selected = rows.find((c) => c.id === selectedId);
   if (selected) {
-    return (
-      <CustomerDetail
-        customer={selected}
-        onBack={() => setSelectedId(null)}
-        onBlacklist={(b) => {
-          setRows((prev) => prev.map((c) => (c.id === selected.id ? { ...c, blacklisted: b } : c)));
-          toast.success(
-            b ? `${selected.name} is blacklisted` : `${selected.name} can pay you again`,
-          );
-        }}
-      />
-    );
+    return <CustomerDetail customer={selected} onBack={() => setSelectedId(null)} />;
   }
 
   const createCustomer = (v: Record<string, string>) => {
-    const first = v["first_name"]!.trim();
-    const last = (v["last_name"] ?? "").trim();
-    setRows((prev) => [
-      {
-        id: `cus_${Date.now().toString(36)}`,
-        code: `CUS_${Math.random().toString(36).slice(2, 14)}`,
-        name: `${first} ${last}`.trim(),
-        email: v["email"]!.trim(),
-        phone: v["phone"]?.trim() || null,
-        payments: 0,
-        spend: 0,
-        first: new Date().toISOString().slice(0, 10),
-        blacklisted: false,
-      },
-      ...prev,
-    ]);
-    toast.success(`${v["email"]} was added to your customers`);
+    const email = (v["email"] ?? "").trim();
+    void liveApi
+      .createCustomer({ email, ...(v["phone"]?.trim() ? { phone: v["phone"].trim() } : {}) })
+      .then(
+        () => {
+          void queryClient.invalidateQueries({ queryKey: ["live", "customers"] });
+          setDialogOpen(false);
+          toast.success(`${email} was added to your customers`);
+        },
+        (err: unknown) =>
+          toast.error(err instanceof ApiError ? err.message : "Couldn't add the customer"),
+      );
+    // Closes once the API accepts it.
+    return false;
   };
 
   const exportCsv = () =>
     downloadCsv(
       "customers.csv",
-      ["Email", "Full name", "Phone", "Customer code", "Added on", "Blacklisted"],
+      ["Email", "Name", "Phone", "Customer code", "Payments", "Total spend (KES)", "Added on"],
       visible.map((c) => [
         c.email,
         c.name,
         c.phone ?? "",
         c.code,
+        c.payments,
+        (c.spend / 100).toFixed(2),
         c.first,
-        c.blacklisted ? "Yes" : "No",
       ]),
     );
 
@@ -297,22 +271,6 @@ function Customers() {
       help="Customers are created the first time someone pays you, or when you add them here."
       filters={
         <>
-          <FilterMenu
-            fields={[
-              {
-                id: "risk",
-                label: "Status",
-                options: [
-                  { value: "", label: "All customers" },
-                  { value: "default", label: "Active" },
-                  { value: "blacklisted", label: "Blacklisted" },
-                ],
-              },
-            ]}
-            values={filters}
-            onApply={setFilters}
-          />
-          <ToolbarDivider />
           <SearchField value={query} onChange={setQuery} placeholder="Search by email or name" />
         </>
       }
@@ -327,12 +285,17 @@ function Customers() {
         columns={columns}
         rows={visible}
         caption="Customers"
-        status={(c) => (c.blacklisted ? "REJECTED" : "ACTIVE")}
+        status={() => "ACTIVE"}
         onRowClick={(c) => setSelectedId(c.id)}
         pageSize={10}
         noun="customers"
-        emptyTitle="No customers found"
-        emptyDescription="Customers appear here after their first payment, or when you add one."
+        loading={loading}
+        emptyTitle={error ? "Couldn't load customers" : "No customers found"}
+        emptyDescription={
+          error
+            ? "Check your connection and try again."
+            : "Customers appear here after their first payment, or when you add one."
+        }
         emptyAction={addButton}
       />
 
@@ -342,8 +305,6 @@ function Customers() {
         title="Add Customer"
         description="Add a customer so you can bill them with invoices or subscriptions."
         fields={[
-          { id: "first_name", label: "First name", placeholder: "Wanjiku" },
-          { id: "last_name", label: "Last name", placeholder: "Kamau", required: false },
           {
             id: "email",
             label: "Email address",
