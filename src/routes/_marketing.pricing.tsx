@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Check, Info, Minus } from "lucide-react";
 import { useMemo, useState } from "react";
-import { fxH2, fxH3 } from "@/components/app/marketing/fx";
+import { fxH3, heroLead, heroTitle } from "@/components/app/marketing/fx";
 import {
   CheckItem,
   CtaBand,
@@ -363,8 +363,8 @@ function PricingPage() {
           page's whole argument, so nothing competes with it above the fold. */}
       <section className="bg-white">
         <div className="page-container pb-4 pt-16 lg:pt-20">
-          <h1 className={cn(fxH2, "max-w-3xl text-fx-navy")}>Simple, fair pricing</h1>
-          <p className="mt-5 max-w-xl text-lg leading-relaxed text-fx-navy">
+          <h1 className={cn(heroTitle, "text-fx-navy")}>Simple, fair pricing</h1>
+          <p className={cn(heroLead, "text-fx-navy/70")}>
             TrioPay only makes money when you do. No setup fee, no monthly minimum, and nothing at
             all on a failed payment.
           </p>

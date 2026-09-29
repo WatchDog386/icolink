@@ -1,6 +1,7 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { ArrowRight, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import { fxCardTitle, fxCopy, fxPageH3, GreenPill } from "@/components/app/marketing/fx";
 import { cn } from "@/lib/utils";
 
 /**
@@ -10,6 +11,10 @@ import { cn } from "@/lib/utils";
  * the search box survive navigation between the two tabs. Each page supplies
  * its own sidebar — the two navs have nothing in common — and reads the query
  * through this context rather than lifting state into the router.
+ *
+ * Styled like the rest of the marketing site (after forex.com): regular-weight
+ * navy headings on the shared scale, black 16/22 copy, navy outlines, the
+ * green action pill, and grey hairlines.
  */
 const DocsSearch = createContext<{ query: string; setQuery: (v: string) => void }>({
   query: "",
@@ -28,13 +33,14 @@ export function DocsMasthead() {
 
   return (
     /* Sits directly under the 80px site header, which is itself sticky. */
-    <div className="sticky top-20 z-40 border-b border-gray-900/[0.07] bg-white/95 backdrop-blur">
+    <div className="sticky top-20 z-40 bg-white/95 backdrop-blur">
       <div className="page-container flex h-16 items-center gap-3 sm:gap-4">
-        <span className="hidden shrink-0 text-sm font-bold text-gray-900 lg:block">
+        <span className="hidden shrink-0 text-[16px] font-medium text-fx-navy lg:block">
           Documentation
         </span>
 
-        <div className="flex shrink-0 items-center gap-1 rounded-full bg-gray-900/[0.05] p-1">
+        {/* Docs | API, as a navy-outlined segmented switch. */}
+        <div className="flex shrink-0 items-center rounded-full border-2 border-fx-navy p-[3px]">
           {[
             { to: "/docs" as const, label: "Docs", active: !onApi },
             { to: "/docs/api" as const, label: "API", active: onApi },
@@ -42,11 +48,10 @@ export function DocsMasthead() {
             <Link
               key={t.label}
               to={t.to}
+              aria-current={t.active ? "page" : undefined}
               className={cn(
-                "rounded-full px-4 py-1.5 text-sm font-bold transition-colors",
-                t.active
-                  ? "bg-white text-gray-900 shadow-card"
-                  : "text-gray-500 hover:text-gray-900",
+                "rounded-full px-[16px] py-[5px] text-[13px] font-medium uppercase tracking-[0.03em] transition-colors",
+                t.active ? "bg-fx-navy text-white" : "text-fx-navy hover:bg-fx-navy/[0.06]",
               )}
             >
               {t.label}
@@ -55,22 +60,19 @@ export function DocsMasthead() {
         </div>
 
         <label className="relative ml-auto hidden min-w-0 flex-1 items-center md:flex lg:max-w-sm">
-          <Search className="pointer-events-none absolute left-3 size-4 text-gray-400" />
+          <Search className="pointer-events-none absolute left-[14px] size-4 text-fx-navy/60" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search the docs"
             aria-label="Search the documentation"
-            className="h-10 w-full rounded-lg bg-gray-900/[0.04] pl-9 pr-3 text-sm text-gray-900 outline-none ring-1 ring-transparent transition placeholder:text-gray-400 focus:bg-white focus:ring-2 focus:ring-brand/40"
+            className="h-[40px] w-full rounded-full border-2 border-fx-navy/20 bg-white pl-[40px] pr-[14px] text-[14px] text-black outline-none transition-colors placeholder:text-black/40 focus:border-fx-navy"
           />
         </label>
 
-        <Link
-          to="/register"
-          className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-brand-hover md:ml-0"
-        >
-          Get sandbox keys <ArrowRight className="size-3" />
-        </Link>
+        <GreenPill to="/register" className="ml-auto h-[38px] px-[18px] text-[12px] md:ml-0">
+          Get sandbox keys
+        </GreenPill>
       </div>
     </div>
   );
@@ -96,19 +98,19 @@ export function DocsSidebar({ groups, label }: { groups: DocsNavGroup[]; label: 
       className="lg:sticky lg:top-40 lg:max-h-[calc(100vh-11rem)] lg:self-start lg:overflow-y-auto lg:pr-2"
     >
       {filtered.length === 0 ? (
-        <p className="text-sm text-gray-500">No match for &ldquo;{q}&rdquo;.</p>
+        <p className="text-[14px] text-black/60">No match for &ldquo;{q}&rdquo;.</p>
       ) : (
         filtered.map((g) => (
-          <div key={g.group} className="mb-7">
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-gray-400">
+          <div key={g.group} className="mb-[28px]">
+            <p className="text-[13px] font-semibold uppercase tracking-[0.04em] text-fx-navy">
               {g.group}
             </p>
-            <ul className="mt-3 space-y-0.5">
+            <ul className="mt-[10px] space-y-[2px]">
               {g.items.map((it) => (
                 <li key={it.label}>
                   <a
                     href={it.href}
-                    className="block rounded-lg border-l-2 border-transparent px-3 py-1.5 text-sm text-gray-600 transition-colors hover:border-brand hover:bg-mist hover:text-brand-ink"
+                    className="-mx-[12px] block rounded-[4px] px-[12px] py-[6px] text-[15px] text-black/70 transition-colors hover:bg-fx-bg hover:text-fx-navy"
                   >
                     {it.label}
                   </a>
@@ -145,22 +147,17 @@ export function DocsSection({
   children: ReactNode;
 }) {
   return (
-    <section
-      id={id}
-      className="scroll-mt-40 border-t border-gray-100 py-12 first:border-0 first:pt-0"
-    >
-      <h2 className="display text-2xl text-gray-900 sm:text-3xl">{title}</h2>
-      {lead ? (
-        <p className="mt-3 max-w-2xl text-base leading-relaxed text-gray-600">{lead}</p>
-      ) : null}
-      <div className="mt-6 space-y-4 text-base leading-relaxed text-gray-600">{children}</div>
+    <section id={id} className="scroll-mt-40 py-[48px] first:pt-0">
+      <h2 className={cn(fxPageH3, "text-fx-navy")}>{title}</h2>
+      {lead ? <p className={cn(fxCopy, "mt-[12px] max-w-2xl")}>{lead}</p> : null}
+      <div className={cn(fxCopy, "mt-[24px] space-y-[16px]")}>{children}</div>
     </section>
   );
 }
 
 export function SubHeading({ id, children }: { id?: string; children: ReactNode }) {
   return (
-    <h3 id={id} className="scroll-mt-40 pt-4 text-lg font-bold text-gray-900">
+    <h3 id={id} className={cn(fxCardTitle, "scroll-mt-40 pt-[16px] text-fx-navy")}>
       {children}
     </h3>
   );
@@ -168,7 +165,7 @@ export function SubHeading({ id, children }: { id?: string; children: ReactNode 
 
 export function Mono({ children }: { children: ReactNode }) {
   return (
-    <code className="rounded bg-gray-900/[0.06] px-1.5 py-0.5 font-mono text-[0.9em] text-gray-800">
+    <code className="rounded-[4px] bg-fx-bg px-[6px] py-[2px] font-mono text-[0.88em] text-fx-navy ring-1 ring-fx-line">
       {children}
     </code>
   );
@@ -177,16 +174,17 @@ export function Mono({ children }: { children: ReactNode }) {
 /** The "Before you begin!" note the reference puts above each walkthrough. */
 export function Callout({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="rounded-xl bg-brand/[0.07] p-5 ring-1 ring-brand/20">
-      <p className="text-sm font-bold text-brand-ink">{title}</p>
-      <div className="mt-1.5 text-sm leading-relaxed text-gray-600">{children}</div>
+    <div className="rounded-[10px] bg-fx-bg px-[20px] py-[18px]">
+      <p className="text-[16px] font-medium text-fx-navy">{title}</p>
+      <div className="mt-[6px] text-[15px] leading-[22px] text-black">{children}</div>
     </div>
   );
 }
 
 /**
  * Language-tabbed code block. `method`/`endpoint` render the request line the
- * reference shows above each sample.
+ * reference shows above each sample. Same dark window as the code samples on
+ * the Developers page.
  */
 export function CodePanel({
   method,
@@ -202,32 +200,34 @@ export function CodePanel({
   const source = samples[lang] ?? "";
 
   return (
-    <div className="overflow-hidden rounded-xl bg-ink-code ring-1 ring-white/10">
+    <div className="overflow-hidden rounded-[10px] bg-ink-code shadow-[0_0_10px_0_rgb(0_0_0/0.14)] ring-1 ring-white/10">
       {endpoint ? (
         <div className="flex items-center gap-2.5 border-b border-white/[0.07] px-4 py-3">
           {method ? (
-            <span className="rounded bg-brand/20 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wide text-brand-soft">
+            <span className="rounded-[4px] bg-fx-green px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wide text-white">
               {method}
             </span>
           ) : null}
-          <span className="truncate font-mono text-xs text-white/60">{endpoint}</span>
+          <span className="truncate font-mono text-xs text-white/70">{endpoint}</span>
         </div>
       ) : null}
       <div className="flex items-center gap-1 border-b border-white/[0.07] px-3 py-2">
         {langs.map((l) => (
           <button
             key={l}
+            type="button"
             onClick={() => setLang(l)}
+            aria-pressed={lang === l}
             className={cn(
-              "rounded-md px-3 py-1.5 font-mono text-xs font-medium transition-colors",
-              lang === l ? "bg-white/10 text-white" : "text-white/45 hover:text-white/80",
+              "rounded-[4px] px-3 py-1.5 font-mono text-xs font-medium transition-colors",
+              lang === l ? "bg-white text-fx-navy" : "text-white/55 hover:text-white",
             )}
           >
             {l}
           </button>
         ))}
       </div>
-      <pre className="overflow-x-auto p-5 font-mono text-[12.5px] leading-relaxed text-gray-300">
+      <pre className="overflow-x-auto p-5 font-mono text-[12.5px] leading-relaxed text-gray-200">
         {source}
       </pre>
     </div>

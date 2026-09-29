@@ -2,6 +2,7 @@ import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
 import { TopBanner } from "@/components/app/marketing/TopBanner";
 import { SiteHeader } from "@/components/app/marketing/SiteHeader";
 import { SiteFooter } from "@/components/app/marketing/SiteFooter";
+import { PromoPopup } from "@/components/app/marketing/PromoPopup";
 
 export const Route = createFileRoute("/_marketing")({
   component: MarketingLayout,
@@ -17,7 +18,7 @@ export const Route = createFileRoute("/_marketing")({
  * through lifted state, which would flash the wrong colour on first paint.
  * Keep this in sync with the `dark` prop on those heroes.
  */
-const INK_HERO_ROUTES = new Set(["/developers", "/compliance"]);
+const INK_HERO_ROUTES = new Set(["/compliance"]);
 
 function MarketingLayout() {
   const { pathname } = useLocation();
@@ -32,6 +33,7 @@ function MarketingLayout() {
         <Outlet />
       </main>
       <SiteFooter />
+      <PromoPopup />
     </div>
   );
 }

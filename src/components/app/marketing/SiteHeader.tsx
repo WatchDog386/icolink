@@ -1,57 +1,32 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import {
-  Activity,
   Headset,
-  Blocks,
-  Building2,
+  Check,
   ChevronDown,
-  Compass,
   Globe,
-  GraduationCap,
   LifeBuoy,
   Menu,
-  Newspaper,
-  Play,
-  Rocket,
   SearchCheck,
-  Store,
   BookOpen,
   X,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { LogoMark } from "@/components/app/Logo";
 import { GreenPill } from "@/components/app/marketing/fx";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  developerMenu,
+  growthStages,
+  learnMenu,
+  type MenuEntry,
+  whyMenu,
+} from "@/components/app/marketing/siteNav";
 import { cn } from "@/lib/utils";
-
-const whyMenu: {
-  icon: typeof Rocket;
-  title: string;
-  body: string;
-  to: string;
-  params?: Record<string, string>;
-}[] = [
-  {
-    icon: Rocket,
-    title: "Why choose TrioPay",
-    body: "Over 2,000 Kenyan businesses trust us. Here's why.",
-    to: "/why",
-  },
-  {
-    icon: Play,
-    title: "Live demo",
-    body: "See checkout and the dashboard in action.",
-    to: "/pay/$reference",
-    params: { reference: "ORDER-12345" },
-  },
-];
-
-/** `hash` targets the section ids rendered by _marketing.customers.tsx. */
-const growthStages: { icon: typeof Store; label: string; to: string; hash: string }[] = [
-  { icon: Store, label: "For entrepreneurs", to: "/customers", hash: "entrepreneurs" },
-  { icon: Rocket, label: "For startups", to: "/customers", hash: "entrepreneurs" },
-  { icon: Building2, label: "For corporates", to: "/customers", hash: "corporates" },
-  { icon: Globe, label: "For global brands", to: "/customers", hash: "corporates" },
-];
 
 /** `hash` targets the section ids rendered by _marketing.learn.tsx. */
 /*
@@ -72,6 +47,37 @@ const countries = [
   { name: "South Africa", code: "za" },
   { name: "Other", code: "" },
 ];
+
+const COUNTRY_KEY = "triopay:country";
+
+/**
+ * The visitor's country, remembered in this browser. It starts on Kenya for
+ * the server render and first paint, then takes the stored pick after mount,
+ * so hydration never disagrees with the server.
+ */
+function useCountry() {
+  const [code, setCode] = useState("ke");
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(COUNTRY_KEY);
+      if (saved !== null && countries.some((c) => c.code === saved)) setCode(saved);
+    } catch {
+      // Storage can be blocked (private windows, strict settings): stay on Kenya.
+    }
+  }, []);
+
+  const choose = (next: string) => {
+    setCode(next);
+    try {
+      localStorage.setItem(COUNTRY_KEY, next);
+    } catch {
+      // Not remembered for next visit, but the header still shows the pick.
+    }
+  };
+
+  return [code, choose] as const;
+}
 
 function Flag({ code, className }: { code: string; className?: string }) {
   // "Other" has no flag, so it gets a globe at the same footprint.
@@ -96,67 +102,6 @@ function Flag({ code, className }: { code: string; className?: string }) {
     />
   );
 }
-
-type MenuEntry = {
-  icon: typeof BookOpen;
-  title: string;
-  body: string;
-  to: string;
-};
-
-const learnMenu: MenuEntry[] = [
-  {
-    icon: BookOpen,
-    title: "Blog",
-    body: "Updates and announcements from the team.",
-    to: "/blog",
-  },
-  {
-    icon: GraduationCap,
-    title: "Guides",
-    body: "Big ideas in payments, in plain English.",
-    to: "/guides",
-  },
-  {
-    icon: Play,
-    title: "Video tutorials",
-    body: "Quick walkthroughs of every feature.",
-    to: "/video-tutorials",
-  },
-  {
-    icon: Newspaper,
-    title: "Decode Fintech",
-    body: "Our weekly African fintech newsletter.",
-    to: "/decode-fintech",
-  },
-];
-
-const developerMenu: MenuEntry[] = [
-  {
-    icon: Compass,
-    title: "Overview",
-    body: "What the API does and how it is put together.",
-    to: "/developers",
-  },
-  {
-    icon: BookOpen,
-    title: "Documentation",
-    body: "Quickstart, core concepts and the API reference.",
-    to: "/docs",
-  },
-  {
-    icon: Blocks,
-    title: "Integration",
-    body: "Checkout, popup, plugins and official SDKs.",
-    to: "/integration",
-  },
-  {
-    icon: Activity,
-    title: "Status page",
-    body: "Live uptime and incident history.",
-    to: "/status",
-  },
-];
 
 const supportMenu: MenuEntry[] = [
   {
@@ -188,12 +133,11 @@ const mobileNavLinks: { label: string; to: string }[] = [
 
 /** The white, square-cornered card every dropdown is drawn on. */
 /**
- * The slate card every dropdown is drawn on, in the type and colours of the
- * homepage's "See why growing businesses trust TrioPay" blade: Roboto
- * (edb-type), light white copy, gold accents.
+ * The slate card every dropdown is drawn on, with white copy and gold
+ * accents. Type is the site's Poppins at forex.com's mega-menu sizes.
  */
 const panelCard =
-  "edb-type rounded-[2px] bg-edb-slate p-2 text-white shadow-[0_24px_48px_-16px_rgb(0_0_0/0.45)] ring-1 ring-white/10";
+  "rounded-[2px] bg-edb-slate p-2 text-white shadow-[0_24px_48px_-16px_rgb(0_0_0/0.45)] ring-1 ring-white/10";
 
 /** Positioning shared by every dropdown: hidden until the group is hovered. */
 const panelWrap =
@@ -201,8 +145,8 @@ const panelWrap =
 
 /**
  * Dropdown row: a square icon tile beside the title and its one-line summary,
- * sized like the blade's columns (20px light title, 16px light body). The
- * title turns gold on hover, the blade's link colour.
+ * sized like forex.com's mega-menu links (16/22 title, 14/20 summary). The
+ * title turns gold on hover.
  *
  * Params are applied conditionally because the project runs with
  * exactOptionalPropertyTypes, so passing an explicit undefined to Link's
@@ -229,12 +173,10 @@ function MenuRow({
         <Icon className="size-5" strokeWidth={1.8} />
       </span>
       <span className="min-w-0">
-        <span className="block text-[20px] font-light leading-[28px] text-white transition-colors group-hover/row:text-edb-gold">
+        <span className="block text-[16px] font-medium leading-[22px] text-white transition-colors group-hover/row:text-edb-gold">
           {title}
         </span>
-        <span className="mt-[4px] block text-[16px] font-light leading-[1.5] text-white">
-          {body}
-        </span>
+        <span className="mt-[4px] block text-[14px] leading-[20px] text-white/80">{body}</span>
       </span>
     </>
   );
@@ -260,6 +202,19 @@ function MenuRow({
 export function SiteHeader({ dark = false }: { dark?: boolean | undefined }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [country, setCountry] = useCountry();
+  const navigate = useNavigate();
+  const countryName = countries.find((c) => c.code === country)?.name ?? "Kenya";
+
+  // "Other" is a market we are not live in yet, so it leads to the page that
+  // takes an email for when we launch there.
+  const pickCountry = (code: string) => {
+    setCountry(code);
+    if (!code) {
+      setMobileOpen(false);
+      void navigate({ to: "/coming-soon" });
+    }
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -272,9 +227,9 @@ export function SiteHeader({ dark = false }: { dark?: boolean | undefined }) {
     "whitespace-nowrap rounded-lg px-2.5 py-2 transition-colors 2xl:px-3.5",
     dark ? "hover:bg-white/10 hover:text-white" : "hover:bg-gray-100 hover:text-gray-900",
   );
-  // Same weight and colour as Login / Sign Up in the TopBanner strip above.
+  // Same size and weight as the main nav: forex.com's 14px header links.
   const actionItem = cn(
-    "hidden whitespace-nowrap rounded-full px-2.5 py-2 text-[17px] font-semibold transition-colors sm:inline 2xl:px-3.5",
+    "hidden whitespace-nowrap rounded-full px-2.5 py-2 text-[14px] font-normal transition-colors sm:inline 2xl:px-3.5",
     dark
       ? "text-white/85 hover:bg-white/10 hover:text-white"
       : "text-gray-700 hover:bg-gray-900/[0.05] hover:text-gray-900",
@@ -306,11 +261,11 @@ export function SiteHeader({ dark = false }: { dark?: boolean | undefined }) {
         </Link>
 
         {/* Sits directly beside the logo. Developers, Support and Login are the
-            only nav items that live on the right, in the group below. Set like
-            Login / Sign Up in the TopBanner: 17px semibold, gray-700. */}
+            only nav items that live on the right, in the group below. Set at
+            forex.com's header size: 14px regular, gray-700. */}
         <nav
           className={cn(
-            "hidden items-center gap-1 text-[17px] font-semibold xl:ml-4 xl:flex 2xl:ml-10",
+            "hidden items-center gap-1 text-[14px] font-normal xl:ml-4 xl:flex 2xl:ml-10",
             dark ? "text-white/85" : "text-gray-700",
           )}
         >
@@ -347,7 +302,7 @@ export function SiteHeader({ dark = false }: { dark?: boolean | undefined }) {
                       key={s.label}
                       to={s.to}
                       hash={s.hash}
-                      className="mt-1 flex items-center gap-2.5 rounded-[2px] px-2 py-2 text-[16px] font-light text-white transition-colors hover:bg-white/10 hover:text-edb-gold"
+                      className="mt-1 flex items-center gap-2.5 rounded-[2px] px-2 py-2 text-[14px] leading-[20px] text-white transition-colors hover:bg-white/10 hover:text-edb-gold"
                     >
                       <s.icon className="size-4 text-edb-gold" /> {s.label}
                     </Link>
@@ -430,33 +385,50 @@ export function SiteHeader({ dark = false }: { dark?: boolean | undefined }) {
             Create free account
           </GreenPill>
 
-          {/* Right-anchored like the Developers panel: this sits against the
-              viewport edge, so a left-anchored dropdown would overflow. The
-              flag alone carries the control — no chevron. */}
-          <div className="group relative ml-2 hidden sm:block">
-            <button
-              className={cn(
-                "flex items-center rounded-full px-2 py-2 transition-colors",
-                dark ? "hover:bg-white/10" : "hover:bg-gray-900/[0.05]",
-              )}
-              aria-label="Choose your country"
+          {/* Opens on click rather than hover so it works on touch screens
+              and from the keyboard. Right-aligned because it sits against the
+              viewport edge. The flag alone carries the control — no chevron.
+              Not modal: a modal menu locks page scroll, which nudges the
+              sticky bar sideways as the scrollbar goes. */}
+          <DropdownMenu modal={false}>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                className={cn(
+                  "ml-2 hidden items-center rounded-full px-2 py-2 transition-colors sm:flex",
+                  dark ? "hover:bg-white/10" : "hover:bg-gray-900/[0.05]",
+                )}
+                aria-label={`Country: ${countryName}. Change country`}
+              >
+                <Flag code={country} className={dark ? "text-white" : "text-gray-700"} />
+              </button>
+            </DropdownMenuTrigger>
+            {/* The menu portals out of the marketing layout, so it restates
+                the site's type. The card is drawn inside the content rather
+                than on it, because the content's default shadow would not
+                give way to the custom shadow-float. */}
+            <DropdownMenuContent
+              align="end"
+              sideOffset={8}
+              className="marketing-type w-[220px] border-0 bg-transparent p-0 shadow-none"
             >
-              <Flag code={countries[0]?.code ?? "ke"} />
-            </button>
-            <div className="invisible absolute right-0 top-full w-[220px] translate-y-2 pt-2 opacity-0 transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
               <div className="rounded-2xl bg-white p-2 shadow-float ring-1 ring-gray-900/[0.07]">
                 {countries.map((c) => (
-                  <button
+                  <DropdownMenuItem
                     key={c.name}
-                    className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-gray-900 transition-colors hover:bg-gray-50"
+                    onSelect={() => pickCountry(c.code)}
+                    className="cursor-pointer gap-3 rounded-xl px-3 py-2.5 font-semibold text-gray-900 focus:bg-gray-50 focus:text-gray-900 [&>svg]:size-auto"
                   >
                     <Flag code={c.code} />
                     {c.name}
-                  </button>
+                    {c.code === country ? (
+                      <Check className="ml-auto size-4 text-brand-ink" strokeWidth={2.5} />
+                    ) : null}
+                  </DropdownMenuItem>
                 ))}
               </div>
-            </div>
-          </div>
+            </DropdownMenuContent>
+          </DropdownMenu>
           <button
             className={cn(
               "grid size-10 place-items-center rounded-lg ring-1 xl:hidden",
@@ -548,6 +520,42 @@ export function SiteHeader({ dark = false }: { dark?: boolean | undefined }) {
                 {m.title}
               </Link>
             ))}
+
+            {/* The flag picker in the bar is hidden on phones, so it lives here
+                below sm. The menu stays open on a pick so the choice shows. */}
+            <div className="sm:hidden">
+              <p
+                className={cn(
+                  "mt-3 px-3 pb-1 text-[11px] font-bold uppercase tracking-[0.14em]",
+                  dark ? "text-white/40" : "text-gray-400",
+                )}
+              >
+                Country
+              </p>
+              <div className="grid grid-cols-2 gap-1">
+                {countries.map((c) => (
+                  <button
+                    key={c.name}
+                    type="button"
+                    onClick={() => pickCountry(c.code)}
+                    aria-pressed={c.code === country}
+                    className={cn(
+                      "flex items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-semibold transition-colors",
+                      c.code === country
+                        ? dark
+                          ? "bg-white/10 text-white"
+                          : "bg-gray-100 text-gray-900"
+                        : dark
+                          ? "hover:bg-white/10 hover:text-white"
+                          : "hover:bg-gray-100 hover:text-gray-900",
+                    )}
+                  >
+                    <Flag code={c.code} />
+                    {c.name}
+                  </button>
+                ))}
+              </div>
+            </div>
           </nav>
           <div className="mt-4 grid gap-2">
             <Link

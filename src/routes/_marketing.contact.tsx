@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Building2, Check, Headset, Mail, Search, ShieldAlert } from "lucide-react";
 import { useState } from "react";
 import { CtaBand, IconTile, Panel, PrimaryButton, Section } from "@/components/app/marketing/ui";
-import { fxH2, fxH3 } from "@/components/app/marketing/fx";
+import { fxH2, fxH3, heroLead, heroTitle } from "@/components/app/marketing/fx";
 import { cn } from "@/lib/utils";
 import { toast } from "@/lib/actions";
 
@@ -73,8 +73,8 @@ function ContactPage() {
       {/* Pale-blue hero with the dark ask box, as on Paystack's contact page. */}
       <section className="bg-[#eaf6fc]">
         <div className="page-container py-16 text-center lg:py-20">
-          <h1 className={cn(fxH2, "text-fx-navy")}>We&apos;re happy to help!</h1>
-          <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-fx-navy">
+          <h1 className={cn(heroTitle, "mx-auto text-fx-navy")}>We&apos;re happy to help!</h1>
+          <p className={cn(heroLead, "mx-auto text-fx-navy/70")}>
             Need a quick answer? Search below, or pick the team you need further down.
           </p>
 

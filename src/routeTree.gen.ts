@@ -23,6 +23,7 @@ import { Route as MarketingAboutRouteImport } from './routes/_marketing.about'
 import { Route as MarketingBlogRouteImport } from './routes/_marketing.blog'
 import { Route as MarketingCareersRouteImport } from './routes/_marketing.careers'
 import { Route as MarketingChangelogRouteImport } from './routes/_marketing.changelog'
+import { Route as MarketingComingSoonRouteImport } from './routes/_marketing.coming-soon'
 import { Route as MarketingComplianceRouteImport } from './routes/_marketing.compliance'
 import { Route as MarketingContactRouteImport } from './routes/_marketing.contact'
 import { Route as MarketingCustomersRouteImport } from './routes/_marketing.customers'
@@ -181,6 +182,11 @@ const MarketingCareersRoute = MarketingCareersRouteImport.update({
 const MarketingChangelogRoute = MarketingChangelogRouteImport.update({
   id: '/changelog',
   path: '/changelog',
+  getParentRoute: () => MarketingRoute,
+} as any)
+const MarketingComingSoonRoute = MarketingComingSoonRouteImport.update({
+  id: '/coming-soon',
+  path: '/coming-soon',
   getParentRoute: () => MarketingRoute,
 } as any)
 const MarketingComplianceRoute = MarketingComplianceRouteImport.update({
@@ -652,6 +658,7 @@ export interface FileRoutesByFullPath {
   '/blog': typeof MarketingBlogRoute
   '/careers': typeof MarketingCareersRoute
   '/changelog': typeof MarketingChangelogRoute
+  '/coming-soon': typeof MarketingComingSoonRoute
   '/compliance': typeof MarketingComplianceRoute
   '/contact': typeof MarketingContactRoute
   '/customers': typeof MarketingCustomersRoute
@@ -753,6 +760,7 @@ export interface FileRoutesByTo {
   '/blog': typeof MarketingBlogRoute
   '/careers': typeof MarketingCareersRoute
   '/changelog': typeof MarketingChangelogRoute
+  '/coming-soon': typeof MarketingComingSoonRoute
   '/compliance': typeof MarketingComplianceRoute
   '/contact': typeof MarketingContactRoute
   '/customers': typeof MarketingCustomersRoute
@@ -858,6 +866,7 @@ export interface FileRoutesById {
   '/_marketing/blog': typeof MarketingBlogRoute
   '/_marketing/careers': typeof MarketingCareersRoute
   '/_marketing/changelog': typeof MarketingChangelogRoute
+  '/_marketing/coming-soon': typeof MarketingComingSoonRoute
   '/_marketing/compliance': typeof MarketingComplianceRoute
   '/_marketing/contact': typeof MarketingContactRoute
   '/_marketing/customers': typeof MarketingCustomersRoute
@@ -966,6 +975,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/careers'
     | '/changelog'
+    | '/coming-soon'
     | '/compliance'
     | '/contact'
     | '/customers'
@@ -1067,6 +1077,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/careers'
     | '/changelog'
+    | '/coming-soon'
     | '/compliance'
     | '/contact'
     | '/customers'
@@ -1171,6 +1182,7 @@ export interface FileRouteTypes {
     | '/_marketing/blog'
     | '/_marketing/careers'
     | '/_marketing/changelog'
+    | '/_marketing/coming-soon'
     | '/_marketing/compliance'
     | '/_marketing/contact'
     | '/_marketing/customers'
@@ -1376,6 +1388,13 @@ declare module '@tanstack/react-router' {
       path: '/changelog'
       fullPath: '/changelog'
       preLoaderRoute: typeof MarketingChangelogRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/coming-soon': {
+      id: '/_marketing/coming-soon'
+      path: '/coming-soon'
+      fullPath: '/coming-soon'
+      preLoaderRoute: typeof MarketingComingSoonRouteImport
       parentRoute: typeof MarketingRoute
     }
     '/_marketing/compliance': {
@@ -2030,6 +2049,7 @@ interface MarketingRouteChildren {
   MarketingBlogRoute: typeof MarketingBlogRoute
   MarketingCareersRoute: typeof MarketingCareersRoute
   MarketingChangelogRoute: typeof MarketingChangelogRoute
+  MarketingComingSoonRoute: typeof MarketingComingSoonRoute
   MarketingComplianceRoute: typeof MarketingComplianceRoute
   MarketingContactRoute: typeof MarketingContactRoute
   MarketingCustomersRoute: typeof MarketingCustomersRoute
@@ -2057,6 +2077,7 @@ const MarketingRouteChildren: MarketingRouteChildren = {
   MarketingBlogRoute: MarketingBlogRoute,
   MarketingCareersRoute: MarketingCareersRoute,
   MarketingChangelogRoute: MarketingChangelogRoute,
+  MarketingComingSoonRoute: MarketingComingSoonRoute,
   MarketingComplianceRoute: MarketingComplianceRoute,
   MarketingContactRoute: MarketingContactRoute,
   MarketingCustomersRoute: MarketingCustomersRoute,

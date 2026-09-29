@@ -52,6 +52,7 @@ import {
   fxH2,
   fxH3,
   fxPad,
+  fxPageH3,
 } from "@/components/app/marketing/fx";
 
 /*
@@ -359,7 +360,7 @@ export function CustomerStories() {
                 <h3 className="mt-[10px] text-[17px] font-bold leading-[24px] text-fx-navy">
                   {s.headline}
                 </h3>
-                <p className="mt-[10px] text-[15px] leading-[23px] text-fx-navy">“{s.quote}”</p>
+                <p className="mt-[10px] text-[16px] leading-[22px] text-fx-navy">“{s.quote}”</p>
                 <p className="mt-[12px] text-[14px] text-fx-navy/70">{s.person}</p>
               </div>
             </article>
@@ -599,28 +600,28 @@ function highlightCode(code: string, lang: string) {
         const isPunctuation = /^[{}()[\],.;]+$/.test(token);
         const isVariable = /^\$\w+/.test(token);
 
-        let colorClass = "text-gray-100";
+        let colorClass = "text-gray-800";
         if (isComment) colorClass = "text-gray-500 italic";
-        else if (isString) colorClass = "text-green-300";
-        else if (isNumber) colorClass = "text-yellow-300";
-        else if (isKeyword) colorClass = "text-pink-300";
-        else if (isFunction) colorClass = "text-blue-300";
-        else if (isOperator) colorClass = "text-gray-300";
-        else if (isPunctuation) colorClass = "text-gray-400";
-        else if (isVariable) colorClass = "text-cyan-300";
+        else if (isString) colorClass = "text-emerald-700";
+        else if (isNumber) colorClass = "text-amber-700";
+        else if (isKeyword) colorClass = "text-fuchsia-700";
+        else if (isFunction) colorClass = "text-blue-700";
+        else if (isOperator) colorClass = "text-gray-600";
+        else if (isPunctuation) colorClass = "text-gray-500";
+        else if (isVariable) colorClass = "text-cyan-700";
 
         if (lang === "curl") {
-          if (/^-H|^-d|^curl/.test(token)) colorClass = "text-pink-300";
-          else if (/^https?:\/\//.test(token)) colorClass = "text-green-300";
-          else if (/^\$/.test(token)) colorClass = "text-cyan-300";
-          else if (/^"[^"]*":/.test(token)) colorClass = "text-blue-300";
-          else if (/^"[^"]*"$/.test(token)) colorClass = "text-green-300";
+          if (/^-H|^-d|^curl/.test(token)) colorClass = "text-fuchsia-700";
+          else if (/^https?:\/\//.test(token)) colorClass = "text-emerald-700";
+          else if (/^\$/.test(token)) colorClass = "text-cyan-700";
+          else if (/^"[^"]*":/.test(token)) colorClass = "text-blue-700";
+          else if (/^"[^"]*"$/.test(token)) colorClass = "text-emerald-700";
         }
 
-        if (lang === "php" && /^\$[\w_]+/.test(token)) colorClass = "text-cyan-300";
+        if (lang === "php" && /^\$[\w_]+/.test(token)) colorClass = "text-cyan-700";
 
         if (lang === "python" && /^def|^class|^import|^from|^as|^with|^lambda/.test(token)) {
-          colorClass = "text-pink-300";
+          colorClass = "text-fuchsia-700";
         }
 
         return (
@@ -633,7 +634,7 @@ function highlightCode(code: string, lang: string) {
   );
 }
 
-/** Copy-to-clipboard control for the dark code panel. */
+/** Copy-to-clipboard control for the code panel's title bar. */
 function CopyButton({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
   return (
@@ -648,7 +649,7 @@ function CopyButton({ text }: { text: string }) {
           /* clipboard blocked — nothing to report */
         }
       }}
-      className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-xs font-medium text-white/60 transition-colors hover:border-white/20 hover:bg-white/5 hover:text-white"
+      className="inline-flex items-center gap-1.5 rounded-md border border-black/10 bg-white px-3 py-1.5 text-[12px] font-medium text-fx-navy/70 transition-colors hover:border-fx-navy/30 hover:text-fx-navy"
     >
       {copied ? <Check className="size-3.5 text-fx-green" /> : <Copy className="size-3.5" />}
       {copied ? "Copied" : "Copy"}
@@ -656,29 +657,58 @@ function CopyButton({ text }: { text: string }) {
   );
 }
 
-/** Tabbed SDK samples with a copy button. */
+/** The file each sample is shown as, with its language's colour dot. */
+const CODE_FILES: Record<(typeof CODE_TABS)[number], { name: string; dot: string }> = {
+  node: { name: "payment.js", dot: "bg-[#f7df1e]" },
+  php: { name: "payment.php", dot: "bg-[#8892bf]" },
+  python: { name: "payment.py", dot: "bg-[#3776ab]" },
+  curl: { name: "payment.sh", dot: "bg-[#89e051]" },
+};
+
+/**
+ * Tabbed SDK samples in a light macOS editor window: the MacBook's traffic
+ * lights (as in DeviceShot), then one file tab per language on a grey title
+ * bar. The active tab is the editor's white, so it runs straight into the
+ * code below it, as file tabs do in a Mac editor.
+ */
 function CodePanel() {
   const [tab, setTab] = useState<(typeof CODE_TABS)[number]>("node");
   return (
-    <div className="overflow-hidden rounded-[10px] bg-ink-code shadow-ink ring-1 ring-white/10">
-      <div className="flex items-center gap-1.5 border-b border-white/10 px-4 py-3">
-        {CODE_TABS.map((t) => (
-          <button
-            key={t}
-            onClick={() => setTab(t)}
-            className={cn(
-              "rounded-lg px-3 py-1.5 font-mono text-xs font-medium transition-colors",
-              tab === t
-                ? "bg-white/10 text-white"
-                : "text-white/50 hover:bg-white/5 hover:text-white/80",
-            )}
-          >
-            {t}
-          </button>
-        ))}
-        <CopyButton text={CODE_SNIPPETS[tab]} />
+    <div className="overflow-hidden rounded-[10px] bg-white shadow-[0_18px_44px_rgb(1_27_51/0.12)] ring-1 ring-black/10">
+      <div className="flex items-stretch bg-[#ececef]">
+        <div className="flex shrink-0 items-center gap-[7px] px-[14px]" aria-hidden>
+          <span className="size-[11px] rounded-full bg-[#ff5f57]" />
+          <span className="size-[11px] rounded-full bg-[#febc2e]" />
+          <span className="size-[11px] rounded-full bg-[#28c840]" />
+        </div>
+        <div role="tablist" aria-label="Code samples" className="flex min-w-0 overflow-x-auto">
+          {CODE_TABS.map((t) => (
+            <button
+              key={t}
+              type="button"
+              role="tab"
+              aria-selected={tab === t}
+              onClick={() => setTab(t)}
+              className={cn(
+                "flex shrink-0 items-center gap-[7px] border-r border-black/[0.08] px-[14px] py-[10px] font-mono text-[12px] transition-colors",
+                tab === t
+                  ? "bg-white text-fx-navy"
+                  : "text-fx-navy/55 hover:bg-black/[0.04] hover:text-fx-navy",
+              )}
+            >
+              <span
+                className={cn("size-[7px] shrink-0 rounded-full", CODE_FILES[t].dot)}
+                aria-hidden
+              />
+              {CODE_FILES[t].name}
+            </button>
+          ))}
+        </div>
+        <div className="ml-auto flex shrink-0 items-center pl-2 pr-[10px]">
+          <CopyButton text={CODE_SNIPPETS[tab]} />
+        </div>
       </div>
-      <pre className="font-mono max-h-[420px] overflow-auto p-6 text-[13px] leading-relaxed text-gray-100">
+      <pre className="font-mono overflow-x-auto p-6 text-[13px] leading-relaxed text-gray-800">
         {highlightCode(CODE_SNIPPETS[tab], tab)}
       </pre>
     </div>
@@ -687,25 +717,28 @@ function CodePanel() {
 
 export function DeveloperSection() {
   return (
-    <section className="relative overflow-hidden bg-edb-navy">
+    <section className="relative overflow-hidden bg-white">
       <div
         className={cn(
-          "page-container relative grid items-center gap-[40px] lg:grid-cols-2 lg:gap-[60px]",
+          // The code panel takes the wider column, so all four file tabs and
+          // the longest line fit without scrolling. Below xl there is not room
+          // for that beside the copy, so the two stack.
+          "page-container relative grid items-center gap-[40px] xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] xl:gap-[60px]",
           fxPad,
         )}
       >
         <CodePanel />
         <div>
-          <h2 className={cn(fxH2, "text-white")}>Build it your way with the TrioPay API</h2>
-          <p className={cn(fxBody, "mt-[20px] text-white/85")}>
+          <h2 className={cn(fxH2, "text-fx-navy")}>Build it your way with the TrioPay API</h2>
+          <p className={cn(fxBody, "mt-[20px] text-fx-navy")}>
             Developers love our clear, predictable APIs. Build anything from a weekend project to a
             product serving hundreds of thousands of customers.
           </p>
-          <p className={cn(fxBody, "mt-[14px] text-white/85")}>
+          <p className={cn(fxBody, "mt-[14px] text-fx-navy")}>
             Collect one-time and recurring payments, send instant payouts to M-Pesa and banks, and
             test everything in a sandbox that never moves real money.
           </p>
-          <OutlinePill to="/developers" tone="white" className="mt-[28px]">
+          <OutlinePill to="/developers" className="mt-[28px]">
             Explore the quickstart
           </OutlinePill>
         </div>
@@ -919,7 +952,7 @@ export function RateTable() {
                       <tr className="border-b border-fx-line/70">
                         <td
                           colSpan={5}
-                          className="pb-[16px] text-[15px] leading-[23px] text-fx-navy/80"
+                          className="pb-[16px] text-[16px] leading-[22px] text-fx-navy/80"
                         >
                           {r.detail}
                         </td>
@@ -1274,15 +1307,15 @@ const articles = [
 export function LatestArticles() {
   return (
     <>
-      <section className="bg-ink">
+      <section className="bg-white">
         <div className="page-container pb-[40px] pt-[56px] lg:pt-[80px]">
-          <h2 className={cn(fxH2, "text-white")}>Latest articles</h2>
+          <h2 className={cn(fxH2, "text-fx-navy")}>Latest articles</h2>
           <div className="mt-[30px] grid gap-[24px] md:grid-cols-3">
             {articles.map((a) => (
               <Link
                 key={a.title}
                 to="/blog"
-                className="group overflow-hidden rounded-none bg-white transition-transform hover:-translate-y-[3px]"
+                className="group overflow-hidden rounded-none bg-[#f1f1f3] transition-transform hover:-translate-y-[3px]"
               >
                 <img
                   src={a.img}
@@ -1291,10 +1324,10 @@ export function LatestArticles() {
                   className="h-[190px] w-full object-cover"
                 />
                 <div className="px-[20px] py-[22px]">
-                  <h3 className="text-[22px] font-bold leading-[28px] text-fx-navy group-hover:underline">
+                  <h3 className="text-[24px] font-bold leading-[30px] text-fx-navy group-hover:underline">
                     {a.title}
                   </h3>
-                  <p className="mt-[16px] text-[15px] text-fx-navy/70">{a.date}</p>
+                  <p className="mt-[16px] text-[14px] leading-[20px] text-fx-navy/70">{a.date}</p>
                   <span className="mt-[12px] inline-flex rounded-[4px] border border-fx-navy/40 px-[8px] py-[3px] text-[12px] uppercase tracking-[0.04em] text-fx-navy/80">
                     {a.category}
                   </span>
@@ -1305,8 +1338,8 @@ export function LatestArticles() {
         </div>
       </section>
 
-      {/* Half on the navy, half on the white below it — forex.com's banner. */}
-      <div className="bg-[linear-gradient(to_bottom,#12225c_50%,#ffffff_50%)]">
+      {/* forex.com's banner, on the white of the articles above it. */}
+      <div className="bg-white">
         <div className="page-container">
           <div className="flex flex-col gap-[18px] rounded-[8px] bg-ink px-[26px] py-[26px] sm:flex-row sm:items-center sm:justify-between sm:px-[34px]">
             <div>
@@ -1317,7 +1350,7 @@ export function LatestArticles() {
             </div>
             <Link
               to="/blog"
-              className="inline-flex h-[44px] shrink-0 items-center justify-center rounded-full bg-white px-[24px] text-[13px] font-semibold uppercase tracking-[0.03em] text-fx-navy transition-colors hover:bg-white/90"
+              className="inline-flex h-[44px] shrink-0 items-center justify-center rounded-full bg-white px-[24px] text-[14px] font-medium uppercase tracking-[0.03em] text-fx-navy transition-colors hover:bg-white/90"
             >
               News and guides
             </Link>
@@ -1511,10 +1544,10 @@ export function CtaBanner({ text, label, to }: { text: string; label: string; to
     <div className="bg-white">
       <div className="page-container py-[30px]">
         <div className="flex flex-col gap-[16px] rounded-[8px] bg-ink px-[26px] py-[26px] sm:flex-row sm:items-center sm:justify-between sm:px-[40px]">
-          <p className="text-[22px] font-light text-white sm:text-[26px]">{text}</p>
+          <p className="text-[24px] leading-[30px] text-white">{text}</p>
           <Link
             to={to}
-            className="inline-flex h-[44px] shrink-0 items-center justify-center rounded-full bg-white px-[24px] text-[13px] font-semibold uppercase tracking-[0.03em] text-fx-navy transition-colors hover:bg-white/90"
+            className="inline-flex h-[44px] shrink-0 items-center justify-center rounded-full bg-white px-[24px] text-[14px] font-medium uppercase tracking-[0.03em] text-fx-navy transition-colors hover:bg-white/90"
           >
             {label}
           </Link>
@@ -1570,7 +1603,7 @@ export function ToolsGrid() {
           {tools.map((t) => (
             <div key={t.title}>
               <t.icon size={30} strokeWidth={1.3} className="text-fx-blue" aria-hidden />
-              <h3 className="mt-[14px] text-[19px] leading-[26px] text-fx-navy">{t.title}</h3>
+              <h3 className="mt-[14px] text-[20px] leading-[26px] text-fx-navy">{t.title}</h3>
               <p className="mt-[8px] text-[16px] leading-[25px] text-fx-navy">{t.body}</p>
             </div>
           ))}
@@ -1613,7 +1646,7 @@ export function StatsPanel() {
                   {s.figure}
                   <span className="text-[26px] font-light">{s.sub}</span>
                 </dt>
-                <dd className="mt-[12px] text-[15px] leading-[23px] text-white/85">{s.body}</dd>
+                <dd className="mt-[12px] text-[16px] leading-[22px] text-white/85">{s.body}</dd>
               </div>
             ))}
           </dl>
@@ -1689,8 +1722,8 @@ export function SupportGuidance() {
           {supportLinks.map((s) => (
             <div key={s.title} className="flex flex-col">
               <s.icon size={30} strokeWidth={1.2} className="text-white" aria-hidden />
-              <h3 className="mt-[14px] text-[19px] leading-[26px] text-white">{s.title}</h3>
-              <p className="mt-[8px] flex-1 text-[15px] leading-[23px] text-white/85">{s.body}</p>
+              <h3 className="mt-[14px] text-[20px] leading-[26px] text-white">{s.title}</h3>
+              <p className="mt-[8px] flex-1 text-[16px] leading-[22px] text-white/85">{s.body}</p>
               <ArrowLink to={s.to} tone="white" className="mt-[18px]">
                 {s.label}
               </ArrowLink>
@@ -1753,7 +1786,7 @@ export function StartQuestions() {
       <div className="page-container grid gap-[40px] py-[50px] md:grid-cols-2 lg:gap-[60px]">
         {questions.map((q) => (
           <div key={q.q}>
-            <h2 className={cn(fxH3, "text-[24px] text-fx-navy sm:text-[30px]")}>{q.q}</h2>
+            <h2 className={cn(fxPageH3, "text-fx-navy")}>{q.q}</h2>
             <p className={cn(fxBody, "mt-[14px] text-fx-navy")}>{q.a}</p>
             <ArrowLink to={q.to} className="mt-[18px]">
               {q.label}
@@ -1890,7 +1923,7 @@ export function Advantage() {
                 className="absolute inset-0"
                 style={{
                   background:
-                    "linear-gradient(95deg, rgb(1 27 51 / 0.15) 0%, rgb(1 27 51 / 0.08) 45%, transparent 100%)",
+                    "linear-gradient(95deg, rgb(1 27 51 / 0.94) 0%, rgb(1 27 51 / 0.82) 45%, rgb(1 27 51 / 0.45) 100%)",
                 }}
                 aria-hidden
               />

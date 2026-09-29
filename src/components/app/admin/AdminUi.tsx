@@ -1,7 +1,40 @@
 import type { ReactNode } from "react";
 import { useEffect } from "react";
+import { Button } from "@/components/app/Button";
 import { useSetPageMeta } from "@/components/app/PageHeader";
 import { cn } from "@/lib/utils";
+
+/** Previous / Next under a console list, once there is more than a page. */
+export function Pager({
+  meta,
+  page,
+  onPage,
+}: {
+  meta: { current_page: number; last_page: number } | undefined;
+  page: number;
+  onPage: (next: number) => void;
+}) {
+  if (!meta || meta.last_page <= 1) return null;
+  return (
+    <div className="flex items-center justify-between px-[16px] py-[16px] text-[14px] text-dash-muted sm:px-[30px]">
+      <span>
+        Page {meta.current_page} of {meta.last_page}
+      </span>
+      <div className="flex gap-[8px]">
+        <Button variant="outline" disabled={page <= 1} onClick={() => onPage(page - 1)}>
+          Previous
+        </Button>
+        <Button
+          variant="outline"
+          disabled={page >= meta.last_page}
+          onClick={() => onPage(page + 1)}
+        >
+          Next
+        </Button>
+      </div>
+    </div>
+  );
+}
 
 /** Minor units to a readable KES figure. */
 export function kes(minor: number): string {

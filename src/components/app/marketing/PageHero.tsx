@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
-import { fxBody, fxH2 } from "@/components/app/marketing/fx";
+import { heroLead, heroTitle } from "@/components/app/marketing/fx";
 import { cn } from "@/lib/utils";
 
 export { Section } from "./ui";
@@ -9,7 +9,8 @@ export { Section } from "./ui";
 /**
  * Hero band for the standalone marketing pages.
  *
- * Pure solid background — no grid, no glow, no gradient.
+ * Pure solid background — no grid, no glow, no gradient. The headline and
+ * lead are set in the homepage hero's type.
  */
 export function PageHero({
   eyebrow,
@@ -62,20 +63,18 @@ export function PageHero({
             <span className={dark ? "text-white/70" : "text-gray-600"}>{label}</span>
           </nav>
 
-          <h1 className={cn("mt-6 max-w-2xl", fxH2, dark ? "text-white" : "text-fx-navy")}>
+          <h1 className={cn("mt-6", heroTitle, dark ? "text-white" : "text-fx-navy")}>
             {title}
             {highlight ? (
               <>
                 {" "}
-                <span className={dark ? "text-brand-soft" : "text-brand-ink"}>{highlight}</span>
+                <span className={dark ? "text-brand" : "text-brand-ink"}>{highlight}</span>
               </>
             ) : null}
           </h1>
 
           {description ? (
-            <p
-              className={cn("mt-[18px] max-w-xl", fxBody, dark ? "text-white/85" : "text-fx-navy")}
-            >
+            <p className={cn(heroLead, dark ? "text-white/65" : "text-fx-navy/70")}>
               {description}
             </p>
           ) : null}

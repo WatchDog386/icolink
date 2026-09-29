@@ -1,14 +1,26 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Search } from "lucide-react";
+import { createFileRoute } from "@tanstack/react-router";
+import { Check, Search } from "lucide-react";
 import { useMemo, useState } from "react";
+import {
+  fxCardTitle,
+  fxCopy,
+  fxCopyDark,
+  fxPad,
+  fxPageH1,
+  fxPageH2,
+  fxPageH3,
+  GreenPill,
+  OutlinePill,
+  Triangle,
+} from "@/components/app/marketing/fx";
+import { HeroTabs } from "@/components/app/marketing/HeroTabs";
+import { developerMenu, menuTiles } from "@/components/app/marketing/siteNav";
 import { cn } from "@/lib/utils";
-import { fxH2 } from "@/components/app/marketing/fx";
-import { CtaBand, Section } from "@/components/app/marketing/ui";
 
 export const Route = createFileRoute("/_marketing/integration")({
   head: () => ({
     meta: [
-      { title: "Integrations Directory — TrioPay" },
+      { title: "Integrations — TrioPay" },
       {
         name: "description",
         content:
@@ -18,6 +30,14 @@ export const Route = createFileRoute("/_marketing/integration")({
   }),
   component: IntegrationsPage,
 });
+
+/*
+ * Laid out after forex.com's "Trading tools" page: a light hero with the
+ * Developers menu as navy-outlined tiles and the copy beside an image, a navy
+ * band of two alternating callouts, a large image-left promo, a grey band
+ * that opens on a centred title (here the searchable directory, as shadowed
+ * cards), and a promo with a bullet list beside an image.
+ */
 
 const CATEGORIES = [
   "Online Store",
@@ -225,6 +245,39 @@ const integrations: Integration[] = [
   },
 ];
 
+const unsplash = (id: string) =>
+  `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1400&q=72`;
+
+/** The reference's uppercase link with a trailing triangle, as a button. */
+function ArrowButton({
+  onClick,
+  children,
+  tone = "navy",
+  className,
+}: {
+  onClick: () => void;
+  children: string;
+  tone?: "navy" | "white";
+  className?: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        "inline-flex items-center gap-[8px] text-[14px] font-medium uppercase tracking-[0.03em] transition-opacity hover:opacity-70",
+        tone === "white" ? "text-white" : "text-fx-navy",
+        className,
+      )}
+    >
+      {children}
+      <Triangle />
+    </button>
+  );
+}
+
+/* ───────────────────────────────────────────────────────────── the page */
+
 function IntegrationsPage() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<Category | "All">("All");
@@ -238,136 +291,257 @@ function IntegrationsPage() {
     });
   }, [query, category]);
 
+  /** Filters the directory to one category and brings it into view. */
+  const browse = (c: Category) => {
+    setQuery("");
+    setCategory(c);
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    document
+      .getElementById("directory")
+      ?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  };
+
   return (
     <>
-      <section className="bg-white">
-        <div className="page-container pb-10 pt-16 lg:pt-20">
-          <h1 className={cn(fxH2, "max-w-3xl text-fx-navy")}>Integrations Directory</h1>
-          <p className="mt-5 max-w-xl text-base leading-relaxed text-fx-navy">
-            Collect payments quickly with world-class plugins, platforms and integrations — no
-            custom API work required.
-          </p>
+      {/* ── light hero: tiles, then copy beside an image ── */}
+      <section className="bg-[linear-gradient(100deg,#f9f9fc_0%,#eef2f9_55%,#dfe7f5_100%)]">
+        <div className="page-container">
+          <HeroTabs
+            label="Developers"
+            tabs={menuTiles(developerMenu, "/integration")}
+            tone="light"
+          />
+          <div className="grid items-center gap-[40px] py-[50px] lg:grid-cols-2 lg:py-[70px]">
+            <div>
+              <h1 className={cn(fxPageH1, "text-fx-navy")}>Integrations</h1>
+              <p className={cn(fxCopy, "mt-[20px] max-w-[560px]")}>
+                Connect TrioPay to the store, site, accounting tool or workflow you already use.
+                Pick a plugin, or build your own on the API — no custom work required.
+              </p>
+              <div className="mt-[28px] flex flex-wrap gap-[10px]">
+                <GreenPill to="/register">Create a free account</GreenPill>
+                <OutlinePill to="/docs">Read the docs</OutlinePill>
+              </div>
+            </div>
+            <img
+              src={unsplash("1559526324-4b87b5e36e44")}
+              alt="A laptop on a desk"
+              className="aspect-[4/3] w-full rounded-[10px] object-cover shadow-[0_0_10px_0_rgb(0_0_0/0.14)]"
+            />
+          </div>
+        </div>
+      </section>
 
-          <label className="relative mt-9 flex max-w-xl items-center">
-            <Search className="pointer-events-none absolute left-4 size-5 text-gray-400" />
+      {/* ── navy band: two callouts, the second reversed ── */}
+      <section className="bg-fx-navy">
+        <div className={cn("page-container space-y-[50px] lg:space-y-[20px]", fxPad)}>
+          {/* Media left, copy right; on phones the copy leads. */}
+          <div className="flex flex-col-reverse gap-[30px] lg:flex-row lg:items-center">
+            <div className="lg:flex-1">
+              <img
+                src={unsplash("1556742049-0cfed4f6a45d")}
+                alt="A customer paying at a shop counter"
+                loading="lazy"
+                className="aspect-[16/9] w-full rounded-[10px] object-cover"
+              />
+            </div>
+            <div className="lg:flex-1 lg:pl-[30px]">
+              <h2 className={cn(fxPageH2, "text-white")}>Online store plugins</h2>
+              <p className={cn(fxCopyDark, "mt-[20px]")}>
+                Install the TrioPay plugin on WooCommerce, Shopify, BigCommerce or OpenCart, paste
+                your keys, and take M-Pesa, Airtel Money and cards at checkout the same day.
+              </p>
+              <p className="mt-[16px] text-[13px] leading-[20px] text-white/70">
+                Requirements vary by platform and version; each plugin lists its own.
+              </p>
+              <ArrowButton
+                onClick={() => browse("Online Store")}
+                tone="white"
+                className="mt-[24px]"
+              >
+                Browse store plugins
+              </ArrowButton>
+            </div>
+          </div>
+
+          {/* Copy left, media right; on phones the copy leads. */}
+          <div className="flex flex-col-reverse gap-[30px] lg:flex-row-reverse lg:items-center">
+            <div className="lg:flex-1">
+              <img
+                src={unsplash("1522202176988-66273c2fd55f")}
+                alt="Colleagues working together at a laptop"
+                loading="lazy"
+                className="aspect-[16/9] w-full rounded-[10px] object-cover"
+              />
+            </div>
+            <div className="lg:flex-1 lg:pr-[30px]">
+              <h2 className={cn(fxPageH2, "text-white")}>Workflow automation</h2>
+              <p className={cn(fxCopyDark, "mt-[20px]")}>
+                Fire Zapier and Make workflows on TrioPay events — a new payment, a failed prompt, a
+                settled batch — and update your sheets, CRM or team chat without code or servers.
+              </p>
+              <ArrowButton
+                onClick={() => browse("Workflow Automation")}
+                tone="white"
+                className="mt-[24px]"
+              >
+                Browse automation tools
+              </ArrowButton>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── large image-left promo ── */}
+      <section className="bg-white">
+        <div className="page-container py-[60px] lg:py-[90px]">
+          <div className="flex flex-col items-center gap-[40px] lg:flex-row lg:gap-[50px]">
+            <img
+              src={unsplash("1498050108023-c5249f4df085")}
+              alt="A laptop showing code"
+              loading="lazy"
+              className="aspect-[1153/823] w-full rounded-[10px] object-cover lg:w-[58%]"
+            />
+            <div className="lg:flex-1">
+              <h2 className={cn(fxPageH3, "text-fx-navy")}>Build your own with the API</h2>
+              <p className={cn(fxCopy, "mt-[20px]")}>
+                One REST API for every rail, typed SDKs for Node, PHP and Python, and signed
+                webhooks you can replay. If your platform isn&apos;t listed, you can still be live
+                this week.
+              </p>
+              <OutlinePill to="/docs" className="mt-[28px]">
+                Read the docs
+              </OutlinePill>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── grey band: the directory as shadowed cards ── */}
+      <section id="directory" className="scroll-mt-[90px] bg-fx-bg">
+        <div className={cn("page-container", fxPad)}>
+          <div className="mx-auto max-w-[990px] text-center">
+            <h2 className={cn(fxPageH2, "text-fx-navy")}>Integrations directory</h2>
+            <p className={cn(fxCopy, "mt-[16px]")}>
+              Every plugin, platform and tool that works with TrioPay today. Search by name, or
+              narrow it down by what you&apos;re building.
+            </p>
+          </div>
+
+          <label className="relative mx-auto mt-[30px] flex max-w-[560px] items-center">
+            <Search className="pointer-events-none absolute left-[18px] size-5 text-fx-navy/60" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search integrations"
               aria-label="Search integrations"
-              className="h-13 w-full rounded-full bg-gray-900/[0.04] py-3.5 pl-12 pr-4 text-base text-gray-900 outline-none ring-1 ring-transparent transition placeholder:text-gray-400 focus:bg-white focus:ring-2 focus:ring-brand/40"
+              className="h-[48px] w-full rounded-full border-2 border-fx-navy bg-white pl-[50px] pr-[18px] text-[16px] text-black outline-none transition-shadow placeholder:text-black/40 focus:shadow-[0_0_0_3px_rgb(9_84_181/0.25)]"
             />
           </label>
+
+          <div className="mt-[20px] flex flex-wrap justify-center gap-[8px]">
+            {(["All", ...CATEGORIES] as const).map((c) => (
+              <button
+                key={c}
+                type="button"
+                onClick={() => setCategory(c)}
+                aria-pressed={category === c}
+                className={cn(
+                  "rounded-full border-2 px-[16px] py-[7px] text-[13px] font-medium transition-colors",
+                  category === c
+                    ? "border-fx-navy bg-fx-navy text-white"
+                    : "border-fx-navy/25 bg-white text-fx-navy hover:border-fx-navy",
+                )}
+              >
+                {c === "All" ? "All integrations" : c}
+              </button>
+            ))}
+          </div>
+
+          <p className="mt-[24px] text-center text-[14px] text-black/70" aria-live="polite">
+            {results.length} {results.length === 1 ? "integration" : "integrations"}
+          </p>
+
+          {results.length === 0 ? (
+            <div className="mx-auto mt-[20px] max-w-[560px] rounded-[10px] bg-white p-[40px] text-center shadow-[0_0_10px_0_rgb(0_0_0/0.14)]">
+              <p className={cn(fxCardTitle, "text-fx-navy")}>
+                No integration matches &ldquo;{query.trim()}&rdquo;
+              </p>
+              <p className={cn(fxCopy, "mt-[10px]")}>
+                Try a different term, or browse everything we support.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery("");
+                  setCategory("All");
+                }}
+                className="mt-[20px] inline-flex h-[44px] items-center rounded-full bg-fx-green px-[24px] text-[14px] font-medium uppercase tracking-[0.03em] text-white transition-colors hover:bg-fx-green-hover"
+              >
+                View all integrations
+              </button>
+            </div>
+          ) : (
+            <div className="mt-[20px] grid gap-[20px] sm:grid-cols-2 lg:grid-cols-3">
+              {results.map((i) => (
+                <article
+                  key={i.name}
+                  className="flex flex-col rounded-[10px] bg-white p-[30px] shadow-[0_0_10px_0_rgb(0_0_0/0.14)]"
+                >
+                  <span className="grid size-[44px] place-items-center rounded-full bg-fx-bg text-[14px] font-semibold text-fx-blue">
+                    {i.mark}
+                  </span>
+                  <h3 className={cn(fxCardTitle, "mt-[18px] text-fx-navy")}>{i.name}</h3>
+                  <p className={cn(fxCopy, "mt-[8px] flex-1")}>{i.body}</p>
+                  <p className="mt-[16px] text-[12px] uppercase tracking-[0.04em] text-black/60">
+                    {i.categories.join(" · ")}
+                  </p>
+                </article>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
-      <Section innerClassName="pt-0 lg:pt-0">
-        {/* Category filter. The chips wrap rather than scroll so nothing hides
-            off-screen on a narrow viewport. */}
-        <div className="flex flex-wrap gap-2">
-          {(["All", ...CATEGORIES] as const).map((c) => (
-            <button
-              key={c}
-              onClick={() => setCategory(c)}
-              className={cn(
-                "rounded-full px-4 py-2 text-sm font-bold transition-colors",
-                category === c
-                  ? "bg-ink text-white"
-                  : "bg-gray-900/[0.05] text-gray-600 hover:bg-gray-900/[0.09] hover:text-gray-900",
-              )}
-            >
-              {c === "All" ? "All integrations" : c}
-            </button>
-          ))}
-        </div>
-
-        <p className="mt-6 text-sm text-fx-navy/70">
-          {results.length} {results.length === 1 ? "integration" : "integrations"}
-        </p>
-
-        {results.length === 0 ? (
-          <div className="mt-6 rounded-2xl bg-mist p-10 text-center">
-            <p className="text-base font-bold text-gray-900">
-              We could not find an integration matching &ldquo;{query.trim()}&rdquo;
-            </p>
-            <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-fx-navy">
-              Try a different term, or browse everything we support.
-            </p>
-            <button
-              onClick={() => {
-                setQuery("");
-                setCategory("All");
-              }}
-              className="mt-6 inline-flex items-center gap-1.5 rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-brand-hover"
-            >
-              View all integrations
-            </button>
-          </div>
-        ) : (
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {results.map((i) => (
-              <article
-                key={i.name}
-                className="flex flex-col rounded-2xl p-6 ring-1 ring-gray-900/[0.07] transition-shadow hover:shadow-float"
-              >
-                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand/10 text-sm font-bold text-brand-ink">
-                  {i.mark}
-                </span>
-                <h2 className="mt-4 text-base font-bold text-gray-900">{i.name}</h2>
-                <p className="mt-1.5 flex-1 text-sm leading-relaxed text-fx-navy">{i.body}</p>
-                <div className="mt-4 flex flex-wrap gap-1.5">
-                  {i.categories.map((c) => (
-                    <span
-                      key={c}
-                      className="rounded-full bg-gray-900/[0.05] px-2.5 py-1 text-xs font-medium text-gray-500"
-                    >
-                      {c}
-                    </span>
-                  ))}
-                </div>
-              </article>
-            ))}
-          </div>
-        )}
-      </Section>
-
-      <Section tone="mist">
-        <div className="grid gap-10 lg:grid-cols-2">
-          <div>
-            <h2 className={cn(fxH2, "text-fx-navy")}>Cannot find an integration?</h2>
-            <p className="mt-4 max-w-md text-base leading-relaxed text-fx-navy">
-              Is there a plugin, app or tool you would like to use with TrioPay? Tell us and we will
-              try to make it happen.
-            </p>
-            <Link
-              to="/contact"
-              className="mt-6 inline-flex items-center gap-1.5 rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-brand-hover"
-            >
-              Request an integration <ArrowRight className="size-4" />
-            </Link>
-          </div>
-          <div>
-            <h2 className={cn(fxH2, "text-fx-navy")}>Built one already?</h2>
-            <p className="mt-4 max-w-md text-base leading-relaxed text-fx-navy">
-              If you have built an integration on the TrioPay API that you would like listed here,
-              send it over and we will review it.
-            </p>
-            <Link
-              to="/contact"
-              className="mt-6 inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-bold text-gray-900 ring-1 ring-gray-900/12 transition-colors hover:bg-gray-900/[0.04]"
-            >
-              Submit your integration <ArrowRight className="size-4" />
-            </Link>
+      {/* ── bullet-list promo beside an image ── */}
+      <section className="bg-white">
+        <div className="page-container py-[60px] lg:py-[90px]">
+          <div className="flex flex-col items-center gap-[40px] lg:flex-row lg:gap-[50px]">
+            <div className="lg:flex-1">
+              <h2 className={cn(fxPageH3, "text-fx-navy")}>Can&apos;t find your platform?</h2>
+              <p className={cn(fxCopy, "mt-[20px]")}>
+                We add integrations based on what our merchants ask for, so tell us what you use.
+              </p>
+              <ul className="mt-[24px] space-y-[16px]">
+                {[
+                  "Request an integration and we'll let you know when it ships",
+                  "Built one yourself? Send it over and we'll review it for the directory",
+                  "Or call the API directly with our Node, PHP and Python SDKs",
+                ].map((b) => (
+                  <li key={b} className={cn(fxCopy, "flex gap-[16px]")}>
+                    <Check
+                      className="mt-[1px] size-[22px] shrink-0 text-fx-green"
+                      strokeWidth={3}
+                      aria-hidden
+                    />
+                    {b}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-[30px] flex flex-wrap gap-[10px]">
+                <GreenPill to="/contact">Request an integration</GreenPill>
+                <OutlinePill to="/contact">Submit your integration</OutlinePill>
+              </div>
+            </div>
+            <img
+              src={unsplash("1454165804606-c3d57bc86b40")}
+              alt="A team reviewing figures at a table"
+              loading="lazy"
+              className="aspect-[3/4] w-full max-w-[420px] rounded-[10px] object-cover lg:w-[38%]"
+            />
           </div>
         </div>
-      </Section>
-
-      <CtaBand
-        title="Start accepting payments in 30 minutes"
-        lead="Sandbox access is instant and free. Pick a plugin or call the API directly."
-        primary={{ to: "/register", label: "Create a free account" }}
-        secondary={{ to: "/docs", label: "Read the docs" }}
-      />
+      </section>
     </>
   );
 }

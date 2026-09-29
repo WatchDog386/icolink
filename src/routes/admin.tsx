@@ -15,7 +15,7 @@ import {
 import { useEffect, useState } from "react";
 import { ContentLoader, ScreenLoader } from "@/components/app/LoadingOverlay";
 import { LogoMark } from "@/components/app/Logo";
-import { PageMetaProvider } from "@/components/app/PageHeader";
+import { Avatar, PageMetaProvider } from "@/components/app/PageHeader";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -26,6 +26,14 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
@@ -83,6 +91,55 @@ const ALL_ITEMS = NAV.flatMap((g) => g.items);
  */
 function ConsoleTitle() {
   return <h2 className="text-[16px] font-semibold text-fx-navy">Overview</h2>;
+}
+
+/** The operator's avatar at the far right of the top bar: who is signed in, account links, log out. */
+function ProfileMenu({
+  name,
+  email,
+  onLogout,
+}: {
+  name: string;
+  email: string;
+  onLogout: () => void;
+}) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        aria-label="Your account"
+        className="rounded-full transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-dash-action/60 focus-visible:ring-offset-2"
+      >
+        <Avatar name={name} size={34} />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-[240px]">
+        <DropdownMenuLabel className="font-normal">
+          <span className="block truncate text-[13px] font-medium text-dash-text">{name}</span>
+          <span className="block truncate text-[12px] text-dash-muted">{email}</span>
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem asChild className="gap-[10px] text-[13px]">
+          <Link to="/admin/profile">
+            <UserCircle size={15} strokeWidth={1.7} className="text-dash-muted" />
+            Profile
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild className="gap-[10px] text-[13px]">
+          <Link to="/admin/settings">
+            <Settings size={15} strokeWidth={1.7} className="text-dash-muted" />
+            Settings
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          onSelect={onLogout}
+          className="gap-[10px] text-[13px] text-dash-red focus:text-dash-red"
+        >
+          <LogOut size={15} strokeWidth={1.7} />
+          Log out
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
 }
 
 /**
@@ -177,25 +234,16 @@ function AdminLayout() {
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          {/* Desktop top bar: the section you are in, plus who you are signed
-            in as — the one fact that matters most in a console that can
-            change other people's businesses. */}
-          <header className="sticky top-0 z-20 hidden items-center gap-[14px] border-b border-dash-line bg-white px-[26px] py-[13px] lg:flex">
+          {/* Desktop top bar: the section you are in, and the operator's
+            profile menu (who is signed in, account links, log out). */}
+          <header className="sticky top-0 z-20 hidden items-center gap-[14px] border-b border-dash-line bg-white px-[26px] py-[9px] lg:flex">
             <ConsoleTitle />
-            <span className="rounded-full bg-fx-green/10 px-[10px] py-[3px] text-[11px] font-bold uppercase tracking-[0.08em] text-fx-green">
-              Platform-wide
-            </span>
-            <div className="ml-auto flex items-center gap-[14px]">
-              <span className="flex items-center gap-[7px] text-[13px] text-gray-900">
-                <ShieldCheck size={14} strokeWidth={1.8} />
-                {user.email}
-              </span>
-              <button
-                onClick={() => setConfirmingLogout(true)}
-                className="rounded-[6px] px-[12px] py-[6px] text-[13px] font-medium text-gray-900 ring-1 ring-gray-300 transition-colors hover:bg-gray-100"
-              >
-                Sign out
-              </button>
+            <div className="ml-auto">
+              <ProfileMenu
+                name={user.name || user.email}
+                email={user.email}
+                onLogout={() => setConfirmingLogout(true)}
+              />
             </div>
           </header>
 
@@ -224,6 +272,11 @@ function AdminLayout() {
                 );
               })}
             </nav>
+            <ProfileMenu
+              name={user.name || user.email}
+              email={user.email}
+              onLogout={() => setConfirmingLogout(true)}
+            />
           </header>
 
           <main className="relative min-w-0 flex-1">

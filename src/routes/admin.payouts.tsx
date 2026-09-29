@@ -1,15 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import {
-  AdminPageHeader,
-  FilterChips,
-  kes,
-  TableCard,
-  tdCls,
-  thCls,
-  when,
-} from "@/components/app/admin/AdminUi";
+import { kes, when } from "@/components/app/admin/AdminUi";
+import { Button } from "@/components/app/Button";
+import { DataTable, type Column } from "@/components/app/DataTable";
 import {
   DialogActions,
   fieldCls,
@@ -17,6 +11,9 @@ import {
   modalDescCls,
   modalTitleCls,
 } from "@/components/app/NewItemDialog";
+import { Card, Page, SectionCard } from "@/components/app/PageHeader";
+import { StatusText } from "@/components/app/StatusPill";
+import { FilterMenu } from "@/components/app/Toolbar";
 import {
   Dialog,
   DialogContent,
@@ -55,7 +52,7 @@ const failed = (err: unknown, fallback: string) =>
  * match what was asked.
  */
 function AdminPayoutsPage() {
-  const [kind, setKind] = useState("");
+  const [filters, setFilters] = useState<Record<string, string>>({ kind: "" });
   const [acting, setActing] = useState<AdminDisbursement | null>(null);
   const [reviewing, setReviewing] = useState<AdminPaymentReview | null>(null);
 
@@ -65,160 +62,208 @@ function AdminPayoutsPage() {
     refetchInterval: 60_000,
   });
 
+  const kind = filters["kind"] ?? "";
+  // Public ids (po_…, rfd_…, stl_…) are unique across kinds, so they key the rows.
   const rows = (data?.data ?? []).filter((d) => !kind || d.kind === kind);
-  const reviews = data?.reviews ?? [];
+  const reviews = (data?.reviews ?? []).map((r) => ({ ...r, id: r.reference }));
+
+  const payoutColumns: Column<AdminDisbursement>[] = [
+    {
+      key: "type",
+      header: "Type",
+      cell: (d) => (
+        <>
+          <span className="block font-medium">{KIND_LABEL[d.kind]}</span>
+          <span className="numeric block text-[12px] text-dash-muted">{d.id}</span>
+        </>
+      ),
+    },
+    {
+      key: "merchant",
+      header: "Merchant",
+      cell: (d) =>
+        d.merchant.id ? (
+          <Link
+            to="/admin/merchants/$id"
+            params={{ id: d.merchant.id }}
+            className="text-dash-blue hover:underline"
+          >
+            {d.merchant.name ?? d.merchant.id}
+          </Link>
+        ) : (
+          "—"
+        ),
+    },
+    {
+      key: "amount",
+      header: "Amount",
+      align: "right",
+      cell: (d) => (
+        <span className="numeric font-semibold">
+          {d.currency} {kes(d.amount)}
+        </span>
+      ),
+    },
+    {
+      key: "destination",
+      header: "Send to",
+      cell: (d) => (
+        <>
+          <span className="block max-w-[320px]">{d.destination ?? "—"}</span>
+          {d.note ? (
+            <span className="block max-w-[320px] text-[12px] text-dash-muted">{d.note}</span>
+          ) : null}
+        </>
+      ),
+    },
+    {
+      key: "why",
+      header: "Why it's here",
+      cell: (d) =>
+        d.why === "send_by_hand" ? (
+          <StatusText status="PENDING" label="Send by hand" />
+        ) : (
+          <StatusText status="ATTENTION" label="No answer from rail" />
+        ),
+    },
+    {
+      key: "since",
+      header: "Since",
+      cell: (d) => (
+        <span className="whitespace-nowrap text-dash-muted">
+          {d.created_at ? when(d.created_at) : "—"}
+        </span>
+      ),
+    },
+    {
+      key: "act",
+      header: "",
+      align: "right",
+      cell: (d) => (
+        <Button variant="outline" onClick={() => setActing(d)}>
+          Record outcome
+        </Button>
+      ),
+    },
+  ];
+
+  const reviewColumns: Column<AdminPaymentReview & { id: string }>[] = [
+    {
+      key: "payment",
+      header: "Payment",
+      cell: (r) => (
+        <>
+          <span className="numeric block font-medium">{r.reference}</span>
+          <span className="numeric block text-[12px] text-dash-muted">
+            {r.receipt ?? "No receipt"}
+            {r.livemode ? "" : " · test"}
+          </span>
+        </>
+      ),
+    },
+    { key: "merchant", header: "Merchant", cell: (r) => r.merchant.name ?? r.merchant.id ?? "—" },
+    {
+      key: "asked",
+      header: "Asked",
+      align: "right",
+      cell: (r) => (
+        <span className="numeric">
+          {r.currency} {kes(r.amount)}
+        </span>
+      ),
+    },
+    {
+      key: "paid",
+      header: "Paid",
+      align: "right",
+      cell: (r) => (
+        <span className="numeric font-semibold">
+          {r.paid_amount === null ? "—" : `${r.currency} ${kes(r.paid_amount)}`}
+        </span>
+      ),
+    },
+    {
+      key: "reason",
+      header: "Why it was held",
+      cell: (r) => <span className="block max-w-[280px]">{r.reason ?? "—"}</span>,
+    },
+    {
+      key: "since",
+      header: "Since",
+      cell: (r) => (
+        <span className="whitespace-nowrap text-dash-muted">
+          {r.created_at ? when(r.created_at) : "—"}
+        </span>
+      ),
+    },
+    {
+      key: "decide",
+      header: "",
+      align: "right",
+      cell: (r) => (
+        <Button variant="outline" onClick={() => setReviewing(r)}>
+          Decide
+        </Button>
+      ),
+    },
+  ];
 
   return (
-    <div className="mx-auto max-w-[1280px] px-[16px] py-[26px] sm:px-[26px]">
-      <AdminPageHeader
-        title="Money out"
-        lead={
-          data
-            ? `${data.data.length} payout${data.data.length === 1 ? "" : "s"} to send by hand · ${reviews.length} payment${reviews.length === 1 ? "" : "s"} held for review`
-            : "Payouts to send by hand, and payments held for review"
-        }
-      />
+    <Page
+      title="Money out"
+      count={rows.length}
+      help="Payouts to send by hand, and payments held because what arrived didn't match what was asked."
+      filters={
+        <FilterMenu
+          fields={[{ id: "kind", label: "Type", options: KINDS }]}
+          values={filters}
+          onApply={setFilters}
+        />
+      }
+    >
+      {error ? (
+        <Card>
+          <p className="text-[14px] text-dash-red">
+            Could not load this. Check the API is reachable.
+          </p>
+        </Card>
+      ) : (
+        <div className="space-y-[16px]">
+          <SectionCard
+            title="To send by hand"
+            description="Live payouts with no automatic rail, or whose rail never answered."
+            padded={false}
+          >
+            <DataTable
+              card={false}
+              columns={payoutColumns}
+              rows={rows}
+              loading={isLoading}
+              emptyTitle="Nothing to send"
+              emptyDescription="Every live payout has gone out on its own."
+            />
+          </SectionCard>
 
-      <div className="mt-[20px] flex flex-wrap items-center gap-[10px]">
-        <FilterChips options={KINDS} value={kind} onChange={setKind} />
-      </div>
-
-      <TableCard
-        isLoading={isLoading}
-        error={error}
-        isEmpty={rows.length === 0}
-        emptyText="Nothing to send. Every live payout has gone out on its own."
-        page={1}
-        onPage={() => {}}
-      >
-        <thead>
-          <tr>
-            <th className={thCls}>Type</th>
-            <th className={thCls}>Merchant</th>
-            <th className={cn(thCls, "text-right")}>Amount</th>
-            <th className={thCls}>Send to</th>
-            <th className={thCls}>Why it's here</th>
-            <th className={thCls}>Since</th>
-            <th className={thCls} />
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((d) => (
-            <tr key={`${d.kind}-${d.id}`}>
-              <td className={tdCls}>
-                <span className="block font-medium text-dash-text">{KIND_LABEL[d.kind]}</span>
-                <span className="numeric block text-[12px] text-dash-muted">{d.id}</span>
-              </td>
-              <td className={tdCls}>
-                {d.merchant.id ? (
-                  <Link
-                    to="/admin/merchants/$id"
-                    params={{ id: d.merchant.id }}
-                    className="text-dash-blue hover:underline"
-                  >
-                    {d.merchant.name ?? d.merchant.id}
-                  </Link>
-                ) : (
-                  "—"
-                )}
-              </td>
-              <td className={cn(tdCls, "numeric text-right font-semibold text-dash-text")}>
-                {d.currency} {kes(d.amount)}
-              </td>
-              <td className={tdCls}>
-                <span className="block max-w-[320px] text-dash-text">{d.destination ?? "—"}</span>
-                {d.note ? (
-                  <span className="block max-w-[320px] text-[12px] text-dash-muted">{d.note}</span>
-                ) : null}
-              </td>
-              <td className={tdCls}>
-                <span
-                  className={cn(
-                    "rounded-full px-[10px] py-[3px] text-[12px] font-semibold",
-                    d.why === "send_by_hand"
-                      ? "bg-dash-amber/15 text-dash-amber"
-                      : "bg-dash-red/12 text-dash-red",
-                  )}
-                >
-                  {d.why === "send_by_hand" ? "Send by hand" : "No answer from rail"}
-                </span>
-              </td>
-              <td className={cn(tdCls, "text-dash-muted")}>
-                {d.created_at ? when(d.created_at) : "—"}
-              </td>
-              <td className={cn(tdCls, "text-right")}>
-                <button
-                  onClick={() => setActing(d)}
-                  className="rounded-[5px] px-[12px] py-[6px] text-[13px] font-semibold text-dash-text ring-1 ring-[#dedede] transition-colors hover:bg-[#fafafa]"
-                >
-                  Record outcome
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </TableCard>
-
-      <h2 className="mt-[36px] text-[17px] font-semibold text-dash-text">Held for review</h2>
-      <p className="mt-[4px] text-[14px] text-dash-muted">
-        The customer paid, but not what was asked. Nothing is credited until you decide.
-      </p>
-      <TableCard
-        isLoading={isLoading}
-        error={error}
-        isEmpty={reviews.length === 0}
-        emptyText="No payments are held."
-        page={1}
-        onPage={() => {}}
-      >
-        <thead>
-          <tr>
-            <th className={thCls}>Payment</th>
-            <th className={thCls}>Merchant</th>
-            <th className={cn(thCls, "text-right")}>Asked</th>
-            <th className={cn(thCls, "text-right")}>Paid</th>
-            <th className={thCls}>Why it was held</th>
-            <th className={thCls}>Since</th>
-            <th className={thCls} />
-          </tr>
-        </thead>
-        <tbody>
-          {reviews.map((r) => (
-            <tr key={r.reference}>
-              <td className={tdCls}>
-                <span className="numeric block font-medium text-dash-text">{r.reference}</span>
-                <span className="numeric block text-[12px] text-dash-muted">
-                  {r.receipt ?? "No receipt"}
-                  {r.livemode ? "" : " · test"}
-                </span>
-              </td>
-              <td className={tdCls}>{r.merchant.name ?? r.merchant.id ?? "—"}</td>
-              <td className={cn(tdCls, "numeric text-right text-dash-text")}>
-                {r.currency} {kes(r.amount)}
-              </td>
-              <td className={cn(tdCls, "numeric text-right font-semibold text-dash-text")}>
-                {r.paid_amount === null ? "—" : `${r.currency} ${kes(r.paid_amount)}`}
-              </td>
-              <td className={cn(tdCls, "max-w-[280px] text-dash-text")}>{r.reason ?? "—"}</td>
-              <td className={cn(tdCls, "text-dash-muted")}>
-                {r.created_at ? when(r.created_at) : "—"}
-              </td>
-              <td className={cn(tdCls, "text-right")}>
-                <button
-                  onClick={() => setReviewing(r)}
-                  className="rounded-[5px] px-[12px] py-[6px] text-[13px] font-semibold text-dash-text ring-1 ring-[#dedede] transition-colors hover:bg-[#fafafa]"
-                >
-                  Decide
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </TableCard>
+          <SectionCard
+            title="Held for review"
+            description="The customer paid, but not what was asked. Nothing is credited until you decide."
+            padded={false}
+          >
+            <DataTable
+              card={false}
+              columns={reviewColumns}
+              rows={reviews}
+              loading={isLoading}
+              emptyTitle="No payments are held"
+              emptyDescription="Payments that arrive short or twice show up here."
+            />
+          </SectionCard>
+        </div>
+      )}
 
       <OutcomeDialog item={acting} onClose={() => setActing(null)} />
       <ReviewDialog payment={reviewing} onClose={() => setReviewing(null)} />
-    </div>
+    </Page>
   );
 }
 

@@ -1,5 +1,3 @@
-import { Link } from "@tanstack/react-router";
-import type { LucideIcon } from "lucide-react";
 import {
   ChartPie,
   Check,
@@ -7,11 +5,11 @@ import {
   CircleAlert,
   Flag,
   Landmark,
-  LinkIcon,
   RefreshCw,
   Wallet,
 } from "lucide-react";
 import type { ReactNode } from "react";
+import { ColorStat, type StatLink } from "@/components/app/ColorStat";
 import { RevenueChart } from "@/components/app/live/RevenueChart";
 import {
   EmptyNote,
@@ -42,10 +40,7 @@ import { cn } from "@/lib/utils";
 /** Insights go back a year at most; "All time" belongs to the lists. */
 export const INSIGHT_PERIODS = PERIODS.filter((p) => p.days !== null);
 
-export interface StatLink {
-  to: string;
-  search?: Record<string, string>;
-}
+export type { StatLink };
 
 function Section({
   title,
@@ -61,58 +56,6 @@ function Section({
       <h2 className={sectionTitleCls}>{title}</h2>
       {children}
     </section>
-  );
-}
-
-/*
- * Solid stat cards with a darker "More info" footer, in the four colours of
- * the reference: blue, green, yellow (dark text, as white fails on yellow)
- * and red. The big icon is the card's own colour, darkened.
- */
-const STAT_TONES = {
-  blue: "bg-[#0d6efd] text-white",
-  green: "bg-[#198754] text-white",
-  yellow: "bg-[#ffc107] text-[#1f2d3d]",
-  red: "bg-[#dc3545] text-white",
-} as const;
-
-function ColorStat({
-  tone,
-  icon: Icon,
-  label,
-  value,
-  link,
-}: {
-  tone: keyof typeof STAT_TONES;
-  icon: LucideIcon;
-  label: string;
-  value: ReactNode;
-  link: StatLink;
-}) {
-  return (
-    <Link
-      to={link.to}
-      {...(link.search ? { search: link.search } : {})}
-      className={cn(
-        "group relative flex min-w-0 flex-col overflow-hidden rounded-[6px] shadow-[0_1px_3px_rgb(0_0_0/0.14)]",
-        STAT_TONES[tone],
-      )}
-    >
-      <div className="relative min-h-[96px] px-[14px] pb-[14px] pt-[12px]">
-        <p className="numeric relative z-10 truncate pr-[64px] text-[26px] font-bold leading-[1.2]">
-          {value}
-        </p>
-        <p className="relative z-10 mt-[10px] truncate text-[14px] font-medium">{label}</p>
-        <Icon
-          aria-hidden
-          strokeWidth={2.2}
-          className="absolute right-[14px] top-[14px] size-[60px] text-black/15 transition-transform duration-300 group-hover:scale-110"
-        />
-      </div>
-      <span className="mt-auto flex items-center justify-center gap-[6px] bg-black/10 py-[5px] text-[14px] transition-colors group-hover:bg-black/15">
-        More info <LinkIcon size={13} strokeWidth={2.2} aria-hidden />
-      </span>
-    </Link>
   );
 }
 

@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
-import { fxH2 } from "@/components/app/marketing/fx";
+import { ArrowLink, fxCardTitle, fxCopy, fxPageH1 } from "@/components/app/marketing/fx";
 import { cn } from "@/lib/utils";
 import {
   Callout,
@@ -193,21 +192,31 @@ const events: [string, string][] = [
   ["dispute.opened", "A cardholder raised a chargeback. Evidence is due in 7 days."],
 ];
 
+/* The site's striped table: grey hairlines, a heavier rule under the header
+   and every other row tinted, as on the Guides and Status pages. */
+
 function Th({ children }: { children: ReactNode }) {
   return (
-    <th className="border-b border-gray-200 px-4 py-2.5 text-left text-[11px] font-bold uppercase tracking-[0.12em] text-gray-400">
+    <th
+      scope="col"
+      className="border-b-2 border-[#b1b8ba] px-[12px] py-[12px] text-left text-[14px] font-semibold text-fx-navy"
+    >
       {children}
     </th>
   );
 }
 
 function Td({ children }: { children: ReactNode }) {
-  return <td className="border-b border-gray-100 px-4 py-3 align-top text-sm">{children}</td>;
+  return (
+    <td className="border-t border-[#b1b8ba] px-[12px] py-[12px] align-top text-[15px] leading-[22px] text-black">
+      {children}
+    </td>
+  );
 }
 
 function Table({ head, children }: { head: string[]; children: ReactNode }) {
   return (
-    <div className="overflow-x-auto rounded-xl ring-1 ring-gray-900/[0.07]">
+    <div className="overflow-x-auto">
       <table className="w-full min-w-[560px] border-collapse">
         <thead>
           <tr>
@@ -216,7 +225,7 @@ function Table({ head, children }: { head: string[]; children: ReactNode }) {
             ))}
           </tr>
         </thead>
-        <tbody>{children}</tbody>
+        <tbody className="[&>tr:nth-child(odd)]:bg-black/[0.05]">{children}</tbody>
       </table>
     </div>
   );
@@ -226,15 +235,15 @@ function ApiReference() {
   return (
     <DocsPane sidebar={<DocsSidebar groups={nav} label="API reference" />}>
       <section id="introduction" className="scroll-mt-40">
-        <h1 className={cn(fxH2, "text-fx-navy")}>Introduction</h1>
-        <p className="mt-4 max-w-2xl text-base leading-relaxed text-fx-navy">
+        <h1 className={cn(fxPageH1, "text-fx-navy")}>Introduction</h1>
+        <p className={cn(fxCopy, "mt-[20px] max-w-2xl")}>
           Learn how to integrate the TrioPay API into your apps.
         </p>
       </section>
 
       <DocsSection id="api-basics" title="API basics">
         <Callout title="Before you begin!">
-          <Link to="/register" className="font-bold text-brand-ink">
+          <Link to="/register" className="font-medium text-fx-blue hover:underline">
             Create a free TrioPay account
           </Link>{" "}
           to test against. We issue sandbox keys you can use for every call below.
@@ -270,7 +279,7 @@ function ApiReference() {
                 <Mono>{m}</Mono>
               </Td>
               <Td>
-                <span className="text-fx-navy">{d}</span>
+                <span>{d}</span>
               </Td>
             </tr>
           ))}
@@ -313,10 +322,10 @@ function ApiReference() {
                 <Mono>{k}</Mono>
               </Td>
               <Td>
-                <span className="text-fx-navy/70">{t}</span>
+                <span className="text-black/60">{t}</span>
               </Td>
               <Td>
-                <span className="text-fx-navy">{d}</span>
+                <span>{d}</span>
               </Td>
             </tr>
           ))}
@@ -362,7 +371,7 @@ function ApiReference() {
                 <Mono>{code}</Mono>
               </Td>
               <Td>
-                <span className="text-fx-navy">{meaning}</span>
+                <span>{meaning}</span>
               </Td>
             </tr>
           ))}
@@ -382,7 +391,7 @@ function ApiReference() {
                 <Mono>{name}</Mono>
               </Td>
               <Td>
-                <span className="text-fx-navy">{when}</span>
+                <span>{when}</span>
               </Td>
             </tr>
           ))}
@@ -398,18 +407,15 @@ function ApiReference() {
         title="API endpoints"
         lead="Endpoints are grouped by resource in the sidebar. Each one documents its parameters, an example request and the response shape."
       >
-        <div className="rounded-2xl bg-mist p-6">
-          <p className="text-base font-bold text-gray-900">Start with a payment</p>
-          <p className="mt-1.5 text-sm leading-relaxed text-fx-navy">
+        <div className="rounded-[10px] bg-fx-bg p-[30px]">
+          <p className={cn(fxCardTitle, "text-fx-navy")}>Start with a payment</p>
+          <p className={cn(fxCopy, "mt-[8px]")}>
             The quickest way in is the walkthrough on the Docs tab, which creates a payment and
             follows it through to the webhook.
           </p>
-          <Link
-            to="/docs"
-            className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-brand-ink"
-          >
-            Read the guide <ArrowRight className="size-4" />
-          </Link>
+          <ArrowLink to="/docs" className="mt-[18px]">
+            Read the guide
+          </ArrowLink>
         </div>
       </DocsSection>
     </DocsPane>
