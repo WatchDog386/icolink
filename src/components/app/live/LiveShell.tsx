@@ -404,9 +404,9 @@ function PersonMenu() {
           <DropdownMenuSeparator />
           <DropdownMenuItem
             onSelect={() => setConfirming(true)}
-            className="gap-[10px] text-[13px] text-lv-red focus:text-lv-red"
+            className="gap-[10px] rounded-[6px] bg-lv-red/10 text-[13px] font-semibold text-lv-red hover:bg-lv-red/15 focus:bg-lv-red/15 focus:text-lv-red"
           >
-            <LogOut size={15} strokeWidth={1.7} />
+            <LogOut size={15} strokeWidth={2} />
             Log out
           </DropdownMenuItem>
         </DropdownMenuContent>

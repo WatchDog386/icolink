@@ -16,6 +16,7 @@ import { useEffect, useState } from "react";
 import { ContentLoader, ScreenLoader } from "@/components/app/LoadingOverlay";
 import { LogoMark } from "@/components/app/Logo";
 import { Avatar, PageMetaProvider } from "@/components/app/PageHeader";
+import { AdminTutorial } from "@/components/app/admin/AdminTutorial";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -107,6 +108,7 @@ function ProfileMenu({
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label="Your account"
+        data-admin-tour="account-menu"
         className="rounded-full transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-dash-action/60 focus-visible:ring-offset-2"
       >
         <Avatar name={name} size={34} />
@@ -132,7 +134,7 @@ function ProfileMenu({
         <DropdownMenuSeparator />
         <DropdownMenuItem
           onSelect={onLogout}
-          className="gap-[10px] text-[13px] text-dash-red focus:text-dash-red"
+          className="gap-[10px] rounded-[6px] bg-dash-red/10 text-[13px] font-semibold text-dash-red hover:bg-dash-red/15 focus:bg-dash-red/15 focus:text-dash-red"
         >
           <LogOut size={15} strokeWidth={1.7} />
           Log out
@@ -202,6 +204,7 @@ function AdminLayout() {
                     <Link
                       key={item.to}
                       to={item.to}
+                      data-admin-tour={`nav-${item.to === "/admin" ? "overview" : item.to.split("/").pop()}`}
                       className={cn(
                         "flex items-center gap-[10px] px-[18px] py-[9px] text-[14px] transition-colors",
                         active
@@ -225,9 +228,9 @@ function AdminLayout() {
             </p>
             <button
               onClick={() => setConfirmingLogout(true)}
-              className="mt-[8px] flex items-center gap-[8px] text-[13px] text-dash-nav-text/85 transition-colors hover:text-white"
+              className="mt-[10px] flex w-full items-center gap-[9px] rounded-[6px] border border-[#ffb3b3]/30 bg-dash-red/15 px-[11px] py-[9px] text-left text-[13px] font-semibold text-[#ffd1d1] transition-colors hover:bg-dash-red/30 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffb3b3]"
             >
-              <LogOut size={14} strokeWidth={1.7} />
+              <LogOut size={15} strokeWidth={2} />
               Sign out
             </button>
           </div>
@@ -262,6 +265,7 @@ function AdminLayout() {
                   <Link
                     key={item.to}
                     to={item.to}
+                    data-admin-tour={`nav-${item.to === "/admin" ? "overview" : item.to.split("/").pop()}`}
                     className={cn(
                       "rounded-[5px] px-[10px] py-[6px] text-[13px]",
                       active ? "bg-white/15 font-semibold text-white" : "text-dash-nav-text/80",
@@ -285,6 +289,7 @@ function AdminLayout() {
           </main>
         </div>
       </div>
+      <AdminTutorial />
 
       {/* Signing out of the console is easy to hit by accident — so it asks first. */}
       <AlertDialog

@@ -50,6 +50,7 @@ import { cn } from "@/lib/utils";
 import { CommandPalette, openPalette } from "@/components/app/CommandPalette";
 import { EnvProvider, useEnvMode } from "@/components/app/EnvMode";
 import { ContentLoader } from "@/components/app/LoadingOverlay";
+import { MerchantTutorial } from "@/components/app/MerchantTutorial";
 import { PageMetaProvider, usePageMeta } from "@/components/app/PageHeader";
 import {
   AlertDialog,
@@ -165,6 +166,7 @@ function NavItemRow({
       to={item.to}
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
+      data-merchant-tour={`nav-${item.label.toLowerCase().replaceAll(" ", "-")}`}
       className={cn(
         "flex h-[30px] items-center gap-[11px] px-[18px] text-[14px] transition-colors",
         active ? "text-dash-nav-active" : "text-dash-nav-text/85 hover:text-white",
@@ -616,9 +618,9 @@ function UserMenu({ account }: { account: string }) {
                   setConfirmingLogout(true);
                 }}
                 role="menuitem"
-                className="flex w-full items-center gap-[10px] px-[16px] py-[9px] text-left text-[14px] text-dash-red transition-colors hover:bg-[#fff5f5]"
+                className="flex w-full items-center gap-[10px] bg-[#fff5f5] px-[16px] py-[10px] text-left text-[14px] font-semibold text-dash-red transition-colors hover:bg-[#ffe8e8] focus:bg-[#ffe8e8]"
               >
-                <LogOut size={16} strokeWidth={1.7} />
+                <LogOut size={16} strokeWidth={2} />
                 Log out
               </button>
             </div>
@@ -665,6 +667,27 @@ function UserMenu({ account }: { account: string }) {
 
 function SupportButton() {
   const [open, setOpen] = useState(false);
+  const [tourOpen, setTourOpen] = useState(false);
+  const [pendingTour, setPendingTour] = useState(false);
+  const navigate = useNavigate();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+
+  useEffect(() => {
+    if (!pendingTour || pathname !== "/dashboard") return;
+    setTourOpen(true);
+    setPendingTour(false);
+  }, [pathname, pendingTour]);
+
+  const startTour = () => {
+    setOpen(false);
+    if (pathname === "/dashboard") {
+      setTourOpen(true);
+      return;
+    }
+    setPendingTour(true);
+    void navigate({ to: "/dashboard" });
+  };
+
   return (
     <div className="fixed bottom-[20px] right-[20px] z-30">
       <button
@@ -672,6 +695,7 @@ function SupportButton() {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label="Support"
+        data-merchant-tour="support-button"
         className="flex h-[40px] items-center gap-[8px] rounded-full bg-dash-support px-[11px] text-white shadow-[0_4px_14px_rgb(0_0_0/0.2)] transition-colors hover:bg-dash-nav sm:px-[16px]"
       >
         <CircleHelp size={18} strokeWidth={1.6} />
@@ -690,6 +714,17 @@ function SupportButton() {
             role="menu"
             className="absolute bottom-full right-0 z-50 mb-[10px] w-[260px] overflow-hidden rounded-[4px] border border-dash-line bg-white py-[6px] shadow-[0_8px_24px_rgb(0_0_0/0.1)]"
           >
+            <button
+              type="button"
+              role="menuitem"
+              onClick={startTour}
+              className="block w-full border-b border-dash-line px-[16px] py-[10px] text-left transition-colors hover:bg-[#f5f5f5] focus:bg-[#f5f5f5] focus:outline-none"
+            >
+              <span className="block text-[14px] font-medium text-dash-text">Dashboard tour</span>
+              <span className="block text-[13px] text-dash-muted">
+                Take a step-by-step guided tour
+              </span>
+            </button>
             <a
               href="mailto:hello@triopay.io"
               className="block px-[16px] py-[10px] transition-colors hover:bg-[#f5f5f5]"
@@ -726,6 +761,13 @@ function SupportButton() {
           </div>
         </>
       ) : null}
+      <MerchantTutorial
+        open={tourOpen}
+        onEnd={() => setTourOpen(false)}
+        restoreFocus={() =>
+          document.querySelector<HTMLButtonElement>('[aria-label="Support"]')?.focus()
+        }
+      />
     </div>
   );
 }
