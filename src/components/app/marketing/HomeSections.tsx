@@ -85,46 +85,72 @@ function TallCard({
   body,
   to,
   tint,
+  image,
+  imageAlt,
+  photographer,
+  photographerName,
+  photoUrl,
 }: {
   label: string;
   body: string;
   to: string;
   tint: string;
+  image: string;
+  imageAlt: string;
+  photographer: string;
+  photographerName: string;
+  photoUrl: string;
 }) {
   return (
-    <Link
-      to={to}
-      title={body}
-      className="group relative flex min-h-[220px] overflow-hidden rounded-[24px] lg:min-h-[420px]"
-      style={{ background: tint }}
-    >
-      <span
-        className="absolute inset-0 opacity-70"
-        style={{
-          background:
-            "radial-gradient(120% 90% at 20% 10%, rgb(255 255 255 / 0.35), transparent 60%)",
-        }}
-        aria-hidden
+    <div className="group relative min-h-[220px] overflow-hidden rounded-[24px] bg-fx-navy lg:min-h-[420px]">
+      <img
+        src={image}
+        alt={imageAlt}
+        loading="lazy"
+        className="absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
       />
-      {/* Vertical on desktop, horizontal on phones where the card is short. */}
-      <span className="relative z-10 flex flex-1 items-end justify-between p-[20px] lg:hidden">
-        <span className="text-[22px] font-medium text-white">{label}</span>
-        <span className="grid size-[40px] shrink-0 place-items-center rounded-full bg-black/25 text-white">
-          <ArrowRight size={18} strokeWidth={2} aria-hidden />
+      <span className="absolute inset-0 z-10" style={{ background: tint }} aria-hidden />
+      <Link
+        to={to}
+        title={body}
+        aria-label={`${label}: ${body}`}
+        className="absolute inset-0 z-20 flex rounded-[24px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-white"
+      >
+        {/* Horizontal on phones; vertically set on desktop, as before. */}
+        <span className="flex flex-1 items-end justify-between p-[20px] lg:hidden">
+          <span className="text-[22px] font-medium text-white">{label}</span>
+          <span className="grid size-[40px] shrink-0 place-items-center rounded-full bg-black/25 text-white">
+            <ArrowRight size={18} strokeWidth={2} aria-hidden />
+          </span>
         </span>
-      </span>
-      <span className="relative z-10 hidden flex-1 flex-col items-center justify-end gap-[18px] py-[24px] lg:flex">
-        <span
-          className="whitespace-nowrap text-[26px] font-medium text-white"
-          style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
+        <span className="hidden flex-1 flex-col items-center justify-end gap-[18px] py-[24px] lg:flex">
+          <span
+            className="whitespace-nowrap text-[26px] font-medium text-white"
+            style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
+          >
+            {label}
+          </span>
+          <span className="grid size-[40px] shrink-0 place-items-center rounded-full bg-black/25 text-white transition-transform group-hover:-translate-y-[2px]">
+            <ArrowRight size={18} strokeWidth={2} aria-hidden />
+          </span>
+        </span>
+      </Link>
+      <span className="absolute left-[12px] top-[12px] z-30 max-w-[calc(100%-24px)] rounded bg-black/50 px-2 py-1 text-[9px] leading-relaxed text-white/90">
+        Photo by{" "}
+        <a
+          href={photographer}
+          target="_blank"
+          rel="noreferrer"
+          className="underline underline-offset-2"
         >
-          {label}
-        </span>
-        <span className="grid size-[40px] shrink-0 place-items-center rounded-full bg-black/25 text-white transition-transform group-hover:-translate-y-[2px]">
-          <ArrowRight size={18} strokeWidth={2} aria-hidden />
-        </span>
+          {photographerName}
+        </a>{" "}
+        on{" "}
+        <a href={photoUrl} target="_blank" rel="noreferrer" className="underline underline-offset-2">
+          Unsplash
+        </a>
       </span>
-    </Link>
+    </div>
   );
 }
 
@@ -133,19 +159,37 @@ const tallCards = [
     label: "Success rates",
     body: "Smart retries and provider routing mean fewer failed M-Pesa prompts.",
     to: "/why",
-    tint: "linear-gradient(160deg, #f0a23c 0%, #e2711d 55%, #c2560f 100%)",
+    tint: "linear-gradient(160deg, rgb(240 162 60 / 0.18) 0%, rgb(194 86 15 / 0.85) 100%)",
+    image:
+      "https://images.unsplash.com/photo-1551892589-865f69869476?auto=format&fit=crop&w=900&q=80",
+    imageAlt: "People jumping together on a beach at golden hour",
+    photographer: "https://unsplash.com/@guillealvarez",
+    photographerName: "Guille Álvarez",
+    photoUrl: "https://unsplash.com/photos/people-jumping-on-shore-front-of-golden-hour-IcI3FizU9Cw",
   },
   {
     label: "Fraud checks",
     body: "Velocity, device and blocklist checks score every payment before money moves.",
     to: "/compliance",
-    tint: "linear-gradient(160deg, #5aa469 0%, #2f7d4f 55%, #1d5c39 100%)",
+    tint: "linear-gradient(160deg, rgb(90 164 105 / 0.18) 0%, rgb(29 92 57 / 0.88) 100%)",
+    image:
+      "https://images.unsplash.com/photo-1666875758414-bdc6c0d6f64e?auto=format&fit=crop&w=900&q=80",
+    imageAlt: "Cybersecurity and digital risk imagery",
+    photographer: "https://unsplash.com/@growtika",
+    photographerName: "Growtika",
+    photoUrl: "https://unsplash.com/photos/icon-35CIXxbZqSU",
   },
   {
     label: "Reconciliation",
     body: "Every shilling posts as a balanced double-entry in an immutable ledger.",
     to: "/how-it-works",
-    tint: "linear-gradient(160deg, #3d6bb5 0%, #1f3f86 55%, #142a60 100%)",
+    tint: "linear-gradient(160deg, rgb(61 107 181 / 0.18) 0%, rgb(20 42 96 / 0.88) 100%)",
+    image:
+      "https://images.unsplash.com/photo-1707157284454-553ef0a4ed0d?auto=format&fit=crop&w=900&q=80",
+    imageAlt: "Office desk with a smartphone and financial charts",
+    photographer: "https://unsplash.com/@jakubzerdzicki",
+    photographerName: "Jakub Żerdzicki",
+    photoUrl: "https://unsplash.com/photos/office-desk-with-smartphone-and-financial-charts-heiYgqp0Tsk",
   },
 ];
 
