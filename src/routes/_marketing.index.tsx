@@ -1,11 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PaystackHeroMap } from "@/components/app/WorldMap";
-import { fxH2 } from "@/components/app/marketing/fx";
+import { heroLead, heroTitle } from "@/components/app/marketing/fx";
 import { PlatformBlade } from "@/components/app/marketing/PlatformBlade";
 import { PrimaryLink } from "@/components/app/marketing/ui";
 import { cn } from "@/lib/utils";
 import {
-  Advantage,
   CtaBanner,
   CustomerStories,
   DeveloperSection,
@@ -77,14 +76,14 @@ function Hero() {
       <div className="pointer-events-none relative page-container grid items-center gap-12 pb-14 pt-16 lg:min-h-[800px] lg:grid-cols-2 lg:pb-48 lg:pt-24">
         <div className="pointer-events-auto">
           <h1
-            className={cn(fxH2, "max-w-[560px] text-white lg:text-[44px]")}
+            className={cn(heroTitle, "text-white")}
             style={{ fontFamily: "'Poppins', sans-serif" }}
           >
             Modern online and offline
             <br />
             payments <span className="whitespace-nowrap">for Africa</span>
           </h1>
-          <p className="mt-5 max-w-lg text-base leading-relaxed text-white/65">
+          <p className={cn(heroLead, "text-white/65")}>
             TrioPay helps businesses get paid by anyone, anywhere in the world. One integration for
             M-Pesa, Airtel Money and cards — with reconciliation, payouts and fraud tools built in.
           </p>
@@ -182,7 +181,6 @@ function Home() {
         to="/integration"
       />
       <StartQuestions />
-      <Advantage />
       <LatestArticles />
       <TrustSection />
       <PlatformBlade />

@@ -1,0 +1,133 @@
+import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { useLocation } from "@tanstack/react-router";
+import { X } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { GreenPill, OutlinePill } from "@/components/app/marketing/fx";
+import { cn } from "@/lib/utils";
+
+const DISMISSED_KEY = "triopay:promo-dismissed";
+/** How long a dismissal keeps the advert away. */
+const SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;
+/** How long a visitor stays on one page before the advert opens. */
+const DELAY_MS = 6000;
+
+/** Pages where an advert would interrupt a task rather than invite one. */
+const QUIET_PREFIXES = ["/docs", "/privacy", "/terms", "/coming-soon", "/status"];
+
+function isQuiet(pathname: string) {
+  return QUIET_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
+
+function isSnoozed() {
+  try {
+    const at = Number(localStorage.getItem(DISMISSED_KEY));
+    return at > 0 && Date.now() - at < SNOOZE_MS;
+  } catch {
+    // Blocked storage can't remember a dismissal, so stay closed rather than
+    // reopening on every page load.
+    return true;
+  }
+}
+
+/**
+ * In-app advert, after forex.com's account picker: a product shot, one line
+ * of pitch, and two cards, one for a live account and one for the sandbox.
+ *
+ * It opens once per page load, after the visitor has stayed on a page for a
+ * few seconds. Closing it any way (the X, Escape, the backdrop or a card's
+ * button) keeps it away for a week in this browser.
+ */
+export function PromoPopup() {
+  const { pathname } = useLocation();
+  const [open, setOpen] = useState(false);
+  const shown = useRef(false);
+
+  useEffect(() => {
+    if (shown.current || isQuiet(pathname) || isSnoozed()) return;
+    const timer = window.setTimeout(() => {
+      shown.current = true;
+      setOpen(true);
+    }, DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [pathname]);
+
+  const dismiss = () => {
+    setOpen(false);
+    try {
+      localStorage.setItem(DISMISSED_KEY, String(Date.now()));
+    } catch {
+      // Not remembered, but isSnoozed() keeps it closed when storage is blocked.
+    }
+  };
+
+  return (
+    <DialogPrimitive.Root
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) dismiss();
+      }}
+    >
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/50 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0" />
+        <DialogPrimitive.Content
+          className={cn(
+            // Portalled to <body>, outside the layout, so it restates the
+            // marketing typeface.
+            "marketing-type fixed left-1/2 top-1/2 z-50 max-h-[calc(100dvh-32px)] w-[calc(100%-32px)] max-w-[720px] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg bg-fx-bg px-5 pb-8 pt-6 text-center text-black shadow-float outline-none sm:px-8",
+            "duration-200 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
+          )}
+        >
+          <DialogPrimitive.Close
+            aria-label="Close"
+            className="absolute right-3 top-3 grid size-10 place-items-center rounded-full text-black transition-colors hover:bg-black/5"
+          >
+            <X className="size-6" strokeWidth={3} />
+          </DialogPrimitive.Close>
+
+          <img
+            src="/triopay-laptop.webp"
+            alt=""
+            width={854}
+            height={532}
+            className="mx-auto h-auto w-[200px] sm:w-[260px]"
+          />
+          <DialogPrimitive.Title className="mx-auto mt-4 max-w-[580px] text-balance text-[26px] font-semibold leading-[34px] sm:text-[34px] sm:leading-[42px]">
+            Every way Kenya pays, at your fingertips.
+          </DialogPrimitive.Title>
+          <DialogPrimitive.Description className="mt-3 text-[15px] leading-[22px]">
+            Choose the TrioPay account for you.
+          </DialogPrimitive.Description>
+
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 sm:gap-6">
+            <Offer
+              title="Open a live business account."
+              body="Accept M-Pesa, Airtel Money and cards with transparent pricing and T+1 settlement."
+            >
+              <GreenPill to="/register" onClick={dismiss}>
+                Open an account
+              </GreenPill>
+            </Offer>
+            <Offer
+              title="Try the free sandbox."
+              body="Test drive the API risk-free, with sandbox keys, an STK push simulator and no card required."
+            >
+              <OutlinePill to="/developers" onClick={dismiss}>
+                Explore the sandbox
+              </OutlinePill>
+            </Offer>
+          </div>
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
+  );
+}
+
+function Offer({ title, body, children }: { title: string; body: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col items-center rounded-lg bg-white px-5 py-6 text-center shadow-soft ring-1 ring-gray-900/[0.06]">
+      <h3 className="text-balance text-[20px] leading-[26px]">{title}</h3>
+      <p className="mt-2 flex-1 text-pretty text-[13px] leading-[20px] text-black/70">{body}</p>
+      <div className="mt-5">{children}</div>
+    </div>
+  );
+}

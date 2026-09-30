@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Blocks, ChevronRight, CreditCard, Send, ShieldCheck } from "lucide-react";
-import { fxH2 } from "@/components/app/marketing/fx";
+import { Blocks, CreditCard, Send, ShieldCheck } from "lucide-react";
+import { ArrowLink, fxCardTitle, fxCopy, fxPageH1, Triangle } from "@/components/app/marketing/fx";
 import { cn } from "@/lib/utils";
 import {
   Callout,
@@ -227,8 +227,8 @@ function DocsHome() {
   return (
     <DocsPane sidebar={<DocsSidebar groups={nav} label="Documentation" />}>
       <section id="overview" className="scroll-mt-40">
-        <h1 className={cn(fxH2, "text-fx-navy")}>TrioPay Documentation</h1>
-        <p className="mt-4 max-w-2xl text-base leading-relaxed text-fx-navy">
+        <h1 className={cn(fxPageH1, "text-fx-navy")}>TrioPay Documentation</h1>
+        <p className={cn(fxCopy, "mt-[20px] max-w-2xl")}>
           Welcome to the TrioPay developer documentation, where you will learn how to build payment
           experiences for Kenya with one API — M-Pesa, Airtel Money, cards and bank transfer behind
           a single integration.
@@ -236,20 +236,21 @@ function DocsHome() {
       </section>
 
       <DocsSection id="quick-start" title="Quick start">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-[20px] sm:grid-cols-2">
           {quickStart.map((c) => {
             const Icon = c.icon;
             const inner = (
               <>
-                <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-brand/10 text-brand-ink">
-                  <Icon className="size-5" />
+                <Icon className="size-[40px] text-fx-blue" strokeWidth={1.5} aria-hidden />
+                <span className={cn(fxCardTitle, "mt-[18px] block text-fx-navy")}>{c.title}</span>
+                <span className={cn(fxCopy, "mt-[8px] block flex-1")}>{c.body}</span>
+                <span className="mt-[18px] inline-flex items-center gap-[8px] text-[14px] font-medium uppercase tracking-[0.03em] text-fx-navy">
+                  Get started <Triangle />
                 </span>
-                <span className="mt-4 block text-base font-bold text-gray-900">{c.title}</span>
-                <span className="mt-1.5 block text-sm leading-relaxed text-fx-navy">{c.body}</span>
               </>
             );
             const cls =
-              "block rounded-2xl p-5 ring-1 ring-gray-900/[0.07] transition-shadow hover:shadow-float";
+              "flex flex-col rounded-[10px] bg-white p-[30px] shadow-[0_0_10px_0_rgb(0_0_0/0.14)] transition-shadow hover:shadow-[0_0_18px_0_rgb(0_0_0/0.2)]";
             return c.href.startsWith("#") ? (
               <a key={c.title} href={c.href} className={cls}>
                 {inner}
@@ -274,7 +275,7 @@ function DocsHome() {
           behaviour including the failure modes.
         </Callout>
 
-        <ol className="ml-5 list-decimal space-y-2 marker:font-bold marker:text-gray-400">
+        <ol className="ml-5 list-decimal space-y-[10px] marker:font-medium marker:text-fx-navy">
           <li>
             Create the payment with the amount in minor units. <Mono>Idempotency-Key</Mono> is
             required — a request without one is rejected with <Mono>422</Mono>.
@@ -310,7 +311,7 @@ function DocsHome() {
           you can run the whole flow end to end.
         </Callout>
 
-        <ol className="ml-5 list-decimal space-y-2 marker:font-bold marker:text-gray-400">
+        <ol className="ml-5 list-decimal space-y-[10px] marker:font-medium marker:text-fx-navy">
           <li>Create the payout against an M-Pesa number or bank account.</li>
           <li>
             Watch for <Mono>payout.success</Mono> to confirm it landed.
@@ -329,24 +330,25 @@ function DocsHome() {
         title="Explore demos"
         lead="Small projects that show the TrioPay API doing real work. Start with the most popular ones below."
       >
-        <div className="grid gap-4 sm:grid-cols-2">
+        {/* Outlined like the reference's bordered teasers. */}
+        <div className="grid gap-[20px] sm:grid-cols-2">
           {demos.map((d) => (
-            <div key={d.title} className="rounded-2xl p-5 ring-1 ring-gray-900/[0.07]">
-              <p className="text-base font-bold text-gray-900">{d.title}</p>
-              <p className="mt-1 font-mono text-xs text-gray-400">{d.repo}</p>
-              <p className="mt-4 text-[11px] font-bold uppercase tracking-[0.14em] text-gray-400">
+            <div key={d.title} className="rounded-[10px] border border-fx-navy p-[30px]">
+              <p className={cn(fxCardTitle, "text-fx-navy")}>{d.title}</p>
+              <p className="mt-[4px] font-mono text-[13px] text-black/60">{d.repo}</p>
+              <p className="mt-[18px] text-[12px] font-semibold uppercase tracking-[0.04em] text-black/60">
                 APIs used
               </p>
-              <div className="mt-2 flex flex-wrap gap-1.5">
+              <div className="mt-[8px] flex flex-wrap gap-[6px]">
                 {d.apis.map((a) => (
                   <span
                     key={a}
-                    className="rounded-full bg-gray-900/[0.05] px-2.5 py-1 text-xs font-medium text-gray-600"
+                    className="rounded-full border border-fx-line px-[10px] py-[3px] text-[12px] text-fx-navy"
                   >
                     {a}
                   </span>
                 ))}
-                <span className="rounded-full bg-brand/10 px-2.5 py-1 text-xs font-bold text-brand-ink">
+                <span className="rounded-full bg-fx-navy px-[10px] py-[3px] text-[12px] font-medium text-white">
                   {d.stack}
                 </span>
               </div>
@@ -354,30 +356,24 @@ function DocsHome() {
           ))}
         </div>
 
-        <div className="mt-6 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-2xl bg-mist p-5">
-            <p className="text-base font-bold text-gray-900">Need something else?</p>
-            <p className="mt-1.5 text-sm leading-relaxed text-fx-navy">
+        <div className="mt-[24px] grid gap-[20px] sm:grid-cols-2">
+          <div className="rounded-[10px] bg-fx-bg p-[30px]">
+            <p className={cn(fxCardTitle, "text-fx-navy")}>Need something else?</p>
+            <p className={cn(fxCopy, "mt-[8px]")}>
               If you have a question or need general help, our team is one message away.
             </p>
-            <Link
-              to="/contact"
-              className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-brand-ink"
-            >
-              Visit support <ChevronRight className="size-4" />
-            </Link>
+            <ArrowLink to="/contact" className="mt-[18px]">
+              Visit support
+            </ArrowLink>
           </div>
-          <div className="rounded-2xl bg-mist p-5">
-            <p className="text-base font-bold text-gray-900">Read the API reference</p>
-            <p className="mt-1.5 text-sm leading-relaxed text-fx-navy">
+          <div className="rounded-[10px] bg-fx-bg p-[30px]">
+            <p className={cn(fxCardTitle, "text-fx-navy")}>Read the API reference</p>
+            <p className={cn(fxCopy, "mt-[8px]")}>
               Every endpoint, parameter and response shape, grouped by resource.
             </p>
-            <Link
-              to="/docs/api"
-              className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-brand-ink"
-            >
-              API reference <ArrowRight className="size-4" />
-            </Link>
+            <ArrowLink to="/docs/api" className="mt-[18px]">
+              API reference
+            </ArrowLink>
           </div>
         </div>
       </DocsSection>

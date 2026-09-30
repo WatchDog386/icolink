@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { CreditCard, Landmark, Rocket, Search, Webhook } from "lucide-react";
 import { useMemo, useState } from "react";
 import { CtaBand, Panel, Section, TextLink } from "@/components/app/marketing/ui";
-import { fxH2, fxH3 } from "@/components/app/marketing/fx";
+import { fxH3, heroTitle } from "@/components/app/marketing/fx";
 import { cn } from "@/lib/utils";
 import {
   Accordion,
@@ -119,7 +119,7 @@ function HelpPage() {
       {/* Pale-blue search hero, as on Paystack's help centre. */}
       <section className="bg-[#eaf6fc]">
         <div className="page-container py-16 text-center lg:py-20">
-          <h1 className={cn(fxH2, "mx-auto max-w-3xl text-fx-navy")}>
+          <h1 className={cn(heroTitle, "mx-auto text-fx-navy")}>
             Get quick answers to your questions about TrioPay
           </h1>
           <div className="mx-auto mt-8 flex max-w-[560px] items-center gap-3 rounded-full bg-white px-5 py-4 shadow-soft">

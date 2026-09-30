@@ -152,11 +152,14 @@
   --color-fx-blue: #0954b5;
   --color-fx-sky: #0e89c8;
   --color-fx-line: #d9dde6;
+  /* forex.com's secondary action, used once on the Why page. */
+  --color-fx-orange: #fe710d;
+  --color-fx-orange-hover: #c55d13;
 
-  /* The homepage platform blade, after enterprisedb.com's resources page: a
-     charcoal strip, deep teal-navy and slate-teal blocks, and one gold for
-     every action. Gold buttons carry slate text, as on the reference. */
-  --color-edb-charcoal: #364144;
+  /* After enterprisedb.com's resources page: deep teal-navy and slate-teal
+     blocks and one gold for every action. The homepage no longer uses these (its
+     platform blade sits on ink with brand green, its developer section on
+     white); they still serve the header mega-menu and the live rail. */
   --color-edb-navy: #133040;
   --color-edb-slate: #28495a;
   --color-edb-gold: #e7c568;
@@ -598,9 +601,9 @@
   font-family: var(--font-sans);
 }
 
-/* The platform blade keeps its reference's type: Roboto, with light (300)
-   headings and body copy and bold gold links. Declared after .marketing-type
-   so it wins inside the blade. */
+/* Roboto, after enterprisedb.com, for the live dashboard's page and section
+   titles (live/ui.tsx). The marketing site no longer uses it. Declared after
+   .marketing-type so it wins wherever it is applied. */
 .edb-type {
   --font-sans: "Roboto", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   font-family: var(--font-sans);

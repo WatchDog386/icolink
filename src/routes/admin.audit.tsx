@@ -1,104 +1,127 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import {
-  AdminPageHeader,
-  FilterChips,
-  SearchBox,
-  TableCard,
-  tdCls,
-  thCls,
-  when,
-} from "@/components/app/admin/AdminUi";
-import { adminApi } from "@/lib/api";
-import { cn } from "@/lib/utils";
+import { Pager, when } from "@/components/app/admin/AdminUi";
+import { Button } from "@/components/app/Button";
+import { DataTable, type Column } from "@/components/app/DataTable";
+import { Page } from "@/components/app/PageHeader";
+import { TypePill } from "@/components/app/StatusPill";
+import { FilterMenu, SearchField, ToolbarDivider } from "@/components/app/Toolbar";
+import { adminApi, type AdminAuditEntry } from "@/lib/api";
+import { downloadCsv } from "@/lib/actions";
 
 export const Route = createFileRoute("/admin/audit")({
   component: AdminAuditPage,
 });
 
-const SCOPES = [
+const SCOPE_OPTIONS = [
   { value: "", label: "Everything" },
   { value: "operators", label: "Operator actions" },
 ];
 
+/** AdminAuditEntry with the string id DataTable keys rows by. */
+type EntryRow = Omit<AdminAuditEntry, "id"> & { id: string };
+
+const columns: Column<EntryRow>[] = [
+  {
+    key: "when",
+    header: "When",
+    cell: (r) => <span className="whitespace-nowrap text-dash-muted">{when(r.created_at)}</span>,
+  },
+  {
+    key: "actor",
+    header: "Actor",
+    cell: (r) => (
+      <span className="inline-flex items-center gap-[8px]">
+        <span className="font-medium">{r.actor}</span>
+        {r.is_operator_action ? <TypePill>Operator</TypePill> : null}
+      </span>
+    ),
+  },
+  { key: "action", header: "Action", cell: (r) => <span className="numeric">{r.action}</span> },
+  {
+    key: "resource",
+    header: "Resource",
+    cell: (r) => <span className="numeric text-dash-muted">{r.resource ?? "—"}</span>,
+  },
+  { key: "merchant", header: "Merchant", cell: (r) => r.merchant?.trading_name ?? "—" },
+  {
+    key: "ip",
+    header: "IP",
+    cell: (r) => <span className="numeric text-dash-muted">{r.ip ?? "—"}</span>,
+  },
+];
+
 function AdminAuditPage() {
-  const [search, setSearch] = useState("");
-  const [scope, setScope] = useState("");
+  const [query, setQuery] = useState("");
+  const [filters, setFilters] = useState<Record<string, string>>({ scope: "" });
   const [page, setPage] = useState(1);
 
-  const { data, isLoading, error } = useQuery({
-    queryKey: ["admin", "audit", search, scope, page],
-    queryFn: () => adminApi.audit({ search, operators_only: scope === "operators", page }),
+  const { data, isLoading } = useQuery({
+    queryKey: ["admin", "audit", query, filters["scope"], page],
+    queryFn: () =>
+      adminApi.audit({ search: query, operators_only: filters["scope"] === "operators", page }),
   });
 
+  const rows = (data?.data ?? []).map((e) => ({ ...e, id: String(e.id) }));
+
   return (
-    <div className="mx-auto max-w-[1280px] px-[16px] py-[26px] sm:px-[26px]">
-      <AdminPageHeader
-        title="Audit trail"
-        lead="Who did what, across the platform. Operator actions are marked."
+    <Page
+      title="Audit trail"
+      count={data?.meta.total ?? 0}
+      help="Who did what, across the platform. Operator actions are marked."
+      filters={
+        <>
+          <FilterMenu
+            fields={[{ id: "scope", label: "Actions", options: SCOPE_OPTIONS }]}
+            values={filters}
+            onApply={(next) => {
+              setFilters(next);
+              setPage(1);
+            }}
+          />
+          <ToolbarDivider />
+          <SearchField
+            value={query}
+            onChange={(v) => {
+              setQuery(v);
+              setPage(1);
+            }}
+            placeholder="Search by actor, action or resource"
+          />
+        </>
+      }
+      actions={
+        <Button
+          variant="primary"
+          onClick={() =>
+            downloadCsv(
+              "audit-trail.csv",
+              ["When", "Actor", "Operator", "Action", "Resource", "Merchant", "IP"],
+              rows.map((e) => [
+                e.created_at,
+                e.actor,
+                e.is_operator_action ? "yes" : "no",
+                e.action,
+                e.resource ?? "",
+                e.merchant?.trading_name ?? "",
+                e.ip ?? "",
+              ]),
+            )
+          }
+        >
+          Export CSV
+        </Button>
+      }
+    >
+      <DataTable
+        columns={columns}
+        rows={rows}
+        loading={isLoading}
+        emptyTitle="Nothing recorded yet"
+        emptyDescription="Try a different search, or show every action."
       />
-
-      <div className="mt-[20px] flex flex-wrap items-center gap-[10px]">
-        <SearchBox
-          value={search}
-          onChange={(v) => {
-            setSearch(v);
-            setPage(1);
-          }}
-          placeholder="Actor, action or resource"
-        />
-        <FilterChips
-          options={SCOPES}
-          value={scope}
-          onChange={(v) => {
-            setScope(v);
-            setPage(1);
-          }}
-        />
-      </div>
-
-      <TableCard
-        isLoading={isLoading}
-        error={error}
-        isEmpty={!data || data.data.length === 0}
-        emptyText="Nothing recorded yet."
-        meta={data?.meta}
-        page={page}
-        onPage={setPage}
-      >
-        <thead>
-          <tr>
-            <th className={thCls}>When</th>
-            <th className={thCls}>Actor</th>
-            <th className={thCls}>Action</th>
-            <th className={thCls}>Resource</th>
-            <th className={thCls}>Merchant</th>
-            <th className={thCls}>IP</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data?.data.map((entry) => (
-            <tr key={entry.id} className={entry.is_operator_action ? "bg-dash-action/[0.04]" : ""}>
-              <td className={cn(tdCls, "whitespace-nowrap text-dash-muted")}>
-                {when(entry.created_at)}
-              </td>
-              <td className={cn(tdCls, "font-medium text-dash-text")}>
-                {entry.actor}
-                {entry.is_operator_action ? (
-                  <span className="ml-[7px] rounded-full bg-dash-action/12 px-[7px] py-[2px] text-[11px] font-bold uppercase tracking-[0.06em] text-dash-action">
-                    Operator
-                  </span>
-                ) : null}
-              </td>
-              <td className={cn(tdCls, "numeric text-dash-text")}>{entry.action}</td>
-              <td className={cn(tdCls, "numeric text-dash-muted")}>{entry.resource ?? "—"}</td>
-              <td className={cn(tdCls, "text-dash-text")}>{entry.merchant?.trading_name ?? "—"}</td>
-              <td className={cn(tdCls, "numeric text-dash-muted")}>{entry.ip ?? "—"}</td>
-            </tr>
-          ))}
-        </tbody>
-      </TableCard>
-    </div>
+      <Pager meta={data?.meta} page={page} onPage={setPage} />
+    </Page>
   );
 }

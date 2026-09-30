@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Trophy } from "lucide-react";
+import { ArrowLeftRight, Coins, Wallet, Trophy } from "lucide-react";
 import {
   AdminPageFrame,
   kes,
@@ -10,6 +10,7 @@ import {
   tdCls,
   thCls,
 } from "@/components/app/admin/AdminUi";
+import { ColorStat } from "@/components/app/ColorStat";
 import { adminApi, type AdminOverview } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
@@ -24,33 +25,6 @@ const RANK_STYLES = [
   "bg-[#dfe3e9] text-[#5b6470]",
   "bg-[#f0c8a0]/40 text-[#8a4b00]",
 ];
-
-function Stat({
-  label,
-  value,
-  hint,
-  accent,
-}: {
-  label: string;
-  value: string;
-  hint?: string;
-  accent?: boolean;
-}) {
-  return (
-    <div className="rounded-[8px] border border-dash-line bg-white p-[20px]">
-      <p className="text-[13px] font-medium uppercase tracking-[0.06em] text-dash-muted">{label}</p>
-      <p
-        className={cn(
-          "numeric mt-[10px] text-[26px] font-semibold leading-none",
-          accent ? "text-dash-action" : "text-dash-text",
-        )}
-      >
-        {value}
-      </p>
-      {hint ? <p className="mt-[8px] text-[13px] text-dash-muted">{hint}</p> : null}
-    </div>
-  );
-}
 
 /** Settled volume per day, drawn straight from the API series. */
 function VolumeChart({ series }: { series: AdminOverview["volume_series"] }) {
@@ -165,16 +139,29 @@ function AdminOverviewPage() {
       rail={rail}
     >
       <div className="mt-[22px] grid gap-[14px] sm:grid-cols-2 xl:grid-cols-3">
-        <Stat
+        <ColorStat
+          tone="blue"
+          icon={Wallet}
           label="Processed"
           value={`KES ${kes(data.volume)}`}
           hint="Settled across all merchants"
+          link={{ to: "/admin/transactions" }}
         />
-        <Stat label="Fees earned" value={`KES ${kes(data.fees)}`} hint="Your revenue" accent />
-        <Stat
+        <ColorStat
+          tone="green"
+          icon={Coins}
+          label="Fees earned"
+          value={`KES ${kes(data.fees)}`}
+          hint="Your revenue"
+          link={{ to: "/admin/transactions" }}
+        />
+        <ColorStat
+          tone="yellow"
+          icon={ArrowLeftRight}
           label="Transactions"
           value={data.transactions.toLocaleString("en-KE")}
           hint={`${data.success_rate}% succeeded`}
+          link={{ to: "/admin/transactions" }}
         />
       </div>
 

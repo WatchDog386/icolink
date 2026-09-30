@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { BookOpen, ChevronRight, GraduationCap, Newspaper, Play } from "lucide-react";
 import { SubscribeForm } from "@/components/app/marketing/Newsletter";
 import { CtaBand, Section } from "@/components/app/marketing/ui";
-import { fxH2, fxH3 } from "@/components/app/marketing/fx";
+import { fxH2, fxH3, heroLead, heroTitle } from "@/components/app/marketing/fx";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_marketing/learn")({
@@ -60,8 +60,8 @@ function LearnPage() {
     <>
       <section className="bg-white">
         <div className="page-container pb-6 pt-16 lg:pt-20">
-          <h1 className={cn(fxH2, "max-w-3xl text-fx-navy")}>Learn with TrioPay</h1>
-          <p className="mt-5 max-w-xl text-lg leading-relaxed text-fx-navy">
+          <h1 className={cn(heroTitle, "text-fx-navy")}>Learn with TrioPay</h1>
+          <p className={cn(heroLead, "text-fx-navy/70")}>
             Everything we publish about payments in Kenya — written for the people who have to make
             them work.
           </p>

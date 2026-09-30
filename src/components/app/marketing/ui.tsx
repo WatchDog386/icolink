@@ -274,7 +274,7 @@ export function WindowFrame({
  * hero) and an outline on light ones.
  */
 const primaryButton =
-  "group inline-flex h-12 items-center justify-center gap-2 rounded bg-[#1fc341] px-8 text-[13px] font-medium uppercase text-white transition-colors duration-200 hover:bg-[#1aab39]";
+  "group inline-flex h-12 items-center justify-center gap-2 rounded bg-[#1fc341] px-8 text-[14px] font-medium uppercase text-white transition-colors duration-200 hover:bg-[#1aab39]";
 
 /**
  * `params` is only ever passed for dynamic routes such as /pay/$reference.
@@ -353,7 +353,7 @@ export function SecondaryLink({
   className?: string | undefined;
 }) {
   const cls = cn(
-    "inline-flex h-12 items-center justify-center gap-2 rounded px-8 text-[13px] font-medium uppercase transition-colors duration-200",
+    "inline-flex h-12 items-center justify-center gap-2 rounded px-8 text-[14px] font-medium uppercase transition-colors duration-200",
     dark
       ? "bg-white text-black hover:bg-gray-100"
       : "text-ink ring-1 ring-ink/20 ring-inset hover:bg-ink/[0.04]",
