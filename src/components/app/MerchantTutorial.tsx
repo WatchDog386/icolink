@@ -68,7 +68,7 @@ function clamp(value: number, min: number, max: number): number {
 function findTarget(name: string): HTMLElement | null {
   return (
     Array.from(document.querySelectorAll<HTMLElement>("[data-merchant-tour]")).find(
-      (element) => element.dataset.merchantTour === name && element.getClientRects().length > 0,
+      (element) => element.dataset["merchantTour"] === name && element.getClientRects().length > 0,
     ) ?? null
   );
 }

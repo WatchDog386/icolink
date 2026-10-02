@@ -64,7 +64,7 @@ const VIEWPORT_GUTTER = 16;
 function visibleTarget(name: string): HTMLElement | null {
   return (
     Array.from(document.querySelectorAll<HTMLElement>("[data-admin-tour]")).find(
-      (element) => element.dataset.adminTour === name && element.getClientRects().length > 0,
+      (element) => element.dataset["adminTour"] === name && element.getClientRects().length > 0,
     ) ?? null
   );
 }
