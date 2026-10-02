@@ -27,13 +27,16 @@ import {
 export const Route = createFileRoute("/_marketing/")({
   head: () => ({
     meta: [
-      { title: "TrioPay — Modern Online and Offline Payments for Kenya" },
+      { title: "TrioPay — Moving Money for the Businesses Building Africa" },
       {
         name: "description",
         content:
-          "TrioPay helps businesses in Kenya get paid by anyone, anywhere. M-Pesa, Airtel Money and cards behind one API, one dashboard and one ledger.",
+          "Accept M-Pesa, Airtel Money and cards through one integration. TrioPay collects, reconciles and settles every payment for Kenyan businesses.",
       },
-      { property: "og:title", content: "TrioPay — Modern Payments for Kenya" },
+      {
+        property: "og:title",
+        content: "TrioPay — Moving money for the businesses building Africa",
+      },
       {
         property: "og:description",
         content: "Accept M-Pesa, Airtel Money and cards with one integration.",
@@ -76,16 +79,15 @@ function Hero() {
       <div className="pointer-events-none relative page-container grid items-center gap-12 pb-14 pt-16 lg:min-h-[800px] lg:grid-cols-2 lg:pb-48 lg:pt-24">
         <div className="pointer-events-auto">
           <h1
-            className={cn(heroTitle, "text-white")}
+            className={cn(heroTitle, "text-balance text-white")}
             style={{ fontFamily: "'Poppins', sans-serif" }}
           >
-            Modern online and offline
-            <br />
-            payments <span className="whitespace-nowrap">for Africa</span>
+            Moving money for the businesses building Africa
           </h1>
           <p className={cn(heroLead, "text-white/65")}>
-            TrioPay helps businesses get paid by anyone, anywhere in the world. One integration for
-            M-Pesa, Airtel Money and cards — with reconciliation, payouts and fraud tools built in.
+            M-Pesa, Airtel Money and cards through a single integration. TrioPay collects every
+            payment, reconciles every shilling and settles it to your account, with payouts and
+            fraud checks built in.
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-3">
             {/* Same green as the header CTA and the pricing section. */}
@@ -166,9 +168,9 @@ function Home() {
     <>
       <Hero />
       <WithoutCompromise />
+      <WhyTrioPay />
       <PricingFeature />
       <CustomerStories />
-      <WhyTrioPay />
       <ToolsGrid />
       <StatsPanel />
       <DeveloperSection />

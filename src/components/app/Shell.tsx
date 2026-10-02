@@ -316,7 +316,7 @@ function BusinessSwitcher({ account, merchantId }: { account: string; merchantId
 }
 
 /** "Transactions - 24 (?)", or "Transactions › ORDER-10234" on a detail view. */
-function PageTitle() {
+export function PageTitle() {
   const meta = usePageMeta();
   if (!meta) return <span className="flex-1" />;
 

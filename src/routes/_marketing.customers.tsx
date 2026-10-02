@@ -1,14 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Headset,
-  LayoutGrid,
-  Smartphone,
-  Wallet,
-  Zap,
-} from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Headset, Smartphone, Wallet, Zap } from "lucide-react";
 import type { ReactNode } from "react";
 import { useRef } from "react";
 import {
@@ -20,8 +11,6 @@ import {
   GreenPill,
   OutlinePill,
 } from "@/components/app/marketing/fx";
-import { HeroTabs, type HeroTab } from "@/components/app/marketing/HeroTabs";
-import { growthStages } from "@/components/app/marketing/siteNav";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_marketing/customers")({
@@ -40,7 +29,7 @@ export const Route = createFileRoute("/_marketing/customers")({
 
 /*
  * Laid out after forex.com's "Trading accounts" page (US), section for
- * section: a centred gradient hero with icon tiles, a navy band of numbered
+ * section: a centred gradient hero, a navy band of numbered
  * steps, three account-style promos on a raised grey panel, a boxed "more
  * options" band, a navy "Why" band with a bordered "Who we are" callout,
  * image cards, a get-started bar straddling two sections, tutorial video
@@ -49,8 +38,8 @@ export const Route = createFileRoute("/_marketing/customers")({
  *
  * Type is the reference's: regular-weight Poppins headings in navy, black
  * body copy at 16/22, a 24/30 lead under each promo title, and 20/26 medium
- * card titles. Section ids match the growth stages in whyNav.ts, which the
- * header dropdown and the hero tiles both link to.
+ * card titles. Section ids match the growth stages in siteNav.ts, which the
+ * header dropdown links to.
  */
 
 /** Body copy on light surfaces: the reference sets it black, not navy. */
@@ -61,7 +50,7 @@ const copyDark = "text-[16px] leading-[22px] text-white";
 const cardTitle = "text-[20px] font-medium leading-[26px]";
 /** forex.com's two brand blues, as its gradient heroes and CTA bars use them. */
 const BLUE_GRADIENT = "linear-gradient(225deg, #1e95cb 0%, #11377c 48%, #12225c 100%)";
-/** Anchored sections clear the sticky header when a tile or menu link jumps to them. */
+/** Anchored sections clear the sticky header when a menu link jumps to them. */
 const anchorCls = "scroll-mt-[110px]";
 
 const unsplash = (id: string) =>
@@ -76,17 +65,11 @@ function Tick() {
 
 /* ───────────────────────────────────────────────────────────────── hero */
 
-const heroTabs: HeroTab[] = [
-  { icon: LayoutGrid, label: "Overview", to: "/customers", current: true },
-  ...growthStages.map((s) => ({ icon: s.icon, label: s.label, to: s.to, hash: s.hash })),
-];
-
 function Hero() {
   return (
     <section style={{ background: BLUE_GRADIENT }}>
       <div className="page-container">
-        <HeroTabs label="Customers" tabs={heroTabs} centered />
-        <div className="mx-auto max-w-[950px] pb-[70px] pt-[50px] text-center lg:pb-[110px] lg:pt-[70px]">
+        <div className="mx-auto max-w-[950px] pb-[130px] pt-[110px] text-center lg:pb-[161px] lg:pt-[121px]">
           <h1 className={cn(fxPageH1, "text-white")}>TrioPay for every business</h1>
           <p className="mx-auto mt-[20px] max-w-[640px] text-[18px] leading-[1.4] text-white">
             One payments platform. Four ways to grow — trusted by 2,400+ businesses across Kenya.

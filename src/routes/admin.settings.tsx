@@ -2,36 +2,11 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import { Card, Page } from "@/components/app/PageHeader";
 import { API_URL } from "@/lib/api";
-import { cn } from "@/lib/utils";
+import { readOperatorPrefs, saveOperatorPrefs, type OperatorPrefs } from "@/lib/operator-prefs";
 
 export const Route = createFileRoute("/admin/settings")({
   component: AdminSettingsPage,
 });
-
-/**
- * Console preferences that belong to this browser.
- *
- * Kept in localStorage on purpose: they are a per-person convenience, not
- * platform configuration, and nothing here changes how the gateway behaves
- * for merchants.
- */
-const PREF_KEY = "triopay-operator-prefs";
-
-interface Prefs {
-  defaultWindow: string;
-  confirmDestructive: boolean;
-}
-
-const DEFAULTS: Prefs = { defaultWindow: "30", confirmDestructive: true };
-
-function readPrefs(): Prefs {
-  try {
-    const raw = localStorage.getItem(PREF_KEY);
-    return raw ? { ...DEFAULTS, ...(JSON.parse(raw) as Partial<Prefs>) } : DEFAULTS;
-  } catch {
-    return DEFAULTS;
-  }
-}
 
 /** Same label/control row as the merchant settings tabs. */
 function Row({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
@@ -49,17 +24,13 @@ function Row({ label, hint, children }: { label: string; hint?: string; children
 }
 
 function AdminSettingsPage() {
-  const [prefs, setPrefs] = useState<Prefs>(() =>
-    typeof window === "undefined" ? DEFAULTS : readPrefs(),
-  );
+  // The console only renders once the browser has signed in, so storage is there.
+  const [prefs, setPrefs] = useState<OperatorPrefs>(readOperatorPrefs);
 
-  const save = (next: Prefs) => {
+  const save = (next: OperatorPrefs) => {
     setPrefs(next);
-    try {
-      localStorage.setItem(PREF_KEY, JSON.stringify(next));
-    } catch {
-      /* private mode — the preference simply will not persist */
-    }
+    // In a private window it simply won't persist past this visit.
+    saveOperatorPrefs(next);
   };
 
   return (
@@ -70,10 +41,7 @@ function AdminSettingsPage() {
       <Card className="mx-auto w-full max-w-[1000px] sm:px-[40px]">
         <h2 className="pb-[18px] text-center text-[20px] text-dash-muted">Console Settings</h2>
         <div className="mx-auto max-w-[760px]">
-          <Row
-            label="Default reporting window"
-            hint="Used when a page opens without a window chosen."
-          >
+          <Row label="Default reporting window" hint="The period the overview opens on.">
             <select
               value={prefs.defaultWindow}
               onChange={(e) => save({ ...prefs, defaultWindow: e.target.value })}
@@ -83,27 +51,6 @@ function AdminSettingsPage() {
               <option value="30">Last 30 days</option>
               <option value="90">Last 90 days</option>
             </select>
-          </Row>
-          <Row
-            label="Confirm before suspending"
-            hint="Ask again before an action that stops a merchant taking money."
-          >
-            <button
-              role="switch"
-              aria-checked={prefs.confirmDestructive}
-              onClick={() => save({ ...prefs, confirmDestructive: !prefs.confirmDestructive })}
-              className={cn(
-                "relative h-[24px] w-[44px] rounded-full transition-colors",
-                prefs.confirmDestructive ? "bg-dash-action" : "bg-[#d9d9d9]",
-              )}
-            >
-              <span
-                className={cn(
-                  "absolute top-[3px] size-[18px] rounded-full bg-white transition-all",
-                  prefs.confirmDestructive ? "left-[23px]" : "left-[3px]",
-                )}
-              />
-            </button>
           </Row>
           <Row label="API endpoint" hint="Where this console reads from.">
             <code className="numeric text-[13px] text-dash-text">{API_URL}</code>

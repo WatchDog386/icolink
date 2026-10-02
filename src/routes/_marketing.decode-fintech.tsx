@@ -12,8 +12,6 @@ import {
   fxPageH3,
   Triangle,
 } from "@/components/app/marketing/fx";
-import { HeroTabs } from "@/components/app/marketing/HeroTabs";
-import { learnMenu, menuTiles } from "@/components/app/marketing/siteNav";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_marketing/decode-fintech")({
@@ -31,9 +29,8 @@ export const Route = createFileRoute("/_marketing/decode-fintech")({
 });
 
 /*
- * Laid out after forex.com's "Trading tools" page: a light hero with the
- * Learn menu as navy-outlined tiles and the copy (here the sign-up form)
- * beside an image, a navy band of two alternating media callouts (the trailer
+ * Laid out after forex.com's "Trading tools" page: a light hero with the copy
+ * (here the sign-up form) beside an image, a navy band of two alternating media callouts (the trailer
  * and the podcast), a large image-left promo, a grey band that opens on a
  * centred title with two callouts and a row of shadowed cards (the recent
  * issues), and a bullet-list promo beside an image (the sign-up again).
@@ -94,11 +91,10 @@ function MediaStill({ src, alt, tab }: { src: string; alt: string; tab: string }
 function DecodeFintech() {
   return (
     <>
-      {/* ── light hero: tiles, then the pitch and sign-up beside an image ── */}
+      {/* ── light hero: the pitch and sign-up beside an image ── */}
       <section className="bg-[linear-gradient(100deg,#f9f9fc_0%,#eef2f9_55%,#dfe7f5_100%)]">
         <div className="page-container">
-          <HeroTabs label="Learn" tabs={menuTiles(learnMenu, "/decode-fintech")} tone="light" />
-          <div className="grid items-center gap-[40px] py-[50px] lg:grid-cols-2 lg:py-[70px]">
+          <div className="grid items-center gap-[40px] py-[110px] lg:grid-cols-2 lg:py-[121px]">
             <div>
               <p className="text-[13px] font-semibold uppercase tracking-[0.04em] text-fx-blue">
                 Decode Fintech

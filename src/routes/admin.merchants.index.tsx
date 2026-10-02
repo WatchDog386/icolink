@@ -1,19 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { ExportCsvButton } from "@/components/app/admin/AdminUi";
 import { Button } from "@/components/app/Button";
 import { DataTable, type Column } from "@/components/app/DataTable";
 import { Page } from "@/components/app/PageHeader";
 import { StatusText } from "@/components/app/StatusPill";
 import { FilterMenu, SearchField, ToolbarDivider } from "@/components/app/Toolbar";
 import { adminApi, type AdminMerchant } from "@/lib/api";
-import { downloadCsv } from "@/lib/actions";
 import { formatMoney } from "@/lib/mock";
 import { shortDate } from "@/lib/format";
-
-export const Route = createFileRoute("/admin/merchants/")({
-  component: AdminMerchantsPage,
-});
 
 const STATUS_OPTIONS = [
   { value: "", label: "All merchants" },
@@ -22,6 +18,19 @@ const STATUS_OPTIONS = [
   { value: "suspended", label: "Suspended" },
   { value: "rejected", label: "Declined" },
 ];
+
+const isStatus = (s: unknown): s is string =>
+  typeof s === "string" && s !== "" && STATUS_OPTIONS.some((o) => o.value === s);
+
+/**
+ * The status filter lives in the URL, so the overview's "awaiting review"
+ * link can open this list already filtered to pending merchants.
+ */
+export const Route = createFileRoute("/admin/merchants/")({
+  validateSearch: (search: Record<string, unknown>): { status?: string } =>
+    isStatus(search["status"]) ? { status: search["status"] } : {},
+  component: AdminMerchantsPage,
+});
 
 /** The API's lowercase status, in the dashboard's uppercase vocabulary. */
 const STATUS_MAP: Record<string, string> = {
@@ -61,14 +70,14 @@ const columns: Column<AdminMerchant>[] = [
 ];
 
 function AdminMerchantsPage() {
-  const navigate = useNavigate();
+  const navigate = useNavigate({ from: Route.fullPath });
+  const { status = "" } = Route.useSearch();
   const [query, setQuery] = useState("");
-  const [filters, setFilters] = useState<Record<string, string>>({ status: "" });
   const [page, setPage] = useState(1);
 
-  const { data, isLoading } = useQuery({
-    queryKey: ["admin", "merchants", query, filters["status"], page],
-    queryFn: () => adminApi.merchants({ search: query, status: filters["status"] ?? "", page }),
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["admin", "merchants", query, status, page],
+    queryFn: () => adminApi.merchants({ search: query, status, page }),
   });
 
   const rows = data?.data ?? [];
@@ -82,9 +91,10 @@ function AdminMerchantsPage() {
         <>
           <FilterMenu
             fields={[{ id: "status", label: "Status", options: STATUS_OPTIONS }]}
-            values={filters}
+            values={{ status }}
             onApply={(next) => {
-              setFilters(next);
+              const s = next["status"];
+              void navigate({ search: isStatus(s) ? { status: s } : {}, replace: true });
               setPage(1);
             }}
           />
@@ -100,26 +110,22 @@ function AdminMerchantsPage() {
         </>
       }
       actions={
-        <Button
-          variant="primary"
-          onClick={() =>
-            downloadCsv(
-              "merchants.csv",
-              ["Merchant", "ID", "Email", "Status", "Users", "Volume", "Fees"],
-              rows.map((m) => [
-                m.trading_name,
-                m.id,
-                m.email ?? "",
-                m.status,
-                m.users_count,
-                m.volume / 100,
-                m.fees / 100,
-              ]),
-            )
+        <ExportCsvButton
+          filename="merchants.csv"
+          headers={["Merchant", "ID", "Email", "Status", "Users", "Volume", "Fees"]}
+          fetchPage={(p, perPage) =>
+            adminApi.merchants({ search: query, status, page: p, per_page: perPage })
           }
-        >
-          Export CSV
-        </Button>
+          toRow={(m) => [
+            m.trading_name,
+            m.id,
+            m.email ?? "",
+            m.status,
+            m.users_count,
+            m.volume / 100,
+            m.fees / 100,
+          ]}
+        />
       }
     >
       <DataTable
@@ -127,8 +133,12 @@ function AdminMerchantsPage() {
         rows={rows}
         loading={isLoading}
         onRowClick={(m) => void navigate({ to: "/admin/merchants/$id", params: { id: m.id } })}
-        emptyTitle="No merchants match that search"
-        emptyDescription="Try a different name, email or status."
+        emptyTitle={error ? "Could not load merchants" : "No merchants match that search"}
+        emptyDescription={
+          error
+            ? "Check the API is reachable, then reload."
+            : "Try a different name, email or status."
+        }
       />
 
       {data && data.meta.last_page > 1 ? (

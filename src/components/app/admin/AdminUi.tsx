@@ -1,8 +1,66 @@
 import type { ReactNode } from "react";
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { Button } from "@/components/app/Button";
 import { useSetPageMeta } from "@/components/app/PageHeader";
+import { downloadCsv, toast } from "@/lib/actions";
+import { ApiError, type AdminPage } from "@/lib/api";
 import { cn } from "@/lib/utils";
+
+// Layout effect so the top bar never paints the previous page's title.
+const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+/** The API's largest page, so an export takes as few requests as it can. */
+const EXPORT_PAGE_SIZE = 100;
+/** Stop here, so one click can't turn into hundreds of requests on a busy gateway. */
+const EXPORT_LIMIT = 5_000;
+
+/**
+ * "Export CSV" for a paged console list. Walks every page behind the current
+ * filters, not just the one on screen, up to EXPORT_LIMIT rows.
+ */
+export function ExportCsvButton<T>({
+  filename,
+  headers,
+  fetchPage,
+  toRow,
+}: {
+  filename: string;
+  headers: string[];
+  fetchPage: (page: number, perPage: number) => Promise<AdminPage<T>>;
+  toRow: (row: T) => (string | number)[];
+}) {
+  const [busy, setBusy] = useState(false);
+
+  const run = async () => {
+    setBusy(true);
+    try {
+      const rows: T[] = [];
+      let total = 0;
+      for (let page = 1; ; page++) {
+        const res = await fetchPage(page, EXPORT_PAGE_SIZE);
+        rows.push(...res.data);
+        total = res.meta.total;
+        if (page >= res.meta.last_page || rows.length >= EXPORT_LIMIT) break;
+      }
+      downloadCsv(filename, headers, rows.slice(0, EXPORT_LIMIT).map(toRow));
+      if (total > EXPORT_LIMIT) {
+        toast.info(
+          `Exported the first ${EXPORT_LIMIT.toLocaleString("en-KE")} of ${total.toLocaleString("en-KE")} rows. Narrow the filters to export the rest.`,
+        );
+      }
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : "Could not export. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Button variant="primary" disabled={busy} onClick={() => void run()}>
+      {busy ? "Exporting…" : "Export CSV"}
+    </Button>
+  );
+}
 
 /** Previous / Next under a console list, once there is more than a page. */
 export function Pager({
@@ -231,7 +289,7 @@ export function AdminPageFrame({
   // The console top bar reads this, like it does for merchant pages — so it
   // shows the page's title instead of falling back to the nav label.
   const setMeta = useSetPageMeta();
-  useEffect(() => {
+  useIsoLayoutEffect(() => {
     setMeta({ title });
   }, [setMeta, title]);
 

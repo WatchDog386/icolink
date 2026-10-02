@@ -2,8 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { RefreshCw, Zap } from "lucide-react";
 import type { ReactNode } from "react";
 import { fxPad, fxPageH1, fxPageH2, GreenPill, OutlinePill } from "@/components/app/marketing/fx";
-import { HeroTabs } from "@/components/app/marketing/HeroTabs";
-import { growthStages, whyMenu } from "@/components/app/marketing/siteNav";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_marketing/why")({
@@ -22,7 +20,7 @@ export const Route = createFileRoute("/_marketing/why")({
 
 /*
  * Laid out after forex.com's "Financial transparency" page: a navy hero with
- * a photo behind the copy and a row of icon tabs, then alternating pale-grey
+ * a photo behind the copy, then alternating pale-grey
  * and white bands of two-column callouts, one navy band, and a navy close.
  *
  * Type follows that page's scale (fxPageH1/H2/H3 in fx.tsx) with 16/22 body.
@@ -35,28 +33,6 @@ const img = (id: string) =>
   `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1400&q=72`;
 
 /* ───────────────────────────────────────────────────────────────── hero */
-
-/**
- * The header's "Why TrioPay" dropdown, repeated across the top of the hero as
- * the reference repeats its own section's menu: the two pages first, then the
- * growth stages after a hairline, as the dropdown splits them.
- */
-const heroTabs = [
-  ...whyMenu.map((m) => ({
-    icon: m.icon,
-    label: m.title,
-    to: m.to,
-    params: m.params,
-    current: m.to === "/why",
-  })),
-  ...growthStages.map((s, i) => ({
-    icon: s.icon,
-    label: s.label,
-    to: s.to,
-    hash: s.hash,
-    groupStart: i === 0,
-  })),
-];
 
 const HERO_IMG = img("1551288049-bebda4e38f71");
 
@@ -80,9 +56,7 @@ function Hero() {
       />
 
       <div className="page-container relative">
-        <HeroTabs label="Why TrioPay" tabs={heroTabs} />
-
-        <div className="max-w-[600px] py-[50px] lg:py-[90px]">
+        <div className="max-w-[600px] py-[110px] lg:py-[150px]">
           <h1 className={cn(h1Cls, "text-white")}>We&apos;re open about how your money moves</h1>
           <p className={cn(bodyCls, "mt-[20px] text-white")}>
             We always aim to be as clear as possible. On this page you can see exactly how TrioPay

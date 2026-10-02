@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import {
   Activity,
-  ArrowRight,
   Banknote,
   Check,
   ChevronDown,
@@ -15,6 +14,7 @@ import {
   FileSpreadsheet,
   Gauge,
   Globe2,
+  Landmark,
   LayoutDashboard,
   LifeBuoy,
   Mail,
@@ -25,7 +25,6 @@ import {
   RefreshCw,
   Rocket,
   Scale,
-  Plus,
   Search,
   Send,
   ShieldCheck,
@@ -33,8 +32,17 @@ import {
   Users,
   Wallet,
   Webhook,
+  type LucideIcon,
 } from "lucide-react";
-import { Fragment, useEffect, useState, type ReactNode } from "react";
+import {
+  Fragment,
+  useEffect,
+  useRef,
+  useState,
+  type FocusEvent as ReactFocusEvent,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+} from "react";
 import { toast } from "@/lib/actions";
 import { cn } from "@/lib/utils";
 import {
@@ -63,182 +71,487 @@ import {
  * trust copy, FAQs and the numbered account strip.
  */
 
-/* ──────────────────────────────────────────────────────── 2. why TrioPay? */
+/* ─────────────────────────────────────────── 2. the way Kenya pays: rails */
 
-/** The dark pill with a circular arrow on its end, from the reference shot. */
-function ArrowPill({ to, children }: { to: string; children: ReactNode }) {
+/*
+ * Laid out after a VR store's "Most popular" shelf, set straight on the
+ * section: a coverflow of payment rails. The selected rail sits enlarged in the middle,
+ * its art breaking out over the top of the card, and its details are set
+ * large underneath. Clicking, swiping or arrowing to a side card rotates it
+ * to the middle.
+ *
+ * Everything inside a card is sized in cqw of the card itself, so the side
+ * cards are exact scaled-down copies at every width.
+ */
+
+/** A rounded trapezoid in a 100×108 box: the top edge rises to the right and
+    both sides splay outward, as the reference's cards. A mask rather than a
+    clip path, so it stretches with the card. */
+const CARD_MASK = `url("data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 108" preserveAspectRatio="none"><path d="M19.9 8.3L70.1 2.5Q92 0 93.6 21.9L99 94Q100 108 86 108L14 108Q0 108 0.7 94L4.2 25Q5 10 19.9 8.3Z"/></svg>',
+)}")`;
+
+/** A cut-out photo rising out of the card, fading into it at the bottom. */
+function Cutout({ src, className }: { src: string; className: string }) {
   return (
-    <Link
-      to={to}
-      className="group inline-flex h-[62px] items-center gap-[18px] rounded-full bg-fx-navy py-[6px] pl-[28px] pr-[6px] text-[17px] font-medium text-white transition-colors hover:bg-[#0c1a48]"
-    >
-      {children}
-      <span className="grid size-[50px] shrink-0 place-items-center rounded-full bg-white text-fx-navy transition-transform group-hover:translate-x-[2px]">
-        <ArrowRight size={20} strokeWidth={2} aria-hidden />
-      </span>
-    </Link>
+    <img
+      src={src}
+      alt=""
+      loading="lazy"
+      className={cn(
+        "pointer-events-none absolute select-none [mask-image:linear-gradient(to_bottom,black_58%,transparent_92%)]",
+        className,
+      )}
+    />
   );
 }
 
-/** Narrow card with its label set vertically, as in the reference. */
-function TallCard({
-  label,
-  body,
-  to,
-  tint,
-}: {
-  label: string;
+/** A phone showing the M-Pesa PIN prompt, and the receipt that follows. */
+function StkArt() {
+  return (
+    <>
+      <span className="absolute left-[7%] top-[-27%] flex aspect-[9/17] w-[31%] -rotate-[13deg] flex-col rounded-[5.5cqw] bg-[#0b0f1a] p-[1.3cqw] shadow-[0_3cqw_7cqw_rgb(0_0_0/0.45)]">
+        <span className="flex flex-1 flex-col overflow-hidden rounded-[4.4cqw] bg-white">
+          <span className="block bg-fx-green px-[2.6cqw] pb-[1.8cqw] pt-[3.6cqw] text-[3.2cqw] font-semibold tracking-[0.06em] text-white">
+            M-PESA
+          </span>
+          <span className="flex flex-1 flex-col px-[2.6cqw] py-[2.4cqw] text-[2.4cqw] leading-[1.35] text-fx-navy">
+            <span className="block">
+              Pay <span className="font-semibold">KES 1,250</span> to Duka Fresh Ltd?
+            </span>
+            <span className="block mt-[2cqw] text-black/50">Enter M-PESA PIN</span>
+            <span className="mt-[1.4cqw] flex gap-[1.4cqw]">
+              {[0, 1, 2, 3].map((d) => (
+                <span key={d} className="size-[2cqw] rounded-full bg-fx-navy" />
+              ))}
+            </span>
+            <span className="mt-auto rounded-full bg-fx-green py-[1.3cqw] text-center font-semibold text-white">
+              OK
+            </span>
+          </span>
+        </span>
+      </span>
+      <span className="absolute right-[8%] top-[4%] flex rotate-[5deg] items-center gap-[1.6cqw] rounded-full bg-white py-[2cqw] pl-[2cqw] pr-[3.2cqw] text-[3.4cqw] font-semibold text-fx-navy shadow-[0_2cqw_5cqw_rgb(0_0_0/0.3)]">
+        <span className="grid size-[4.6cqw] place-items-center rounded-full bg-fx-green text-white">
+          <Check className="size-[3cqw]" strokeWidth={3} />
+        </span>
+        KES 1,250 received
+      </span>
+    </>
+  );
+}
+
+/** Two cards fanned out of the top of the card. */
+function CardArt() {
+  return (
+    <span className="absolute left-[12%] top-[-24%] w-[60%] -rotate-[8deg]">
+      <span className="absolute inset-0 translate-x-[14%] translate-y-[-12%] rotate-[14deg] rounded-[4cqw] bg-[linear-gradient(135deg,#ffd166_0%,#f59e0b_100%)] shadow-[0_2cqw_5cqw_rgb(0_0_0/0.25)]" />
+      <span className="block relative aspect-[1.586] rounded-[4cqw] bg-[linear-gradient(135deg,#0f172a_0%,#12225c_60%,#1e3a8a_100%)] p-[4.6cqw] text-white shadow-[0_3cqw_7cqw_rgb(0_0_0/0.4)]">
+        <span className="block h-[7cqw] w-[10cqw] rounded-[1.6cqw] bg-[linear-gradient(135deg,#f6e27a_0%,#c9a227_100%)]" />
+        <span className="numeric mt-[5cqw] block text-[4.6cqw] tracking-[0.14em]">•••• 4242</span>
+        <span className="absolute bottom-[4cqw] right-[4.6cqw] text-[3.4cqw] font-semibold tracking-[0.1em] text-white/80">
+          DEBIT
+        </span>
+      </span>
+    </span>
+  );
+}
+
+/** A Pesalink transfer, already matched to its invoice. */
+function SlipArt() {
+  return (
+    <span className="absolute left-[14%] top-[-25%] w-[58%] rotate-[7deg] rounded-[3.6cqw] bg-white p-[4.6cqw] text-fx-navy shadow-[0_3cqw_7cqw_rgb(0_0_0/0.35)]">
+      <span className="flex items-center gap-[1.8cqw] text-[3.6cqw] font-semibold text-[#6d28d9]">
+        <Landmark className="size-[4.4cqw]" strokeWidth={2} />
+        Pesalink
+      </span>
+      <span className="block mt-[2.6cqw] text-[3cqw] text-black/50">Transfer received</span>
+      <span className="block numeric text-[7cqw] font-semibold leading-tight">KES 48,000</span>
+      <span className="mt-[2.2cqw] flex items-center gap-[1.4cqw] text-[3cqw] font-medium text-fx-green">
+        <Check className="size-[3.6cqw]" strokeWidth={3} />
+        Matched to INV-0042
+      </span>
+    </span>
+  );
+}
+
+type Rail = {
+  id: string;
+  name: string;
+  /** The card's three lines, top to bottom, beside its pill. */
+  kind: string;
+  note: string;
+  /** The pill: the rate wherever pricing publishes one. */
+  pill: string;
+  /** Leads the facts row under the selected rail. */
+  lead: string;
   body: string;
-  to: string;
-  tint: string;
-}) {
-  return (
-    <Link
-      to={to}
-      title={body}
-      className="group relative flex min-h-[220px] overflow-hidden rounded-[24px] lg:min-h-[420px]"
-      style={{ background: tint }}
-    >
-      <span
-        className="absolute inset-0 opacity-70"
-        style={{
-          background:
-            "radial-gradient(120% 90% at 20% 10%, rgb(255 255 255 / 0.35), transparent 60%)",
-        }}
-        aria-hidden
-      />
-      {/* Vertical on desktop, horizontal on phones where the card is short. */}
-      <span className="relative z-10 flex flex-1 items-end justify-between p-[20px] lg:hidden">
-        <span className="text-[22px] font-medium text-white">{label}</span>
-        <span className="grid size-[40px] shrink-0 place-items-center rounded-full bg-black/25 text-white">
-          <ArrowRight size={18} strokeWidth={2} aria-hidden />
-        </span>
-      </span>
-      <span className="relative z-10 hidden flex-1 flex-col items-center justify-end gap-[18px] py-[24px] lg:flex">
-        <span
-          className="whitespace-nowrap text-[26px] font-medium text-white"
-          style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
-        >
-          {label}
-        </span>
-        <span className="grid size-[40px] shrink-0 place-items-center rounded-full bg-black/25 text-white transition-transform group-hover:-translate-y-[2px]">
-          <ArrowRight size={18} strokeWidth={2} aria-hidden />
-        </span>
-      </span>
-    </Link>
-  );
-}
+  bg: string;
+  /** Navy type, where white can't hold on a light card. */
+  darkInk?: boolean;
+  icon: LucideIcon;
+  art: ReactNode;
+};
 
-const tallCards = [
+/* Rates, caps and settlement as on the pricing page. Pricing publishes no
+   collection fee for bank transfer, so that pill names the rail instead. */
+const rails: Rail[] = [
   {
-    label: "Success rates",
-    body: "Smart retries and provider routing mean fewer failed M-Pesa prompts.",
-    to: "/why",
-    tint: "linear-gradient(160deg, #f0a23c 0%, #e2711d 55%, #c2560f 100%)",
+    id: "bank",
+    name: "Bank transfer",
+    kind: "Any Kenyan bank",
+    note: "Matched automatically",
+    pill: "Pesalink",
+    lead: "Pesalink",
+    body: "Pesalink transfers from any Kenyan bank, matched to the right payment automatically.",
+    bg: "linear-gradient(150deg, #b794f6 0%, #7c3aed 48%, #4c1d95 100%)",
+    icon: Landmark,
+    art: <SlipArt />,
   },
   {
-    label: "Fraud checks",
-    body: "Velocity, device and blocklist checks score every payment before money moves.",
-    to: "/compliance",
-    tint: "linear-gradient(160deg, #5aa469 0%, #2f7d4f 55%, #1d5c39 100%)",
+    id: "airtel",
+    name: "Airtel Money",
+    kind: "Airtel prompt",
+    note: "Fee capped at KES 300",
+    pill: "1.5%",
+    lead: "1.5% per payment",
+    body: "A payment prompt straight to your customer's Airtel line, at the same rate and fee cap as M-Pesa.",
+    bg: "linear-gradient(150deg, #ff7a59 0%, #ef233c 48%, #a3101b 100%)",
+    icon: Smartphone,
+    art: <Cutout src="/pay-airtel.webp" className="left-[3%] top-[-31%] w-[52%]" />,
   },
   {
-    label: "Reconciliation",
-    body: "Every shilling posts as a balanced double-entry in an immutable ledger.",
-    to: "/how-it-works",
-    tint: "linear-gradient(160deg, #3d6bb5 0%, #1f3f86 55%, #142a60 100%)",
+    id: "mpesa",
+    name: "M-Pesa",
+    kind: "STK push · Paybill · Till",
+    note: "Fee capped at KES 300",
+    pill: "1.5%",
+    lead: "1.5% per payment",
+    body: "STK push, Paybill and Till — the way most of Kenya pays. Your customer approves with their M-Pesa PIN, on any phone, with no app to install.",
+    bg: "radial-gradient(110% 85% at 100% 0%, #13a86c 0%, rgb(19 168 108 / 0) 58%), linear-gradient(165deg, #1d2438 0%, #151a2a 100%)",
+    icon: Smartphone,
+    art: <StkArt />,
+  },
+  {
+    id: "cards",
+    name: "Local cards",
+    kind: "Visa & Mastercard",
+    note: "Fee capped at KES 500",
+    pill: "2.9%",
+    lead: "2.9% per payment",
+    body: "Visa and Mastercard issued in Kenya. Large payments get cheap fast: the fee never goes above KES 500.",
+    bg: "linear-gradient(150deg, #4fd1ff 0%, #2f6bff 50%, #2a2fb8 100%)",
+    icon: CreditCard,
+    art: <CardArt />,
+  },
+  {
+    id: "intl",
+    name: "International cards",
+    kind: "Cross-border",
+    note: "Charge in KES or USD",
+    pill: "3.8%",
+    lead: "3.8% per payment",
+    body: "Visa and Mastercard from around the world. Charge in KES or USD, and settle into a Kenya-based USD account.",
+    bg: "linear-gradient(150deg, #ffe066 0%, #ffb703 50%, #fb8500 100%)",
+    darkInk: true,
+    icon: Globe2,
+    art: <Cutout src="/pay-intl.webp" className="left-[34%] top-[-33%] w-[58%]" />,
   },
 ];
 
-export function WhyTrioPay() {
-  return (
-    <section className="bg-fx-bg">
-      <div className={cn("page-container", fxPad)}>
-        <div className="mt-[16px] grid items-end gap-[26px] lg:grid-cols-[1.35fr_1fr] lg:gap-[60px]">
-          <h2 className={cn(fxH2, "text-fx-navy")}>Payments that work the way Kenya pays</h2>
-          <div>
-            <p className={cn(fxBody, "text-fx-navy")}>
-              M-Pesa, Airtel Money and cards behind one checkout — with the payouts, fraud checks
-              and reporting your finance team needs afterwards.
-            </p>
-            <ArrowPill to="/register">Create a free account</ArrowPill>
-          </div>
-        </div>
+/** A rail's place relative to the selected one, from -2 (far left) to 2. */
+function slotOf(i: number, sel: number) {
+  const n = rails.length;
+  return ((i - sel + n + 2) % n) - 2;
+}
 
-        <div className="mt-[30px] grid gap-[16px] lg:grid-cols-[1.9fr_repeat(3,0.5fr)]">
-          {/* The wide card: photo, copy over it, and a floating widget. */}
-          <div className="relative min-h-[420px] overflow-hidden rounded-[24px] bg-fx-navy">
-            <img
-              src="https://i.pinimg.com/736x/b3/e6/f8/b3e6f8da1c81615cacd571c12af88b89.jpg"
-              alt="A customer paying at a shop counter"
-              loading="lazy"
-              className="absolute inset-0 h-full w-full object-cover"
-            />
+function RailCard({ rail }: { rail: Rail }) {
+  return (
+    <span
+      className={cn(
+        "@container absolute inset-0 block text-left",
+        rail.darkInk ? "text-fx-navy" : "text-white",
+      )}
+    >
+      <span
+        className="absolute inset-0 [filter:drop-shadow(0_5cqw_6cqw_rgb(18_34_92/0.28))]"
+        aria-hidden
+      >
+        <span
+          className="absolute inset-0"
+          style={{
+            background: rail.bg,
+            maskImage: CARD_MASK,
+            maskSize: "100% 100%",
+            WebkitMaskImage: CARD_MASK,
+            WebkitMaskSize: "100% 100%",
+          }}
+        >
+          <span className="absolute inset-0 bg-[radial-gradient(80%_60%_at_15%_5%,rgb(255_255_255/0.3),transparent_65%)]" />
+        </span>
+      </span>
+
+      <span className="pointer-events-none absolute inset-0" aria-hidden>
+        {rail.art}
+      </span>
+
+      <span className="absolute inset-x-[8cqw] bottom-[8cqw]">
+        <span className="block text-balance text-[8cqw] font-medium leading-[1.15]">
+          {rail.name}
+        </span>
+        <span className="mt-[4cqw] flex items-end justify-between gap-[3cqw]">
+          <span className="min-w-0 space-y-[1.2cqw] text-[4.4cqw] leading-[1.25]">
+            <span className="block opacity-75">{rail.kind}</span>
+            <span className="block">{rail.note}</span>
+            <span className="flex items-center gap-[1.6cqw]">
+              <Clock className="size-[4.2cqw] shrink-0" strokeWidth={2} aria-hidden />
+              Settles T+1
+            </span>
+          </span>
+          <span
+            className={cn(
+              "numeric shrink-0 rounded-[3.4cqw] px-[4.2cqw] py-[2.8cqw] text-[5.6cqw] font-medium",
+              rail.darkInk ? "bg-white/55" : "bg-black/25",
+            )}
+          >
+            {rail.pill}
+          </span>
+        </span>
+      </span>
+    </span>
+  );
+}
+
+/**
+ * When a homepage slideshow holds still: while a mouse is over it, while
+ * keyboard focus is in it, while it is off screen or the tab is hidden, and
+ * always for anyone who asks for reduced motion. Spread `bind` on its wrapper.
+ */
+function useSlideshowHold() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [hovered, setHovered] = useState(false);
+  const [keyboardIn, setKeyboardIn] = useState(false);
+  const [inView, setInView] = useState(false);
+  const [pageHidden, setPageHidden] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  useEffect(() => {
+    setReducedMotion(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const io = new IntersectionObserver(([e]) => setInView(e?.isIntersecting ?? false), {
+      threshold: 0.4,
+    });
+    if (ref.current) io.observe(ref.current);
+    const onVisibility = () => setPageHidden(document.hidden);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, []);
+
+  return {
+    paused: hovered || keyboardIn || !inView || pageHidden || reducedMotion,
+    reducedMotion,
+    bind: {
+      ref,
+      onPointerEnter: (e: ReactPointerEvent) => {
+        if (e.pointerType === "mouse") setHovered(true);
+      },
+      onPointerLeave: (e: ReactPointerEvent) => {
+        if (e.pointerType === "mouse") setHovered(false);
+      },
+      onFocus: (e: ReactFocusEvent) => {
+        if (e.target.matches(":focus-visible")) setKeyboardIn(true);
+      },
+      onBlur: (e: ReactFocusEvent) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setKeyboardIn(false);
+      },
+    },
+  };
+}
+
+/** How long each rail holds the middle before the slideshow moves on. */
+const RAIL_MS = 5000;
+
+/** The rail in the middle, the one before it, and whether the cards that
+    wrapped round the ends of the shelf have faded back in yet. */
+type Shelf = { sel: number; from: number; settled: boolean };
+
+function moveTo(s: Shelf, next: number): Shelf {
+  const sel = (next + rails.length) % rails.length;
+  return sel === s.sel ? s : { sel, from: s.sel, settled: false };
+}
+
+export function WhyTrioPay() {
+  const [shelf, setShelf] = useState<Shelf>({ sel: 2, from: 2, settled: true });
+  const { sel } = shelf;
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const swipe = useRef({ x: 0, swiped: false });
+  const rail = rails[sel]!;
+
+  /* Cards that wrap from one end of the shelf to the other jump there
+     unseen and fade in, rather than sliding across behind the rest. */
+  const jumped = (i: number) =>
+    !shelf.settled && Math.abs(slotOf(i, sel) - slotOf(i, shelf.from)) > 2;
+
+  function select(next: number, focus = false) {
+    setShelf((s) => moveTo(s, next));
+    if (focus) tabs.current[(next + rails.length) % rails.length]?.focus();
+  }
+
+  useEffect(() => {
+    if (shelf.settled) return;
+    let inner = 0;
+    const outer = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(() => setShelf((s) => ({ ...s, settled: true })));
+    });
+    return () => {
+      cancelAnimationFrame(outer);
+      cancelAnimationFrame(inner);
+    };
+  }, [shelf]);
+
+  /* The slideshow moves on by itself, holding as useSlideshowHold says. */
+  const hold = useSlideshowHold();
+  const { paused } = hold;
+
+  /* Restarts whenever the rail changes, so a manual pick gets a full turn. */
+  useEffect(() => {
+    if (paused) return;
+    const t = window.setTimeout(() => setShelf((s) => moveTo(s, s.sel + 1)), RAIL_MS);
+    return () => window.clearTimeout(t);
+  }, [sel, paused]);
+
+  return (
+    <section className="overflow-x-clip bg-fx-bg">
+      <div className={cn("page-container", fxPad)}>
+        <h2 className={cn(fxH2, "mt-[16px] text-fx-navy")}>
+          Payments that work the way Kenya pays
+        </h2>
+
+        {/* Card sizes and offsets below are in cqw of this wrapper. */}
+        <div {...hold.bind} className="@container mt-[48px] lg:mt-[60px]">
+          <div
+            role="tablist"
+            aria-label="Payment methods"
+            className="relative h-[calc(var(--w)*1.46)] touch-pan-y [--k:0.66] [--s1:56cqw] [--s2:100cqw] [--w:64cqw] sm:[--k:0.6] sm:[--s1:31cqw] sm:[--s2:55cqw] sm:[--w:36cqw] lg:[--k:0.56] lg:[--s1:22cqw] lg:[--s2:38cqw] lg:[--w:25cqw]"
+            onKeyDown={(e) => {
+              if (e.key === "ArrowLeft") select(sel - 1, true);
+              else if (e.key === "ArrowRight") select(sel + 1, true);
+              else return;
+              e.preventDefault();
+            }}
+            onPointerDown={(e) => {
+              swipe.current = { x: e.clientX, swiped: false };
+            }}
+            onPointerUp={(e) => {
+              const dx = e.clientX - swipe.current.x;
+              if (Math.abs(dx) < 40) return;
+              swipe.current.swiped = true;
+              select(sel + (dx < 0 ? 1 : -1));
+            }}
+          >
+            {/* Floor shadow under the selected card. */}
             <span
-              className="absolute inset-0"
-              style={{
-                background:
-                  "linear-gradient(100deg, rgb(8 20 48 / 0.92) 0%, rgb(8 20 48 / 0.72) 42%, rgb(8 20 48 / 0.15) 100%)",
-              }}
+              className="absolute left-1/2 top-[calc(var(--w)*1.36)] h-[calc(var(--w)*0.07)] w-[calc(var(--w)*0.8)] -translate-x-1/2 rounded-[50%] bg-fx-navy/20 blur-[14px]"
               aria-hidden
             />
-            <div className="relative z-10 flex h-full flex-col p-[26px] sm:p-[32px]">
-              {/* Room on the right for the arrow, which sits top-right until lg. */}
-              <p className="pr-[70px] text-[28px] font-medium text-white sm:text-[32px] lg:pr-0">
-                Seamless checkout
-              </p>
-              <p className="mt-[12px] max-w-[330px] text-[16px] leading-[25px] text-white/85">
-                One checkout your customers already know how to use. They pay with M-Pesa, Airtel
-                Money or a card — on any phone, with no app to install.
-              </p>
-
-              {/* The floating widget from the reference, built from our own UI. */}
-              <div className="mt-auto w-[262px] rounded-[20px] bg-white p-[14px] shadow-[0_18px_40px_rgb(1_27_51/0.25)]">
-                <div className="flex items-center gap-[10px]">
-                  <span className="grid size-[54px] place-items-center rounded-full bg-fx-green text-white">
-                    <Plus size={24} strokeWidth={2.4} aria-hidden />
-                  </span>
-                  <span className="grid size-[54px] place-items-center rounded-full bg-[#f2f3f6]">
-                    <span className="numeric text-[15px] font-semibold text-fx-navy">1.5%</span>
-                  </span>
-                  <span className="grid size-[54px] place-items-center rounded-full bg-[#f2f3f6] text-fx-navy">
-                    <CreditCard size={22} strokeWidth={1.6} aria-hidden />
-                  </span>
-                </div>
-                <div className="mt-[10px] flex items-center gap-[10px]">
-                  <span className="flex h-[54px] items-center rounded-full bg-[#f2f3f6] px-[14px]">
-                    {["GW", "BO", "FA"].map((i, n) => (
-                      <span
-                        key={i}
-                        className={cn(
-                          "grid size-[34px] place-items-center rounded-full border-2 border-white text-[11px] font-semibold text-white",
-                          n === 0 ? "bg-fx-blue" : n === 1 ? "bg-fx-green" : "bg-[#e2711d]",
-                          n > 0 && "-ml-[9px]",
-                        )}
-                      >
-                        {i}
-                      </span>
-                    ))}
-                  </span>
-                  <span className="grid size-[54px] place-items-center rounded-full bg-[#f2f3f6] text-fx-navy">
-                    <Smartphone size={22} strokeWidth={1.6} aria-hidden />
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <Link
-              to="/how-it-works"
-              aria-label="See how checkout works"
-              className="absolute right-[20px] top-[20px] z-10 grid size-[56px] place-items-center rounded-full bg-fx-navy text-white transition-transform hover:scale-105 lg:bottom-[26px] lg:right-[26px] lg:top-auto"
-            >
-              <ArrowRight size={22} strokeWidth={2} aria-hidden />
-            </Link>
+            {rails.map((r, i) => {
+              const slot = slotOf(i, sel);
+              const side = Math.abs(slot);
+              const offset =
+                slot === 0
+                  ? "0px"
+                  : `calc(${Math.sign(slot)} * var(${side === 1 ? "--s1" : "--s2"}))`;
+              return (
+                <button
+                  key={r.id}
+                  ref={(el) => {
+                    tabs.current[i] = el;
+                  }}
+                  type="button"
+                  role="tab"
+                  id={`rail-tab-${r.id}`}
+                  aria-selected={slot === 0}
+                  aria-controls="rail-panel"
+                  aria-label={r.name}
+                  tabIndex={slot === 0 ? 0 : -1}
+                  onClick={() => {
+                    if (swipe.current.swiped) swipe.current.swiped = false;
+                    else select(i);
+                  }}
+                  className={cn(
+                    "absolute left-1/2 top-[calc(var(--w)*0.3)] ml-[calc(var(--w)/-2)] h-[calc(var(--w)*1.08)] w-(--w) rounded-[24px] outline-none transition-[transform,opacity] duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:ring-2 focus-visible:ring-fx-blue focus-visible:ring-offset-4 motion-reduce:transition-none",
+                    slot !== 0 && "cursor-pointer",
+                    jumped(i) && "opacity-0 transition-none",
+                  )}
+                  style={{
+                    transform: `translateX(${offset}) scale(${slot === 0 ? 1 : "var(--k)"})`,
+                    zIndex: 10 - side,
+                  }}
+                >
+                  <RailCard rail={r} />
+                </button>
+              );
+            })}
           </div>
 
-          {tallCards.map((c) => (
-            <TallCard key={c.label} {...c} />
-          ))}
+          {/* The selected rail, set large, as the reference's title block. */}
+          <div
+            id="rail-panel"
+            role="tabpanel"
+            aria-labelledby={`rail-tab-${rail.id}`}
+            aria-live={paused ? "polite" : "off"}
+            className="grid gap-[22px] lg:grid-cols-[1fr_auto] lg:items-end lg:gap-[60px]"
+          >
+            <div
+              key={rail.id}
+              className="duration-500 animate-in fade-in slide-in-from-bottom-2 motion-reduce:animate-none"
+            >
+              <div className="flex flex-wrap items-center gap-x-[18px] gap-y-[12px]">
+                <span
+                  className={cn(
+                    "grid size-[40px] shrink-0 place-items-center rounded-[8px]",
+                    rail.darkInk ? "text-fx-navy" : "text-white",
+                  )}
+                  style={{ background: rail.bg }}
+                  aria-hidden
+                >
+                  <rail.icon size={20} strokeWidth={1.8} />
+                </span>
+                <h3 className={cn(fxPageH3, "text-fx-navy")}>{rail.name}</h3>
+                <p className={cn(fxBody, "text-fx-navy")}>
+                  <span className="font-medium">{rail.lead}</span>
+                  <span className="text-black/45"> · {rail.note} · Settles T+1</span>
+                </p>
+              </div>
+              <p className="mt-[16px] max-w-[640px] text-[16px] leading-[25px] text-fx-navy">
+                {rail.body}
+              </p>
+            </div>
+
+            <div className="flex items-center justify-between gap-[20px] lg:flex-col lg:items-end">
+              <ArrowLink to="/pricing">See pricing</ArrowLink>
+              <div className="flex items-center gap-[10px]">
+                <button
+                  type="button"
+                  onClick={() => select(sel - 1)}
+                  aria-label="Previous payment method"
+                  className="grid size-[44px] place-items-center rounded-full border border-fx-navy/15 bg-white text-fx-navy transition-colors hover:bg-fx-navy hover:text-white"
+                >
+                  <ChevronLeft size={20} strokeWidth={2} aria-hidden />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => select(sel + 1)}
+                  aria-label="Next payment method"
+                  className="grid size-[44px] place-items-center rounded-full border border-fx-navy/15 bg-white text-fx-navy transition-colors hover:bg-fx-navy hover:text-white"
+                >
+                  <ChevronRight size={20} strokeWidth={2} aria-hidden />
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -306,68 +619,241 @@ export function PricingFeature() {
 }
 
 /* ──────────────────────────────────────────────────────── 5. customer stories */
+
+/*
+ * Laid out after an outdoor retailer's brand strip: square tiles set edge to
+ * edge, the current one grown wider and taller with a deep shadow under it
+ * and its name over a dark foot, the others a brand mark over the photo.
+ * Under the strip, a progress line and 1–4 with the current number set
+ * large, and the current customer's own words.
+ *
+ * Quotes as on the Customers page.
+ */
 const stories = [
   {
-    company: "Duka Fresh · Retail",
+    id: "duka",
+    company: "Duka Fresh",
+    sector: "Retail",
+    mark: "DF",
+    tint: "#14964f",
     headline: "M-Pesa failures dropped from 11% to under 3%",
     quote:
       "The retry logic and status polling just work. We stopped losing sales to prompts that never arrived.",
     person: "Grace Wanjiru, Founder",
-    img: "https://i.pinimg.com/1200x/e2/bf/1d/e2bf1dde12c7a5550bdd494327caf8b1.jpg",
-    alt: "Fresh produce on a grocery shelf",
+    img: "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1400&q=72",
   },
   {
-    company: "Safiri Travel · Travel",
+    id: "safiri",
+    company: "Safiri Travel",
+    sector: "Travel",
+    mark: "ST",
+    tint: "#0954b5",
     headline: "Reconciliation went from a full day to minutes",
     quote:
       "It used to take two analysts a full day. Now finance exports the settlement file and they are done.",
     person: "Brian Otieno, CFO",
     img: "https://i.pinimg.com/1200x/48/40/fe/4840fea19f4da4e27f230ca3de992927.jpg",
-    alt: "A travel map, camera and backpack",
   },
   {
-    company: "Nuru Health · Healthcare",
+    id: "nuru",
+    company: "Nuru Health",
+    sector: "Healthcare",
+    mark: "NH",
+    tint: "#e2711d",
     headline: "Integrated in an afternoon, live the same week",
     quote:
       "The sandbox STK simulator meant we never touched a real phone until go-live, and nothing surprised us.",
     person: "Faith Achieng, CTO",
     img: "https://i.pinimg.com/1200x/75/c1/32/75c1321702679acc8d280ab7e3a2df7c.jpg",
-    alt: "A clinician using a phone",
+  },
+  {
+    id: "kaskazi",
+    company: "Kaskazi Foods",
+    sector: "Food",
+    mark: "KF",
+    tint: "#c8102e",
+    headline: "Paid in the chat, settled the next morning",
+    quote:
+      "I sell through WhatsApp. A payment link takes ten seconds to make and the money is in my till the next morning.",
+    person: "Amina Hassan, Owner",
+    img: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1400&q=72",
   },
 ];
 
+/** How long each story holds the stage before the strip moves on. */
+const STORY_MS = 6000;
+
 export function CustomerStories() {
+  const [active, setActive] = useState(0);
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const hold = useSlideshowHold();
+  const story = stories[active]!;
+
+  function select(next: number, focus = false) {
+    const n = (next + stories.length) % stories.length;
+    setActive(n);
+    if (focus) tabs.current[n]?.focus();
+  }
+
   return (
     <section className="bg-white">
       <div className={cn("page-container", fxPad)}>
-        <h2 className={cn(fxH2, "text-center text-fx-navy")}>Businesses growing with TrioPay</h2>
-        <div className="mt-[34px] grid gap-[24px] md:grid-cols-3">
-          {stories.map((s) => (
-            <article key={s.company} className="overflow-hidden rounded-none bg-[#f1f1f3]">
-              <img
-                src={s.img}
-                alt={s.alt}
-                loading="lazy"
-                className={cn(
-                  "h-[190px] w-full object-cover",
-                  s.company === "Duka Fresh · Retail" && "object-top",
-                )}
-              />
-              <div className="px-[22px] py-[22px]">
-                <p className="text-[14px] uppercase tracking-[0.04em] text-fx-navy/70">
-                  {s.company}
-                </p>
-                <h3 className="mt-[10px] text-[17px] font-bold leading-[24px] text-fx-navy">
-                  {s.headline}
-                </h3>
-                <p className="mt-[10px] text-[16px] leading-[22px] text-fx-navy">“{s.quote}”</p>
-                <p className="mt-[12px] text-[14px] text-fx-navy/70">{s.person}</p>
-              </div>
-            </article>
-          ))}
-        </div>
-        <div className="mt-[34px] flex justify-center">
+        <div className="flex flex-wrap items-end justify-between gap-[20px]">
+          <h2 className={cn(fxH2, "text-fx-navy")}>Businesses growing with TrioPay</h2>
           <OutlinePill to="/customers">View more</OutlinePill>
+        </div>
+
+        <div {...hold.bind} className="mt-[36px] lg:mt-[52px]">
+          <div
+            role="tablist"
+            aria-label="Customer stories"
+            className="flex h-[300px] items-center sm:h-[340px] lg:h-[400px]"
+            onKeyDown={(e) => {
+              if (e.key === "ArrowLeft") select(active - 1, true);
+              else if (e.key === "ArrowRight") select(active + 1, true);
+              else return;
+              e.preventDefault();
+            }}
+          >
+            {stories.map((s, i) => {
+              const on = i === active;
+              return (
+                <button
+                  key={s.id}
+                  ref={(el) => {
+                    tabs.current[i] = el;
+                  }}
+                  type="button"
+                  role="tab"
+                  id={`story-tab-${s.id}`}
+                  aria-selected={on}
+                  aria-controls="story-panel"
+                  aria-label={s.company}
+                  tabIndex={on ? 0 : -1}
+                  onClick={() => select(i)}
+                  style={{ backgroundColor: s.tint }}
+                  className={cn(
+                    "group relative min-w-0 overflow-hidden text-left outline-none transition-[flex-grow,height,box-shadow] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:ring-2 focus-visible:ring-fx-blue focus-visible:ring-offset-2 motion-reduce:transition-none",
+                    on
+                      ? "z-10 h-full flex-[4_1_0%] shadow-[0_46px_60px_-26px_rgb(18_34_92/0.5)] sm:flex-[2.2_1_0%] lg:flex-[1.75_1_0%]"
+                      : "h-[66%] flex-[1_1_0%] cursor-pointer",
+                  )}
+                >
+                  <img
+                    src={s.img}
+                    alt=""
+                    loading="lazy"
+                    className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.04] motion-reduce:transition-none"
+                  />
+
+                  {/* Off the stage: a light wash and the brand mark. */}
+                  <span
+                    className={cn(
+                      "absolute inset-0 bg-black/15 transition-opacity duration-500",
+                      on && "opacity-0",
+                    )}
+                  />
+                  <span
+                    className={cn(
+                      "absolute left-1/2 top-1/2 grid size-[40px] -translate-x-1/2 -translate-y-1/2 place-items-center text-[12px] font-semibold tracking-[0.04em] text-white transition-opacity duration-300 lg:size-[56px] lg:text-[15px]",
+                      on && "opacity-0",
+                    )}
+                    style={{ background: s.tint }}
+                  >
+                    {s.mark}
+                  </span>
+
+                  {/* On the stage: a dark foot under its name. */}
+                  <span
+                    className={cn(
+                      "absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/0)_35%,rgb(0_0_0/0.85)_100%)] transition-opacity duration-500",
+                      !on && "opacity-0",
+                    )}
+                  />
+                  <span
+                    className={cn(
+                      "absolute inset-x-[20px] bottom-[20px] text-white transition-[opacity,translate] duration-500 lg:inset-x-[30px] lg:bottom-[30px]",
+                      on ? "opacity-100 delay-200" : "translate-y-[12px] opacity-0",
+                    )}
+                  >
+                    <span
+                      className="grid size-[30px] place-items-center text-[11px] font-semibold tracking-[0.04em]"
+                      style={{ background: s.tint }}
+                    >
+                      {s.mark}
+                    </span>
+                    <span className="mt-[12px] block text-[24px] font-medium leading-[1.15] sm:text-[28px] lg:text-[34px]">
+                      {s.company}
+                    </span>
+                    <span className="mt-[6px] block text-[15px] leading-[21px] text-white/85 lg:text-[16px]">
+                      {s.headline}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="mt-[26px] grid gap-[26px] lg:mt-[34px] lg:grid-cols-[1fr_auto] lg:gap-[80px]">
+            {/* The progress line runs the slideshow: when it fills, the strip moves on. */}
+            <div className="flex items-center justify-end gap-[22px] lg:order-2">
+              <span className="relative h-[2px] w-[130px] overflow-hidden bg-black/10 sm:w-[200px]">
+                <span
+                  key={active}
+                  className="absolute inset-0 origin-left bg-fx-green"
+                  style={
+                    hold.reducedMotion
+                      ? { transform: `scaleX(${(active + 1) / stories.length})` }
+                      : {
+                          animation: `story-progress ${STORY_MS}ms linear forwards`,
+                          animationPlayState: hold.paused ? "paused" : "running",
+                        }
+                  }
+                  onAnimationEnd={() => select(active + 1)}
+                />
+              </span>
+              <span className="flex items-baseline gap-[6px]">
+                {stories.map((s, i) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => select(i)}
+                    aria-label={`Story ${i + 1}: ${s.company}`}
+                    aria-current={i === active || undefined}
+                    className={cn(
+                      "numeric px-[5px] leading-none transition-colors",
+                      i === active
+                        ? "text-[36px] font-medium text-fx-navy"
+                        : "text-[15px] text-black/35 hover:text-fx-navy",
+                    )}
+                  >
+                    {i + 1}
+                  </button>
+                ))}
+              </span>
+            </div>
+
+            <div
+              id="story-panel"
+              role="tabpanel"
+              aria-labelledby={`story-tab-${story.id}`}
+              aria-live={hold.paused ? "polite" : "off"}
+            >
+              <div
+                key={story.id}
+                className="max-w-[560px] duration-500 animate-in fade-in slide-in-from-bottom-2 motion-reduce:animate-none"
+              >
+                <p className="text-[16px] leading-[25px] text-fx-navy">“{story.quote}”</p>
+                <p className="mt-[12px] text-[14px] text-fx-navy">
+                  <span className="font-medium">{story.person}</span>
+                  <span className="text-black/45">
+                    {" "}
+                    · {story.company}, {story.sector}
+                  </span>
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>

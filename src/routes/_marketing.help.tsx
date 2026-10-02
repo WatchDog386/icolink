@@ -1,15 +1,20 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { CreditCard, Landmark, Rocket, Search, Webhook } from "lucide-react";
-import { useMemo, useState } from "react";
-import { CtaBand, Panel, Section, TextLink } from "@/components/app/marketing/ui";
-import { fxH3, heroTitle } from "@/components/app/marketing/fx";
-import { cn } from "@/lib/utils";
+import { createFileRoute, Link, useLocation } from "@tanstack/react-router";
+import { Search, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { ArrowLink, fxCopy, fxCopyDark, fxPageH1, fxPageH2 } from "@/components/app/marketing/fx";
+import { helpAnswer, helpAnswers, helpCategories } from "@/components/app/marketing/helpFaq";
+import {
+  ArrowedLinkList,
+  FaqCategoryTiles,
+  HowCanWeHelp,
+} from "@/components/app/marketing/support";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_marketing/help")({
   head: () => ({
@@ -30,221 +35,274 @@ export const Route = createFileRoute("/_marketing/help")({
   component: HelpPage,
 });
 
-const categories = [
-  {
-    id: "getting-started",
-    icon: Rocket,
-    title: "Getting started",
-    blurb: "Opening an account, verification and going live.",
-    items: [
-      {
-        q: "How do I create an account?",
-        a: "Click Create free account, verify your email, and you land straight in a sandbox workspace — no approval wait, no card required.",
-      },
-      {
-        q: "How long until I can accept real payments?",
-        a: "Sandbox is instant. Going live requires a short KYC review (business registration, director ID) that usually completes within one business day.",
-      },
-      {
-        q: "Can I test without a real phone number?",
-        a: "Yes. The sandbox includes an STK push simulator that lets you accept, decline or time out a prompt without a real handset.",
-      },
-    ],
-  },
-  {
-    id: "payments",
-    icon: CreditCard,
-    title: "Payments",
-    blurb: "Checkout, failed prompts and refunds.",
-    items: [
-      {
-        q: "Why did a customer's M-Pesa payment fail?",
-        a: "Most failures are declined PINs, insufficient balance, or the customer closing the STK prompt. Check the payment's timeline in the dashboard for the exact provider response code.",
-      },
-      {
-        q: "Can I refund part of a payment?",
-        a: "Yes. Partial refunds are supported on cards and M-Pesa, and the remaining balance stays available to refund later.",
-      },
-    ],
-  },
-  {
-    id: "debited",
-    icon: Landmark,
-    title: "Payouts & billing",
-    blurb: "Fees, debits and settlement timing.",
-    items: [
-      {
-        q: "Why was I debited?",
-        a: "A debit on your TrioPay balance is almost always one of three things: a processing fee on a settled payment, a payout you initiated, or a refund issued to a customer. Every debit links back to the originating transaction under Reports → Ledger. If you are a customer rather than a merchant, use the “Why was I debited?” lookup to find the business that charged you.",
-      },
-      {
-        q: "When do payouts to my bank land?",
-        a: "Payouts initiated before 2pm EAT typically land the same business day. After 2pm they land the next business day.",
-      },
-    ],
-  },
-  {
-    id: "api",
-    icon: Webhook,
-    title: "Webhooks & API",
-    blurb: "Delivery, signatures and retries.",
-    items: [
-      {
-        q: "My webhook endpoint isn't receiving events. Why?",
-        a: "Check that your endpoint returns a 2xx status within 15 seconds, and that its status under Settings → Webhooks is Active rather than Disabled after repeated failures.",
-      },
-      {
-        q: "How do I verify a webhook signature?",
-        a: "Compute an HMAC-SHA256 of the raw request body using your endpoint's signing secret, then compare it to the X-TrioPay-Signature header with a constant-time comparison.",
-      },
-    ],
-  },
+/*
+ * Laid out after forex.com's "Help and support center": a centred navy hero,
+ * a search card straddling the hero and the
+ * grey band below it, two arrowed lists of popular questions, the FAQ
+ * categories as tiles, a navy band of popular search terms, and the grey
+ * "How can we help?" callout. forex.com sends each category to its own page;
+ * ours are answered further down this one, and any link to /help#<id> opens
+ * that answer.
+ */
+
+/** Links built from the answers themselves, so a reworded question updates here too. */
+const toAnswer = (id: string) => ({ label: helpAnswer(id).q, to: "/help", hash: id });
+
+const faqLinks = ["mpesa-payment-failed", "payout-timing", "why-debited", "forgot-password"].map(
+  toAnswer,
+);
+const startLinks = [
+  "create-account",
+  "verification-documents",
+  "transaction-fees",
+  "test-without-phone",
+].map(toAnswer);
+
+/** Chips in the navy band; each fills the search box. All of them match an answer. */
+const popularTerms = [
+  "M-Pesa",
+  "Refund",
+  "Payout",
+  "Fees",
+  "Webhook",
+  "Sandbox",
+  "Password",
+  "Going live",
 ];
 
-const allQuestions = categories.flatMap((c) =>
-  c.items.map((i) => ({ ...i, category: c.title, id: c.id })),
-);
+/* ───────────────────────────────────────────────────────────────── hero */
+
+function Hero() {
+  return (
+    <section className="bg-fx-navy">
+      <div className="page-container">
+        {/* Deep bottom padding: the search card rides up 80px into it. */}
+        <div className="mx-auto max-w-[950px] pb-[185px] pt-[105px] text-center lg:pb-[200px] lg:pt-[120px]">
+          <h1 className={cn(fxPageH1, "text-white")}>Help and support centre</h1>
+          <p className="mx-auto mt-[20px] max-w-[640px] text-[18px] leading-[1.4] text-white">
+            The answers you need, when you need them. Get help with payments, payouts, your account
+            and the API.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ──────────────────────────────────────── search card and popular lists */
+
+function SearchCard({
+  query,
+  setQuery,
+  inputRef,
+}: {
+  query: string;
+  setQuery: (q: string) => void;
+  inputRef: RefObject<HTMLInputElement | null>;
+}) {
+  const q = query.trim();
+  const matches = useMemo(() => {
+    const needle = q.toLowerCase();
+    if (!needle) return [];
+    return helpAnswers.filter((m) => `${m.q} ${m.a} ${m.category}`.toLowerCase().includes(needle));
+  }, [q]);
+
+  return (
+    <div
+      id="help-search"
+      className="relative mx-auto -mt-[80px] max-w-[900px] scroll-mt-[120px] rounded-[10px] bg-white px-[20px] py-[28px] shadow-[0_0_10px_0_rgb(0_0_0/0.14)] sm:px-[40px] lg:py-[36px]"
+    >
+      <div className="grid gap-[20px] lg:grid-cols-[1fr_1.15fr] lg:items-center lg:gap-[30px]">
+        <div>
+          <h2 className="text-[24px] leading-[30px] text-fx-navy lg:text-[30px] lg:leading-[40px]">
+            Looking for something specific?
+          </h2>
+          <p className={cn(fxCopy, "mt-[6px]")}>Search every answer in our help centre.</p>
+        </div>
+        <label className="flex h-[50px] items-center gap-[12px] rounded-full border border-[#b1b8ba] px-[20px] transition-colors focus-within:border-fx-blue">
+          <Search className="size-[18px] shrink-0 text-fx-navy" aria-hidden />
+          <input
+            ref={inputRef}
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search in Support"
+            aria-label="Search help articles"
+            className="w-full bg-transparent text-[16px] text-black outline-none placeholder:text-black/50 [&::-webkit-search-cancel-button]:hidden"
+          />
+          {query ? (
+            <button
+              type="button"
+              onClick={() => {
+                setQuery("");
+                inputRef.current?.focus();
+              }}
+              aria-label="Clear search"
+              className="grid size-[28px] shrink-0 place-items-center rounded-full text-fx-navy transition-colors hover:bg-fx-navy/5"
+            >
+              <X className="size-[16px]" />
+            </button>
+          ) : null}
+        </label>
+      </div>
+
+      {q ? (
+        <div className="mt-[20px] border-t border-fx-line pt-[8px]" aria-live="polite">
+          {matches.length === 0 ? (
+            <p className={cn(fxCopy, "pt-[12px]")}>
+              No results for “{q}”.{" "}
+              <Link to="/contact" className="text-fx-blue hover:underline">
+                Ask our support team
+              </Link>
+              .
+            </p>
+          ) : (
+            <ul className="divide-y divide-fx-line">
+              {matches.map((m) => (
+                <li key={m.id}>
+                  <Link to="/help" hash={m.id} className="group block py-[12px]">
+                    <span className="block text-[16px] font-medium leading-[22px] text-fx-navy group-hover:text-fx-blue">
+                      {m.q}
+                    </span>
+                    <span className="mt-[2px] block text-[13px] leading-[18px] text-black/60">
+                      {m.category}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/* ───────────────────────────────────────────────── the answers themselves */
+
+function Answers({ open, setOpen }: { open: string[]; setOpen: (v: string[]) => void }) {
+  return (
+    <section className="bg-fx-bg">
+      <div className="page-container py-[50px] lg:py-[70px]">
+        <h2 className={cn(fxPageH2, "text-fx-navy")}>Browse every answer</h2>
+        {/* One accordion around every category, so a link can open any answer. */}
+        <Accordion type="multiple" value={open} onValueChange={setOpen}>
+          <div className="mt-[30px] space-y-[44px]">
+            {helpCategories.map((c) => (
+              <div key={c.id} id={c.id} className="scroll-mt-[100px]">
+                <div className="flex items-center gap-[14px]">
+                  <c.icon className="size-[28px] text-fx-sky" strokeWidth={1.5} aria-hidden />
+                  <h3 className="text-[24px] leading-[30px] text-fx-navy">{c.title}</h3>
+                </div>
+                <div className="mt-[16px] border-t border-[#b1b8ba]">
+                  {c.items.map((item) => (
+                    <AccordionItem
+                      key={item.id}
+                      id={item.id}
+                      value={item.id}
+                      className="scroll-mt-[100px] border-[#b1b8ba]"
+                    >
+                      <AccordionTrigger className="py-[20px] text-left text-[18px] font-medium leading-[24px] text-fx-navy hover:no-underline md:text-[20px] md:leading-[26px]">
+                        {item.q}
+                      </AccordionTrigger>
+                      <AccordionContent className="pb-[24px]">
+                        <p className={cn(fxCopy, "max-w-[860px]")}>{item.a}</p>
+                      </AccordionContent>
+                    </AccordionItem>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </Accordion>
+      </div>
+    </section>
+  );
+}
+
+/* ──────────────────────────────── popular search terms, the navy band */
+
+function PopularTerms({ onPick }: { onPick: (term: string) => void }) {
+  return (
+    <section className="bg-fx-navy">
+      <div className="page-container pb-[160px] pt-[50px] lg:pb-[190px] lg:pt-[60px]">
+        <div className="grid gap-[40px] lg:grid-cols-2 lg:gap-[60px]">
+          <div>
+            <p className="text-[20px] leading-[26px] text-white">Popular search terms</p>
+            <div className="mt-[16px] flex flex-wrap gap-[10px]">
+              {popularTerms.map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => onPick(t)}
+                  className="rounded-full border border-white/40 px-[16px] py-[7px] text-[14px] text-white transition-colors hover:bg-white hover:text-fx-navy"
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div>
+            <p className="text-[20px] leading-[26px] text-white">Charged by TrioPay?</p>
+            <p className={cn(fxCopyDark, "mt-[10px]")}>
+              If your bank statement or M-Pesa message reads TrioPay, look up the business behind
+              the charge and how to reach them.
+            </p>
+            <ArrowLink to="/lookup" tone="white" className="mt-[16px]">
+              Why was I debited?
+            </ArrowLink>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ───────────────────────────────────────────────────────────────── page */
 
 function HelpPage() {
   const [query, setQuery] = useState("");
+  const [open, setOpen] = useState<string[]>([]);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const hash = useLocation({ select: (l) => l.hash.replace(/^#/, "") });
 
-  const matches = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return [];
-    return allQuestions.filter((i) => `${i.q} ${i.a}`.toLowerCase().includes(q));
-  }, [query]);
+  // A link to /help#<answer> opens that answer. The router has already
+  // scrolled to it while it was shut, so scroll again once it has opened.
+  useEffect(() => {
+    if (!hash) return;
+    if (helpAnswers.some((a) => a.id === hash)) {
+      setOpen((o) => (o.includes(hash) ? o : [...o, hash]));
+    }
+    const id = requestAnimationFrame(() =>
+      document.getElementById(hash)?.scrollIntoView({ block: "start" }),
+    );
+    return () => cancelAnimationFrame(id);
+  }, [hash]);
+
+  const pickTerm = (term: string) => {
+    setQuery(term);
+    document.getElementById("help-search")?.scrollIntoView({ behavior: "smooth" });
+    inputRef.current?.focus({ preventScroll: true });
+  };
 
   return (
     <>
-      {/* Pale-blue search hero, as on Paystack's help centre. */}
-      <section className="bg-[#eaf6fc]">
-        <div className="page-container py-16 text-center lg:py-20">
-          <h1 className={cn(heroTitle, "mx-auto text-fx-navy")}>
-            Get quick answers to your questions about TrioPay
-          </h1>
-          <div className="mx-auto mt-8 flex max-w-[560px] items-center gap-3 rounded-full bg-white px-5 py-4 shadow-soft">
-            <Search className="size-4 shrink-0 text-gray-400" aria-hidden />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search — e.g. why did an M-Pesa payment fail?"
-              aria-label="Search help articles"
-              className="w-full bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-400"
-            />
+      <Hero />
+      {/* flow-root keeps the card's negative margin from dragging the grey up over the navy. */}
+      <section className="flow-root bg-fx-bg">
+        <div className="page-container pb-[50px] lg:pb-[70px]">
+          <SearchCard query={query} setQuery={setQuery} inputRef={inputRef} />
+          <div className="mt-[50px] grid gap-[40px] lg:mt-[70px] lg:grid-cols-2 lg:gap-[60px]">
+            <ArrowedLinkList title="Frequently asked questions" links={faqLinks} />
+            <ArrowedLinkList title="Getting started with TrioPay" links={startLinks} />
           </div>
-
-          {query.trim() ? (
-            <div className="mx-auto mt-6 max-w-[560px] rounded-2xl bg-white p-5 text-left shadow-soft">
-              {matches.length === 0 ? (
-                <p className="text-sm text-fx-navy">
-                  Nothing matches “{query.trim()}”.{" "}
-                  <Link to="/contact" className="font-bold text-brand-ink hover:underline">
-                    Ask our support team
-                  </Link>
-                  .
-                </p>
-              ) : (
-                <ul className="space-y-3">
-                  {matches.slice(0, 5).map((m) => (
-                    <li key={m.q}>
-                      <a
-                        href={`#${m.id}`}
-                        className="block rounded-xl px-3 py-2 transition-colors hover:bg-mist"
-                      >
-                        <span className="block text-sm font-bold text-gray-900">{m.q}</span>
-                        <span className="mt-0.5 block text-xs text-fx-navy/70">{m.category}</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          ) : null}
         </div>
       </section>
-
-      {/* Category cards, then the answers themselves. */}
-      <Section tone="white">
-        <div className="grid gap-5 md:grid-cols-2">
-          {categories.map((c) => (
-            <a key={c.id} href={`#${c.id}`} className="block">
-              <Panel hover className="h-full text-center">
-                <span className="mx-auto grid size-12 place-items-center rounded-xl bg-mist text-ink">
-                  <c.icon className="size-5" aria-hidden />
-                </span>
-                <h2 className={cn(fxH3, "mt-5 text-fx-navy")}>{c.title}</h2>
-                <p className="mt-2 text-sm leading-relaxed text-fx-navy">{c.blurb}</p>
-                <p className="mt-5 text-xs font-bold uppercase tracking-wider text-gray-400">
-                  {c.items.length} answer{c.items.length === 1 ? "" : "s"}
-                </p>
-              </Panel>
-            </a>
-          ))}
-        </div>
-      </Section>
-
-      <Section tone="mist">
-        <div className="space-y-6">
-          {categories.map((c) => (
-            <Panel key={c.id} id={c.id} className="p-0">
-              <div className="flex items-center gap-4 border-b border-gray-900/[0.06] p-7">
-                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-mist text-ink">
-                  <c.icon className="size-5" aria-hidden />
-                </span>
-                <div>
-                  <h2 className={cn(fxH3, "text-fx-navy")}>{c.title}</h2>
-                  <p className="text-sm text-fx-navy/70">{c.blurb}</p>
-                </div>
-              </div>
-              <Accordion type="single" collapsible className="px-7 pb-2">
-                {c.items.map((item, i) => (
-                  <AccordionItem
-                    key={item.q}
-                    value={`${c.id}-${i}`}
-                    className="border-gray-900/[0.06]"
-                  >
-                    <AccordionTrigger className="py-5 text-left text-[15px] font-bold text-gray-900 hover:no-underline">
-                      {item.q}
-                    </AccordionTrigger>
-                    <AccordionContent className="pb-5 text-[15px] leading-relaxed text-fx-navy">
-                      {item.a}
-                    </AccordionContent>
-                  </AccordionItem>
-                ))}
-              </Accordion>
-            </Panel>
-          ))}
-        </div>
-
-        <div className="mt-10 grid gap-5 sm:grid-cols-2">
-          <Panel className="flex flex-col">
-            <h3 className={cn(fxH3, "text-fx-navy")}>Charged by TrioPay?</h3>
-            <p className="mt-2 flex-1 text-sm leading-relaxed text-fx-navy">
-              If your statement or M-Pesa message reads TrioPay, find the business behind the
-              charge.
-            </p>
-            <TextLink to="/lookup" className="mt-5">
-              Why was I debited?
-            </TextLink>
-          </Panel>
-          <Panel className="flex flex-col">
-            <h3 className={cn(fxH3, "text-fx-navy")}>Still need answers?</h3>
-            <p className="mt-2 flex-1 text-sm leading-relaxed text-fx-navy">
-              Our support team replies within one business day, Monday to Friday, 8:00–18:00 EAT.
-            </p>
-            <TextLink to="/contact" className="mt-5">
-              Contact us
-            </TextLink>
-          </Panel>
-        </div>
-      </Section>
-
-      <CtaBand
-        title="Ready to get paid?"
-        lead="Create a free account and start testing in the sandbox today."
-        secondary={{ to: "/docs", label: "Read the docs" }}
-      />
+      <FaqCategoryTiles title="Search FAQs by category" />
+      <Answers open={open} setOpen={setOpen} />
+      <PopularTerms onPick={pickTerm} />
+      <HowCanWeHelp />
+      <div className="h-[60px] bg-white lg:h-[80px]" aria-hidden />
     </>
   );
 }

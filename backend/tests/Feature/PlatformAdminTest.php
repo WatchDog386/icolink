@@ -76,6 +76,7 @@ class PlatformAdminTest extends TestCase
     public function test_status_change_is_applied_and_audited(): void
     {
         $merchant = Merchant::factory()->create(['status' => 'pending']);
+        ComplianceProfile::factory()->create(['merchant_id' => $merchant->id, 'status' => 'in_review']);
         $admin = $this->admin();
         Sanctum::actingAs($admin);
 
@@ -115,10 +116,40 @@ class PlatformAdminTest extends TestCase
     public function test_approving_needs_no_reason(): void
     {
         $merchant = Merchant::factory()->create(['status' => 'pending']);
+        ComplianceProfile::factory()->create(['merchant_id' => $merchant->id, 'status' => 'in_review']);
         Sanctum::actingAs($this->admin());
 
         $this->patchJson("/api/v1/admin/merchants/{$merchant->public_id}/status", ['status' => 'active'])
             ->assertOk();
+    }
+
+    public function test_a_merchant_cannot_go_live_without_a_submitted_application(): void
+    {
+        $none = Merchant::factory()->create(['status' => 'pending']);
+        $draft = Merchant::factory()->create(['status' => 'pending']);
+        ComplianceProfile::factory()->create(['merchant_id' => $draft->id, 'status' => 'draft']);
+        $declined = Merchant::factory()->create(['status' => 'rejected']);
+        ComplianceProfile::factory()->create(['merchant_id' => $declined->id, 'status' => 'rejected']);
+        Sanctum::actingAs($this->admin());
+
+        foreach ([$none, $draft, $declined] as $merchant) {
+            $this->patchJson("/api/v1/admin/merchants/{$merchant->public_id}/status", ['status' => 'active'])
+                ->assertStatus(422)
+                ->assertJsonValidationErrors('status');
+
+            $this->assertDatabaseHas('merchants', ['id' => $merchant->id, 'status' => $merchant->status]);
+        }
+    }
+
+    public function test_a_suspended_merchant_with_an_approved_application_can_be_reinstated(): void
+    {
+        $merchant = Merchant::factory()->create(['status' => 'suspended']);
+        ComplianceProfile::factory()->create(['merchant_id' => $merchant->id, 'status' => 'approved']);
+        Sanctum::actingAs($this->admin());
+
+        $this->patchJson("/api/v1/admin/merchants/{$merchant->public_id}/status", ['status' => 'active'])
+            ->assertOk()
+            ->assertJsonPath('status', 'active');
     }
 
     public function test_show_returns_the_application_for_review(): void

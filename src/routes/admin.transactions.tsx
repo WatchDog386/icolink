@@ -1,14 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { kes, Pager, when } from "@/components/app/admin/AdminUi";
-import { Button } from "@/components/app/Button";
+import { ExportCsvButton, kes, Pager, when } from "@/components/app/admin/AdminUi";
 import { DataTable, type Column } from "@/components/app/DataTable";
 import { Page } from "@/components/app/PageHeader";
 import { StatusText } from "@/components/app/StatusPill";
 import { FilterMenu, SearchField, ToolbarDivider } from "@/components/app/Toolbar";
 import { adminApi, type AdminPayment } from "@/lib/api";
-import { downloadCsv } from "@/lib/actions";
 
 export const Route = createFileRoute("/admin/transactions")({
   component: AdminTransactionsPage,
@@ -81,7 +79,7 @@ function AdminTransactionsPage() {
   const [filters, setFilters] = useState<Record<string, string>>({ status: "", provider: "" });
   const [page, setPage] = useState(1);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, error } = useQuery({
     queryKey: ["admin", "payments", query, filters["status"], filters["provider"], page],
     queryFn: () =>
       adminApi.payments({
@@ -124,35 +122,50 @@ function AdminTransactionsPage() {
         </>
       }
       actions={
-        <Button
-          variant="primary"
-          onClick={() =>
-            downloadCsv(
-              "transactions.csv",
-              ["Reference", "Merchant", "Channel", "Status", "Currency", "Amount", "Fee", "When"],
-              rows.map((p) => [
-                p.reference,
-                p.merchant?.trading_name ?? "",
-                p.provider,
-                p.status,
-                p.currency,
-                p.amount / 100,
-                p.fee_amount / 100,
-                p.created_at,
-              ]),
-            )
+        <ExportCsvButton
+          filename="transactions.csv"
+          headers={[
+            "Reference",
+            "Merchant",
+            "Channel",
+            "Status",
+            "Currency",
+            "Amount",
+            "Fee",
+            "When",
+          ]}
+          fetchPage={(p, perPage) =>
+            adminApi.payments({
+              search: query,
+              status: filters["status"] ?? "",
+              provider: filters["provider"] ?? "",
+              page: p,
+              per_page: perPage,
+            })
           }
-        >
-          Export CSV
-        </Button>
+          toRow={(p) => [
+            p.reference,
+            p.merchant?.trading_name ?? "",
+            p.provider,
+            p.status,
+            p.currency,
+            p.amount / 100,
+            p.fee_amount / 100,
+            p.created_at,
+          ]}
+        />
       }
     >
       <DataTable
         columns={columns}
         rows={rows}
         loading={isLoading}
-        emptyTitle="No payments match those filters"
-        emptyDescription="Try a different reference, status or channel."
+        emptyTitle={error ? "Could not load payments" : "No payments match those filters"}
+        emptyDescription={
+          error
+            ? "Check the API is reachable, then reload."
+            : "Try a different reference, status or channel."
+        }
       />
       <Pager meta={data?.meta} page={page} onPage={setPage} />
     </Page>

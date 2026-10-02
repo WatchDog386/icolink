@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
 import { ArrowLeftRight, Coins, Wallet, Trophy } from "lucide-react";
 import {
   AdminPageFrame,
@@ -13,6 +14,7 @@ import {
 import { ColorStat } from "@/components/app/ColorStat";
 import { adminApi, type AdminOverview } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { readOperatorPrefs } from "@/lib/operator-prefs";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/admin/")({
@@ -48,27 +50,37 @@ function VolumeChart({ series }: { series: AdminOverview["volume_series"] }) {
 
 function AdminOverviewPage() {
   const { user } = useAuth();
+  // The window chosen in Settings. Read once: the console renders in the browser only.
+  const [days] = useState(() => Number(readOperatorPrefs().defaultWindow));
   const { data, isLoading, error } = useQuery({
-    queryKey: ["admin", "overview"],
-    queryFn: () => adminApi.overview(30),
+    queryKey: ["admin", "overview", days],
+    queryFn: () => adminApi.overview(days),
   });
 
+  const firstName = user?.name?.split(" ")[0] ?? "";
+  const title = firstName ? `Welcome back, ${firstName}` : "Welcome back";
+
   if (isLoading) {
-    return <p className="p-[26px] text-[15px] text-dash-muted">Loading platform figures…</p>;
+    return (
+      <AdminPageFrame title={title}>
+        <p className="mt-[14px] text-[15px] text-dash-muted">Loading platform figures…</p>
+      </AdminPageFrame>
+    );
   }
 
   if (error || !data) {
     return (
-      <p className="p-[26px] text-[15px] text-dash-red">
-        Could not load the platform overview. Check the API is reachable.
-      </p>
+      <AdminPageFrame title={title}>
+        <p className="mt-[14px] text-[15px] text-dash-red">
+          Could not load the platform overview. Check the API is reachable.
+        </p>
+      </AdminPageFrame>
     );
   }
 
   const providers = Object.entries(data.provider_split);
   const providerTotal = providers.reduce((sum, [, n]) => sum + n, 0) || 1;
   const maxMerchantVolume = Math.max(...data.top_merchants.map((m) => m.volume), 1);
-  const firstName = user?.name?.split(" ")[0] ?? "";
 
   // The rail carries the standing counts; the main column carries the money.
   const rail = (
@@ -81,6 +93,7 @@ function AdminOverviewPage() {
         {data.merchants.pending > 0 ? (
           <Link
             to="/admin/merchants"
+            search={{ status: "pending" }}
             className="mt-[14px] inline-block rounded-[5px] bg-dash-amber/15 px-[12px] py-[7px] text-[13px] font-semibold text-dash-amber transition-colors hover:bg-dash-amber/25"
           >
             {data.merchants.pending} awaiting review →
@@ -134,7 +147,7 @@ function AdminOverviewPage() {
 
   return (
     <AdminPageFrame
-      title={firstName ? `Welcome back, ${firstName}` : "Welcome back"}
+      title={title}
       lead={`Every merchant on the gateway, over the last ${data.window_days} days.`}
       rail={rail}
     >

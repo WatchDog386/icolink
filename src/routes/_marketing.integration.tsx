@@ -13,8 +13,6 @@ import {
   OutlinePill,
   Triangle,
 } from "@/components/app/marketing/fx";
-import { HeroTabs } from "@/components/app/marketing/HeroTabs";
-import { developerMenu, menuTiles } from "@/components/app/marketing/siteNav";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_marketing/integration")({
@@ -32,8 +30,8 @@ export const Route = createFileRoute("/_marketing/integration")({
 });
 
 /*
- * Laid out after forex.com's "Trading tools" page: a light hero with the
- * Developers menu as navy-outlined tiles and the copy beside an image, a navy
+ * Laid out after forex.com's "Trading tools" page: a light hero with the copy
+ * beside an image, a navy
  * band of two alternating callouts, a large image-left promo, a grey band
  * that opens on a centred title (here the searchable directory, as shadowed
  * cards), and a promo with a bullet list beside an image.
@@ -303,15 +301,10 @@ function IntegrationsPage() {
 
   return (
     <>
-      {/* ── light hero: tiles, then copy beside an image ── */}
+      {/* ── light hero: copy beside an image ── */}
       <section className="bg-[linear-gradient(100deg,#f9f9fc_0%,#eef2f9_55%,#dfe7f5_100%)]">
         <div className="page-container">
-          <HeroTabs
-            label="Developers"
-            tabs={menuTiles(developerMenu, "/integration")}
-            tone="light"
-          />
-          <div className="grid items-center gap-[40px] py-[50px] lg:grid-cols-2 lg:py-[70px]">
+          <div className="grid items-center gap-[40px] py-[101px] lg:grid-cols-2 lg:py-[121px]">
             <div>
               <h1 className={cn(fxPageH1, "text-fx-navy")}>Integrations</h1>
               <p className={cn(fxCopy, "mt-[20px] max-w-[560px]")}>

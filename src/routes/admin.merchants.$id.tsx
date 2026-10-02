@@ -10,7 +10,7 @@ import {
   RailSection,
   when,
 } from "@/components/app/admin/AdminUi";
-import { adminApi, type AdminApplication, type MerchantStatus } from "@/lib/api";
+import { adminApi, ApiError, type AdminApplication, type MerchantStatus } from "@/lib/api";
 import { toast } from "@/lib/actions";
 import {
   ANNUAL_VOLUMES,
@@ -331,6 +331,7 @@ function MerchantReviewPage() {
   const queryClient = useQueryClient();
   const [reason, setReason] = useState("");
   const [showReason, setShowReason] = useState<MerchantStatus | null>(null);
+  const [confirmingApproval, setConfirmingApproval] = useState(false);
 
   const { data, isLoading, error } = useQuery({
     queryKey: ["admin", "merchant", id],
@@ -343,20 +344,34 @@ function MerchantReviewPage() {
     onSuccess: (result) => {
       toast.success(`${result.id} is now ${result.status}.`);
       setShowReason(null);
+      setConfirmingApproval(false);
       setReason("");
       void queryClient.invalidateQueries({ queryKey: ["admin"] });
     },
-    onError: () => toast.error("Could not record that decision."),
+    onError: (err) =>
+      toast.error(err instanceof ApiError ? err.message : "Could not record that decision."),
   });
 
   if (isLoading) {
-    return <p className="p-[26px] text-[15px] text-dash-muted">Loading application…</p>;
+    return (
+      <AdminPageFrame title="Merchant">
+        <p className="mt-[14px] text-[15px] text-dash-muted">Loading application…</p>
+      </AdminPageFrame>
+    );
   }
   if (error || !data) {
-    return <p className="p-[26px] text-[15px] text-dash-red">Could not load this merchant.</p>;
+    return (
+      <AdminPageFrame title="Merchant">
+        <p className="mt-[14px] text-[15px] text-dash-red">Could not load this merchant.</p>
+      </AdminPageFrame>
+    );
   }
 
   const tooShort = reason.trim().length < 10;
+  // Mirrors the API: going live needs an application that was submitted,
+  // or one approved before a suspension.
+  const canGoLive =
+    data.application?.status === "in_review" || data.application?.status === "approved";
 
   const rail = (
     <>
@@ -429,16 +444,44 @@ function MerchantReviewPage() {
               </button>
             </div>
           </div>
-        ) : (
-          <div className="mt-[14px] grid gap-[8px]">
-            {data.status !== "active" ? (
+        ) : confirmingApproval ? (
+          <div className="mt-[14px] text-left">
+            <p className="text-[13px] leading-[20px] text-dash-text">
+              Put {data.trading_name} live? They can take real payments as soon as you confirm.
+            </p>
+            <div className="mt-[10px] flex gap-[8px]">
               <button
                 disabled={decide.isPending}
                 onClick={() => decide.mutate({ status: "active" })}
-                className="rounded-[5px] bg-dash-action px-[12px] py-[9px] text-[13px] font-semibold text-white transition-colors hover:bg-dash-action-hover disabled:opacity-40"
+                className="flex-1 rounded-[5px] bg-dash-action px-[12px] py-[8px] text-[13px] font-semibold text-white transition-colors hover:bg-dash-action-hover disabled:opacity-40"
               >
-                Approve and go live
+                {decide.isPending ? "Saving…" : "Yes, go live"}
               </button>
+              <button
+                onClick={() => setConfirmingApproval(false)}
+                className="rounded-[5px] px-[12px] py-[8px] text-[13px] font-semibold text-dash-text ring-1 ring-[#dedede] transition-colors hover:bg-white"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="mt-[14px] grid gap-[8px]">
+            {data.status !== "active" ? (
+              <>
+                <button
+                  disabled={!canGoLive || decide.isPending}
+                  onClick={() => setConfirmingApproval(true)}
+                  className="rounded-[5px] bg-dash-action px-[12px] py-[9px] text-[13px] font-semibold text-white transition-colors hover:bg-dash-action-hover disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  {data.status === "suspended" ? "Reinstate" : "Approve and go live"}
+                </button>
+                {canGoLive ? null : (
+                  <p className="text-[12px] leading-[18px] text-dash-muted">
+                    They can go live once they submit their compliance application.
+                  </p>
+                )}
+              </>
             ) : null}
             {data.status !== "rejected" ? (
               <button
@@ -493,8 +536,8 @@ function MerchantReviewPage() {
       {data.application === null ? (
         <div className="mt-[16px] rounded-[8px] border border-dash-line bg-white px-[20px] py-[26px]">
           <p className="text-[14px] text-dash-muted">
-            This merchant has not submitted a compliance application yet, so there is nothing to
-            review. Approving now would put them live without KYC.
+            This merchant has not started a compliance application yet, so there is nothing to
+            review. They can go live once they submit one.
           </p>
         </div>
       ) : (

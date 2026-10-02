@@ -667,6 +667,17 @@
   animation: fx-zoom 7s ease-out both;
 }
 
+/* The homepage stories strip's progress line, filling over one story. Its
+   animationend moves the strip on. */
+@keyframes story-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .fx-rise,
   .fx-rise-2,

@@ -6,16 +6,18 @@ import {
   Compass,
   Globe,
   GraduationCap,
+  Headset,
+  LifeBuoy,
   Newspaper,
   Play,
   Rocket,
+  SearchCheck,
   Store,
 } from "lucide-react";
 
 /*
- * The site header's dropdown menus that pages repeat as tiles across the top
- * of their heroes. Kept out of SiteHeader.tsx so the header and those pages
- * read one list and never drift apart.
+ * The site header's dropdown menus. Kept out of SiteHeader.tsx so it can
+ * export only components.
  */
 
 export type MenuEntry = {
@@ -42,8 +44,7 @@ export const whyMenu: (MenuEntry & { params?: Record<string, string> })[] = [
 ];
 
 /**
- * `hash` targets the section ids rendered by _marketing.customers.tsx, which
- * also uses this list for the tiles across its hero.
+ * `hash` targets the section ids rendered by _marketing.customers.tsx.
  */
 export const growthStages: { icon: typeof Store; label: string; to: string; hash: string }[] = [
   { icon: Store, label: "For entrepreneurs", to: "/customers", hash: "entrepreneurs" },
@@ -106,7 +107,23 @@ export const developerMenu: MenuEntry[] = [
   },
 ];
 
-/** A dropdown menu as hero tiles, marking the page at `current` as the current tile. */
-export function menuTiles(menu: MenuEntry[], current: string) {
-  return menu.map((m) => ({ icon: m.icon, label: m.title, to: m.to, current: m.to === current }));
-}
+export const supportMenu: MenuEntry[] = [
+  {
+    icon: LifeBuoy,
+    title: "Quick help",
+    body: "Answers to the questions we are asked most.",
+    to: "/help",
+  },
+  {
+    icon: Headset,
+    title: "Contact us",
+    body: "Support, sales, press or fraud — pick a team.",
+    to: "/contact",
+  },
+  {
+    icon: SearchCheck,
+    title: "Why was I debited?",
+    body: "Find the business behind a charge on your statement.",
+    to: "/lookup",
+  },
+];

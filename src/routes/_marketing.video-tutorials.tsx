@@ -18,8 +18,6 @@ import {
   fxPageH2,
   GreenPill,
 } from "@/components/app/marketing/fx";
-import { HeroTabs } from "@/components/app/marketing/HeroTabs";
-import { learnMenu, menuTiles } from "@/components/app/marketing/siteNav";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
@@ -38,8 +36,8 @@ export const Route = createFileRoute("/_marketing/video-tutorials")({
 });
 
 /*
- * Laid out after forex.com's "Webinars" page: a navy hero with the Learn menu
- * as tiles, then the sessions grouped under centred titles (here by chapter),
+ * Laid out after forex.com's "Webinars" page: a navy hero, then the sessions
+ * grouped under centred titles (here by chapter),
  * and a grey "meet our team" band whose row of round avatars picks the member
  * shown in full beneath it (here the teams behind TrioPay, not named people).
  */
@@ -144,8 +142,7 @@ function Hero() {
         aria-hidden
       />
       <div className="page-container relative">
-        <HeroTabs label="Learn" tabs={menuTiles(learnMenu, "/video-tutorials")} />
-        <div className="max-w-[600px] py-[50px] lg:py-[90px]">
+        <div className="max-w-[600px] py-[110px] lg:py-[141px]">
           <h1 className={cn(fxPageH1, "text-white")}>Video tutorials</h1>
           <p className={cn(fxCopyDark, "mt-[20px]")}>
             Join our team for short walkthroughs of how TrioPay works, from your first test payment

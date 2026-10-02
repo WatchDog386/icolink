@@ -8,8 +8,6 @@ import {
   GreenPill,
   OutlinePill,
 } from "@/components/app/marketing/fx";
-import { HeroTabs } from "@/components/app/marketing/HeroTabs";
-import { learnMenu, menuTiles } from "@/components/app/marketing/siteNav";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_marketing/guides")({
@@ -28,7 +26,7 @@ export const Route = createFileRoute("/_marketing/guides")({
 
 /*
  * Laid out after forex.com's "Awards" page: a navy hero whose copy holds the
- * left half, with the Learn menu as tiles and a breadcrumb above the title;
+ * left half, with a breadcrumb above the title;
  * then an article layout, a three-quarter body (an intro and a striped table,
  * here the guides) beside a sidebar of two stacked image CTA cards.
  */
@@ -102,9 +100,7 @@ function Hero() {
       />
 
       <div className="page-container relative">
-        <HeroTabs label="Learn" tabs={menuTiles(learnMenu, "/guides")} />
-
-        <div className="py-[50px] lg:w-1/2 lg:py-[80px] lg:pr-[30px]">
+        <div className="py-[110px] lg:w-1/2 lg:py-[131px] lg:pr-[30px]">
           <nav
             aria-label="Breadcrumb"
             className="flex items-center gap-[6px] text-[13px] text-white/70"

@@ -69,8 +69,11 @@ export function Triangle({ className }: { className?: string }) {
   );
 }
 
-/** forex.com's buttons: 14px uppercase, weight 500, fully rounded. */
-const pillBase =
+/**
+ * forex.com's buttons: 14px uppercase, weight 500, fully rounded. Exported for
+ * the pills that are not router links (a mailto, a form submit).
+ */
+export const pillBase =
   "inline-flex h-[44px] shrink-0 items-center justify-center gap-[8px] rounded-full px-[24px] text-[14px] font-medium uppercase tracking-[0.03em] transition-colors";
 
 /** The green action pill, with its chevron. */

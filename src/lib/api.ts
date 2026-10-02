@@ -429,8 +429,9 @@ export function qs(params: Record<string, string | number | boolean | undefined>
 export const adminApi = {
   overview: (days = 30) => apiFetch<AdminOverview>(`/v1/admin/overview?days=${days}`),
 
-  merchants: (params: { search?: string; status?: string; page?: number } = {}) =>
-    apiFetch<AdminMerchantPage>(`/v1/admin/merchants${qs(params)}`),
+  merchants: (
+    params: { search?: string; status?: string; page?: number; per_page?: number } = {},
+  ) => apiFetch<AdminMerchantPage>(`/v1/admin/merchants${qs(params)}`),
 
   merchant: (id: string) => apiFetch<AdminMerchantDetail>(`/v1/admin/merchants/${id}`),
 
@@ -445,14 +446,22 @@ export const adminApi = {
       { method: "PATCH", body: reason ? { status, reason } : { status } },
     ),
 
-  users: (params: { search?: string; filter?: string; page?: number } = {}) =>
+  users: (params: { search?: string; filter?: string; page?: number; per_page?: number } = {}) =>
     apiFetch<AdminPage<AdminUser>>(`/v1/admin/users${qs(params)}`),
 
-  payments: (params: { search?: string; status?: string; provider?: string; page?: number } = {}) =>
-    apiFetch<AdminPage<AdminPayment>>(`/v1/admin/payments${qs(params)}`),
+  payments: (
+    params: {
+      search?: string;
+      status?: string;
+      provider?: string;
+      page?: number;
+      per_page?: number;
+    } = {},
+  ) => apiFetch<AdminPage<AdminPayment>>(`/v1/admin/payments${qs(params)}`),
 
-  audit: (params: { search?: string; operators_only?: boolean; page?: number } = {}) =>
-    apiFetch<AdminPage<AdminAuditEntry>>(`/v1/admin/audit${qs(params)}`),
+  audit: (
+    params: { search?: string; operators_only?: boolean; page?: number; per_page?: number } = {},
+  ) => apiFetch<AdminPage<AdminAuditEntry>>(`/v1/admin/audit${qs(params)}`),
 
   health: (hours = 24) => apiFetch<AdminHealth>(`/v1/admin/health?hours=${hours}`),
 

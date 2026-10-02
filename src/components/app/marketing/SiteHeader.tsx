@@ -1,15 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import {
-  Headset,
-  Check,
-  ChevronDown,
-  Globe,
-  LifeBuoy,
-  Menu,
-  SearchCheck,
-  BookOpen,
-  X,
-} from "lucide-react";
+import { Check, ChevronDown, Globe, Menu, BookOpen, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { LogoMark } from "@/components/app/Logo";
 import { GreenPill } from "@/components/app/marketing/fx";
@@ -23,7 +13,7 @@ import {
   developerMenu,
   growthStages,
   learnMenu,
-  type MenuEntry,
+  supportMenu,
   whyMenu,
 } from "@/components/app/marketing/siteNav";
 import { cn } from "@/lib/utils";
@@ -103,27 +93,6 @@ function Flag({ code, className }: { code: string; className?: string }) {
   );
 }
 
-const supportMenu: MenuEntry[] = [
-  {
-    icon: LifeBuoy,
-    title: "Quick help",
-    body: "Answers to the questions we are asked most.",
-    to: "/help",
-  },
-  {
-    icon: Headset,
-    title: "Contact us",
-    body: "Support, sales, press or fraud — pick a team.",
-    to: "/contact",
-  },
-  {
-    icon: SearchCheck,
-    title: "Why was I debited?",
-    body: "Find the business behind a charge on your statement.",
-    to: "/lookup",
-  },
-];
-
 const mobileNavLinks: { label: string; to: string }[] = [
   { label: "Why TrioPay", to: "/why" },
   { label: "Customers", to: "/customers" },
@@ -131,22 +100,26 @@ const mobileNavLinks: { label: string; to: string }[] = [
   { label: "Pricing", to: "/pricing" },
 ];
 
-/** The white, square-cornered card every dropdown is drawn on. */
 /**
- * The slate card every dropdown is drawn on, with white copy and gold
- * accents. Type is the site's Poppins at forex.com's mega-menu sizes.
+ * The white card every dropdown is drawn on, after tesla.com's menus: near-square
+ * corners, a soft diffuse shadow in place of a border, and quiet gray copy.
  */
 const panelCard =
-  "rounded-[2px] bg-edb-slate p-2 text-white shadow-[0_24px_48px_-16px_rgb(0_0_0/0.45)] ring-1 ring-white/10";
+  "rounded-[4px] bg-white p-2 text-gray-900 shadow-[0_12px_40px_-12px_rgb(17_24_39/0.22)] ring-1 ring-gray-900/[0.06]";
+
+/** tesla.com's menu easing: a quick start that settles slowly. */
+const teslaEase = "ease-[cubic-bezier(0.5,0,0,0.75)]";
 
 /** Positioning shared by every dropdown: hidden until the group is hovered. */
-const panelWrap =
-  "invisible absolute top-full translate-y-2 pt-2 opacity-0 transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100";
+const panelWrap = cn(
+  "invisible absolute top-full translate-y-1 pt-2 opacity-0 transition-all duration-300 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100",
+  teslaEase,
+);
 
 /**
- * Dropdown row: a square icon tile beside the title and its one-line summary,
- * sized like forex.com's mega-menu links (16/22 title, 14/20 summary). The
- * title turns gold on hover.
+ * Dropdown row: a thin-stroke icon beside the title and its one-line summary,
+ * at tesla.com's menu sizes (14/20 medium title, 13/18 gray summary). The row
+ * takes a faint gray wash on hover rather than changing colour.
  *
  * Params are applied conditionally because the project runs with
  * exactOptionalPropertyTypes, so passing an explicit undefined to Link's
@@ -166,17 +139,16 @@ function MenuRow({
   body: string;
 }) {
   const cls =
-    "group/row flex items-start gap-3 rounded-[2px] p-3 transition-colors hover:bg-white/[0.07]";
+    "group/row flex items-start gap-3.5 rounded-[4px] px-3 py-2.5 transition-colors duration-200 hover:bg-gray-900/[0.05]";
   const inner: ReactNode = (
     <>
-      <span className="mt-[2px] grid size-10 shrink-0 place-items-center rounded-[2px] bg-edb-navy text-edb-gold">
-        <Icon className="size-5" strokeWidth={1.8} />
-      </span>
+      <Icon
+        className="mt-[1px] size-5 shrink-0 text-gray-500 transition-colors group-hover/row:text-gray-900"
+        strokeWidth={1.5}
+      />
       <span className="min-w-0">
-        <span className="block text-[16px] font-medium leading-[22px] text-white transition-colors group-hover/row:text-edb-gold">
-          {title}
-        </span>
-        <span className="mt-[4px] block text-[14px] leading-[20px] text-white/80">{body}</span>
+        <span className="block text-[14px] font-medium leading-[20px] text-gray-900">{title}</span>
+        <span className="mt-[2px] block text-[13px] leading-[18px] text-gray-500">{body}</span>
       </span>
     </>
   );
@@ -244,6 +216,18 @@ export function SiteHeader({ dark = false }: { dark?: boolean | undefined }) {
           (dark ? "shadow-[0_1px_0_rgb(255_255_255/0.12)]" : "shadow-[0_1px_0_rgb(17_24_39/0.08)]"),
       )}
     >
+      {/* While a dropdown is open the page below the bar dims and blurs, as on
+          tesla.com, so the white card stands off whatever is underneath. It
+          sits first so the panels paint over it, and lets the pointer through
+          so moving onto a panel never closes it. */}
+      <div
+        aria-hidden
+        className={cn(
+          "pointer-events-none invisible absolute inset-x-0 top-full h-screen bg-gray-900/10 opacity-0 backdrop-blur-[6px] transition-all duration-300",
+          "[header:has(.group:hover)_&]:visible [header:has(.group:hover)_&]:opacity-100",
+          teslaEase,
+        )}
+      />
       {/* Wider than the page-container content column: the bar keeps the 48px
           left gutter that TopBanner and the hero share, but the right gutter is
           narrow so the country picker and the sign-up button sit against the
@@ -291,10 +275,10 @@ export function SiteHeader({ dark = false }: { dark?: boolean | undefined }) {
                     />
                   ))}
                 </div>
-                {/* The blade's navy, as on its docs bar, with gold for the
-                    heading and icons. */}
-                <div className="rounded-[2px] bg-edb-navy p-4">
-                  <p className="px-1 text-[13px] font-semibold uppercase tracking-wide text-edb-gold">
+                {/* A hairline divider, not a filled panel, sets the stages
+                    apart, as tesla.com does with its secondary links. */}
+                <div className="border-l border-gray-900/[0.08] py-1 pl-4">
+                  <p className="px-3 pb-1 pt-2 text-[12px] font-medium leading-[16px] text-gray-500">
                     Your growth stage
                   </p>
                   {growthStages.map((s) => (
@@ -302,9 +286,9 @@ export function SiteHeader({ dark = false }: { dark?: boolean | undefined }) {
                       key={s.label}
                       to={s.to}
                       hash={s.hash}
-                      className="mt-1 flex items-center gap-2.5 rounded-[2px] px-2 py-2 text-[14px] leading-[20px] text-white transition-colors hover:bg-white/10 hover:text-edb-gold"
+                      className="flex items-center gap-2.5 rounded-[4px] px-3 py-2 text-[14px] font-medium leading-[20px] text-gray-900 transition-colors duration-200 hover:bg-gray-900/[0.05]"
                     >
-                      <s.icon className="size-4 text-edb-gold" /> {s.label}
+                      <s.icon className="size-4 text-gray-500" strokeWidth={1.5} /> {s.label}
                     </Link>
                   ))}
                 </div>
@@ -406,18 +390,18 @@ export function SiteHeader({ dark = false }: { dark?: boolean | undefined }) {
             {/* The menu portals out of the marketing layout, so it restates
                 the site's type. The card is drawn inside the content rather
                 than on it, because the content's default shadow would not
-                give way to the custom shadow-float. */}
+                give way to the card's own. */}
             <DropdownMenuContent
               align="end"
               sideOffset={8}
               className="marketing-type w-[220px] border-0 bg-transparent p-0 shadow-none"
             >
-              <div className="rounded-2xl bg-white p-2 shadow-float ring-1 ring-gray-900/[0.07]">
+              <div className={panelCard}>
                 {countries.map((c) => (
                   <DropdownMenuItem
                     key={c.name}
                     onSelect={() => pickCountry(c.code)}
-                    className="cursor-pointer gap-3 rounded-xl px-3 py-2.5 font-semibold text-gray-900 focus:bg-gray-50 focus:text-gray-900 [&>svg]:size-auto"
+                    className="cursor-pointer gap-3 rounded-[4px] px-3 py-2.5 text-[14px] font-medium text-gray-900 focus:bg-gray-900/[0.05] focus:text-gray-900 [&>svg]:size-auto"
                   >
                     <Flag code={c.code} />
                     {c.name}

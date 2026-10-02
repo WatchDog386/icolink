@@ -9,8 +9,7 @@ import {
   fxPageH2,
   fxPageH3,
 } from "@/components/app/marketing/fx";
-import { HeroTabs } from "@/components/app/marketing/HeroTabs";
-import { developerMenu, menuTiles } from "@/components/app/marketing/siteNav";
+import { HowCanWeHelp } from "@/components/app/marketing/support";
 import {
   Accordion,
   AccordionContent,
@@ -34,7 +33,7 @@ export const Route = createFileRoute("/_marketing/status")({
 
 /*
  * Laid out after forex.com's "Service updates" page: a short centred navy
- * hero with the Developers menu as tiles, a "Status Center" striped table
+ * hero, a "Status Center" striped table
  * (plus the incident history in the same table style), an FAQ whose answers
  * each ask "was this helpful?", a navy band of popular topics, a grey
  * "How can we help?" callout straddling the navy and the white, and a navy
@@ -89,9 +88,6 @@ const faqs = [
   },
 ];
 
-const unsplash = (id: string) =>
-  `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1400&q=72`;
-
 /** The reference's striped table cells: grey hairlines, every other row tinted. */
 const th =
   "border-b-2 border-[#b1b8ba] px-[12px] py-[12px] text-left text-[14px] font-semibold text-fx-navy";
@@ -103,8 +99,7 @@ function Hero() {
   return (
     <section className="bg-fx-navy">
       <div className="page-container">
-        <HeroTabs label="Developers" tabs={menuTiles(developerMenu, "/status")} centered />
-        <div className="mx-auto max-w-[950px] pb-[50px] pt-[40px] text-center lg:pb-[70px] lg:pt-[50px]">
+        <div className="mx-auto max-w-[950px] py-[96px] text-center lg:py-[111px]">
           <h1 className={cn(fxPageH1, "text-white")}>Service status</h1>
           <p className="mx-auto mt-[20px] max-w-[640px] text-[18px] leading-[1.4] text-white">
             Get the latest status of our payments, payouts, dashboard and more.
@@ -341,41 +336,6 @@ function Topics() {
         </div>
       </div>
     </section>
-  );
-}
-
-/* ──────────────────────── "how can we help?", straddling navy and white */
-
-function HowCanWeHelp() {
-  return (
-    <div className="relative">
-      <div className="absolute inset-x-0 top-0 h-1/2 bg-fx-navy" aria-hidden />
-      <div className="page-container relative -mt-[110px] lg:-mt-[130px]">
-        <div className="rounded-[10px] bg-fx-bg px-[20px] py-[30px] shadow-[0_0_10px_0_rgb(0_0_0/0.14)] sm:px-[40px] lg:px-[60px] lg:py-[50px]">
-          {/* Copy left, image right; on phones the copy leads. */}
-          <div className="flex flex-col-reverse gap-[30px] lg:flex-row-reverse lg:items-center">
-            <div className="lg:flex-1">
-              <img
-                src={unsplash("1522202176988-66273c2fd55f")}
-                alt="Colleagues working together at a laptop"
-                loading="lazy"
-                className="aspect-[3/2] w-full rounded-[10px] object-cover"
-              />
-            </div>
-            <div className="lg:flex-1 lg:pr-[30px]">
-              <h2 className={cn(fxPageH2, "text-fx-navy")}>How can we help?</h2>
-              <p className={cn(fxCopy, "mt-[20px]")}>
-                Looking to speak to someone? Get in touch with our Nairobi support team, who will be
-                happy to answer any question about your account or your integration.
-              </p>
-              <ArrowLink to="/contact" className="mt-[24px]">
-                Contact us
-              </ArrowLink>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
   );
 }
 

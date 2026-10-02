@@ -1,14 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Pager, when } from "@/components/app/admin/AdminUi";
-import { Button } from "@/components/app/Button";
+import { ExportCsvButton, Pager, when } from "@/components/app/admin/AdminUi";
 import { DataTable, type Column } from "@/components/app/DataTable";
 import { Page } from "@/components/app/PageHeader";
 import { TypePill } from "@/components/app/StatusPill";
 import { FilterMenu, SearchField, ToolbarDivider } from "@/components/app/Toolbar";
 import { adminApi, type AdminAuditEntry } from "@/lib/api";
-import { downloadCsv } from "@/lib/actions";
 
 export const Route = createFileRoute("/admin/audit")({
   component: AdminAuditPage,
@@ -57,7 +55,7 @@ function AdminAuditPage() {
   const [filters, setFilters] = useState<Record<string, string>>({ scope: "" });
   const [page, setPage] = useState(1);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, error } = useQuery({
     queryKey: ["admin", "audit", query, filters["scope"], page],
     queryFn: () =>
       adminApi.audit({ search: query, operators_only: filters["scope"] === "operators", page }),
@@ -92,34 +90,39 @@ function AdminAuditPage() {
         </>
       }
       actions={
-        <Button
-          variant="primary"
-          onClick={() =>
-            downloadCsv(
-              "audit-trail.csv",
-              ["When", "Actor", "Operator", "Action", "Resource", "Merchant", "IP"],
-              rows.map((e) => [
-                e.created_at,
-                e.actor,
-                e.is_operator_action ? "yes" : "no",
-                e.action,
-                e.resource ?? "",
-                e.merchant?.trading_name ?? "",
-                e.ip ?? "",
-              ]),
-            )
+        <ExportCsvButton
+          filename="audit-trail.csv"
+          headers={["When", "Actor", "Operator", "Action", "Resource", "Merchant", "IP"]}
+          fetchPage={(p, perPage) =>
+            adminApi.audit({
+              search: query,
+              operators_only: filters["scope"] === "operators",
+              page: p,
+              per_page: perPage,
+            })
           }
-        >
-          Export CSV
-        </Button>
+          toRow={(e) => [
+            e.created_at,
+            e.actor,
+            e.is_operator_action ? "yes" : "no",
+            e.action,
+            e.resource ?? "",
+            e.merchant?.trading_name ?? "",
+            e.ip ?? "",
+          ]}
+        />
       }
     >
       <DataTable
         columns={columns}
         rows={rows}
         loading={isLoading}
-        emptyTitle="Nothing recorded yet"
-        emptyDescription="Try a different search, or show every action."
+        emptyTitle={error ? "Could not load the audit trail" : "Nothing recorded yet"}
+        emptyDescription={
+          error
+            ? "Check the API is reachable, then reload."
+            : "Try a different search, or show every action."
+        }
       />
       <Pager meta={data?.meta} page={page} onPage={setPage} />
     </Page>

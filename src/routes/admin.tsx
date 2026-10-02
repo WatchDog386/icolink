@@ -15,7 +15,8 @@ import {
 import { useEffect, useState } from "react";
 import { ContentLoader, ScreenLoader } from "@/components/app/LoadingOverlay";
 import { LogoMark } from "@/components/app/Logo";
-import { Avatar, PageMetaProvider } from "@/components/app/PageHeader";
+import { Avatar, PageMetaProvider, usePageMeta } from "@/components/app/PageHeader";
+import { PageTitle } from "@/components/app/Shell";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -89,8 +90,15 @@ const ALL_ITEMS = NAV.flatMap((g) => g.items);
  * Prefers what the current Page declared — including its count and crumbs —
  * and falls back to the nav label before the first page has registered.
  */
-function ConsoleTitle() {
-  return <h2 className="text-[16px] font-semibold text-fx-navy">Overview</h2>;
+function ConsoleTitle({ pathname }: { pathname: string }) {
+  const meta = usePageMeta();
+  if (meta) return <PageTitle />;
+  const item = ALL_ITEMS.find((i) => (i.exact ? pathname === i.to : pathname.startsWith(i.to)));
+  return (
+    <h1 className="flex-1 truncate text-[16px] font-medium text-dash-text">
+      {item?.label ?? "Operator console"}
+    </h1>
+  );
 }
 
 /** The operator's avatar at the far right of the top bar: who is signed in, account links, log out. */
@@ -237,7 +245,7 @@ function AdminLayout() {
           {/* Desktop top bar: the section you are in, and the operator's
             profile menu (who is signed in, account links, log out). */}
           <header className="sticky top-0 z-20 hidden items-center gap-[14px] border-b border-dash-line bg-white px-[26px] py-[9px] lg:flex">
-            <ConsoleTitle />
+            <ConsoleTitle pathname={pathname} />
             <div className="ml-auto">
               <ProfileMenu
                 name={user.name || user.email}
@@ -248,14 +256,25 @@ function AdminLayout() {
           </header>
 
           {/* Below lg the sidebar is replaced by a slim bar, so the console is
-            still usable on a phone without a second navigation pattern. */}
-          <header className="flex items-center gap-[14px] bg-dash-nav px-[16px] py-[11px] lg:hidden">
-            <LogoMark className="h-6" />
-            <span className="text-[15px] font-bold text-white">TrioPay</span>
-            <span className="rounded-full bg-white/15 px-[8px] py-[2px] text-[10px] font-bold uppercase tracking-[0.1em] text-white">
-              Operator
-            </span>
-            <nav className="ml-auto flex gap-[4px]">
+            still usable on a phone without a second navigation pattern. The
+            links get a row of their own that scrolls sideways, since all of
+            them never fit beside the logo on a phone. */}
+          <header className="bg-dash-nav lg:hidden">
+            <div className="flex items-center gap-[14px] px-[16px] pb-[8px] pt-[11px]">
+              <LogoMark className="h-6" />
+              <span className="text-[15px] font-bold text-white">TrioPay</span>
+              <span className="rounded-full bg-white/15 px-[8px] py-[2px] text-[10px] font-bold uppercase tracking-[0.1em] text-white">
+                Operator
+              </span>
+              <div className="ml-auto">
+                <ProfileMenu
+                  name={user.name || user.email}
+                  email={user.email}
+                  onLogout={() => setConfirmingLogout(true)}
+                />
+              </div>
+            </div>
+            <nav className="flex gap-[4px] overflow-x-auto px-[12px] pb-[10px] [scrollbar-width:none]">
               {ALL_ITEMS.map((item) => {
                 const active = item.exact ? pathname === item.to : pathname.startsWith(item.to);
                 return (
@@ -263,7 +282,7 @@ function AdminLayout() {
                     key={item.to}
                     to={item.to}
                     className={cn(
-                      "rounded-[5px] px-[10px] py-[6px] text-[13px]",
+                      "shrink-0 whitespace-nowrap rounded-[5px] px-[10px] py-[6px] text-[13px]",
                       active ? "bg-white/15 font-semibold text-white" : "text-dash-nav-text/80",
                     )}
                   >
@@ -272,11 +291,6 @@ function AdminLayout() {
                 );
               })}
             </nav>
-            <ProfileMenu
-              name={user.name || user.email}
-              email={user.email}
-              onLogout={() => setConfirmingLogout(true)}
-            />
           </header>
 
           <main className="relative min-w-0 flex-1">

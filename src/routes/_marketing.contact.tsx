@@ -1,8 +1,17 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Building2, Check, Headset, Mail, Search, ShieldAlert } from "lucide-react";
-import { useState } from "react";
-import { CtaBand, IconTile, Panel, PrimaryButton, Section } from "@/components/app/marketing/ui";
-import { fxH2, fxH3, heroLead, heroTitle } from "@/components/app/marketing/fx";
+import { Check, ChevronDown, ChevronRight } from "lucide-react";
+import { useId, useState, type InputHTMLAttributes } from "react";
+import {
+  OutlinePill,
+  fxCopy,
+  fxCopyDark,
+  fxPageH1,
+  fxPageH2,
+  fxPageH3,
+  pillBase,
+} from "@/components/app/marketing/fx";
+import { helpAnswer } from "@/components/app/marketing/helpFaq";
+import { ArrowedLinkList, FaqCategoryTiles } from "@/components/app/marketing/support";
 import { cn } from "@/lib/utils";
 import { toast } from "@/lib/actions";
 
@@ -22,271 +31,510 @@ export const Route = createFileRoute("/_marketing/contact")({
   component: ContactPage,
 });
 
-/** The questions we get asked most, each answered on the help page. */
-const commonEntries = [
-  { q: "Why did a customer's M-Pesa payment fail?", to: "/help" },
-  { q: "When do payouts to my bank land?", to: "/help" },
-  { q: "Why was I debited by TrioPay?", to: "/lookup" },
+/*
+ * Laid out after forex.com's "Contact us" page: a centred navy hero, a photo
+ * callout with the fastest way to reach us,
+ * "More ways to talk to us" with the request form, a navy band with each
+ * team's contact details, the FAQ categories as tiles, and two arrowed lists.
+ * forex.com's fastest route is live chat and its band lists phone lines; we
+ * have neither, so both point at the support inbox and the team addresses.
+ */
+
+/** What the request is about. Picking a reason with topics asks for one of them too. */
+const reasons: { value: string; topics: string[] }[] = [
+  {
+    value: "Opening a new account",
+    topics: [
+      "Talk to someone about going live",
+      "A question about my application",
+      "Business verification documents",
+    ],
+  },
+  {
+    value: "Payments and refunds",
+    topics: ["A payment failed", "Refunding a customer", "A chargeback or dispute"],
+  },
+  {
+    value: "Payouts and settlement",
+    topics: ["Status of a payout", "Changing my settlement account", "Settlement timing"],
+  },
+  {
+    value: "Integration and API",
+    topics: ["API keys", "Webhooks", "Plugins and SDKs", "Feature request"],
+  },
+  {
+    value: "Account and billing",
+    topics: [
+      "Fees and invoices",
+      "Team members and roles",
+      "Forgotten password",
+      "Closing my account",
+    ],
+  },
+  { value: "Sales and partnerships", topics: [] },
+  { value: "Press and media", topics: [] },
+  { value: "Report fraud", topics: [] },
+  { value: "Other", topics: [] },
 ];
 
-const channels = [
+/** The markets the header's country picker lists. */
+const dialCodes = [
+  { iso: "KE", code: "+254" },
+  { iso: "UG", code: "+256" },
+  { iso: "TZ", code: "+255" },
+  { iso: "RW", code: "+250" },
+  { iso: "NG", code: "+234" },
+  { iso: "GH", code: "+233" },
+  { iso: "ZA", code: "+27" },
+];
+
+const MESSAGE_LIMIT = 1000;
+
+/** forex.com's "Give us a call" band, by inbox rather than by phone line. */
+const teams: { title: string; lines: string[]; emails: { label?: string; address: string }[] }[] = [
   {
-    icon: Headset,
-    title: "General support",
-    body: "Account or integration questions for businesses already using TrioPay.",
-    action: "Email support",
-    contact: "support@triopay.io",
+    title: "New accounts",
+    lines: ["Going live, volume pricing and partnerships."],
+    emails: [{ address: "sales@triopay.io" }],
   },
   {
-    icon: Building2,
-    title: "Contact sales",
-    body: "Volume pricing, enterprise onboarding and partnerships.",
-    action: "Email sales",
-    contact: "sales@triopay.io",
+    title: "Existing merchants",
+    lines: ["Monday to Friday, 8:00–18:00 EAT."],
+    emails: [{ address: "support@triopay.io" }],
   },
   {
-    icon: Mail,
-    title: "Press & media kit",
-    body: "Company information, brand assets and interview requests.",
-    action: "Email press",
-    contact: "press@triopay.io",
-  },
-  {
-    icon: ShieldAlert,
     title: "Report fraud",
-    body: "Report a suspicious charge or a business misusing TrioPay.",
-    action: "Email our fraud team",
-    contact: "fraud@triopay.io",
+    lines: ["A suspicious charge, or a business misusing TrioPay."],
+    emails: [{ address: "fraud@triopay.io" }],
+  },
+  {
+    title: "Office address",
+    lines: ["The Pavilion, Lower Kabete Road", "Westlands, Nairobi, Kenya"],
+    emails: [{ address: "hello@triopay.io" }, { label: "Press", address: "press@triopay.io" }],
   },
 ];
 
-const fieldClass =
-  "mt-2 h-12 w-full rounded-xl bg-mist px-4 text-sm font-normal text-gray-900 outline-none ring-1 ring-gray-900/[0.06] transition-shadow placeholder:text-gray-400 focus:bg-white focus:ring-2 focus:ring-brand";
+const popularFaqs = [
+  "mpesa-payment-failed",
+  "payout-timing",
+  "going-live",
+  "partial-refund",
+  "forgot-password",
+].map((id) => ({ label: helpAnswer(id).q, to: "/help", hash: id }));
 
-function ContactPage() {
+const moreAboutUs = [
+  { label: "Pricing", to: "/pricing" },
+  { label: "How TrioPay works", to: "/how-it-works" },
+  { label: "Integration options", to: "/integration" },
+  { label: "API documentation", to: "/docs" },
+  { label: "Service status", to: "/status" },
+];
+
+/* ─────────────────────────────────────────────────────── form controls */
+
+/**
+ * forex.com's floating-label fields: a 56px outlined box whose label sits
+ * inside it like a placeholder, then shrinks to the top edge once the field
+ * has focus or a value. The blank placeholder is what `placeholder-shown`
+ * keys off.
+ */
+const box =
+  "peer h-[56px] w-full rounded-[4px] border border-[#b1b8ba] bg-white px-[16px] pt-[20px] text-[16px] text-black outline-none transition-colors focus:border-fx-blue";
+const floatingLabel =
+  "pointer-events-none absolute left-[17px] top-[8px] text-[12px] leading-[16px] text-black/60 transition-all peer-placeholder-shown:top-[19px] peer-placeholder-shown:text-[16px] peer-focus:top-[8px] peer-focus:text-[12px] peer-focus:text-fx-blue";
+/** The label a select keeps at the top: a select always shows a value. */
+const fixedLabel =
+  "pointer-events-none absolute left-[17px] top-[8px] text-[12px] leading-[16px] text-black/60";
+
+function FloatingInput({
+  label,
+  className,
+  ...rest
+}: { label: string; className?: string } & InputHTMLAttributes<HTMLInputElement>) {
+  const id = useId();
+  return (
+    <div className={cn("relative", className)}>
+      <input id={id} placeholder=" " className={box} {...rest} />
+      <label htmlFor={id} className={floatingLabel}>
+        {label}
+        {rest.required ? " *" : ""}
+      </label>
+    </div>
+  );
+}
+
+function SelectField({
+  label,
+  placeholder,
+  options,
+  value,
+  onChange,
+  required,
+}: {
+  label: string;
+  placeholder: string;
+  options: string[];
+  value: string;
+  onChange: (v: string) => void;
+  required?: boolean;
+}) {
+  const id = useId();
+  return (
+    <div className="relative">
+      <select
+        id={id}
+        required={required}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className={cn(box, "appearance-none pr-[44px]", !value && "text-black/50")}
+      >
+        <option value="" disabled>
+          {placeholder}
+        </option>
+        {options.map((o) => (
+          <option key={o} value={o} className="text-black">
+            {o}
+          </option>
+        ))}
+      </select>
+      <label htmlFor={id} className={fixedLabel}>
+        {label}
+        {required ? " *" : ""}
+      </label>
+      <ChevronDown
+        className="pointer-events-none absolute right-[16px] top-1/2 size-[18px] -translate-y-1/2 text-fx-navy"
+        aria-hidden
+      />
+    </div>
+  );
+}
+
+/* ───────────────────────────────────────────────────────────────── hero */
+
+function Hero() {
+  return (
+    <section className="bg-fx-navy">
+      <div className="page-container">
+        <div className="mx-auto max-w-[950px] py-[105px] text-center lg:py-[120px]">
+          <h1 className={cn(fxPageH1, "text-white")}>How can we help?</h1>
+          <p className="mx-auto mt-[20px] max-w-[640px] text-[18px] leading-[1.4] text-white">
+            If you have a question about TrioPay, your account or an integration, or you&apos;d like
+            help going live, get in touch with us.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ─────────────────────────────────────── the fastest way, photo callout */
+
+function FastestWay() {
+  return (
+    <section className="bg-fx-bg">
+      <div className="page-container py-[50px] lg:py-[70px]">
+        <div className="relative overflow-hidden rounded-[10px] bg-fx-navy">
+          <img
+            src="https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=1600&q=72"
+            alt=""
+            loading="lazy"
+            className="absolute inset-0 size-full object-cover"
+          />
+          {/* Solid navy behind the copy, clearing towards the photo on the right. */}
+          <div
+            className="absolute inset-0 bg-fx-navy/85 md:bg-transparent md:bg-gradient-to-r md:from-fx-navy md:via-fx-navy/90 md:to-fx-navy/10"
+            aria-hidden
+          />
+          <div className="relative max-w-[580px] px-[24px] py-[40px] sm:px-[50px] lg:py-[70px]">
+            <h2 className={cn(fxPageH2, "text-white")}>The fastest way to contact us</h2>
+            <p className={cn(fxCopyDark, "mt-[16px]")}>
+              Email our support team with your merchant ID and the payment reference, and a
+              specialist in Nairobi will pick it up. We reply within one business day, Monday to
+              Friday, 8:00–18:00 EAT.
+            </p>
+            <a
+              href="mailto:support@triopay.io"
+              className={cn(pillBase, "mt-[28px] bg-fx-green text-white hover:bg-fx-green-hover")}
+            >
+              Email support
+              <ChevronRight size={16} strokeWidth={2.5} aria-hidden />
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ─────────────────────────────────────────────────── the request form */
+
+function RequestForm() {
+  const [reason, setReason] = useState("");
+  const [topic, setTopic] = useState("");
+  const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
-  const [query, setQuery] = useState("");
+
+  const topics = reasons.find((r) => r.value === reason)?.topics ?? [];
+
+  const reset = () => {
+    setReason("");
+    setTopic("");
+    setMessage("");
+    setSent(false);
+  };
 
   return (
-    <>
-      {/* Pale-blue hero with the dark ask box, as on Paystack's contact page. */}
-      <section className="bg-[#eaf6fc]">
-        <div className="page-container py-16 text-center lg:py-20">
-          <h1 className={cn(heroTitle, "mx-auto text-fx-navy")}>We&apos;re happy to help!</h1>
-          <p className={cn(heroLead, "mx-auto text-fx-navy/70")}>
-            Need a quick answer? Search below, or pick the team you need further down.
+    <section className="bg-white">
+      <div className="page-container py-[50px] lg:py-[70px]">
+        <div className="mx-auto max-w-[760px] text-center">
+          <h2 className={cn(fxPageH2, "text-fx-navy")}>More ways to talk to us</h2>
+          <h3 className={cn(fxPageH3, "mt-[24px] text-fx-navy")}>Submit a request</h3>
+          <p className={cn(fxCopy, "mt-[10px]")}>
+            If you&apos;d rather leave us a message, open a request and we&apos;ll be in touch as
+            soon as possible — usually within one business day.
           </p>
-
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              toast.info("Search opens our quick help page, where the answers live.");
-            }}
-            className="mx-auto mt-10 max-w-[900px] rounded-2xl bg-ink p-6 text-left sm:p-8"
-          >
-            <p className="text-sm font-bold text-white">What would you like to ask?</p>
-            <div className="mt-4 flex items-center gap-3 rounded-xl bg-white px-4 py-3.5">
-              <Search className="size-4 shrink-0 text-gray-400" aria-hidden />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="eg. Why did an M-Pesa payment fail?"
-                aria-label="Search help"
-                className="w-full bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-400"
-              />
-              <Link
-                to="/help"
-                className="shrink-0 rounded-lg bg-brand px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-brand-hover"
-              >
-                Search
-              </Link>
-            </div>
-          </form>
-
-          <div className="mx-auto mt-12 max-w-[1000px] text-left">
-            <p className="border-b border-ink/10 pb-3 text-sm text-fx-navy">
-              Here are some of our most common entries
-            </p>
-            <div className="mt-5 grid gap-5 md:grid-cols-3">
-              {commonEntries.map((e) => (
-                <Link key={e.q} to={e.to} className="block">
-                  <Panel hover className="flex h-full flex-col">
-                    <p className="flex-1 text-[15px] font-bold leading-snug text-gray-900">{e.q}</p>
-                    <span className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-brand-ink">
-                      <span className="grid size-5 place-items-center rounded-full ring-1 ring-brand-ink/40">
-                        ›
-                      </span>
-                      Get quick help
-                    </span>
-                  </Panel>
-                </Link>
-              ))}
-            </div>
-          </div>
         </div>
-      </section>
 
-      {/* Still need answers? — one card per team. */}
-      <Section tone="mist">
-        <h2 className={cn(fxH2, "text-fx-navy")}>Still need answers?</h2>
-        <p className="mt-3 text-base text-fx-navy">
-          Get in touch. We look forward to hearing from you.
-        </p>
-        <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-          {channels.map((c) => (
-            <Panel key={c.title} hover className="flex h-full flex-col">
-              <IconTile icon={c.icon} />
-              <h3 className={cn(fxH3, "mt-5 text-fx-navy")}>{c.title}</h3>
-              <p className="mt-2 flex-1 text-sm leading-relaxed text-fx-navy">{c.body}</p>
-              <a
-                href={`mailto:${c.contact}`}
-                className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-brand-ink hover:underline"
+        <div className="mx-auto mt-[40px] max-w-[760px] rounded-[10px] bg-fx-bg px-[20px] py-[30px] sm:px-[40px] lg:py-[40px]">
+          {sent ? (
+            <div className="flex flex-col items-center py-[30px] text-center" role="status">
+              <span className="grid size-[56px] place-items-center rounded-full bg-fx-green/10 text-fx-green">
+                <Check className="size-[28px]" strokeWidth={3} />
+              </span>
+              <h3 className={cn(fxPageH3, "mt-[20px] text-fx-navy")}>Request received</h3>
+              <p className={cn(fxCopy, "mt-[10px] max-w-[420px]")}>
+                Thanks — we&apos;ve got it. Someone from the right team will reply within one
+                business day.
+              </p>
+              <button
+                type="button"
+                onClick={reset}
+                className="mt-[20px] text-[14px] font-medium uppercase tracking-[0.03em] text-fx-blue hover:opacity-70"
               >
-                <span className="grid size-5 place-items-center rounded-full ring-1 ring-brand-ink/40">
-                  ›
+                Submit another request
+              </button>
+            </div>
+          ) : (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                setSubmitting(true);
+                setTimeout(() => {
+                  setSubmitting(false);
+                  setSent(true);
+                  toast.success("Request sent — we'll reply within one business day.");
+                }, 600);
+              }}
+            >
+              <h3 className={cn(fxPageH3, "text-fx-navy")}>Contact us</h3>
+              <p className={cn(fxCopy, "mt-[6px]")}>
+                Complete the form below to start a request with our support team. Fields marked *
+                are required.
+              </p>
+
+              <div className="mt-[28px] grid gap-[16px] sm:grid-cols-2">
+                <FloatingInput
+                  label="First name"
+                  name="first_name"
+                  autoComplete="given-name"
+                  required
+                />
+                <FloatingInput
+                  label="Last name"
+                  name="last_name"
+                  autoComplete="family-name"
+                  required
+                />
+              </div>
+              <FloatingInput
+                label="Email address"
+                type="email"
+                name="email"
+                autoComplete="email"
+                required
+                className="mt-[16px]"
+              />
+
+              <div className="mt-[16px] flex gap-[10px]">
+                <div className="relative w-[124px] shrink-0">
+                  <select
+                    id="contact-dial-code"
+                    name="dial_code"
+                    defaultValue="+254"
+                    className={cn(box, "appearance-none pr-[36px]")}
+                  >
+                    {dialCodes.map((d) => (
+                      <option key={d.code} value={d.code}>
+                        {d.iso} {d.code}
+                      </option>
+                    ))}
+                  </select>
+                  <label htmlFor="contact-dial-code" className={fixedLabel}>
+                    Code
+                  </label>
+                  <ChevronDown
+                    className="pointer-events-none absolute right-[12px] top-1/2 size-[18px] -translate-y-1/2 text-fx-navy"
+                    aria-hidden
+                  />
+                </div>
+                <FloatingInput
+                  label="Phone number"
+                  type="tel"
+                  name="phone"
+                  autoComplete="tel-national"
+                  className="flex-1"
+                />
+              </div>
+
+              <div className="mt-[16px]">
+                <SelectField
+                  label="Contact reason"
+                  placeholder="Select a contact reason"
+                  options={reasons.map((r) => r.value)}
+                  value={reason}
+                  onChange={(v) => {
+                    setReason(v);
+                    setTopic("");
+                  }}
+                  required
+                />
+              </div>
+
+              {topics.length ? (
+                <div className="mt-[16px]">
+                  <p className="mb-[10px] text-[14px] leading-[20px] text-black/70">
+                    Select a topic for your &lsquo;{reason}&rsquo; request.
+                  </p>
+                  <SelectField
+                    label="Topic"
+                    placeholder="Select a topic"
+                    options={topics}
+                    value={topic}
+                    onChange={setTopic}
+                    required
+                  />
+                </div>
+              ) : null}
+
+              <div className="relative mt-[16px]">
+                <textarea
+                  id="contact-message"
+                  name="message"
+                  required
+                  rows={6}
+                  maxLength={MESSAGE_LIMIT}
+                  placeholder=" "
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  className={cn(box, "h-auto resize-none pb-[32px] pt-[28px] leading-[22px]")}
+                />
+                <label htmlFor="contact-message" className={floatingLabel}>
+                  Your message *
+                </label>
+                <span className="pointer-events-none absolute bottom-[10px] right-[14px] text-[12px] text-black/50">
+                  {message.length}/{MESSAGE_LIMIT}
                 </span>
-                {c.action}
-              </a>
-            </Panel>
+              </div>
+
+              <label className="mt-[20px] flex items-start gap-[12px] text-[14px] leading-[20px] text-black/80">
+                <input
+                  type="checkbox"
+                  required
+                  className="mt-[1px] size-[18px] shrink-0 accent-fx-navy"
+                />
+                <span>
+                  By submitting this form I agree to TrioPay&apos;s{" "}
+                  <Link to="/terms" className="text-fx-blue hover:underline">
+                    Terms and Conditions
+                  </Link>{" "}
+                  and{" "}
+                  <Link to="/privacy" className="text-fx-blue hover:underline">
+                    Privacy Policy
+                  </Link>
+                  , and that TrioPay may contact me about my request.
+                </span>
+              </label>
+
+              <button
+                type="submit"
+                disabled={submitting}
+                className={cn(
+                  pillBase,
+                  "mt-[28px] min-w-[180px] bg-fx-green text-white hover:bg-fx-green-hover disabled:opacity-60",
+                )}
+              >
+                {submitting ? "Sending…" : "Submit"}
+              </button>
+            </form>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ──────────────────────────────────────── each team's inbox, navy band */
+
+function Teams() {
+  return (
+    <section className="bg-fx-navy">
+      <div className="page-container py-[50px] lg:py-[70px]">
+        <h2 className={cn(fxPageH2, "text-center text-white")}>Get in touch with a team</h2>
+        <div className="mt-[40px] grid gap-[36px] text-center sm:grid-cols-2 lg:grid-cols-4 lg:gap-[30px]">
+          {teams.map((t) => (
+            <div key={t.title}>
+              <p className="text-[14px] font-medium uppercase tracking-[0.08em] text-white">
+                {t.title}
+              </p>
+              <div className="mt-[12px] space-y-[4px]">
+                {t.lines.map((l) => (
+                  <p key={l} className="text-[16px] leading-[22px] text-white/80">
+                    {l}
+                  </p>
+                ))}
+              </div>
+              <div className="mt-[10px] space-y-[4px]">
+                {t.emails.map((e) => (
+                  <p key={e.address} className="text-[16px] leading-[22px] text-white/80">
+                    {e.label ? `${e.label}: ` : null}
+                    <a
+                      href={`mailto:${e.address}`}
+                      className="text-white underline-offset-4 hover:underline"
+                    >
+                      {e.address}
+                    </a>
+                  </p>
+                ))}
+              </div>
+            </div>
           ))}
         </div>
-      </Section>
+      </div>
+    </section>
+  );
+}
 
-      <Section tone="white">
-        <div className="mx-auto max-w-[760px]">
-          <Panel className="p-8 sm:p-10">
-            {sent ? (
-              <div className="flex h-full flex-col items-center justify-center py-12 text-center">
-                <span className="grid size-14 place-items-center rounded-full bg-brand/10 text-brand-ink">
-                  <Check className="size-7" strokeWidth={3} />
-                </span>
-                <h2 className={cn(fxH2, "mt-6 text-fx-navy")}>Message sent</h2>
-                <p className="mt-3 max-w-sm text-sm leading-relaxed text-fx-navy">
-                  Thanks — we&apos;ve got it. Someone from the right team will reply within one
-                  business day.
-                </p>
-                <button
-                  onClick={() => setSent(false)}
-                  className="mt-6 text-sm font-bold text-brand-ink hover:underline"
-                >
-                  Send another message
-                </button>
-              </div>
-            ) : (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  setSubmitting(true);
-                  setTimeout(() => {
-                    setSubmitting(false);
-                    setSent(true);
-                    toast.success("Message sent — we'll reply within one business day.");
-                  }, 600);
-                }}
-              >
-                <h2 className={cn(fxH2, "text-fx-navy")}>Send us a message</h2>
-                <p className="mt-2 text-sm text-fx-navy/70">
-                  All fields marked with an asterisk are required.
-                </p>
+/* ───────────────────────────────────────────────────────────────── page */
 
-                <div className="mt-8 grid gap-5 sm:grid-cols-2">
-                  <label className="text-sm font-bold text-gray-900">
-                    Full name *
-                    <input required type="text" className={fieldClass} placeholder="Jane Wanjiku" />
-                  </label>
-                  <label className="text-sm font-bold text-gray-900">
-                    Work email *
-                    <input
-                      required
-                      type="email"
-                      className={fieldClass}
-                      placeholder="jane@business.co.ke"
-                    />
-                  </label>
-                </div>
-
-                <div className="mt-5 grid gap-5 sm:grid-cols-2">
-                  <label className="text-sm font-bold text-gray-900">
-                    Company
-                    <input type="text" className={fieldClass} placeholder="Duka Fresh Ltd" />
-                  </label>
-                  <label className="text-sm font-bold text-gray-900">
-                    Monthly volume
-                    <select className={fieldClass} defaultValue="">
-                      <option value="" disabled>
-                        Select a range
-                      </option>
-                      <option>Not processing yet</option>
-                      <option>Under KES 500K</option>
-                      <option>KES 500K – 5M</option>
-                      <option>Over KES 5M</option>
-                    </select>
-                  </label>
-                </div>
-
-                <label className="mt-5 block text-sm font-bold text-gray-900">
-                  How can we help? *
-                  <textarea
-                    required
-                    rows={5}
-                    className="mt-2 w-full resize-none rounded-xl bg-mist px-4 py-3.5 text-sm font-normal text-gray-900 outline-none ring-1 ring-gray-900/[0.06] transition-shadow placeholder:text-gray-400 focus:bg-white focus:ring-2 focus:ring-brand"
-                    placeholder="Tell us about your business and what you're looking for."
-                  />
-                </label>
-
-                <PrimaryButton type="submit" disabled={submitting} className="mt-7 w-full">
-                  {submitting ? "Sending…" : "Send message"}
-                </PrimaryButton>
-                <p className="mt-4 text-center text-xs text-gray-400">
-                  By submitting you agree to our privacy policy.
-                </p>
-              </form>
-            )}
-          </Panel>
-        </div>
-      </Section>
-
-      {/* Need a quick answer? — photo beside what the help desk holds. */}
-      <section className="bg-[#eaf6fc]">
-        <div className="page-container grid items-center gap-10 py-16 lg:grid-cols-2 lg:gap-16 lg:py-20">
-          <img
-            src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1200&q=70"
-            alt="A support team at work"
-            loading="lazy"
-            className="h-[300px] w-full rounded-2xl object-cover shadow-soft lg:h-[360px]"
+function ContactPage() {
+  return (
+    <>
+      <Hero />
+      <FastestWay />
+      <RequestForm />
+      <Teams />
+      <FaqCategoryTiles title="Explore FAQ categories" />
+      <section className="bg-fx-bg">
+        <div className="page-container grid gap-[40px] py-[50px] lg:grid-cols-2 lg:gap-[60px] lg:py-[70px]">
+          <ArrowedLinkList
+            title="Popular FAQs"
+            links={popularFaqs}
+            action={<OutlinePill to="/help">More FAQs</OutlinePill>}
           />
-          <div>
-            <h2 className={cn(fxH2, "text-fx-navy")}>Need a quick answer?</h2>
-            <p className="mt-3 text-base text-fx-navy">The TrioPay help desk has</p>
-            <ul className="mt-5 space-y-3">
-              {[
-                "Step-by-step guides for every payment method",
-                "Answers to the questions merchants ask us most",
-                "A lookup for customers asking why they were debited",
-              ].map((t) => (
-                <li key={t} className="flex items-start gap-3 text-[15px] text-gray-700">
-                  <Check className="mt-0.5 size-4 shrink-0 text-brand-ink" strokeWidth={3} />
-                  {t}
-                </li>
-              ))}
-            </ul>
-            <Link
-              to="/help"
-              className="mt-7 inline-grid h-12 place-items-center rounded-xl bg-ink px-6 text-sm font-bold text-white transition-colors hover:bg-ink-nav"
-            >
-              Visit quick help
-            </Link>
-          </div>
+          <ArrowedLinkList title="Find out more about TrioPay" links={moreAboutUs} />
         </div>
       </section>
-
-      <CtaBand
-        title="Or just start building."
-        lead="Sandbox keys are instant. Talk to us once you are ready to go live."
-        secondary={{ to: "/docs", label: "Read the docs" }}
-      />
     </>
   );
 }

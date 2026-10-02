@@ -19,8 +19,6 @@ import {
   GreenPill,
   OutlinePill,
 } from "@/components/app/marketing/fx";
-import { HeroTabs } from "@/components/app/marketing/HeroTabs";
-import { developerMenu, menuTiles } from "@/components/app/marketing/siteNav";
 import { WindowFrame } from "@/components/app/marketing/ui";
 import { cn } from "@/lib/utils";
 
@@ -41,7 +39,7 @@ export const Route = createFileRoute("/_marketing/developers")({
 /*
  * Laid out after forex.com's "Why us" page, component for component:
  *
- *   navy hero, photo behind the copy, the Developers menu as tiles
+ *   navy hero, photo behind the copy
  *   grey band — centred title over ticked 24px bullets, two columns from xl
  *   "five reasons", each a two-column callout (copy left, media right) whose
  *   copy is led by a 75px numeral:
@@ -86,8 +84,7 @@ function Hero() {
         aria-hidden
       />
       <div className="page-container relative">
-        <HeroTabs label="Developers" tabs={menuTiles(developerMenu, "/developers")} />
-        <div className="max-w-[600px] py-[50px] lg:py-[90px]">
+        <div className="max-w-[600px] py-[101px] lg:py-[141px]">
           <h1 className={cn(fxPageH1, "text-white")}>See why developers build on TrioPay</h1>
           <p className={cn(fxCopyDark, "mt-[20px]")}>
             As a payments platform offering one API for every rail, a sandbox that behaves like

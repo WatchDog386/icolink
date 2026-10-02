@@ -18,8 +18,6 @@ import {
   fxPageH2,
   Triangle,
 } from "@/components/app/marketing/fx";
-import { HeroTabs } from "@/components/app/marketing/HeroTabs";
-import { learnMenu, menuTiles } from "@/components/app/marketing/siteNav";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_marketing/blog")({
@@ -38,7 +36,7 @@ export const Route = createFileRoute("/_marketing/blog")({
 
 /*
  * Laid out after forex.com's "Compare trading accounts" page: a short centred
- * gradient hero with the Learn menu as tiles, an "at a glance" heading over a
+ * gradient hero, an "at a glance" heading over a
  * raised panel that sets the three newest posts in a topic side by side as a
  * comparison table, a gradient bar (here the newsletter), and a row of
  * shadowed tiles for everything else.
@@ -158,8 +156,7 @@ function Hero() {
   return (
     <section style={{ background: fxBlueGradient }}>
       <div className="page-container">
-        <HeroTabs label="Learn" tabs={menuTiles(learnMenu, "/blog")} centered />
-        <div className="mx-auto max-w-[950px] pb-[50px] pt-[40px] text-center lg:pb-[70px] lg:pt-[50px]">
+        <div className="mx-auto max-w-[950px] py-[105px] text-center lg:py-[111px]">
           <h1 className={cn(fxPageH1, "text-white")}>The TrioPay blog</h1>
           <p className="mx-auto mt-[20px] max-w-[640px] text-[18px] leading-[1.4] text-white">
             Product news, engineering write-ups and lessons on running an online business in Kenya.

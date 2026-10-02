@@ -13,6 +13,7 @@ use App\Models\PayoutAccount;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -29,6 +30,13 @@ class MerchantController extends Controller
 
     /** Decisions that must come with something the applicant can act on. */
     private const NEEDS_REASON = ['rejected', 'suspended'];
+
+    /**
+     * Application statuses a merchant may go live from: submitted and waiting
+     * for review, or approved before a suspension. KYC gates going live, so a
+     * draft, a declined application or none at all never gets there.
+     */
+    private const CAN_GO_LIVE_FROM = ['in_review', 'approved'];
 
     public function index(Request $request): JsonResponse
     {
@@ -207,6 +215,14 @@ class MerchantController extends Controller
         ]);
 
         $merchant = Merchant::where('public_id', $publicId)->firstOrFail();
+
+        if ($data['status'] === 'active'
+            && ! in_array($merchant->complianceProfile?->status, self::CAN_GO_LIVE_FROM, true)) {
+            throw ValidationException::withMessages([
+                'status' => 'This merchant cannot go live until they submit their compliance application.',
+            ]);
+        }
+
         $before = $merchant->status;
         $merchant->update([
             'status' => $data['status'],

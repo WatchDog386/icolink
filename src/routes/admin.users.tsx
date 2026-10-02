@@ -1,24 +1,30 @@
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { ExportCsvButton } from "@/components/app/admin/AdminUi";
 import { Button, ButtonLink } from "@/components/app/Button";
 import { DataTable, type Column } from "@/components/app/DataTable";
 import { Avatar, Card, DetailRow, Page } from "@/components/app/PageHeader";
 import { StatusText } from "@/components/app/StatusPill";
 import { FilterMenu, SearchField, ToolbarDivider } from "@/components/app/Toolbar";
 import { adminApi, type AdminUser } from "@/lib/api";
-import { downloadCsv } from "@/lib/actions";
 import { shortDate } from "@/lib/format";
-
-export const Route = createFileRoute("/admin/users")({
-  component: AdminUsersPage,
-});
 
 const FILTER_OPTIONS = [
   { value: "", label: "Everyone" },
   { value: "operators", label: "Platform operators" },
   { value: "no_two_factor", label: "Without 2FA" },
 ];
+
+const isFilter = (f: unknown): f is string =>
+  typeof f === "string" && f !== "" && FILTER_OPTIONS.some((o) => o.value === f);
+
+/** The access filter lives in the URL, so Settings can link straight to the operators. */
+export const Route = createFileRoute("/admin/users")({
+  validateSearch: (search: Record<string, unknown>): { filter?: string } =>
+    isFilter(search["filter"]) ? { filter: search["filter"] } : {},
+  component: AdminUsersPage,
+});
 
 /** AdminUser with the string id DataTable keys rows by. */
 type UserRow = Omit<AdminUser, "id"> & { id: string };
@@ -42,14 +48,15 @@ const columns: Column<UserRow>[] = [
 ];
 
 function AdminUsersPage() {
+  const navigate = useNavigate({ from: Route.fullPath });
+  const { filter = "" } = Route.useSearch();
   const [query, setQuery] = useState("");
-  const [filters, setFilters] = useState<Record<string, string>>({ access: "" });
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [page, setPage] = useState(1);
 
-  const { data, isLoading } = useQuery({
-    queryKey: ["admin", "users", query, filters["access"], page],
-    queryFn: () => adminApi.users({ search: query, filter: filters["access"] ?? "", page }),
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["admin", "users", query, filter, page],
+    queryFn: () => adminApi.users({ search: query, filter, page }),
   });
 
   // DataTable keys rows by a string id; the API's numeric id is unique enough.
@@ -116,9 +123,10 @@ function AdminUsersPage() {
         <>
           <FilterMenu
             fields={[{ id: "access", label: "Access", options: FILTER_OPTIONS }]}
-            values={filters}
+            values={{ access: filter }}
             onApply={(next) => {
-              setFilters(next);
+              const f = next["access"];
+              void navigate({ search: isFilter(f) ? { filter: f } : {}, replace: true });
               setPage(1);
             }}
           />
@@ -134,25 +142,21 @@ function AdminUsersPage() {
         </>
       }
       actions={
-        <Button
-          variant="primary"
-          onClick={() =>
-            downloadCsv(
-              "users.csv",
-              ["Name", "Email", "Role", "Operator", "Two-factor", "Merchant"],
-              rows.map((u) => [
-                u.name,
-                u.email,
-                u.role,
-                u.is_platform_admin ? "yes" : "no",
-                u.two_factor_enabled ? "yes" : "no",
-                u.merchant?.trading_name ?? "",
-              ]),
-            )
+        <ExportCsvButton
+          filename="users.csv"
+          headers={["Name", "Email", "Role", "Operator", "Two-factor", "Merchant"]}
+          fetchPage={(p, perPage) =>
+            adminApi.users({ search: query, filter, page: p, per_page: perPage })
           }
-        >
-          Export CSV
-        </Button>
+          toRow={(u) => [
+            u.name,
+            u.email,
+            u.role,
+            u.is_platform_admin ? "yes" : "no",
+            u.two_factor_enabled ? "yes" : "no",
+            u.merchant?.trading_name ?? "",
+          ]}
+        />
       }
     >
       <DataTable
@@ -160,8 +164,12 @@ function AdminUsersPage() {
         rows={rows}
         loading={isLoading}
         onRowClick={(r) => setSelectedId(r.id)}
-        emptyTitle="No users match that search"
-        emptyDescription="Try a different name, email or access filter."
+        emptyTitle={error ? "Could not load users" : "No users match that search"}
+        emptyDescription={
+          error
+            ? "Check the API is reachable, then reload."
+            : "Try a different name, email or access filter."
+        }
       />
 
       {data && data.meta.last_page > 1 ? (
