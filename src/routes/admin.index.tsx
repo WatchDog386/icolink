@@ -151,7 +151,10 @@ function AdminOverviewPage() {
       lead={`Every merchant on the gateway, over the last ${data.window_days} days.`}
       rail={rail}
     >
-      <div className="mt-[22px] grid gap-[14px] sm:grid-cols-2 xl:grid-cols-3">
+      <div
+        data-admin-tour="overview-stats"
+        className="mt-[22px] grid gap-[14px] sm:grid-cols-2 xl:grid-cols-3"
+      >
         <ColorStat
           tone="blue"
           icon={Wallet}
@@ -178,14 +181,20 @@ function AdminOverviewPage() {
         />
       </div>
 
-      <section className="mt-[14px] rounded-[8px] border border-dash-line bg-white p-[20px]">
+      <section
+        data-admin-tour="volume-chart"
+        className="mt-[14px] rounded-[8px] border border-dash-line bg-white p-[20px]"
+      >
         <h2 className="text-[15px] font-semibold text-dash-text">Daily settled volume</h2>
         <div className="mt-[18px]">
           <VolumeChart series={data.volume_series} />
         </div>
       </section>
 
-      <section className="mt-[14px] overflow-hidden rounded-[12px] border border-dash-line bg-white shadow-[0_12px_40px_rgb(1_27_51/0.10)]">
+      <section
+        data-admin-tour="busiest-merchants"
+        className="mt-[14px] overflow-hidden rounded-[12px] border border-dash-line bg-white shadow-[0_12px_40px_rgb(1_27_51/0.10)]"
+      >
         <div className="flex items-center justify-between gap-[12px] border-b border-dash-line px-[20px] py-[16px]">
           <h2 className="flex items-center gap-[8px] text-[15px] font-semibold text-dash-text">
             <Trophy size={16} className="text-dash-amber" aria-hidden />

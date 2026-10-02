@@ -46,13 +46,18 @@ function Section({
   title,
   children,
   className,
+  tourTarget,
 }: {
   title: string;
   children: ReactNode;
   className?: string;
+  tourTarget?: string;
 }) {
   return (
-    <section className={cn("flex min-w-0 flex-col px-[16px] py-[18px] sm:px-[20px]", className)}>
+    <section
+      {...(tourTarget ? { "data-merchant-tour": tourTarget } : {})}
+      className={cn("flex min-w-0 flex-col px-[16px] py-[18px] sm:px-[20px]", className)}
+    >
       <h2 className={sectionTitleCls}>{title}</h2>
       {children}
     </section>
@@ -91,7 +96,11 @@ export function InsightsHealth({
 
   return (
     <div className="grid md:grid-cols-3">
-      <Section title="Success rate" className="border-lv-line md:border-r">
+      <Section
+        title="Success rate"
+        className="border-lv-line md:border-r"
+        tourTarget="success-rate"
+      >
         {waiting ? (
           placeholder("h-[120px]")
         ) : noAttempts ? (
@@ -125,7 +134,11 @@ export function InsightsHealth({
         )}
       </Section>
 
-      <Section title="Payment issues" className="border-lv-line md:border-r">
+      <Section
+        title="Payment issues"
+        className="border-lv-line md:border-r"
+        tourTarget="payment-issues"
+      >
         {waiting ? (
           placeholder("h-[120px]")
         ) : noAttempts ? (
@@ -161,7 +174,7 @@ export function InsightsHealth({
         )}
       </Section>
 
-      <Section title="Abandonment rate">
+      <Section title="Abandonment rate" tourTarget="abandonment-rate">
         {waiting ? (
           placeholder("h-[120px]")
         ) : noAttempts ? (

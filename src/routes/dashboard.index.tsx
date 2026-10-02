@@ -103,12 +103,22 @@ function Home() {
       surface="white"
       padded={false}
       filters={
-        <ToolbarSelect label="Period" value={period} onChange={setPeriod} options={[...PERIODS]} />
+        <div data-merchant-tour="payment-period">
+          <ToolbarSelect
+            label="Period"
+            value={period}
+            onChange={setPeriod}
+            options={[...PERIODS]}
+          />
+        </div>
       }
       railTitle="KES"
       rail={
         <div className="flex flex-col">
-          <div className="border-b border-dash-line px-[20px] py-[40px] text-center">
+          <div
+            data-merchant-tour="next-payout"
+            className="border-b border-dash-line px-[20px] py-[40px] text-center"
+          >
             <p className="text-[15px] text-dash-text">Next Payout</p>
             <p className="numeric mt-[14px] text-[20px] font-semibold text-dash-text">
               {settlements.loading ? "…" : formatMoney(nextPayout)}
@@ -124,7 +134,7 @@ function Home() {
               View past payouts
             </ButtonLink>
           </div>
-          <div className="px-[20px] py-[40px] text-center">
+          <div data-merchant-tour="available-balance" className="px-[20px] py-[40px] text-center">
             <p className="text-[15px] text-dash-text">Balance</p>
             <p className="numeric mt-[14px] text-[20px] font-semibold text-dash-text">
               {balanceLoading ? "…" : formatMoney(balance)}
@@ -134,7 +144,10 @@ function Home() {
         </div>
       }
     >
-      <section className="border-b border-dash-line px-[16px] pb-[20px] pt-[36px] sm:px-[30px]">
+      <section
+        data-merchant-tour="revenue-chart"
+        className="border-b border-dash-line px-[16px] pb-[20px] pt-[36px] sm:px-[30px]"
+      >
         <div className="text-center">
           <ToolbarSelect
             label="Chart metric"
