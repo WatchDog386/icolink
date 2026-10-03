@@ -139,12 +139,11 @@ const moreAboutUs = [
  * keys off.
  */
 const box =
-  "peer h-[56px] w-full rounded-[4px] border border-[#b1b8ba] bg-white px-[16px] pt-[20px] text-[16px] text-black outline-none transition-colors focus:border-fx-blue";
+  "peer h-[56px] w-full rounded-[4px] border border-[#b1b8ba] bg-white px-[16px] pt-[20px] fs-16 text-black outline-none transition-colors focus:border-fx-blue";
 const floatingLabel =
-  "pointer-events-none absolute left-[17px] top-[8px] text-[12px] leading-[16px] text-black/60 transition-all peer-placeholder-shown:top-[19px] peer-placeholder-shown:text-[16px] peer-focus:top-[8px] peer-focus:text-[12px] peer-focus:text-fx-blue";
+  "pointer-events-none absolute left-[17px] top-[8px] fs-12 lh-16 text-black/60 transition-all peer-placeholder-shown:top-[19px] peer-placeholder-shown:fs-16 peer-focus:top-[8px] peer-focus:fs-12 peer-focus:text-fx-blue";
 /** The label a select keeps at the top: a select always shows a value. */
-const fixedLabel =
-  "pointer-events-none absolute left-[17px] top-[8px] text-[12px] leading-[16px] text-black/60";
+const fixedLabel = "pointer-events-none absolute left-[17px] top-[8px] fs-12 lh-16 text-black/60";
 
 function FloatingInput({
   label,
@@ -217,7 +216,7 @@ function Hero() {
       <div className="page-container">
         <div className="mx-auto max-w-[950px] py-[105px] text-center lg:py-[120px]">
           <h1 className={cn(fxPageH1, "text-white")}>How can we help?</h1>
-          <p className="mx-auto mt-[20px] max-w-[640px] text-[18px] leading-[1.4] text-white">
+          <p className="mx-auto mt-[20px] max-w-[640px] fs-18 leading-[1.4] text-white">
             If you have a question about TrioPay, your account or an integration, or you&apos;d like
             help going live, get in touch with us.
           </p>
@@ -310,7 +309,7 @@ function RequestForm() {
               <button
                 type="button"
                 onClick={reset}
-                className="mt-[20px] text-[14px] font-medium uppercase tracking-[0.03em] text-fx-blue hover:opacity-70"
+                className="mt-[20px] fs-14 font-medium uppercase tracking-[0.03em] text-fx-blue hover:opacity-70"
               >
                 Submit another request
               </button>
@@ -403,7 +402,7 @@ function RequestForm() {
 
               {topics.length ? (
                 <div className="mt-[16px]">
-                  <p className="mb-[10px] text-[14px] leading-[20px] text-black/70">
+                  <p className="mb-[10px] fs-14 lh-20 text-black/70">
                     Select a topic for your &lsquo;{reason}&rsquo; request.
                   </p>
                   <SelectField
@@ -427,17 +426,17 @@ function RequestForm() {
                   placeholder=" "
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  className={cn(box, "h-auto resize-none pb-[32px] pt-[28px] leading-[22px]")}
+                  className={cn(box, "h-auto resize-none pb-[32px] pt-[28px] lh-22")}
                 />
                 <label htmlFor="contact-message" className={floatingLabel}>
                   Your message *
                 </label>
-                <span className="pointer-events-none absolute bottom-[10px] right-[14px] text-[12px] text-black/50">
+                <span className="pointer-events-none absolute bottom-[10px] right-[14px] fs-12 text-black/50">
                   {message.length}/{MESSAGE_LIMIT}
                 </span>
               </div>
 
-              <label className="mt-[20px] flex items-start gap-[12px] text-[14px] leading-[20px] text-black/80">
+              <label className="mt-[20px] flex items-start gap-[12px] fs-14 lh-20 text-black/80">
                 <input
                   type="checkbox"
                   required
@@ -484,19 +483,17 @@ function Teams() {
         <div className="mt-[40px] grid gap-[36px] text-center sm:grid-cols-2 lg:grid-cols-4 lg:gap-[30px]">
           {teams.map((t) => (
             <div key={t.title}>
-              <p className="text-[14px] font-medium uppercase tracking-[0.08em] text-white">
-                {t.title}
-              </p>
+              <p className="fs-14 font-medium uppercase tracking-[0.08em] text-white">{t.title}</p>
               <div className="mt-[12px] space-y-[4px]">
                 {t.lines.map((l) => (
-                  <p key={l} className="text-[16px] leading-[22px] text-white/80">
+                  <p key={l} className="fs-16 lh-22 text-white/80">
                     {l}
                   </p>
                 ))}
               </div>
               <div className="mt-[10px] space-y-[4px]">
                 {t.emails.map((e) => (
-                  <p key={e.address} className="text-[16px] leading-[22px] text-white/80">
+                  <p key={e.address} className="fs-16 lh-22 text-white/80">
                     {e.label ? `${e.label}: ` : null}
                     <a
                       href={`mailto:${e.address}`}

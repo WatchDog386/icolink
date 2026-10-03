@@ -99,6 +99,13 @@ class ComplianceFlowTest extends TestCase
         ]), ['Accept' => 'application/json']);
     }
 
+    /** Uploads both sides of a person's national ID. */
+    private function uploadId(int $personId): void
+    {
+        $this->upload('id_document', $personId)->assertCreated();
+        $this->upload('id_document_back', $personId)->assertCreated();
+    }
+
     /** Fills in a whole starter application: answers, the owner and their ID. */
     private function completeStarterApplication(): int
     {
@@ -106,7 +113,7 @@ class ComplianceFlowTest extends TestCase
         $personId = $this->postJson('/api/v1/compliance/people', $this->person())
             ->assertCreated()
             ->json('data.people.0.id');
-        $this->upload('id_document', $personId)->assertCreated();
+        $this->uploadId($personId);
 
         return $personId;
     }
@@ -193,24 +200,64 @@ class ComplianceFlowTest extends TestCase
         $this->assertContains('terms_accepted', $response->json('missing'));
     }
 
-    public function test_the_owner_must_upload_a_copy_of_their_id(): void
+    public function test_id_copies_are_optional_for_now(): void
     {
+        Sanctum::actingAs($this->owner());
+        $this->patchJson('/api/v1/compliance', $this->completeAnswers())
+            ->assertOk()
+            ->assertJsonPath('data.id_copies_required', false);
+        $this->postJson('/api/v1/compliance/people', $this->person())
+            ->assertCreated()
+            ->assertJsonPath('data.people.0.missing', []);
+
+        $this->postJson('/api/v1/compliance/submit')->assertOk();
+    }
+
+    public function test_the_owner_must_upload_both_sides_of_their_id_when_required(): void
+    {
+        config(['compliance.require_id_copies' => true]);
         Sanctum::actingAs($this->owner());
         $this->patchJson('/api/v1/compliance', $this->completeAnswers())->assertOk();
         $personId = $this->postJson('/api/v1/compliance/people', $this->person())
             ->assertCreated()
             ->assertJsonPath('data.people.0.kra_pin', 'A012345678Z')
-            ->assertJsonPath('data.people.0.missing', ['id_document'])
+            ->assertJsonPath('data.people.0.missing', ['id_document', 'id_document_back'])
             ->json('data.people.0.id');
 
         $this->postJson('/api/v1/compliance/submit')
             ->assertUnprocessable()
-            ->assertJsonPath('missing', ["people.{$personId}.id_document"]);
+            ->assertJsonPath('missing', ["people.{$personId}.id_document", "people.{$personId}.id_document_back"]);
 
         $this->upload('id_document', $personId)
             ->assertCreated()
-            ->assertJsonPath('data.people.0.missing', [])
+            ->assertJsonPath('data.people.0.missing', ['id_document_back'])
             ->assertJsonPath('data.people.0.id_document.name', 'id_document.pdf');
+
+        $this->postJson('/api/v1/compliance/submit')
+            ->assertUnprocessable()
+            ->assertJsonPath('missing', ["people.{$personId}.id_document_back"]);
+
+        $this->upload('id_document_back', $personId)
+            ->assertCreated()
+            ->assertJsonPath('data.people.0.missing', [])
+            ->assertJsonPath('data.people.0.id_document_back.name', 'id_document_back.pdf');
+
+        $this->postJson('/api/v1/compliance/submit')->assertOk();
+    }
+
+    public function test_a_passport_needs_only_its_photo_page(): void
+    {
+        config(['compliance.require_id_copies' => true]);
+        Sanctum::actingAs($this->owner());
+        $this->patchJson('/api/v1/compliance', $this->completeAnswers())->assertOk();
+        $personId = $this->postJson('/api/v1/compliance/people', $this->person(['id_type' => 'passport', 'id_number' => 'AK123456']))
+            ->assertCreated()
+            ->assertJsonPath('data.people.0.missing', ['id_document'])
+            ->json('data.people.0.id');
+
+        $this->upload('id_document', $personId)
+            ->assertCreated()
+            ->assertJsonPath('data.people.0.missing', []);
 
         $this->postJson('/api/v1/compliance/submit')->assertOk();
     }
@@ -248,21 +295,38 @@ class ComplianceFlowTest extends TestCase
         $shareholder = $this->postJson('/api/v1/compliance/people', $this->person(['role' => 'shareholder', 'ownership_percent' => 60]))
             ->assertCreated()
             ->json('data.people.0.id');
-        $this->upload('id_document', $shareholder)->assertCreated();
+        $this->uploadId($shareholder);
 
         $missing = $this->postJson('/api/v1/compliance/submit')->assertUnprocessable()->json('missing');
 
-        foreach (['legal_name', 'registration_number', 'registration_date', 'tax_pin', 'registered_address_same'] as $field) {
+        foreach (['legal_name', 'registration_number', 'registration_date', 'registered_address_same'] as $field) {
             $this->assertContains($field, $missing);
         }
+        // The KRA PIN and its certificate are optional for now.
+        $this->assertNotContains('tax_pin', $missing);
+        $this->assertNotContains('documents.kra_pin_certificate', $missing);
         // A registered business settles to a corporate bank account, not M-Pesa.
         $this->assertContains('settlement_method', $missing);
         // A shareholder alone isn't enough: a company needs a director.
         $this->assertContains('people', $missing);
         $this->assertContains('documents.certificate_of_incorporation', $missing);
         $this->assertContains('documents.cr12', $missing);
-        $this->assertContains('documents.kra_pin_certificate', $missing);
         $this->assertNotContains('documents.board_resolution', $missing);
+    }
+
+    public function test_a_business_outside_kenya_still_needs_its_tax_number(): void
+    {
+        Sanctum::actingAs($this->owner());
+        $this->patchJson('/api/v1/compliance', [
+            ...$this->completeAnswers(),
+            'country' => 'UG',
+            'business_type' => 'registered',
+            'registration_type' => 'limited_company',
+        ])->assertOk();
+
+        $missing = $this->postJson('/api/v1/compliance/submit')->assertUnprocessable()->json('missing');
+
+        $this->assertContains('tax_pin', $missing);
     }
 
     public function test_a_complete_limited_company_can_submit(): void
@@ -275,7 +339,7 @@ class ComplianceFlowTest extends TestCase
             'legal_name' => 'Duka Fresh Markets Limited',
             'registration_number' => 'PVT-AB12CD3',
             'registration_date' => '2021-03-15',
-            'tax_pin' => 'P051234567X',
+            // No KRA PIN or PIN certificate: both are optional for now.
             'registered_address_same' => false,
             'registered_address' => 'Kenya Re Towers, Upper Hill, Nairobi',
         ])->assertOk();
@@ -283,15 +347,15 @@ class ComplianceFlowTest extends TestCase
             ->assertCreated()
             ->assertJsonPath('data.people.0.ownership_percent', null)
             ->json('data.people.0.id');
-        $this->upload('id_document', $director)->assertCreated();
-        foreach (['certificate_of_incorporation', 'cr12', 'kra_pin_certificate'] as $type) {
+        $this->uploadId($director);
+        foreach (['certificate_of_incorporation', 'cr12'] as $type) {
             $this->upload($type)->assertCreated();
         }
 
         $this->postJson('/api/v1/compliance/submit')
             ->assertOk()
             ->assertJsonPath('data.status', 'in_review')
-            ->assertJsonCount(3, 'data.documents');
+            ->assertJsonCount(2, 'data.documents');
     }
 
     public function test_owners_and_directors_must_be_adults(): void
@@ -380,7 +444,7 @@ class ComplianceFlowTest extends TestCase
     {
         Sanctum::actingAs($this->owner());
         $personId = $this->completeStarterApplication();
-        $document = ComplianceDocument::sole();
+        $document = ComplianceDocument::where('type', 'id_document')->sole();
 
         Sanctum::actingAs($this->owner());
 
@@ -394,14 +458,17 @@ class ComplianceFlowTest extends TestCase
     {
         Sanctum::actingAs($this->owner());
         $personId = $this->completeStarterApplication();
-        $document = ComplianceDocument::sole();
+        $documents = ComplianceDocument::all();
+        $this->assertCount(2, $documents);
 
         $this->deleteJson("/api/v1/compliance/people/{$personId}")
             ->assertOk()
             ->assertJsonPath('data.people', []);
 
-        $this->assertModelMissing($document);
-        Storage::disk('local')->assertMissing($document->path);
+        foreach ($documents as $document) {
+            $this->assertModelMissing($document);
+            Storage::disk('local')->assertMissing($document->path);
+        }
     }
 
     public function test_editing_a_person_replaces_their_details(): void

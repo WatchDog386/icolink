@@ -160,7 +160,7 @@ function Stepper() {
                   </span>
                   <span
                     className={cn(
-                      "numeric mt-3 text-[11px] font-bold uppercase tracking-[0.14em]",
+                      "numeric mt-3 fs-11 font-bold uppercase tracking-[0.14em]",
                       i === active ? "text-brand-ink" : "text-gray-400",
                     )}
                   >
@@ -186,13 +186,13 @@ function Stepper() {
           <div className="flex flex-wrap items-center gap-2">
             <span
               className={cn(
-                "numeric rounded-full px-2.5 py-1 text-[11px] font-bold tracking-wide",
+                "numeric rounded-full px-2.5 py-1 fs-11 font-bold tracking-wide",
                 stateTone[step.state],
               )}
             >
               {step.state}
             </span>
-            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-gray-400">
+            <span className="fs-11 font-bold uppercase tracking-[0.14em] text-gray-400">
               {step.actor}
             </span>
           </div>
@@ -222,10 +222,10 @@ function Stepper() {
         </div>
 
         <div className="bg-ink-code p-8 lg:p-10">
-          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-white/35">
+          <p className="font-mono fs-11 uppercase tracking-[0.14em] text-white/35">
             What happens on the wire
           </p>
-          <pre className="mt-5 overflow-x-auto font-mono text-[12.5px] leading-relaxed text-gray-300">
+          <pre className="mt-5 overflow-x-auto font-mono text-[length:calc(12.5px*var(--type-scale,1))] leading-relaxed text-gray-300">
             {step.code}
           </pre>
         </div>

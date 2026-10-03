@@ -149,7 +149,7 @@ function Hero() {
             to going live. Learn the dashboard, build a safe integration, and handle refunds and
             disputes with confidence.
           </p>
-          <p className="mt-[20px] inline-flex items-center gap-[8px] text-[14px] text-white/80">
+          <p className="mt-[20px] inline-flex items-center gap-[8px] fs-14 text-white/80">
             <ListVideo className="size-4" aria-hidden /> {videos.length} videos ·{" "}
             {Math.round(totalMinutes)} minutes in total
           </p>
@@ -186,18 +186,18 @@ function VideoCard({ video, onPlay }: { video: Video; onPlay: () => void }) {
             <Play className="size-6 translate-x-0.5" fill="currentColor" aria-hidden />
           </span>
         </span>
-        <span className="numeric absolute bottom-0 left-0 bg-white/85 px-[10px] py-[6px] text-[12px] text-fx-blue">
+        <span className="numeric absolute bottom-0 left-0 bg-white/85 px-[10px] py-[6px] fs-12 text-fx-blue">
           {video.length}
         </span>
       </button>
       <div className="flex flex-1 flex-col p-[24px]">
-        <p className="text-[12px] uppercase tracking-[0.04em] text-black/60">{video.chapter}</p>
+        <p className="fs-12 uppercase tracking-[0.04em] text-black/60">{video.chapter}</p>
         <h3 className={cn(fxCardTitle, "mt-[6px] text-fx-navy")}>{video.title}</h3>
         <p className={cn(fxCopy, "mt-[10px] flex-1")}>{video.body}</p>
         <button
           type="button"
           onClick={onPlay}
-          className="mt-[20px] inline-flex h-[44px] w-fit items-center rounded-full bg-fx-green px-[24px] text-[14px] font-medium uppercase tracking-[0.03em] text-white transition-colors hover:bg-fx-green-hover"
+          className="mt-[20px] inline-flex h-[44px] w-fit items-center rounded-full bg-fx-green px-[24px] fs-14 font-medium uppercase tracking-[0.03em] text-white transition-colors hover:bg-fx-green-hover"
         >
           Watch now
         </button>
@@ -213,7 +213,7 @@ function VideoCard({ video, onPlay }: { video: Video; onPlay: () => void }) {
 function Player({ video, onClose }: { video: Video | null; onClose: () => void }) {
   return (
     <Dialog open={video !== null} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="marketing-type max-w-[860px] gap-0 overflow-hidden border-0 p-0 sm:rounded-[10px]">
+      <DialogContent className="marketing-type type-scaled max-w-[860px] gap-0 overflow-hidden border-0 p-0 sm:rounded-[10px]">
         {video ? (
           <>
             <div className="relative aspect-video bg-fx-navy">
@@ -228,9 +228,7 @@ function Player({ video, onClose }: { video: Video | null; onClose: () => void }
               </span>
             </div>
             <div className="p-[24px] sm:p-[30px]">
-              <p className="text-[12px] uppercase tracking-[0.04em] text-black/60">
-                {video.chapter}
-              </p>
+              <p className="fs-12 uppercase tracking-[0.04em] text-black/60">{video.chapter}</p>
               <DialogTitle className={cn(fxCardTitle, "mt-[6px] text-fx-navy")}>
                 {video.title}
               </DialogTitle>
@@ -367,7 +365,7 @@ function MeetTheTeam() {
                 aria-controls="team-panel"
                 onClick={() => setActive(t.id)}
                 className={cn(
-                  "flex items-center gap-[10px] whitespace-nowrap px-[24px] py-[6px] text-[16px] text-fx-navy transition-opacity lg:px-[40px]",
+                  "flex items-center gap-[10px] whitespace-nowrap px-[24px] py-[6px] fs-16 text-fx-navy transition-opacity lg:px-[40px]",
                   i > 0 && "border-l border-[#b0b8ba]",
                   active === t.id ? "font-semibold" : "opacity-70 hover:opacity-100",
                 )}
@@ -388,7 +386,7 @@ function MeetTheTeam() {
           >
             <TeamAvatar icon={team.icon} size="lg" />
             <div className="min-w-0 flex-1">
-              <h3 className="text-[24px] font-normal leading-[30px] text-fx-navy">{team.name}</h3>
+              <h3 className="fs-24 font-normal lh-30 text-fx-navy">{team.name}</h3>
               <p className={cn(fxCopy, "mt-[4px] font-medium")}>{team.role}</p>
               <p className={cn(fxCopy, "mt-[16px]")}>
                 <span className="font-medium">Expertise:</span> {team.expertise}
@@ -447,7 +445,7 @@ function VideoTutorials() {
       <section className="bg-white">
         <div className="page-container flex flex-col items-center gap-[20px] py-[50px] text-center lg:flex-row lg:justify-between lg:text-left">
           <div>
-            <p className="text-[24px] leading-[30px] text-fx-navy">Watched enough?</p>
+            <p className="fs-24 lh-30 text-fx-navy">Watched enough?</p>
             <p className={cn(fxCopy, "mt-[8px]")}>
               Take a test payment in the sandbox in the next thirty minutes.
             </p>

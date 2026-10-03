@@ -133,14 +133,14 @@ const posts: Post[] = [
 const POST_HREF = "#";
 
 const pillCls =
-  "inline-flex h-[44px] items-center justify-center rounded-full bg-fx-green px-[24px] text-[14px] font-medium uppercase tracking-[0.03em] text-white transition-colors hover:bg-fx-green-hover";
+  "inline-flex h-[44px] items-center justify-center rounded-full bg-fx-green px-[24px] fs-14 font-medium uppercase tracking-[0.03em] text-white transition-colors hover:bg-fx-green-hover";
 
 function ArrowAnchor({ children, className }: { children: string; className?: string }) {
   return (
     <a
       href={POST_HREF}
       className={cn(
-        "inline-flex items-center gap-[8px] text-[14px] font-medium uppercase tracking-[0.03em] text-fx-navy transition-opacity hover:opacity-70",
+        "inline-flex items-center gap-[8px] fs-14 font-medium uppercase tracking-[0.03em] text-fx-navy transition-opacity hover:opacity-70",
         className,
       )}
     >
@@ -158,7 +158,7 @@ function Hero() {
       <div className="page-container">
         <div className="mx-auto max-w-[950px] py-[105px] text-center lg:py-[111px]">
           <h1 className={cn(fxPageH1, "text-white")}>The TrioPay blog</h1>
-          <p className="mx-auto mt-[20px] max-w-[640px] text-[18px] leading-[1.4] text-white">
+          <p className="mx-auto mt-[20px] max-w-[640px] fs-18 leading-[1.4] text-white">
             Product news, engineering write-ups and lessons on running an online business in Kenya.
             Pick a topic to see our latest posts side by side.
           </p>
@@ -191,7 +191,7 @@ function TopicTabs({
             onClick={() => onChange(c)}
             aria-pressed={value === c}
             className={cn(
-              "whitespace-nowrap border-b-2 px-[20px] py-[10px] text-[16px] transition-colors",
+              "whitespace-nowrap border-b-2 px-[20px] py-[10px] fs-16 transition-colors",
               i > 0 && "border-l border-l-[#b0b8ba]",
               value === c
                 ? "border-b-fx-navy font-semibold text-fx-navy"
@@ -248,10 +248,7 @@ function Comparison({ featured, onTopic }: { featured: Post[]; onTopic: (c: Cate
         <tbody>
           {rows.map((r) => (
             <tr key={r.label}>
-              <th
-                scope="row"
-                className={cn(cell, "text-left text-[16px] font-medium text-fx-navy")}
-              >
+              <th scope="row" className={cn(cell, "text-left fs-16 font-medium text-fx-navy")}>
                 {r.label}
               </th>
               {featured.map((p) => (
@@ -260,9 +257,7 @@ function Comparison({ featured, onTopic }: { featured: Post[]; onTopic: (c: Cate
                   className={cn(
                     cell,
                     "text-center text-black",
-                    r.label === "Summary"
-                      ? "text-[14px] leading-[20px]"
-                      : "text-[16px] leading-[22px]",
+                    r.label === "Summary" ? "fs-14 lh-20" : "fs-16 lh-22",
                   )}
                 >
                   {r.value(p)}
@@ -280,7 +275,7 @@ function Comparison({ featured, onTopic }: { featured: Post[]; onTopic: (c: Cate
                 <button
                   type="button"
                   onClick={() => onTopic(p.category)}
-                  className="mt-[12px] block w-full text-[14px] text-fx-blue hover:underline"
+                  className="mt-[12px] block w-full fs-14 text-fx-blue hover:underline"
                 >
                   Or see all in {p.category}
                 </button>
@@ -298,8 +293,8 @@ function Comparison({ featured, onTopic }: { featured: Post[]; onTopic: (c: Cate
             <dl className="mt-[16px] text-left">
               {rows.map((r) => (
                 <div key={r.label} className="border-t border-fx-line py-[12px]">
-                  <dt className="text-[14px] font-medium text-fx-navy">{r.label}</dt>
-                  <dd className="mt-[4px] text-[15px] leading-[21px] text-black">{r.value(p)}</dd>
+                  <dt className="fs-14 font-medium text-fx-navy">{r.label}</dt>
+                  <dd className="mt-[4px] fs-15 lh-21 text-black">{r.value(p)}</dd>
                 </div>
               ))}
             </dl>
@@ -346,7 +341,7 @@ function BlogPage() {
             style={{ background: fxBlueGradient }}
           >
             <div className="text-center lg:text-left">
-              <p className="text-[24px] leading-[30px]">Get new posts in your inbox</p>
+              <p className="fs-24 lh-30">Get new posts in your inbox</p>
               <p className={cn(fxCopyDark, "mt-[10px]")}>
                 One email when we publish, and nothing else.
               </p>
@@ -368,7 +363,7 @@ function BlogPage() {
                   className="flex flex-col rounded-[10px] bg-white px-[30px] py-[40px] shadow-[0_0_10px_0_rgb(0_0_0/0.14)]"
                 >
                   <Icon className="size-[40px] text-fx-blue" strokeWidth={1.5} aria-hidden />
-                  <p className="mt-[20px] text-[12px] uppercase tracking-[0.04em] text-black/60">
+                  <p className="mt-[20px] fs-12 uppercase tracking-[0.04em] text-black/60">
                     {p.category} · {p.date}
                   </p>
                   <h3 className={cn(fxCardTitle, "mt-[8px] text-fx-navy")}>{p.title}</h3>

@@ -79,7 +79,7 @@ function Hero() {
         {/* Deep bottom padding: the search card rides up 80px into it. */}
         <div className="mx-auto max-w-[950px] pb-[185px] pt-[105px] text-center lg:pb-[200px] lg:pt-[120px]">
           <h1 className={cn(fxPageH1, "text-white")}>Help and support centre</h1>
-          <p className="mx-auto mt-[20px] max-w-[640px] text-[18px] leading-[1.4] text-white">
+          <p className="mx-auto mt-[20px] max-w-[640px] fs-18 leading-[1.4] text-white">
             The answers you need, when you need them. Get help with payments, payouts, your account
             and the API.
           </p>
@@ -114,7 +114,7 @@ function SearchCard({
     >
       <div className="grid gap-[20px] lg:grid-cols-[1fr_1.15fr] lg:items-center lg:gap-[30px]">
         <div>
-          <h2 className="text-[24px] leading-[30px] text-fx-navy lg:text-[30px] lg:leading-[40px]">
+          <h2 className="fs-24 lh-30 text-fx-navy lg:fs-30 lg:lh-40">
             Looking for something specific?
           </h2>
           <p className={cn(fxCopy, "mt-[6px]")}>Search every answer in our help centre.</p>
@@ -128,7 +128,7 @@ function SearchCard({
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search in Support"
             aria-label="Search help articles"
-            className="w-full bg-transparent text-[16px] text-black outline-none placeholder:text-black/50 [&::-webkit-search-cancel-button]:hidden"
+            className="w-full bg-transparent fs-16 text-black outline-none placeholder:text-black/50 [&::-webkit-search-cancel-button]:hidden"
           />
           {query ? (
             <button
@@ -161,12 +161,10 @@ function SearchCard({
               {matches.map((m) => (
                 <li key={m.id}>
                   <Link to="/help" hash={m.id} className="group block py-[12px]">
-                    <span className="block text-[16px] font-medium leading-[22px] text-fx-navy group-hover:text-fx-blue">
+                    <span className="block fs-16 font-medium lh-22 text-fx-navy group-hover:text-fx-blue">
                       {m.q}
                     </span>
-                    <span className="mt-[2px] block text-[13px] leading-[18px] text-black/60">
-                      {m.category}
-                    </span>
+                    <span className="mt-[2px] block fs-13 lh-18 text-black/60">{m.category}</span>
                   </Link>
                 </li>
               ))}
@@ -192,7 +190,7 @@ function Answers({ open, setOpen }: { open: string[]; setOpen: (v: string[]) => 
               <div key={c.id} id={c.id} className="scroll-mt-[100px]">
                 <div className="flex items-center gap-[14px]">
                   <c.icon className="size-[28px] text-fx-sky" strokeWidth={1.5} aria-hidden />
-                  <h3 className="text-[24px] leading-[30px] text-fx-navy">{c.title}</h3>
+                  <h3 className="fs-24 lh-30 text-fx-navy">{c.title}</h3>
                 </div>
                 <div className="mt-[16px] border-t border-[#b1b8ba]">
                   {c.items.map((item) => (
@@ -202,7 +200,7 @@ function Answers({ open, setOpen }: { open: string[]; setOpen: (v: string[]) => 
                       value={item.id}
                       className="scroll-mt-[100px] border-[#b1b8ba]"
                     >
-                      <AccordionTrigger className="py-[20px] text-left text-[18px] font-medium leading-[24px] text-fx-navy hover:no-underline md:text-[20px] md:leading-[26px]">
+                      <AccordionTrigger className="py-[20px] text-left fs-18 font-medium lh-24 text-fx-navy hover:no-underline md:fs-20 md:lh-26">
                         {item.q}
                       </AccordionTrigger>
                       <AccordionContent className="pb-[24px]">
@@ -228,14 +226,14 @@ function PopularTerms({ onPick }: { onPick: (term: string) => void }) {
       <div className="page-container pb-[160px] pt-[50px] lg:pb-[190px] lg:pt-[60px]">
         <div className="grid gap-[40px] lg:grid-cols-2 lg:gap-[60px]">
           <div>
-            <p className="text-[20px] leading-[26px] text-white">Popular search terms</p>
+            <p className="fs-20 lh-26 text-white">Popular search terms</p>
             <div className="mt-[16px] flex flex-wrap gap-[10px]">
               {popularTerms.map((t) => (
                 <button
                   key={t}
                   type="button"
                   onClick={() => onPick(t)}
-                  className="rounded-full border border-white/40 px-[16px] py-[7px] text-[14px] text-white transition-colors hover:bg-white hover:text-fx-navy"
+                  className="rounded-full border border-white/40 px-[16px] py-[7px] fs-14 text-white transition-colors hover:bg-white hover:text-fx-navy"
                 >
                   {t}
                 </button>
@@ -243,7 +241,7 @@ function PopularTerms({ onPick }: { onPick: (term: string) => void }) {
             </div>
           </div>
           <div>
-            <p className="text-[20px] leading-[26px] text-white">Charged by TrioPay?</p>
+            <p className="fs-20 lh-26 text-white">Charged by TrioPay?</p>
             <p className={cn(fxCopyDark, "mt-[10px]")}>
               If your bank statement or M-Pesa message reads TrioPay, look up the business behind
               the charge and how to reach them.

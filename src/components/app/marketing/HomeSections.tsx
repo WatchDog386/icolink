@@ -525,9 +525,7 @@ export function WhyTrioPay() {
                   <span className="text-black/45"> · {rail.note} · Settles T+1</span>
                 </p>
               </div>
-              <p className="mt-[16px] max-w-[640px] text-[16px] leading-[25px] text-fx-navy">
-                {rail.body}
-              </p>
+              <p className="mt-[16px] max-w-[640px] fs-16 lh-25 text-fx-navy">{rail.body}</p>
             </div>
 
             <div className="flex items-center justify-between gap-[20px] lg:flex-col lg:items-end">
@@ -574,10 +572,8 @@ export function PricingFeature() {
         <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/90 to-ink/65" />
         <div className="absolute inset-0 grid place-items-center">
           <p className="text-center text-white">
-            <span className="block text-[26px] font-light">Fees as low as</span>
-            <span className="numeric -mt-[10px] block text-[150px] font-normal leading-none">
-              1.5%
-            </span>
+            <span className="block fs-26 font-light">Fees as low as</span>
+            <span className="numeric -mt-[10px] block fs-150 font-normal leading-none">1.5%</span>
           </p>
         </div>
       </div>
@@ -602,7 +598,7 @@ export function PricingFeature() {
               See full pricing
             </OutlinePill>
           </div>
-          <p className="mt-[34px] text-[13px] italic text-white/70">
+          <p className="mt-[34px] fs-13 italic text-white/70">
             International cards are 3.8% per successful charge. Payouts are a flat fee banded by
             amount, from KES 20.
           </p>
@@ -610,8 +606,8 @@ export function PricingFeature() {
 
         {/* Phones and tablets get the figure under the copy instead of beside it. */}
         <p className="mt-[36px] text-white lg:hidden">
-          <span className="block text-[22px] font-light">Fees as low as</span>
-          <span className="numeric block text-[86px] font-normal leading-none">1.5%</span>
+          <span className="block fs-22 font-light">Fees as low as</span>
+          <span className="numeric block fs-86 font-normal leading-none">1.5%</span>
         </p>
       </div>
     </section>
@@ -619,241 +615,64 @@ export function PricingFeature() {
 }
 
 /* ──────────────────────────────────────────────────────── 5. customer stories */
-
-/*
- * Laid out after an outdoor retailer's brand strip: square tiles set edge to
- * edge, the current one grown wider and taller with a deep shadow under it
- * and its name over a dark foot, the others a brand mark over the photo.
- * Under the strip, a progress line and 1–4 with the current number set
- * large, and the current customer's own words.
- *
- * Quotes as on the Customers page.
- */
 const stories = [
   {
-    id: "duka",
-    company: "Duka Fresh",
-    sector: "Retail",
-    mark: "DF",
-    tint: "#14964f",
+    company: "Duka Fresh · Retail",
     headline: "M-Pesa failures dropped from 11% to under 3%",
     quote:
       "The retry logic and status polling just work. We stopped losing sales to prompts that never arrived.",
     person: "Grace Wanjiru, Founder",
-    img: "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1400&q=72",
+    img: "https://i.pinimg.com/1200x/e2/bf/1d/e2bf1dde12c7a5550bdd494327caf8b1.jpg",
+    alt: "Fresh produce on a grocery shelf",
   },
   {
-    id: "safiri",
-    company: "Safiri Travel",
-    sector: "Travel",
-    mark: "ST",
-    tint: "#0954b5",
+    company: "Safiri Travel · Travel",
     headline: "Reconciliation went from a full day to minutes",
     quote:
       "It used to take two analysts a full day. Now finance exports the settlement file and they are done.",
     person: "Brian Otieno, CFO",
     img: "https://i.pinimg.com/1200x/48/40/fe/4840fea19f4da4e27f230ca3de992927.jpg",
+    alt: "A travel map, camera and backpack",
   },
   {
-    id: "nuru",
-    company: "Nuru Health",
-    sector: "Healthcare",
-    mark: "NH",
-    tint: "#e2711d",
+    company: "Nuru Health · Healthcare",
     headline: "Integrated in an afternoon, live the same week",
     quote:
       "The sandbox STK simulator meant we never touched a real phone until go-live, and nothing surprised us.",
     person: "Faith Achieng, CTO",
     img: "https://i.pinimg.com/1200x/75/c1/32/75c1321702679acc8d280ab7e3a2df7c.jpg",
-  },
-  {
-    id: "kaskazi",
-    company: "Kaskazi Foods",
-    sector: "Food",
-    mark: "KF",
-    tint: "#c8102e",
-    headline: "Paid in the chat, settled the next morning",
-    quote:
-      "I sell through WhatsApp. A payment link takes ten seconds to make and the money is in my till the next morning.",
-    person: "Amina Hassan, Owner",
-    img: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1400&q=72",
+    alt: "A clinician using a phone",
   },
 ];
 
-/** How long each story holds the stage before the strip moves on. */
-const STORY_MS = 6000;
-
 export function CustomerStories() {
-  const [active, setActive] = useState(0);
-  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
-  const hold = useSlideshowHold();
-  const story = stories[active]!;
-
-  function select(next: number, focus = false) {
-    const n = (next + stories.length) % stories.length;
-    setActive(n);
-    if (focus) tabs.current[n]?.focus();
-  }
-
   return (
     <section className="bg-white">
       <div className={cn("page-container", fxPad)}>
-        <div className="flex flex-wrap items-end justify-between gap-[20px]">
-          <h2 className={cn(fxH2, "text-fx-navy")}>Businesses growing with TrioPay</h2>
-          <OutlinePill to="/customers">View more</OutlinePill>
-        </div>
-
-        <div {...hold.bind} className="mt-[36px] lg:mt-[52px]">
-          <div
-            role="tablist"
-            aria-label="Customer stories"
-            className="flex h-[300px] items-center sm:h-[340px] lg:h-[400px]"
-            onKeyDown={(e) => {
-              if (e.key === "ArrowLeft") select(active - 1, true);
-              else if (e.key === "ArrowRight") select(active + 1, true);
-              else return;
-              e.preventDefault();
-            }}
-          >
-            {stories.map((s, i) => {
-              const on = i === active;
-              return (
-                <button
-                  key={s.id}
-                  ref={(el) => {
-                    tabs.current[i] = el;
-                  }}
-                  type="button"
-                  role="tab"
-                  id={`story-tab-${s.id}`}
-                  aria-selected={on}
-                  aria-controls="story-panel"
-                  aria-label={s.company}
-                  tabIndex={on ? 0 : -1}
-                  onClick={() => select(i)}
-                  style={{ backgroundColor: s.tint }}
-                  className={cn(
-                    "group relative min-w-0 overflow-hidden text-left outline-none transition-[flex-grow,height,box-shadow] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:ring-2 focus-visible:ring-fx-blue focus-visible:ring-offset-2 motion-reduce:transition-none",
-                    on
-                      ? "z-10 h-full flex-[4_1_0%] shadow-[0_46px_60px_-26px_rgb(18_34_92/0.5)] sm:flex-[2.2_1_0%] lg:flex-[1.75_1_0%]"
-                      : "h-[66%] flex-[1_1_0%] cursor-pointer",
-                  )}
-                >
-                  <img
-                    src={s.img}
-                    alt=""
-                    loading="lazy"
-                    className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.04] motion-reduce:transition-none"
-                  />
-
-                  {/* Off the stage: a light wash and the brand mark. */}
-                  <span
-                    className={cn(
-                      "absolute inset-0 bg-black/15 transition-opacity duration-500",
-                      on && "opacity-0",
-                    )}
-                  />
-                  <span
-                    className={cn(
-                      "absolute left-1/2 top-1/2 grid size-[40px] -translate-x-1/2 -translate-y-1/2 place-items-center text-[12px] font-semibold tracking-[0.04em] text-white transition-opacity duration-300 lg:size-[56px] lg:text-[15px]",
-                      on && "opacity-0",
-                    )}
-                    style={{ background: s.tint }}
-                  >
-                    {s.mark}
-                  </span>
-
-                  {/* On the stage: a dark foot under its name. */}
-                  <span
-                    className={cn(
-                      "absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/0)_35%,rgb(0_0_0/0.85)_100%)] transition-opacity duration-500",
-                      !on && "opacity-0",
-                    )}
-                  />
-                  <span
-                    className={cn(
-                      "absolute inset-x-[20px] bottom-[20px] text-white transition-[opacity,translate] duration-500 lg:inset-x-[30px] lg:bottom-[30px]",
-                      on ? "opacity-100 delay-200" : "translate-y-[12px] opacity-0",
-                    )}
-                  >
-                    <span
-                      className="grid size-[30px] place-items-center text-[11px] font-semibold tracking-[0.04em]"
-                      style={{ background: s.tint }}
-                    >
-                      {s.mark}
-                    </span>
-                    <span className="mt-[12px] block text-[24px] font-medium leading-[1.15] sm:text-[28px] lg:text-[34px]">
-                      {s.company}
-                    </span>
-                    <span className="mt-[6px] block text-[15px] leading-[21px] text-white/85 lg:text-[16px]">
-                      {s.headline}
-                    </span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="mt-[26px] grid gap-[26px] lg:mt-[34px] lg:grid-cols-[1fr_auto] lg:gap-[80px]">
-            {/* The progress line runs the slideshow: when it fills, the strip moves on. */}
-            <div className="flex items-center justify-end gap-[22px] lg:order-2">
-              <span className="relative h-[2px] w-[130px] overflow-hidden bg-black/10 sm:w-[200px]">
-                <span
-                  key={active}
-                  className="absolute inset-0 origin-left bg-fx-green"
-                  style={
-                    hold.reducedMotion
-                      ? { transform: `scaleX(${(active + 1) / stories.length})` }
-                      : {
-                          animation: `story-progress ${STORY_MS}ms linear forwards`,
-                          animationPlayState: hold.paused ? "paused" : "running",
-                        }
-                  }
-                  onAnimationEnd={() => select(active + 1)}
-                />
-              </span>
-              <span className="flex items-baseline gap-[6px]">
-                {stories.map((s, i) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onClick={() => select(i)}
-                    aria-label={`Story ${i + 1}: ${s.company}`}
-                    aria-current={i === active || undefined}
-                    className={cn(
-                      "numeric px-[5px] leading-none transition-colors",
-                      i === active
-                        ? "text-[36px] font-medium text-fx-navy"
-                        : "text-[15px] text-black/35 hover:text-fx-navy",
-                    )}
-                  >
-                    {i + 1}
-                  </button>
-                ))}
-              </span>
-            </div>
-
-            <div
-              id="story-panel"
-              role="tabpanel"
-              aria-labelledby={`story-tab-${story.id}`}
-              aria-live={hold.paused ? "polite" : "off"}
-            >
-              <div
-                key={story.id}
-                className="max-w-[560px] duration-500 animate-in fade-in slide-in-from-bottom-2 motion-reduce:animate-none"
-              >
-                <p className="text-[16px] leading-[25px] text-fx-navy">“{story.quote}”</p>
-                <p className="mt-[12px] text-[14px] text-fx-navy">
-                  <span className="font-medium">{story.person}</span>
-                  <span className="text-black/45">
-                    {" "}
-                    · {story.company}, {story.sector}
-                  </span>
-                </p>
+        <h2 className={cn(fxH2, "text-center text-fx-navy")}>Businesses growing with TrioPay</h2>
+        <div className="mt-[34px] grid gap-[24px] md:grid-cols-3">
+          {stories.map((s) => (
+            <article key={s.company} className="overflow-hidden rounded-none bg-[#f1f1f3]">
+              <img
+                src={s.img}
+                alt={s.alt}
+                loading="lazy"
+                className={cn(
+                  "h-[190px] w-full object-cover",
+                  s.company === "Duka Fresh · Retail" && "object-top",
+                )}
+              />
+              <div className="px-[22px] py-[22px]">
+                <p className="fs-14 uppercase tracking-[0.04em] text-fx-navy/70">{s.company}</p>
+                <h3 className="mt-[10px] fs-17 font-bold lh-24 text-fx-navy">{s.headline}</h3>
+                <p className="mt-[10px] fs-16 lh-22 text-fx-navy">“{s.quote}”</p>
+                <p className="mt-[12px] fs-14 text-fx-navy/70">{s.person}</p>
               </div>
-            </div>
-          </div>
+            </article>
+          ))}
+        </div>
+        <div className="mt-[34px] flex justify-center">
+          <OutlinePill to="/customers">View more</OutlinePill>
         </div>
       </div>
     </section>
@@ -915,8 +734,8 @@ function DeviceShot() {
               ))}
             </div>
             <div className="min-w-0 flex-1 p-[16px]">
-              <p className="text-[11px] uppercase tracking-[0.08em] text-white/50">Today</p>
-              <p className="numeric mt-[4px] text-[22px] font-semibold text-white">KES 184,200</p>
+              <p className="fs-11 uppercase tracking-[0.08em] text-white/50">Today</p>
+              <p className="numeric mt-[4px] fs-22 font-semibold text-white">KES 184,200</p>
               <svg viewBox="0 0 260 90" className="mt-[12px] w-full" aria-hidden>
                 <defs>
                   <linearGradient id="fx-spark" x1="0" y1="0" x2="0" y2="1">
@@ -939,7 +758,7 @@ function DeviceShot() {
               <div className="mt-[12px] space-y-[8px]">
                 {["M-Pesa · ORDER-10234", "Card · ORDER-10235"].map((r) => (
                   <div key={r} className="flex items-center justify-between gap-3">
-                    <span className="truncate text-[11px] text-white/60">{r}</span>
+                    <span className="truncate fs-11 text-white/60">{r}</span>
                     <span className="size-[6px] shrink-0 rounded-full bg-fx-green" />
                   </div>
                 ))}
@@ -953,16 +772,16 @@ function DeviceShot() {
       {/* Phone showing the checkout, overlapping the laptop's lower-left. */}
       <div className="absolute -bottom-[6px] left-0 w-[124px] rounded-[18px] border-[5px] border-[#1b1b1f] bg-white shadow-[0_14px_30px_rgb(1_27_51/0.28)] sm:-left-[10px] sm:w-[140px]">
         <div className="rounded-[13px] bg-white px-[12px] py-[14px]">
-          <p className="text-[10px] uppercase tracking-[0.08em] text-fx-navy/60">Pay TrioPay</p>
-          <p className="numeric mt-[2px] text-[17px] font-semibold text-fx-navy">KES 2,500</p>
+          <p className="fs-10 uppercase tracking-[0.08em] text-fx-navy/60">Pay TrioPay</p>
+          <p className="numeric mt-[2px] fs-17 font-semibold text-fx-navy">KES 2,500</p>
           <div className="mt-[10px] space-y-[6px]">
-            <span className="flex h-[24px] items-center rounded-[4px] bg-fx-green px-[8px] text-[10px] font-semibold text-white">
+            <span className="flex h-[24px] items-center rounded-[4px] bg-fx-green px-[8px] fs-10 font-semibold text-white">
               M-Pesa
             </span>
-            <span className="flex h-[24px] items-center rounded-[4px] border border-fx-line px-[8px] text-[10px] text-fx-navy">
+            <span className="flex h-[24px] items-center rounded-[4px] border border-fx-line px-[8px] fs-10 text-fx-navy">
               Airtel Money
             </span>
-            <span className="flex h-[24px] items-center rounded-[4px] border border-fx-line px-[8px] text-[10px] text-fx-navy">
+            <span className="flex h-[24px] items-center rounded-[4px] border border-fx-line px-[8px] fs-10 text-fx-navy">
               Card
             </span>
           </div>
@@ -1135,7 +954,7 @@ function CopyButton({ text }: { text: string }) {
           /* clipboard blocked — nothing to report */
         }
       }}
-      className="inline-flex items-center gap-1.5 rounded-md border border-black/10 bg-white px-3 py-1.5 text-[12px] font-medium text-fx-navy/70 transition-colors hover:border-fx-navy/30 hover:text-fx-navy"
+      className="inline-flex items-center gap-1.5 rounded-md border border-black/10 bg-white px-3 py-1.5 fs-12 font-medium text-fx-navy/70 transition-colors hover:border-fx-navy/30 hover:text-fx-navy"
     >
       {copied ? <Check className="size-3.5 text-fx-green" /> : <Copy className="size-3.5" />}
       {copied ? "Copied" : "Copy"}
@@ -1176,7 +995,7 @@ function CodePanel() {
               aria-selected={tab === t}
               onClick={() => setTab(t)}
               className={cn(
-                "flex shrink-0 items-center gap-[7px] border-r border-black/[0.08] px-[14px] py-[10px] font-mono text-[12px] transition-colors",
+                "flex shrink-0 items-center gap-[7px] border-r border-black/[0.08] px-[14px] py-[10px] font-mono fs-12 transition-colors",
                 tab === t
                   ? "bg-white text-fx-navy"
                   : "text-fx-navy/55 hover:bg-black/[0.04] hover:text-fx-navy",
@@ -1194,7 +1013,7 @@ function CodePanel() {
           <CopyButton text={CODE_SNIPPETS[tab]} />
         </div>
       </div>
-      <pre className="font-mono overflow-x-auto p-6 text-[13px] leading-relaxed text-gray-800">
+      <pre className="font-mono overflow-x-auto p-6 fs-13 leading-relaxed text-gray-800">
         {highlightCode(CODE_SNIPPETS[tab], tab)}
       </pre>
     </div>
@@ -1340,7 +1159,7 @@ export function RateTable() {
                 }}
                 aria-pressed={tab === t}
                 className={cn(
-                  "relative whitespace-nowrap px-[26px] py-[22px] text-[16px] transition-colors",
+                  "relative whitespace-nowrap px-[26px] py-[22px] fs-16 transition-colors",
                   tab === t ? "font-medium text-white" : "text-white/80 hover:text-white",
                 )}
               >
@@ -1364,7 +1183,7 @@ export function RateTable() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search payment methods"
-                className="h-[40px] w-full rounded-full border border-fx-line pl-[38px] pr-[14px] text-[15px] text-fx-navy outline-none placeholder:text-fx-navy/40 focus:border-fx-blue"
+                className="h-[40px] w-full rounded-full border border-fx-line pl-[38px] pr-[14px] fs-15 text-fx-navy outline-none placeholder:text-fx-navy/40 focus:border-fx-blue"
               />
             </label>
 
@@ -1378,7 +1197,7 @@ export function RateTable() {
                 <col className="w-[40px]" />
               </colgroup>
               <thead>
-                <tr className="border-b border-fx-line text-[14px] text-fx-navy/70">
+                <tr className="border-b border-fx-line fs-14 text-fx-navy/70">
                   <th scope="col" className="py-[12px] pr-[12px] font-normal">
                     Payment method
                   </th>
@@ -1411,7 +1230,7 @@ export function RateTable() {
                         }
                       }}
                       className={cn(
-                        "cursor-pointer border-b border-fx-line/70 text-[15px] focus:outline-none focus-visible:bg-fx-bg",
+                        "cursor-pointer border-b border-fx-line/70 fs-15 focus:outline-none focus-visible:bg-fx-bg",
                         open === r.method && "border-b-0",
                       )}
                     >
@@ -1436,10 +1255,7 @@ export function RateTable() {
                     </tr>
                     {open === r.method ? (
                       <tr className="border-b border-fx-line/70">
-                        <td
-                          colSpan={5}
-                          className="pb-[16px] text-[16px] leading-[22px] text-fx-navy/80"
-                        >
+                        <td colSpan={5} className="pb-[16px] fs-16 lh-22 text-fx-navy/80">
                           {r.detail}
                         </td>
                       </tr>
@@ -1448,7 +1264,7 @@ export function RateTable() {
                 ))}
                 {visible.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-[26px] text-center text-[15px] text-fx-navy/70">
+                    <td colSpan={5} className="py-[26px] text-center fs-15 text-fx-navy/70">
                       No payment method matches “{query}”.
                     </td>
                   </tr>
@@ -1460,7 +1276,7 @@ export function RateTable() {
               <div className="mt-[8px] flex justify-center">
                 <button
                   onClick={() => setShowAll((v) => !v)}
-                  className="inline-flex items-center gap-[8px] py-[10px] text-[15px] text-fx-navy"
+                  className="inline-flex items-center gap-[8px] py-[10px] fs-15 text-fx-navy"
                 >
                   {showAll ? "Show less" : "Show more"}
                   <ChevronDown
@@ -1474,7 +1290,7 @@ export function RateTable() {
           </div>
         </div>
 
-        <p className="mt-[16px] text-[14px] text-fx-navy/70">
+        <p className="mt-[16px] fs-14 text-fx-navy/70">
           Fees are deducted from each successful transaction before settlement, so you never get an
           invoice. <FxLink to="/pricing">See the full pricing page</FxLink> for volume discounts.
         </p>
@@ -1703,7 +1519,7 @@ export function TailoredContent() {
                 setAudience(e.target.value as Audience);
                 setTab(0);
               }}
-              className="h-[44px] appearance-none rounded-full border-2 border-fx-navy bg-white pl-[20px] pr-[44px] text-[17px] text-fx-navy outline-none sm:text-[20px]"
+              className="h-[44px] appearance-none rounded-full border-2 border-fx-navy bg-white pl-[20px] pr-[44px] fs-17 text-fx-navy outline-none sm:fs-20"
             >
               {AUDIENCES.map((a) => (
                 <option key={a.id} value={a.id}>
@@ -1731,7 +1547,7 @@ export function TailoredContent() {
                 onClick={() => setTab(i)}
                 aria-pressed={i === tab}
                 className={cn(
-                  "flex min-w-[170px] flex-col items-center gap-[8px] px-[18px] py-[18px] text-[15px] transition-colors",
+                  "flex min-w-[170px] flex-col items-center gap-[8px] px-[18px] py-[18px] fs-15 transition-colors",
                   i === tab
                     ? "bg-white text-fx-navy"
                     : "bg-[linear-gradient(90deg,#11377c_0%,#1e95cb_100%)] text-white/90 hover:text-white",
@@ -1810,11 +1626,11 @@ export function LatestArticles() {
                   className="h-[190px] w-full object-cover"
                 />
                 <div className="px-[20px] py-[22px]">
-                  <h3 className="text-[24px] font-bold leading-[30px] text-fx-navy group-hover:underline">
+                  <h3 className="fs-24 font-bold lh-30 text-fx-navy group-hover:underline">
                     {a.title}
                   </h3>
-                  <p className="mt-[16px] text-[14px] leading-[20px] text-fx-navy/70">{a.date}</p>
-                  <span className="mt-[12px] inline-flex rounded-[4px] border border-fx-navy/40 px-[8px] py-[3px] text-[12px] uppercase tracking-[0.04em] text-fx-navy/80">
+                  <p className="mt-[16px] fs-14 lh-20 text-fx-navy/70">{a.date}</p>
+                  <span className="mt-[12px] inline-flex rounded-[4px] border border-fx-navy/40 px-[8px] py-[3px] fs-12 uppercase tracking-[0.04em] text-fx-navy/80">
                     {a.category}
                   </span>
                 </div>
@@ -1829,14 +1645,14 @@ export function LatestArticles() {
         <div className="page-container">
           <div className="flex flex-col gap-[18px] rounded-[8px] bg-ink px-[26px] py-[26px] sm:flex-row sm:items-center sm:justify-between sm:px-[34px]">
             <div>
-              <p className="text-[24px] font-medium text-white">Stay one step ahead</p>
-              <p className="mt-[6px] text-[16px] text-white/85">
+              <p className="fs-24 font-medium text-white">Stay one step ahead</p>
+              <p className="mt-[6px] fs-16 text-white/85">
                 Payments in Kenya move fast. Get product news and guides as they land.
               </p>
             </div>
             <Link
               to="/blog"
-              className="inline-flex h-[44px] shrink-0 items-center justify-center rounded-full bg-white px-[24px] text-[14px] font-medium uppercase tracking-[0.03em] text-fx-navy transition-colors hover:bg-white/90"
+              className="inline-flex h-[44px] shrink-0 items-center justify-center rounded-full bg-white px-[24px] fs-14 font-medium uppercase tracking-[0.03em] text-fx-navy transition-colors hover:bg-white/90"
             >
               News and guides
             </Link>
@@ -1958,10 +1774,10 @@ export function FaqSection() {
               value={`faq-${i}`}
               className="mb-[14px] overflow-hidden rounded-[8px] border-0 bg-[#f1f1f3] shadow-[0_1px_2px_rgb(1_27_51/0.04)]"
             >
-              <AccordionTrigger className="px-[24px] py-[22px] text-left text-[17px] font-medium text-fx-navy hover:no-underline">
+              <AccordionTrigger className="px-[24px] py-[22px] text-left fs-17 font-medium text-fx-navy hover:no-underline">
                 {f.q}
               </AccordionTrigger>
-              <AccordionContent className="px-[24px] pb-[22px] text-[16px] leading-[26px] text-fx-navy/80">
+              <AccordionContent className="px-[24px] pb-[22px] fs-16 lh-26 text-fx-navy/80">
                 {f.a}
               </AccordionContent>
             </AccordionItem>
@@ -1992,9 +1808,9 @@ export function StepsBand() {
           {steps.map((s, i) => (
             <li key={s.n} className="flex items-start gap-[12px] sm:gap-[26px]">
               <div className="text-center text-white">
-                <p className="text-[38px] font-light leading-none sm:text-[46px]">{s.n}</p>
-                <p className="mt-[10px] text-[17px] font-medium">{s.title}</p>
-                <p className="text-[14px] text-white/80">{s.body}</p>
+                <p className="fs-38 font-light leading-none sm:fs-46">{s.n}</p>
+                <p className="mt-[10px] fs-17 font-medium">{s.title}</p>
+                <p className="fs-14 text-white/80">{s.body}</p>
               </div>
               {i < steps.length - 1 ? (
                 <span className="mt-[24px] hidden h-px w-[60px] bg-white/40 sm:block" aria-hidden />
@@ -2004,7 +1820,7 @@ export function StepsBand() {
         </ol>
         <div className="lg:text-right">
           {/* Sized to stay on one line beside the three numbered steps. */}
-          <p className="whitespace-nowrap text-[24px] font-light leading-[1.2] text-white sm:text-[30px] lg:text-[34px]">
+          <p className="whitespace-nowrap fs-24 font-light leading-[1.2] text-white sm:fs-30 lg:fs-34">
             Open your account today
           </p>
           <div className="mt-[16px] flex flex-wrap gap-[12px] lg:justify-end">
@@ -2030,10 +1846,10 @@ export function CtaBanner({ text, label, to }: { text: string; label: string; to
     <div className="bg-white">
       <div className="page-container py-[30px]">
         <div className="flex flex-col gap-[16px] rounded-[8px] bg-ink px-[26px] py-[26px] sm:flex-row sm:items-center sm:justify-between sm:px-[40px]">
-          <p className="text-[24px] leading-[30px] text-white">{text}</p>
+          <p className="fs-24 lh-30 text-white">{text}</p>
           <Link
             to={to}
-            className="inline-flex h-[44px] shrink-0 items-center justify-center rounded-full bg-white px-[24px] text-[14px] font-medium uppercase tracking-[0.03em] text-fx-navy transition-colors hover:bg-white/90"
+            className="inline-flex h-[44px] shrink-0 items-center justify-center rounded-full bg-white px-[24px] fs-14 font-medium uppercase tracking-[0.03em] text-fx-navy transition-colors hover:bg-white/90"
           >
             {label}
           </Link>
@@ -2089,8 +1905,8 @@ export function ToolsGrid() {
           {tools.map((t) => (
             <div key={t.title}>
               <t.icon size={30} strokeWidth={1.3} className="text-fx-blue" aria-hidden />
-              <h3 className="mt-[14px] text-[20px] leading-[26px] text-fx-navy">{t.title}</h3>
-              <p className="mt-[8px] text-[16px] leading-[25px] text-fx-navy">{t.body}</p>
+              <h3 className="mt-[14px] fs-20 lh-26 text-fx-navy">{t.title}</h3>
+              <p className="mt-[8px] fs-16 lh-25 text-fx-navy">{t.body}</p>
             </div>
           ))}
         </div>
@@ -2128,16 +1944,16 @@ export function StatsPanel() {
           <dl className="grid gap-[26px] sm:grid-cols-3">
             {stats.map((s) => (
               <div key={s.figure}>
-                <dt className="numeric text-[44px] font-semibold leading-none text-white">
+                <dt className="numeric fs-44 font-semibold leading-none text-white">
                   {s.figure}
-                  <span className="text-[26px] font-light">{s.sub}</span>
+                  <span className="fs-26 font-light">{s.sub}</span>
                 </dt>
-                <dd className="mt-[12px] text-[16px] leading-[22px] text-white/85">{s.body}</dd>
+                <dd className="mt-[12px] fs-16 lh-22 text-white/85">{s.body}</dd>
               </div>
             ))}
           </dl>
         </div>
-        <p className="mt-[16px] text-[13px] leading-[20px] text-fx-navy/70">
+        <p className="mt-[16px] fs-13 lh-20 text-fx-navy/70">
           *Measured across M-Pesa STK push attempts on TrioPay after retries.{" "}
           <FxLink to="/blog">Read how we measure it</FxLink>. Settlement timing depends on your
           bank; T+1 is the default schedule and can be changed on request.
@@ -2208,8 +2024,8 @@ export function SupportGuidance() {
           {supportLinks.map((s) => (
             <div key={s.title} className="flex flex-col">
               <s.icon size={30} strokeWidth={1.2} className="text-white" aria-hidden />
-              <h3 className="mt-[14px] text-[20px] leading-[26px] text-white">{s.title}</h3>
-              <p className="mt-[8px] flex-1 text-[16px] leading-[22px] text-white/85">{s.body}</p>
+              <h3 className="mt-[14px] fs-20 lh-26 text-white">{s.title}</h3>
+              <p className="mt-[8px] flex-1 fs-16 lh-22 text-white/85">{s.body}</p>
               <ArrowLink to={s.to} tone="white" className="mt-[18px]">
                 {s.label}
               </ArrowLink>
@@ -2227,7 +2043,7 @@ export function SupportGuidance() {
                 className="h-[190px] w-full rounded-[6px] object-cover"
               />
               <h3 className={cn(fxH3, "mt-[18px] text-white")}>{r.title}</h3>
-              <p className="mt-[10px] text-[16px] leading-[25px] text-white/85">{r.body}</p>
+              <p className="mt-[10px] fs-16 lh-25 text-white/85">{r.body}</p>
               <GreenPill to={r.to} className="mt-[18px]">
                 {r.label}
               </GreenPill>
@@ -2459,7 +2275,7 @@ export function Advantage() {
               aria-label={`Show ${s.title}`}
               aria-current={i === index ? "true" : undefined}
               className={cn(
-                "numeric text-[15px] transition-colors",
+                "numeric fs-15 transition-colors",
                 i === index ? "font-semibold text-white" : "text-white/45 hover:text-white/80",
               )}
             >
@@ -2545,12 +2361,12 @@ export function NewsletterBand() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Enter Your E-mail"
-                className="h-[38px] w-full bg-white px-[14px] text-[15px] text-fx-navy ring-1 ring-inset ring-fx-line outline-none placeholder:text-[#8a8a8a]"
+                className="h-[38px] w-full bg-white px-[14px] fs-15 text-fx-navy ring-1 ring-inset ring-fx-line outline-none placeholder:text-[#8a8a8a]"
               />
             </label>
             <button
               type="submit"
-              className="h-[38px] shrink-0 bg-[#1fc341] px-[30px] text-[13px] font-bold uppercase tracking-[0.04em] text-white transition-colors hover:bg-[#1aab39]"
+              className="h-[38px] shrink-0 bg-[#1fc341] px-[30px] fs-13 font-bold uppercase tracking-[0.04em] text-white transition-colors hover:bg-[#1aab39]"
             >
               Subscribe
             </button>

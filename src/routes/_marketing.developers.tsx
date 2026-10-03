@@ -144,9 +144,7 @@ function Guarantees() {
                     strokeWidth={2}
                     aria-hidden
                   />
-                  <p className="text-[20px] font-medium leading-[26px] text-black md:text-[24px] md:leading-[30px]">
-                    {g}
-                  </p>
+                  <p className="fs-20 font-medium lh-26 text-black md:fs-24 md:lh-30">{g}</p>
                 </li>
               ))}
             </ul>
@@ -188,7 +186,7 @@ function NumberedCallout({
       <div className="flex gap-[20px] lg:flex-1">
         <span
           aria-hidden
-          className="numeric w-[56px] shrink-0 text-[84px] font-semibold leading-[0.9] text-[#b1b8ba] md:w-[75px] md:text-[112px]"
+          className="numeric w-[56px] shrink-0 fs-84 font-semibold leading-[0.9] text-[#b1b8ba] md:w-[75px] md:fs-112"
         >
           {n}
         </span>
@@ -233,8 +231,8 @@ function BoxedBars({
             onNavy ? "border border-white bg-white text-fx-navy" : "bg-fx-navy text-white",
           )}
         >
-          <dt className="flex-1 text-[16px] leading-[22px]">{b.label}</dt>
-          <dd className="numeric text-right text-[32px] leading-none md:text-[40px]">{b.value}</dd>
+          <dt className="flex-1 fs-16 lh-22">{b.label}</dt>
+          <dd className="numeric text-right fs-32 leading-none md:fs-40">{b.value}</dd>
         </div>
       ))}
     </dl>
@@ -281,7 +279,7 @@ function FiveReasons() {
               cta={{ to: "/docs", label: "Read the quickstart" }}
               media={
                 <WindowFrame label="POST /api/v1/payments">
-                  <pre className="overflow-x-auto p-6 font-mono text-[13px] leading-relaxed text-gray-200">
+                  <pre className="overflow-x-auto p-6 font-mono fs-13 leading-relaxed text-gray-200">
                     {REQUEST}
                   </pre>
                   <div className="flex items-center justify-between border-t border-white/[0.07] px-6 py-3.5">
@@ -363,7 +361,7 @@ function FiveReasons() {
               server says it has them, so a slow afternoon never costs you an event.
             </p>
           </NumberedCallout>
-          <p className="mt-[30px] text-[12px] leading-[18px] text-white">
+          <p className="mt-[30px] fs-12 lh-18 text-white">
             *Rolling 30-day M-Pesa STK success rate across all TrioPay merchants. Many factors can
             affect whether a prompt completes, including the customer&apos;s network and handset.
           </p>
@@ -383,7 +381,7 @@ function FiveReasons() {
               media={
                 <div className="flex items-center justify-center gap-[18px] py-[20px]">
                   <LogoMark className="h-[96px] brightness-0 invert lg:h-[130px]" />
-                  <span className="text-[44px] font-normal leading-none text-white lg:text-[60px]">
+                  <span className="fs-44 font-normal leading-none text-white lg:fs-60">
                     TrioPay
                   </span>
                 </div>

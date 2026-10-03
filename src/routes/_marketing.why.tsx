@@ -27,7 +27,7 @@ export const Route = createFileRoute("/_marketing/why")({
  */
 const h1Cls = fxPageH1;
 const h2Cls = fxPageH2;
-const bodyCls = "text-[16px] leading-[22px]";
+const bodyCls = "fs-16 lh-22";
 
 const img = (id: string) =>
   `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1400&q=72`;
@@ -193,17 +193,15 @@ function SuccessRates() {
             <dl className="mt-[28px] grid grid-cols-3 gap-[16px] border-t border-fx-line pt-[20px]">
               {rails.map((r) => (
                 <div key={r.label} className="flex flex-col-reverse">
-                  <dt className="text-[13px] leading-[20px] text-fx-navy/70">{r.label}</dt>
-                  <dd className="numeric text-[30px] font-light leading-[40px] text-fx-navy">
-                    {r.value}*
-                  </dd>
+                  <dt className="fs-13 lh-20 text-fx-navy/70">{r.label}</dt>
+                  <dd className="numeric fs-30 font-light lh-40 text-fx-navy">{r.value}*</dd>
                 </div>
               ))}
             </dl>
             <GreenPill to="/status" className="mt-[28px] bg-fx-orange hover:bg-fx-orange-hover">
               View live status
             </GreenPill>
-            <p className="mt-[24px] text-[13px] leading-[20px] text-fx-navy/70">
+            <p className="mt-[24px] fs-13 lh-20 text-fx-navy/70">
               *Success rate is the share of payment prompts that complete, as a rolling 30-day
               average across all TrioPay merchants. It does not count payments a customer cancels
               before approving.
@@ -216,7 +214,7 @@ function SuccessRates() {
               className="flex flex-col rounded-[10px] border border-fx-line p-[30px]"
             >
               <t.icon className="size-[40px] text-fx-blue" strokeWidth={1.5} aria-hidden />
-              <h3 className="mt-[24px] text-[24px] font-medium leading-[30px] text-fx-navy lg:text-[20px] lg:leading-[26px]">
+              <h3 className="mt-[24px] fs-24 font-medium lh-30 text-fx-navy lg:fs-20 lg:lh-26">
                 {t.title}
               </h3>
               <p className={cn(bodyCls, "mt-[10px] text-fx-navy")}>{t.body}</p>
@@ -317,10 +315,8 @@ function ProviderUptime() {
                 aria-hidden
               />
             </div>
-            <h3 className="mt-[30px] text-[24px] font-normal leading-[30px] text-white">
-              Smart routing
-            </h3>
-            <p className="mt-[10px] text-[14px] leading-[20px] text-white">
+            <h3 className="mt-[30px] fs-24 font-normal lh-30 text-white">Smart routing</h3>
+            <p className="mt-[10px] fs-14 lh-20 text-white">
               When one provider slows down, payments shift to the healthiest route automatically —
               and move back once it recovers.
             </p>
@@ -352,7 +348,7 @@ function Advantage() {
         <div className="mt-[25px] grid gap-[50px] lg:mt-[50px] lg:grid-cols-2 lg:gap-[30px]">
           {advantages.map((a) => (
             <div key={a.title}>
-              <h3 className="text-[27px] font-medium leading-[40px] text-fx-navy md:text-[28px] md:leading-[36px] min-[1440px]:text-[30px] min-[1440px]:leading-[40px]">
+              <h3 className="fs-27 font-medium lh-40 text-fx-navy md:fs-28 md:lh-36 min-[1440px]:fs-30 min-[1440px]:lh-40">
                 {a.title}
               </h3>
               <p className={cn(bodyCls, "mt-[10px] text-fx-navy")}>{a.body}</p>
@@ -417,12 +413,10 @@ function FeesAndFunds() {
 function FeeBreakdown() {
   return (
     <div className="rounded-[10px] bg-white p-[24px] ring-1 ring-fx-line sm:p-[40px]">
-      <p className="text-[13px] font-medium uppercase tracking-[0.03em] text-fx-navy/70">
+      <p className="fs-13 font-medium uppercase tracking-[0.03em] text-fx-navy/70">
         One M-Pesa sale
       </p>
-      <p className="numeric mt-[8px] text-[40px] font-light leading-[50px] text-fx-navy">
-        KES 2,500.00
-      </p>
+      <p className="numeric mt-[8px] fs-40 font-light lh-50 text-fx-navy">KES 2,500.00</p>
 
       {/* 98.5 / 1.5 split. The fee sliver keeps a minimum width so it shows. */}
       <div className="mt-[24px] flex h-[14px] overflow-hidden rounded-full" aria-hidden>
@@ -515,9 +509,7 @@ function Close() {
   return (
     <section className="bg-fx-navy">
       <div className="page-container flex flex-col gap-[24px] py-[40px] sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-[24px] font-light leading-[30px] text-white">
-          It&apos;s your business. Get paid.
-        </p>
+        <p className="fs-24 font-light lh-30 text-white">It&apos;s your business. Get paid.</p>
         <div className="flex flex-wrap gap-[10px]">
           <OutlinePill to="/login" tone="white">
             Log in

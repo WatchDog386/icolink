@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Api\V1;
 
+use App\Models\CompliancePerson;
 use App\Models\ComplianceProfile;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -30,6 +31,8 @@ class ComplianceProfileResource extends JsonResource
             'merchant_status' => $merchant?->status,
             // Why operations declined the last submission, shown to the owner.
             'review_notes' => $this->status === 'rejected' ? $merchant?->review_notes : null,
+            // Whether each person's ID copies must be uploaded to submit.
+            'id_copies_required' => CompliancePerson::idCopiesRequired(),
 
             'country' => $this->country,
             'industry' => $this->industry,

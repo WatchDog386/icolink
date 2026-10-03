@@ -180,7 +180,7 @@ function ComplianceForm() {
       setTouched(true);
       toast.error(
         step.kind === "people"
-          ? "Add everyone this step asks for, with a copy of their ID, to continue"
+          ? "Add everyone this step asks for to continue"
           : step.kind === "documents"
             ? "Upload the required documents to continue"
             : "Fill in the required fields to continue",
@@ -268,7 +268,10 @@ function ComplianceForm() {
         </Notice>
       ) : null}
 
-      <div className="grid gap-[30px] lg:grid-cols-[220px_minmax(0,560px)_1fr] lg:gap-[40px] lg:pt-[20px]">
+      {/* The form takes the width: up to 880px beside the progress column from
+          xl, and the whole of the page right of the stepper on lg, where the
+          progress drops under it. */}
+      <div className="grid gap-[30px] lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-[40px] lg:pt-[20px] xl:grid-cols-[220px_minmax(0,880px)_1fr]">
         {/* Stepper */}
         <nav aria-label="Compliance sections" className="lg:pt-[30px]">
           <span className="grid size-[56px] place-items-center rounded-[4px] border border-dash-line bg-white shadow-[0_1px_2px_rgb(0_0_0/0.04)]">
@@ -400,7 +403,7 @@ function ComplianceForm() {
         </section>
 
         {/* Progress / activation */}
-        <aside className="lg:pt-[50px]">
+        <aside className="lg:col-start-2 xl:col-start-auto xl:pt-[50px]">
           {profile.status === "in_review" || profile.status === "approved" ? (
             <div className="lg:text-center">
               <span

@@ -20,6 +20,7 @@ import { Route as SuccessRouteImport } from './routes/success'
 import { Route as V2RouteImport } from './routes/v2'
 import { Route as MarketingIndexRouteImport } from './routes/_marketing.index'
 import { Route as MarketingAboutRouteImport } from './routes/_marketing.about'
+import { Route as MarketingAmlRouteImport } from './routes/_marketing.aml'
 import { Route as MarketingBlogRouteImport } from './routes/_marketing.blog'
 import { Route as MarketingCareersRouteImport } from './routes/_marketing.careers'
 import { Route as MarketingChangelogRouteImport } from './routes/_marketing.changelog'
@@ -27,6 +28,7 @@ import { Route as MarketingComingSoonRouteImport } from './routes/_marketing.com
 import { Route as MarketingComplianceRouteImport } from './routes/_marketing.compliance'
 import { Route as MarketingContactRouteImport } from './routes/_marketing.contact'
 import { Route as MarketingCustomersRouteImport } from './routes/_marketing.customers'
+import { Route as MarketingDataProcessingRouteImport } from './routes/_marketing.data-processing'
 import { Route as MarketingDecodeFintechRouteImport } from './routes/_marketing.decode-fintech'
 import { Route as MarketingDevelopersRouteImport } from './routes/_marketing.developers'
 import { Route as MarketingDocsRouteImport } from './routes/_marketing.docs'
@@ -169,6 +171,11 @@ const MarketingAboutRoute = MarketingAboutRouteImport.update({
   path: '/about',
   getParentRoute: () => MarketingRoute,
 } as any)
+const MarketingAmlRoute = MarketingAmlRouteImport.update({
+  id: '/aml',
+  path: '/aml',
+  getParentRoute: () => MarketingRoute,
+} as any)
 const MarketingBlogRoute = MarketingBlogRouteImport.update({
   id: '/blog',
   path: '/blog',
@@ -202,6 +209,11 @@ const MarketingContactRoute = MarketingContactRouteImport.update({
 const MarketingCustomersRoute = MarketingCustomersRouteImport.update({
   id: '/customers',
   path: '/customers',
+  getParentRoute: () => MarketingRoute,
+} as any)
+const MarketingDataProcessingRoute = MarketingDataProcessingRouteImport.update({
+  id: '/data-processing',
+  path: '/data-processing',
   getParentRoute: () => MarketingRoute,
 } as any)
 const MarketingDecodeFintechRoute = MarketingDecodeFintechRouteImport.update({
@@ -655,6 +667,7 @@ export interface FileRoutesByFullPath {
   '/success': typeof SuccessRoute
   '/v2': typeof V2RouteWithChildren
   '/about': typeof MarketingAboutRoute
+  '/aml': typeof MarketingAmlRoute
   '/blog': typeof MarketingBlogRoute
   '/careers': typeof MarketingCareersRoute
   '/changelog': typeof MarketingChangelogRoute
@@ -662,6 +675,7 @@ export interface FileRoutesByFullPath {
   '/compliance': typeof MarketingComplianceRoute
   '/contact': typeof MarketingContactRoute
   '/customers': typeof MarketingCustomersRoute
+  '/data-processing': typeof MarketingDataProcessingRoute
   '/decode-fintech': typeof MarketingDecodeFintechRoute
   '/developers': typeof MarketingDevelopersRoute
   '/docs': typeof MarketingDocsRouteWithChildren
@@ -757,6 +771,7 @@ export interface FileRoutesByTo {
   '/register': typeof RegisterRoute
   '/success': typeof SuccessRoute
   '/about': typeof MarketingAboutRoute
+  '/aml': typeof MarketingAmlRoute
   '/blog': typeof MarketingBlogRoute
   '/careers': typeof MarketingCareersRoute
   '/changelog': typeof MarketingChangelogRoute
@@ -764,6 +779,7 @@ export interface FileRoutesByTo {
   '/compliance': typeof MarketingComplianceRoute
   '/contact': typeof MarketingContactRoute
   '/customers': typeof MarketingCustomersRoute
+  '/data-processing': typeof MarketingDataProcessingRoute
   '/decode-fintech': typeof MarketingDecodeFintechRoute
   '/developers': typeof MarketingDevelopersRoute
   '/guides': typeof MarketingGuidesRoute
@@ -863,6 +879,7 @@ export interface FileRoutesById {
   '/success': typeof SuccessRoute
   '/v2': typeof V2RouteWithChildren
   '/_marketing/about': typeof MarketingAboutRoute
+  '/_marketing/aml': typeof MarketingAmlRoute
   '/_marketing/blog': typeof MarketingBlogRoute
   '/_marketing/careers': typeof MarketingCareersRoute
   '/_marketing/changelog': typeof MarketingChangelogRoute
@@ -870,6 +887,7 @@ export interface FileRoutesById {
   '/_marketing/compliance': typeof MarketingComplianceRoute
   '/_marketing/contact': typeof MarketingContactRoute
   '/_marketing/customers': typeof MarketingCustomersRoute
+  '/_marketing/data-processing': typeof MarketingDataProcessingRoute
   '/_marketing/decode-fintech': typeof MarketingDecodeFintechRoute
   '/_marketing/developers': typeof MarketingDevelopersRoute
   '/_marketing/docs': typeof MarketingDocsRouteWithChildren
@@ -972,6 +990,7 @@ export interface FileRouteTypes {
     | '/success'
     | '/v2'
     | '/about'
+    | '/aml'
     | '/blog'
     | '/careers'
     | '/changelog'
@@ -979,6 +998,7 @@ export interface FileRouteTypes {
     | '/compliance'
     | '/contact'
     | '/customers'
+    | '/data-processing'
     | '/decode-fintech'
     | '/developers'
     | '/docs'
@@ -1074,6 +1094,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/success'
     | '/about'
+    | '/aml'
     | '/blog'
     | '/careers'
     | '/changelog'
@@ -1081,6 +1102,7 @@ export interface FileRouteTypes {
     | '/compliance'
     | '/contact'
     | '/customers'
+    | '/data-processing'
     | '/decode-fintech'
     | '/developers'
     | '/guides'
@@ -1179,6 +1201,7 @@ export interface FileRouteTypes {
     | '/success'
     | '/v2'
     | '/_marketing/about'
+    | '/_marketing/aml'
     | '/_marketing/blog'
     | '/_marketing/careers'
     | '/_marketing/changelog'
@@ -1186,6 +1209,7 @@ export interface FileRouteTypes {
     | '/_marketing/compliance'
     | '/_marketing/contact'
     | '/_marketing/customers'
+    | '/_marketing/data-processing'
     | '/_marketing/decode-fintech'
     | '/_marketing/developers'
     | '/_marketing/docs'
@@ -1369,6 +1393,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MarketingAboutRouteImport
       parentRoute: typeof MarketingRoute
     }
+    '/_marketing/aml': {
+      id: '/_marketing/aml'
+      path: '/aml'
+      fullPath: '/aml'
+      preLoaderRoute: typeof MarketingAmlRouteImport
+      parentRoute: typeof MarketingRoute
+    }
     '/_marketing/blog': {
       id: '/_marketing/blog'
       path: '/blog'
@@ -1416,6 +1447,13 @@ declare module '@tanstack/react-router' {
       path: '/customers'
       fullPath: '/customers'
       preLoaderRoute: typeof MarketingCustomersRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/data-processing': {
+      id: '/_marketing/data-processing'
+      path: '/data-processing'
+      fullPath: '/data-processing'
+      preLoaderRoute: typeof MarketingDataProcessingRouteImport
       parentRoute: typeof MarketingRoute
     }
     '/_marketing/decode-fintech': {
@@ -2046,6 +2084,7 @@ const MarketingDocsRouteWithChildren = MarketingDocsRoute._addFileChildren(
 
 interface MarketingRouteChildren {
   MarketingAboutRoute: typeof MarketingAboutRoute
+  MarketingAmlRoute: typeof MarketingAmlRoute
   MarketingBlogRoute: typeof MarketingBlogRoute
   MarketingCareersRoute: typeof MarketingCareersRoute
   MarketingChangelogRoute: typeof MarketingChangelogRoute
@@ -2053,6 +2092,7 @@ interface MarketingRouteChildren {
   MarketingComplianceRoute: typeof MarketingComplianceRoute
   MarketingContactRoute: typeof MarketingContactRoute
   MarketingCustomersRoute: typeof MarketingCustomersRoute
+  MarketingDataProcessingRoute: typeof MarketingDataProcessingRoute
   MarketingDecodeFintechRoute: typeof MarketingDecodeFintechRoute
   MarketingDevelopersRoute: typeof MarketingDevelopersRoute
   MarketingDocsRoute: typeof MarketingDocsRouteWithChildren
@@ -2074,6 +2114,7 @@ interface MarketingRouteChildren {
 
 const MarketingRouteChildren: MarketingRouteChildren = {
   MarketingAboutRoute: MarketingAboutRoute,
+  MarketingAmlRoute: MarketingAmlRoute,
   MarketingBlogRoute: MarketingBlogRoute,
   MarketingCareersRoute: MarketingCareersRoute,
   MarketingChangelogRoute: MarketingChangelogRoute,
@@ -2081,6 +2122,7 @@ const MarketingRouteChildren: MarketingRouteChildren = {
   MarketingComplianceRoute: MarketingComplianceRoute,
   MarketingContactRoute: MarketingContactRoute,
   MarketingCustomersRoute: MarketingCustomersRoute,
+  MarketingDataProcessingRoute: MarketingDataProcessingRoute,
   MarketingDecodeFintechRoute: MarketingDecodeFintechRoute,
   MarketingDevelopersRoute: MarketingDevelopersRoute,
   MarketingDocsRoute: MarketingDocsRouteWithChildren,

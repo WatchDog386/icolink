@@ -94,14 +94,14 @@ function Hero() {
             <PrimaryLink
               to="/register"
               hideArrow
-              className="rounded bg-fx-green px-8 text-[13px] font-medium uppercase shadow-none hover:translate-y-0 hover:bg-fx-green-hover hover:shadow-none"
+              className="rounded bg-fx-green px-8 fs-13 font-medium uppercase shadow-none hover:translate-y-0 hover:bg-fx-green-hover hover:shadow-none"
             >
               Create a free account
             </PrimaryLink>
             <PrimaryLink
               to="/contact"
               hideArrow
-              className="rounded bg-white px-8 text-[13px] font-medium uppercase text-black shadow-none hover:translate-y-0 hover:bg-gray-100 hover:text-black hover:shadow-none"
+              className="rounded bg-white px-8 fs-13 font-medium uppercase text-black shadow-none hover:translate-y-0 hover:bg-gray-100 hover:text-black hover:shadow-none"
             >
               Contact sales
             </PrimaryLink>
@@ -120,7 +120,7 @@ function Hero() {
       <div className="relative z-10 pb-14 lg:absolute lg:inset-x-0 lg:bottom-0 lg:pb-12">
         <div className="page-container">
           <p
-            className="text-[26px] font-normal leading-[1.2] tracking-tight text-white"
+            className="fs-26 font-normal leading-[1.2] tracking-tight text-white"
             style={{ fontFamily: "'Poppins', sans-serif" }}
           >
             Trusted by <span className="text-brand">2,400+ businesses</span>

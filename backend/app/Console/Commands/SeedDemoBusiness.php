@@ -227,8 +227,10 @@ class SeedDemoBusiness extends Command
             'is_pep' => false,
         ]);
 
-        $this->demoDocument($profile, 'id_document', "{$owner} — national ID", $director->id);
-        foreach ($profile->requiredDocuments() as $type) {
+        $this->demoDocument($profile, 'id_document', "{$owner} — national ID, front", $director->id);
+        $this->demoDocument($profile, 'id_document_back', "{$owner} — national ID, back", $director->id);
+        // The demo has a KRA PIN, so it carries the certificate it's now optional to upload.
+        foreach ([...$profile->requiredDocuments(), 'kra_pin_certificate'] as $type) {
             $this->demoDocument($profile, $type, ComplianceDocument::BUSINESS_TYPES[$type]." — {$name} Limited");
         }
     }

@@ -73,7 +73,7 @@ export function PromoPopup() {
           className={cn(
             // Portalled to <body>, outside the layout, so it restates the
             // marketing typeface.
-            "marketing-type fixed left-1/2 top-1/2 z-50 max-h-[calc(100dvh-32px)] w-[calc(100%-32px)] max-w-[720px] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg bg-fx-bg px-5 pb-8 pt-6 text-center text-black shadow-float outline-none sm:px-8",
+            "marketing-type type-scaled fixed left-1/2 top-1/2 z-50 max-h-[calc(100dvh-32px)] w-[calc(100%-32px)] max-w-[720px] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg bg-fx-bg px-5 pb-8 pt-6 text-center text-black shadow-float outline-none sm:px-8",
             "duration-200 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
           )}
         >
@@ -91,10 +91,10 @@ export function PromoPopup() {
             height={532}
             className="mx-auto h-auto w-[200px] sm:w-[260px]"
           />
-          <DialogPrimitive.Title className="mx-auto mt-4 max-w-[580px] text-balance text-[26px] font-semibold leading-[34px] sm:text-[34px] sm:leading-[42px]">
+          <DialogPrimitive.Title className="mx-auto mt-4 max-w-[580px] text-balance fs-26 font-semibold lh-34 sm:fs-34 sm:lh-42">
             Every way Kenya pays, at your fingertips.
           </DialogPrimitive.Title>
-          <DialogPrimitive.Description className="mt-3 text-[15px] leading-[22px]">
+          <DialogPrimitive.Description className="mt-3 fs-15 lh-22">
             Choose the TrioPay account for you.
           </DialogPrimitive.Description>
 
@@ -125,8 +125,8 @@ export function PromoPopup() {
 function Offer({ title, body, children }: { title: string; body: string; children: ReactNode }) {
   return (
     <div className="flex flex-col items-center rounded-lg bg-white px-5 py-6 text-center shadow-soft ring-1 ring-gray-900/[0.06]">
-      <h3 className="text-balance text-[20px] leading-[26px]">{title}</h3>
-      <p className="mt-2 flex-1 text-pretty text-[13px] leading-[20px] text-black/70">{body}</p>
+      <h3 className="text-balance fs-20 lh-26">{title}</h3>
+      <p className="mt-2 flex-1 text-pretty fs-13 lh-20 text-black/70">{body}</p>
       <div className="mt-5">{children}</div>
     </div>
   );

@@ -263,7 +263,7 @@ function ArrowButton({
       type="button"
       onClick={onClick}
       className={cn(
-        "inline-flex items-center gap-[8px] text-[14px] font-medium uppercase tracking-[0.03em] transition-opacity hover:opacity-70",
+        "inline-flex items-center gap-[8px] fs-14 font-medium uppercase tracking-[0.03em] transition-opacity hover:opacity-70",
         tone === "white" ? "text-white" : "text-fx-navy",
         className,
       )}
@@ -344,7 +344,7 @@ function IntegrationsPage() {
                 Install the TrioPay plugin on WooCommerce, Shopify, BigCommerce or OpenCart, paste
                 your keys, and take M-Pesa, Airtel Money and cards at checkout the same day.
               </p>
-              <p className="mt-[16px] text-[13px] leading-[20px] text-white/70">
+              <p className="mt-[16px] fs-13 lh-20 text-white/70">
                 Requirements vary by platform and version; each plugin lists its own.
               </p>
               <ArrowButton
@@ -428,7 +428,7 @@ function IntegrationsPage() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search integrations"
               aria-label="Search integrations"
-              className="h-[48px] w-full rounded-full border-2 border-fx-navy bg-white pl-[50px] pr-[18px] text-[16px] text-black outline-none transition-shadow placeholder:text-black/40 focus:shadow-[0_0_0_3px_rgb(9_84_181/0.25)]"
+              className="h-[48px] w-full rounded-full border-2 border-fx-navy bg-white pl-[50px] pr-[18px] fs-16 text-black outline-none transition-shadow placeholder:text-black/40 focus:shadow-[0_0_0_3px_rgb(9_84_181/0.25)]"
             />
           </label>
 
@@ -440,7 +440,7 @@ function IntegrationsPage() {
                 onClick={() => setCategory(c)}
                 aria-pressed={category === c}
                 className={cn(
-                  "rounded-full border-2 px-[16px] py-[7px] text-[13px] font-medium transition-colors",
+                  "rounded-full border-2 px-[16px] py-[7px] fs-13 font-medium transition-colors",
                   category === c
                     ? "border-fx-navy bg-fx-navy text-white"
                     : "border-fx-navy/25 bg-white text-fx-navy hover:border-fx-navy",
@@ -451,7 +451,7 @@ function IntegrationsPage() {
             ))}
           </div>
 
-          <p className="mt-[24px] text-center text-[14px] text-black/70" aria-live="polite">
+          <p className="mt-[24px] text-center fs-14 text-black/70" aria-live="polite">
             {results.length} {results.length === 1 ? "integration" : "integrations"}
           </p>
 
@@ -469,7 +469,7 @@ function IntegrationsPage() {
                   setQuery("");
                   setCategory("All");
                 }}
-                className="mt-[20px] inline-flex h-[44px] items-center rounded-full bg-fx-green px-[24px] text-[14px] font-medium uppercase tracking-[0.03em] text-white transition-colors hover:bg-fx-green-hover"
+                className="mt-[20px] inline-flex h-[44px] items-center rounded-full bg-fx-green px-[24px] fs-14 font-medium uppercase tracking-[0.03em] text-white transition-colors hover:bg-fx-green-hover"
               >
                 View all integrations
               </button>
@@ -481,12 +481,12 @@ function IntegrationsPage() {
                   key={i.name}
                   className="flex flex-col rounded-[10px] bg-white p-[30px] shadow-[0_0_10px_0_rgb(0_0_0/0.14)]"
                 >
-                  <span className="grid size-[44px] place-items-center rounded-full bg-fx-bg text-[14px] font-semibold text-fx-blue">
+                  <span className="grid size-[44px] place-items-center rounded-full bg-fx-bg fs-14 font-semibold text-fx-blue">
                     {i.mark}
                   </span>
                   <h3 className={cn(fxCardTitle, "mt-[18px] text-fx-navy")}>{i.name}</h3>
                   <p className={cn(fxCopy, "mt-[8px] flex-1")}>{i.body}</p>
-                  <p className="mt-[16px] text-[12px] uppercase tracking-[0.04em] text-black/60">
+                  <p className="mt-[16px] fs-12 uppercase tracking-[0.04em] text-black/60">
                     {i.categories.join(" · ")}
                   </p>
                 </article>

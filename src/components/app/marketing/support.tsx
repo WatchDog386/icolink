@@ -32,10 +32,10 @@ export function FaqCategoryTiles({ title }: { title: string }) {
                 className="group flex h-full flex-col items-center rounded-[10px] border border-fx-line bg-white px-[12px] pb-[20px] pt-[26px] text-center transition-shadow duration-300 hover:shadow-[0_0_10px_0_rgb(0_0_0/0.14)] md:px-[20px]"
               >
                 <c.icon className="size-[40px] text-fx-sky" strokeWidth={1.3} aria-hidden />
-                <span className="mt-[16px] flex-1 text-[16px] font-medium leading-[22px] text-fx-navy md:text-[18px] md:leading-[24px]">
+                <span className="mt-[16px] flex-1 fs-16 font-medium lh-22 text-fx-navy md:fs-18 md:lh-24">
                   {c.title}
                 </span>
-                <span className="mt-[14px] inline-flex items-center gap-[8px] text-[13px] font-medium uppercase tracking-[0.03em] text-fx-blue transition-opacity group-hover:opacity-70">
+                <span className="mt-[14px] inline-flex items-center gap-[8px] fs-13 font-medium uppercase tracking-[0.03em] text-fx-blue transition-opacity group-hover:opacity-70">
                   See FAQs
                   <Triangle />
                 </span>
@@ -67,14 +67,14 @@ export function ArrowedLinkList({
 }) {
   return (
     <div>
-      <h2 className="text-[30px] font-normal leading-[40px] text-fx-navy">{title}</h2>
+      <h2 className="fs-30 font-normal lh-40 text-fx-navy">{title}</h2>
       <ul className="mt-[24px] space-y-[16px] md:mt-[30px] md:space-y-[20px]">
         {links.map((l) => (
           <li key={l.label}>
             <Link
               to={l.to}
               {...(l.hash ? { hash: l.hash } : {})}
-              className="group inline-flex items-start gap-[14px] text-[16px] leading-[22px] text-fx-navy transition-colors hover:text-fx-blue md:text-[20px] md:leading-[30px]"
+              className="group inline-flex items-start gap-[14px] fs-16 lh-22 text-fx-navy transition-colors hover:text-fx-blue md:fs-20 md:lh-30"
             >
               <Triangle className="mt-[7px] text-fx-sky md:mt-[11px]" />
               {l.label}

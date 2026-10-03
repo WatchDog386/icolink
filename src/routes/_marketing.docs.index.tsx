@@ -244,7 +244,7 @@ function DocsHome() {
                 <Icon className="size-[40px] text-fx-blue" strokeWidth={1.5} aria-hidden />
                 <span className={cn(fxCardTitle, "mt-[18px] block text-fx-navy")}>{c.title}</span>
                 <span className={cn(fxCopy, "mt-[8px] block flex-1")}>{c.body}</span>
-                <span className="mt-[18px] inline-flex items-center gap-[8px] text-[14px] font-medium uppercase tracking-[0.03em] text-fx-navy">
+                <span className="mt-[18px] inline-flex items-center gap-[8px] fs-14 font-medium uppercase tracking-[0.03em] text-fx-navy">
                   Get started <Triangle />
                 </span>
               </>
@@ -335,20 +335,20 @@ function DocsHome() {
           {demos.map((d) => (
             <div key={d.title} className="rounded-[10px] border border-fx-navy p-[30px]">
               <p className={cn(fxCardTitle, "text-fx-navy")}>{d.title}</p>
-              <p className="mt-[4px] font-mono text-[13px] text-black/60">{d.repo}</p>
-              <p className="mt-[18px] text-[12px] font-semibold uppercase tracking-[0.04em] text-black/60">
+              <p className="mt-[4px] font-mono fs-13 text-black/60">{d.repo}</p>
+              <p className="mt-[18px] fs-12 font-semibold uppercase tracking-[0.04em] text-black/60">
                 APIs used
               </p>
               <div className="mt-[8px] flex flex-wrap gap-[6px]">
                 {d.apis.map((a) => (
                   <span
                     key={a}
-                    className="rounded-full border border-fx-line px-[10px] py-[3px] text-[12px] text-fx-navy"
+                    className="rounded-full border border-fx-line px-[10px] py-[3px] fs-12 text-fx-navy"
                   >
                     {a}
                   </span>
                 ))}
-                <span className="rounded-full bg-fx-navy px-[10px] py-[3px] text-[12px] font-medium text-white">
+                <span className="rounded-full bg-fx-navy px-[10px] py-[3px] fs-12 font-medium text-white">
                   {d.stack}
                 </span>
               </div>

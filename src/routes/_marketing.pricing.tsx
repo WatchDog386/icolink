@@ -212,7 +212,7 @@ function RailComparison() {
       </div>
 
       <div className="mt-8 overflow-hidden rounded-2xl bg-white shadow-soft ring-1 ring-gray-900/[0.06]">
-        <div className="hidden grid-cols-[1.2fr_0.8fr_1fr_1fr_1.4fr] gap-4 bg-mist px-7 py-4 text-[11px] font-bold uppercase tracking-[0.12em] text-gray-400 sm:grid">
+        <div className="hidden grid-cols-[1.2fr_0.8fr_1fr_1fr_1.4fr] gap-4 bg-mist px-7 py-4 fs-11 font-bold uppercase tracking-[0.12em] text-gray-400 sm:grid">
           <span>Rail</span>
           <span>Rate</span>
           <span>Fee</span>
@@ -233,7 +233,7 @@ function RailComparison() {
                   <p className="text-sm font-bold text-gray-900">
                     {r.label}
                     {best ? (
-                      <span className="ml-2 rounded-full bg-brand/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-brand-ink">
+                      <span className="ml-2 rounded-full bg-brand/10 px-2 py-0.5 fs-10 font-bold uppercase tracking-wide text-brand-ink">
                         Lowest
                       </span>
                     ) : null}
@@ -379,7 +379,7 @@ function PricingPage() {
         <div className="grid gap-5 lg:grid-cols-2">
           {rateCards.map((c) => (
             <div key={c.label} className="rounded-2xl bg-mist p-8 sm:p-10">
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-ink">
+              <p className="fs-11 font-bold uppercase tracking-[0.14em] text-brand-ink">
                 {c.label}
               </p>
               <p className="numeric mt-5 text-6xl font-semibold tracking-tight text-gray-900">

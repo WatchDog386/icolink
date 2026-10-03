@@ -25,14 +25,18 @@ function MarketingLayout() {
   const normalised = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
   const inkHero = INK_HERO_ROUTES.has(normalised);
 
+  // Every page and the footer read at 80% (`type-scaled`, styles.css); the
+  // banner and navbar keep their full size.
   return (
     <div id="top" className="marketing-type min-h-screen bg-white text-gray-900">
       <TopBanner />
       <SiteHeader dark={inkHero} />
-      <main>
+      <main className="type-scaled">
         <Outlet />
       </main>
-      <SiteFooter />
+      <div className="type-scaled">
+        <SiteFooter />
+      </div>
       <PromoPopup />
     </div>
   );

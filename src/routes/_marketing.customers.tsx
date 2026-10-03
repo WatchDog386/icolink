@@ -43,11 +43,11 @@ export const Route = createFileRoute("/_marketing/customers")({
  */
 
 /** Body copy on light surfaces: the reference sets it black, not navy. */
-const copy = "text-[16px] leading-[22px] text-black";
+const copy = "fs-16 lh-22 text-black";
 /** Body copy on navy. */
-const copyDark = "text-[16px] leading-[22px] text-white";
+const copyDark = "fs-16 lh-22 text-white";
 /** Card and teaser titles: 20/26 medium. */
-const cardTitle = "text-[20px] font-medium leading-[26px]";
+const cardTitle = "fs-20 font-medium lh-26";
 /** forex.com's two brand blues, as its gradient heroes and CTA bars use them. */
 const BLUE_GRADIENT = "linear-gradient(225deg, #1e95cb 0%, #11377c 48%, #12225c 100%)";
 /** Anchored sections clear the sticky header when a menu link jumps to them. */
@@ -71,7 +71,7 @@ function Hero() {
       <div className="page-container">
         <div className="mx-auto max-w-[950px] pb-[130px] pt-[110px] text-center lg:pb-[161px] lg:pt-[121px]">
           <h1 className={cn(fxPageH1, "text-white")}>TrioPay for every business</h1>
-          <p className="mx-auto mt-[20px] max-w-[640px] text-[18px] leading-[1.4] text-white">
+          <p className="mx-auto mt-[20px] max-w-[640px] fs-18 leading-[1.4] text-white">
             One payments platform. Four ways to grow — trusted by 2,400+ businesses across Kenya.
           </p>
         </div>
@@ -111,7 +111,7 @@ function Steps() {
                   )}
                 />
               </div>
-              <p className="mt-[6px] text-[20px] leading-[26px]">
+              <p className="mt-[6px] fs-20 lh-26">
                 <span className="sr-only">Step {i + 1}: </span>
                 {s.title}
               </p>
@@ -171,9 +171,7 @@ function Promo({
           )}
         >
           <h3 className={cn(fxPageH3, "text-fx-navy")}>{title}</h3>
-          <p className="mt-[20px] text-[20px] leading-[26px] text-black lg:text-[24px] lg:leading-[30px]">
-            {lead}
-          </p>
+          <p className="mt-[20px] fs-20 lh-26 text-black lg:fs-24 lg:lh-30">{lead}</p>
           <ul className="mt-[30px] space-y-[20px]">
             {bullets.map((b) => (
               <li key={b} className={cn(copy, "flex gap-[16px]")}>
@@ -189,9 +187,7 @@ function Promo({
           <ArrowLink to={more.to} className="mt-[22px]">
             {more.label}
           </ArrowLink>
-          {footnote ? (
-            <p className="mt-[20px] text-[13px] leading-[20px] text-black/70">{footnote}</p>
-          ) : null}
+          {footnote ? <p className="mt-[20px] fs-13 lh-20 text-black/70">{footnote}</p> : null}
         </div>
         <div className="w-full max-w-[450px] lg:w-1/2 lg:max-w-none">
           <img
@@ -398,7 +394,7 @@ function WhyTrioPay() {
           </div>
         </div>
 
-        <p className="mt-[30px] text-[13px] leading-[20px] text-white/70">
+        <p className="mt-[30px] fs-13 lh-20 text-white/70">
           *Rolling 30-day M-Pesa STK success rate across all TrioPay merchants.
         </p>
       </div>
@@ -493,9 +489,7 @@ function GetStarted() {
           style={{ background: BLUE_GRADIENT }}
         >
           <div>
-            <h2 className="text-[24px] font-normal leading-[30px]">
-              It&apos;s easy to get started
-            </h2>
+            <h2 className="fs-24 font-normal lh-30">It&apos;s easy to get started</h2>
             <p className={cn(copyDark, "mt-[10px]")}>
               It&apos;s quick and easy to open your account with us.
               <br />
@@ -556,7 +550,7 @@ function Tutorials() {
                   loading="lazy"
                   className="aspect-[378/196] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                 />
-                <span className="absolute bottom-0 left-0 z-[2] flex items-center gap-[10px] bg-white/80 p-[10px] text-[12px] text-fx-blue">
+                <span className="absolute bottom-0 left-0 z-[2] flex items-center gap-[10px] bg-white/80 p-[10px] fs-12 text-fx-blue">
                   <svg
                     width="14"
                     height="14"
@@ -569,10 +563,10 @@ function Tutorials() {
                   <span className="numeric">{v.length}</span>
                 </span>
               </div>
-              <h3 className="mt-[14px] text-[16px] font-medium leading-[22px] text-black group-hover:text-fx-blue">
+              <h3 className="mt-[14px] fs-16 font-medium lh-22 text-black group-hover:text-fx-blue">
                 {v.title}
               </h3>
-              <p className="mt-[4px] text-[12px] text-black/70">{v.chapter}</p>
+              <p className="mt-[4px] fs-12 text-black/70">{v.chapter}</p>
             </Link>
           ))}
         </div>
@@ -689,12 +683,12 @@ function Testimonials() {
                 key={q.person}
                 className="flex w-[85%] shrink-0 snap-start flex-col justify-between rounded-[5px] bg-white p-[30px] shadow-[0_0_10px_rgb(0_0_0/0.08)] sm:w-[384px] sm:p-[50px]"
               >
-                <blockquote className="text-center text-[16px] leading-[22px] text-fx-navy md:text-[20px] md:leading-[30px]">
+                <blockquote className="text-center fs-16 lh-22 text-fx-navy md:fs-20 md:lh-30">
                   &ldquo;{q.quote}&rdquo;
                 </blockquote>
                 <figcaption className="mt-[24px] text-center">
-                  <span className="block text-[14px] font-medium text-fx-navy">{q.person}</span>
-                  <span className="block text-[13px] text-black/70">{q.company}</span>
+                  <span className="block fs-14 font-medium text-fx-navy">{q.person}</span>
+                  <span className="block fs-13 text-black/70">{q.company}</span>
                 </figcaption>
               </figure>
             ))}
@@ -749,7 +743,7 @@ function ScalePromo() {
                 <li key={b.title} className="flex gap-[16px]">
                   <Tick />
                   <div>
-                    <p className="text-[20px] font-medium leading-[26px] text-black lg:text-[24px] lg:leading-[30px]">
+                    <p className="fs-20 font-medium lh-26 text-black lg:fs-24 lg:lh-30">
                       {b.title}
                     </p>
                     <p className={cn(copy, "mt-[8px]")}>{b.body}</p>

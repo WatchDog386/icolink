@@ -53,6 +53,8 @@ const cols: FooterCol[] = [
       { label: "Media kit", to: "/media-kit" },
       { label: "Privacy Policy", to: "/privacy" },
       { label: "Terms of Service", to: "/terms" },
+      { label: "AML Policy", to: "/aml" },
+      { label: "Data Processing Agreement", to: "/data-processing" },
     ],
   },
 ];
@@ -66,17 +68,17 @@ export function SiteFooter() {
             {/* Wordmark set like the header's: Poppins regular, tracking tight. */}
             <span className="flex items-center gap-2.5">
               <LogoMark />
-              <span className="text-[26px] font-normal leading-[1.2] tracking-tight">
+              <span className="fs-26 font-normal leading-[1.2] tracking-tight">
                 <span className="text-white">Trio</span>
                 <span className="text-brand">Pay</span>
               </span>
             </span>
-            <p className="mt-5 max-w-[230px] text-[15px] leading-[24px] text-white/55">
+            <p className="mt-5 max-w-[230px] fs-15 lh-24 text-white/55">
               Modern payments for Kenya. The Pavilion, Lower Kabete Road, Westlands, Nairobi.
             </p>
             <a
               href="mailto:hello@triopay.io"
-              className="mt-5 inline-block text-[15px] text-brand-soft hover:underline"
+              className="mt-5 inline-block fs-15 text-brand-soft hover:underline"
             >
               hello@triopay.io
             </a>
@@ -86,19 +88,19 @@ export function SiteFooter() {
               {c.titleTo ? (
                 <Link
                   to={c.titleTo}
-                  className="text-[13px] uppercase tracking-[0.12em] text-white transition-colors hover:text-brand-soft"
+                  className="fs-13 uppercase tracking-[0.12em] text-white transition-colors hover:text-brand-soft"
                 >
                   {c.title}
                 </Link>
               ) : (
-                <p className="text-[13px] uppercase tracking-[0.12em] text-white">{c.title}</p>
+                <p className="fs-13 uppercase tracking-[0.12em] text-white">{c.title}</p>
               )}
               <ul className="mt-4 space-y-3">
                 {c.links.map((l) => (
                   <li key={l.label}>
                     <Link
                       to={l.to}
-                      className="text-[15px] text-white/55 transition-colors hover:text-brand-soft"
+                      className="fs-15 text-white/55 transition-colors hover:text-brand-soft"
                     >
                       {l.label}
                     </Link>
@@ -108,7 +110,7 @@ export function SiteFooter() {
             </div>
           ))}
         </div>
-        <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-7 text-[15px] text-white/45">
+        <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-7 fs-15 text-white/45">
           <p>© 2026 TrioPay Technologies Ltd · Nairobi, Kenya</p>
           <nav className="flex flex-wrap gap-6">
             <Link to="/dashboard" className="transition-colors hover:text-white">

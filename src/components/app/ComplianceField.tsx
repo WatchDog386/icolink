@@ -67,7 +67,22 @@ export function ComplianceField({
         <span>
           {field.declaration ? (
             <>
-              I accept the <span className="text-dash-blue">{field.label}</span>
+              I accept the{" "}
+              {field.link ? (
+                // Opens the document beside the form; following the link
+                // doesn't tick the box.
+                <a
+                  href={field.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="text-dash-blue hover:underline"
+                >
+                  {field.label}
+                </a>
+              ) : (
+                <span className="text-dash-blue">{field.label}</span>
+              )}
             </>
           ) : (
             field.label

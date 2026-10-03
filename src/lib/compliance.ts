@@ -50,6 +50,8 @@ export interface ComplianceField {
   when?: (a: Answers) => boolean;
   /** A checkbox that reads "I accept the {label}". */
   declaration?: boolean;
+  /** The page a declaration accepts, opened from its label. */
+  link?: string;
   /** Bounds for a number or date input. */
   min?: string;
   max?: string;
@@ -501,9 +503,11 @@ export const complianceSteps: ComplianceStep[] = [
         id: "tax_pin",
         label: "Business KRA PIN",
         type: "text",
-        required: true,
+        // Optional for now; checked against the KRA format when given.
+        required: false,
         half: true,
         placeholder: "e.g. P051234567X",
+        hint: "Optional for now.",
         when: (a) => registered(a) && kenyan(a),
       },
       {
@@ -794,31 +798,35 @@ export const complianceSteps: ComplianceStep[] = [
     fields: [
       {
         id: "terms_accepted",
-        label: "Terms of service",
+        label: "Terms of Service",
         type: "checkbox",
         required: true,
         declaration: true,
+        link: "/terms",
       },
       {
         id: "privacy_accepted",
-        label: "Privacy policy",
+        label: "Privacy Policy",
         type: "checkbox",
         required: true,
         declaration: true,
+        link: "/privacy",
       },
       {
         id: "aml_acknowledged",
-        label: "AML compliance",
+        label: "Anti-Money Laundering Policy",
         type: "checkbox",
         required: true,
         declaration: true,
+        link: "/aml",
       },
       {
         id: "data_processing_accepted",
-        label: "Data processing agreement",
+        label: "Data Processing Agreement",
         type: "checkbox",
         required: true,
         declaration: true,
+        link: "/data-processing",
       },
       {
         id: "signatory_name",
@@ -899,10 +907,18 @@ export interface CompliancePerson {
   address: string | null;
   ownership_percent: number | null;
   is_pep: boolean | null;
+  /** The front of their ID, or a passport's photo page. */
   id_document: ComplianceDocument | null;
-  /** Still needed before this person is complete, e.g. "id_document". */
+  id_document_back: ComplianceDocument | null;
+  /** Still needed before this person is complete, e.g. "id_document_back". */
   missing: string[];
 }
+
+/** The `missing` codes for a person's ID copies, as opposed to their details. */
+export const ID_DOCUMENT_TYPES = ["id_document", "id_document_back"];
+
+/** Whether this kind of ID has a back to copy: cards do, a passport doesn't. */
+export const idHasBack = (idType: string | null) => idType !== "passport";
 
 export interface PeopleConfig {
   stepLabel: string;
@@ -1190,25 +1206,46 @@ export const DOCUMENTS: Record<string, DocumentInfo> = {
     label: "Proof of address",
     description: "A utility bill or lease for the office address, from the last 3 months.",
   },
+  id_document: {
+    label: "Front of ID",
+    description: "A clear photo or screenshot of the front of the ID.",
+  },
+  id_document_back: {
+    label: "Back of ID",
+    description: "A clear photo or screenshot of the back of the ID.",
+  },
 };
 
 const REQUIRED_DOCUMENTS: Record<string, string[]> = {
-  sole_proprietorship: ["business_registration_certificate", "kra_pin_certificate"],
-  partnership: ["business_registration_certificate", "kra_pin_certificate"],
-  limited_company: ["certificate_of_incorporation", "cr12", "kra_pin_certificate"],
-  ngo: ["certificate_of_incorporation", "board_resolution", "kra_pin_certificate"],
+  sole_proprietorship: ["business_registration_certificate"],
+  partnership: ["business_registration_certificate"],
+  limited_company: ["certificate_of_incorporation", "cr12"],
+  ngo: ["certificate_of_incorporation", "board_resolution"],
 };
 
+/** The KRA PIN certificate leads each list: optional for now, like the PIN. */
 const OPTIONAL_DOCUMENTS: Record<string, string[]> = {
-  sole_proprietorship: ["business_permit", "operating_licence", "proof_of_address"],
-  partnership: ["partnership_deed", "business_permit", "operating_licence", "proof_of_address"],
+  sole_proprietorship: [
+    "kra_pin_certificate",
+    "business_permit",
+    "operating_licence",
+    "proof_of_address",
+  ],
+  partnership: [
+    "kra_pin_certificate",
+    "partnership_deed",
+    "business_permit",
+    "operating_licence",
+    "proof_of_address",
+  ],
   limited_company: [
+    "kra_pin_certificate",
     "memorandum_articles",
     "business_permit",
     "operating_licence",
     "proof_of_address",
   ],
-  ngo: ["business_permit", "proof_of_address"],
+  ngo: ["kra_pin_certificate", "business_permit", "proof_of_address"],
 };
 
 /** The document slots shown for this business's registration type. */
@@ -1246,6 +1283,8 @@ export interface ComplianceProfile {
   merchant_status: string | null;
   /** Why operations declined the last submission. */
   review_notes: string | null;
+  /** Whether each person's ID copies must be uploaded; optional for now. */
+  id_copies_required: boolean;
   people: CompliancePerson[];
   /** The business's own documents; each person's ID is on the person. */
   documents: ComplianceDocument[];

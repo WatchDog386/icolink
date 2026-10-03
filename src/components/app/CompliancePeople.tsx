@@ -9,7 +9,9 @@ import {
   answered,
   complianceApi,
   fieldErrors,
+  ID_DOCUMENT_TYPES,
   ID_TYPES,
+  idHasBack,
   labelOf,
   OWNING_ROLES,
   peopleConfig,
@@ -26,7 +28,8 @@ import { cn } from "@/lib/utils";
 
 /**
  * The Owners step: everyone who owns or controls the business. Each person
- * is saved on their own, then their ID is uploaded on their card.
+ * is saved on their own, then both sides of their ID (a passport's photo
+ * page) are uploaded on their card.
  */
 export function PeopleStep({
   answers,
@@ -43,6 +46,8 @@ export function PeopleStep({
 }) {
   const cfg = peopleConfig(answers);
   const people = profile.people;
+  // ID copies are optional for now; the API says when they become required.
+  const idRequired = profile.id_copies_required === true;
   // Nobody yet: open the form straight away.
   const [editing, setEditing] = useState<number | "new" | null>(
     editable && people.length === 0 ? "new" : null,
@@ -66,6 +71,7 @@ export function PeopleStep({
             key={person.id}
             cfg={cfg}
             person={person}
+            idRequired={idRequired}
             onSaved={(next) => {
               onChange(next);
               setEditing(null);
@@ -77,6 +83,7 @@ export function PeopleStep({
             key={person.id}
             cfg={cfg}
             person={person}
+            idRequired={idRequired}
             editable={editable && editing === null}
             showErrors={showErrors}
             onEdit={() => setEditing(person.id)}
@@ -89,6 +96,7 @@ export function PeopleStep({
         <PersonForm
           cfg={cfg}
           person={null}
+          idRequired={idRequired}
           onSaved={(next) => {
             onChange(next);
             setEditing(null);
@@ -109,6 +117,7 @@ export function PeopleStep({
 function PersonCard({
   cfg,
   person,
+  idRequired,
   editable,
   showErrors,
   onEdit,
@@ -116,6 +125,7 @@ function PersonCard({
 }: {
   cfg: PeopleConfig;
   person: CompliancePerson;
+  idRequired: boolean;
   editable: boolean;
   showErrors: boolean;
   onEdit: () => void;
@@ -124,8 +134,10 @@ function PersonCard({
   const [removing, setRemoving] = useState(false);
   const documents = useDocumentActions(onChange);
   const name = `${person.first_name} ${person.last_name}`.trim();
-  const detailsMissing = person.missing.filter((m) => m !== "id_document");
+  const detailsMissing = person.missing.filter((m) => !ID_DOCUMENT_TYPES.includes(m));
   const complete = person.missing.length === 0;
+  const hasBack = idHasBack(person.id_type);
+  const idName = labelOf(ID_TYPES, person.id_type) ?? "ID";
 
   const remove = async () => {
     if (!window.confirm(`Remove ${name} and their ID from this application?`)) return;
@@ -195,21 +207,46 @@ function PersonCard({
           </div>
         ) : null}
       </div>
-      <div className="border-t border-[#eeeeee] px-[16px] py-[14px]">
+      {/* A card has two sides to verify, each its own file; a passport has
+          just its photo page. */}
+      <div
+        className={cn(
+          "grid gap-[18px] border-t border-[#eeeeee] px-[16px] py-[14px]",
+          hasBack && "sm:grid-cols-2",
+        )}
+      >
         <DocumentSlot
-          label={`Copy of ${person.first_name}'s ${labelOf(ID_TYPES, person.id_type)?.toLowerCase() ?? "ID"}`}
-          description={
-            person.id_type === "passport"
-              ? "A clear scan or photo of the photo page."
-              : "A clear scan or photo of both sides, in one file."
+          bare
+          label={
+            hasBack
+              ? `Front of ${person.first_name}'s ${idName.toLowerCase()}`
+              : `${person.first_name}'s ${idName.toLowerCase()} photo page`
           }
-          required
+          description={
+            hasBack
+              ? "A clear photo or screenshot of the side with their photo."
+              : "A clear photo or screenshot of the page with their photo and details."
+          }
+          required={idRequired}
           document={person.id_document}
           disabled={!editable}
           showError={showErrors}
           onUpload={(file) => documents.upload("id_document", file, person.id)}
           onRemove={documents.remove}
         />
+        {hasBack ? (
+          <DocumentSlot
+            bare
+            label={`Back of ${person.first_name}'s ${idName.toLowerCase()}`}
+            description="A clear photo or screenshot of the other side of the card."
+            required={idRequired}
+            document={person.id_document_back}
+            disabled={!editable}
+            showError={showErrors}
+            onUpload={(file) => documents.upload("id_document_back", file, person.id)}
+            onRemove={documents.remove}
+          />
+        ) : null}
       </div>
     </div>
   );
@@ -218,11 +255,13 @@ function PersonCard({
 function PersonForm({
   cfg,
   person,
+  idRequired,
   onSaved,
   onCancel,
 }: {
   cfg: PeopleConfig;
   person: CompliancePerson | null;
+  idRequired: boolean;
   onSaved: (profile: ComplianceProfile) => void;
   onCancel?: () => void;
 }) {
@@ -245,7 +284,14 @@ function PersonForm({
       const res = person
         ? await complianceApi.updatePerson(person.id, body)
         : await complianceApi.addPerson(body);
-      toast.success(`${values["first_name"]} saved. Now upload a copy of their ID.`);
+      const copies = idHasBack(values["id_type"] ?? null)
+        ? "both sides of their ID"
+        : "their passport photo page";
+      toast.success(
+        idRequired
+          ? `${values["first_name"]} saved. Now upload ${copies}.`
+          : `${values["first_name"]} saved. You can also upload ${copies}.`,
+      );
       onSaved(res.data);
     } catch (err) {
       const byField = fieldErrors(err);
@@ -260,7 +306,7 @@ function PersonForm({
   };
 
   return (
-    <div className="rounded-[4px] border border-dash-blue/40 bg-[#fbfdff] px-[16px] py-[16px]">
+    <div>
       <p className="mb-[16px] text-[15px] font-medium text-dash-text">
         {person ? `Edit ${person.first_name}` : `New ${cfg.noun}`}
       </p>

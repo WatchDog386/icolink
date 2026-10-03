@@ -80,12 +80,12 @@ function LookupPage() {
           {sent ? (
             <>
               <h1 className={cn(fxH2, "text-fx-navy")}>We&apos;re on it</h1>
-              <p className="mt-4 text-[15px] leading-relaxed text-fx-navy">
+              <p className="mt-4 fs-15 leading-relaxed text-fx-navy">
                 Thanks — we have what we need to trace that charge. Our support team will email{" "}
                 <span className="font-bold text-gray-900">{email.trim()}</span> within one business
                 day with the name of the business that charged you and what the payment was for.
               </p>
-              <p className="mt-4 text-[15px] leading-relaxed text-fx-navy">
+              <p className="mt-4 fs-15 leading-relaxed text-fx-navy">
                 If the charge was not yours, say so in your reply and we will raise it with the
                 business and their bank straight away.
               </p>
@@ -112,7 +112,7 @@ function LookupPage() {
           ) : (
             <>
               <h1 className={cn(fxH2, "text-fx-navy")}>Why was I debited?</h1>
-              <p className="mt-4 text-[15px] leading-relaxed text-fx-navy">
+              <p className="mt-4 fs-15 leading-relaxed text-fx-navy">
                 TrioPay processes payments for businesses across Kenya. When your M-Pesa message,
                 Airtel Money alert or card statement reads{" "}
                 <span className="font-bold text-gray-900">TrioPay</span>, the money went to a

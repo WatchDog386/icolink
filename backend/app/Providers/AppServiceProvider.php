@@ -6,6 +6,7 @@ use App\Models\ApiKey;
 use App\Models\Merchant;
 use App\Models\PersonalAccessToken;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Foundation\Console\ServeCommand;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -20,7 +21,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // `artisan serve` hands the PHP server only a short list of environment
+        // variables. Without TEMP and TMP, PHP on Windows has nowhere to put an
+        // upload, so every file (ID copies, documents) fails before Laravel runs,
+        // and the startup warning it prints costs the response its CORS headers.
+        ServeCommand::$passthroughVariables = array_values(array_unique([
+            ...ServeCommand::$passthroughVariables, 'TEMP', 'TMP', 'TMPDIR',
+        ]));
     }
 
     /**

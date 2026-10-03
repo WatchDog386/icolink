@@ -33,6 +33,8 @@ export function viewDocument(doc: ComplianceDocument) {
  * One uploadable document: what it is, and either the file on record (view,
  * replace, remove) or an upload button. Files go up the moment they're
  * picked, and a new file replaces the old one.
+ *
+ * `bare` drops the slot's own box, for slots that already sit in a card.
  */
 export function DocumentSlot({
   label,
@@ -41,6 +43,7 @@ export function DocumentSlot({
   document,
   disabled,
   showError,
+  bare = false,
   onUpload,
   onRemove,
 }: {
@@ -50,6 +53,7 @@ export function DocumentSlot({
   document: ComplianceDocument | null;
   disabled: boolean;
   showError: boolean;
+  bare?: boolean;
   onUpload: (file: File) => Promise<void>;
   onRemove: (doc: ComplianceDocument) => Promise<void>;
 }) {
@@ -84,8 +88,8 @@ export function DocumentSlot({
   return (
     <div
       className={cn(
-        "rounded-[4px] border px-[16px] py-[14px]",
-        missing ? "border-dash-red" : "border-[#e3e3e3]",
+        !bare && "rounded-[4px] border px-[16px] py-[14px]",
+        !bare && (missing ? "border-dash-red" : "border-[#e3e3e3]"),
       )}
     >
       <p className="text-[15px] text-dash-text">

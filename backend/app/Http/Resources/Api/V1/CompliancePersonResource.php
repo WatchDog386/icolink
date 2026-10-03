@@ -19,6 +19,7 @@ class CompliancePersonResource extends JsonResource
     public function toArray(Request $request): array
     {
         $idDocument = $this->idDocument();
+        $idDocumentBack = $this->idDocumentBack();
 
         return [
             'id' => $this->id,
@@ -36,6 +37,7 @@ class CompliancePersonResource extends JsonResource
             'ownership_percent' => $this->ownership_percent,
             'is_pep' => $this->is_pep,
             'id_document' => $idDocument === null ? null : new ComplianceDocumentResource($idDocument),
+            'id_document_back' => $idDocumentBack === null ? null : new ComplianceDocumentResource($idDocumentBack),
             // Still needed before this person counts as complete.
             'missing' => $this->missingFields(),
         ];

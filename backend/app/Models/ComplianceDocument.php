@@ -52,9 +52,15 @@ class ComplianceDocument extends Model
         'proof_of_address' => 'Proof of address',
     ];
 
-    /** @var array<string, string> */
+    /**
+     * Each person's ID: the front (a passport's photo page) and, for a card,
+     * the back.
+     *
+     * @var array<string, string>
+     */
     public const PERSON_TYPES = [
-        'id_document' => 'ID document',
+        'id_document' => 'ID document (front)',
+        'id_document_back' => 'ID document (back)',
     ];
 
     public const MAX_KILOBYTES = 5120;

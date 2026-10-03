@@ -101,10 +101,7 @@ function Hero() {
 
       <div className="page-container relative">
         <div className="py-[110px] lg:w-1/2 lg:py-[131px] lg:pr-[30px]">
-          <nav
-            aria-label="Breadcrumb"
-            className="flex items-center gap-[6px] text-[13px] text-white/70"
-          >
+          <nav aria-label="Breadcrumb" className="flex items-center gap-[6px] fs-13 text-white/70">
             <Link to="/" className="hover:text-white">
               Home
             </Link>
@@ -150,14 +147,14 @@ function Hero() {
  */
 function GuidesTable() {
   const th =
-    "border-b-2 border-[#b1b8ba] px-[12px] py-[12px] text-left text-[13px] font-semibold uppercase tracking-[0.04em] text-fx-navy";
+    "border-b-2 border-[#b1b8ba] px-[12px] py-[12px] text-left fs-13 font-semibold uppercase tracking-[0.04em] text-fx-navy";
   const td = "border-t border-[#b1b8ba] px-[12px] py-[14px] align-top";
 
   const guideCell = (g: Guide) => (
     <>
-      <p className="text-[16px] font-medium leading-[22px] text-fx-navy">{g.title}</p>
+      <p className="fs-16 font-medium lh-22 text-fx-navy">{g.title}</p>
       {g.comingSoon ? (
-        <span className="mt-[10px] inline-block rounded-full bg-black/[0.06] px-[10px] py-[3px] text-[12px] text-black/60">
+        <span className="mt-[10px] inline-block rounded-full bg-black/[0.06] px-[10px] py-[3px] fs-12 text-black/60">
           Coming soon
         </span>
       ) : (
@@ -188,12 +185,12 @@ function GuidesTable() {
         <tbody>
           {guides.map((g, i) => (
             <tr key={g.title} className={i % 2 === 0 ? "bg-black/[0.05]" : undefined}>
-              <td className={cn(td, "text-[14px] text-black")}>
+              <td className={cn(td, "fs-14 text-black")}>
                 {g.format}
                 <span className="block text-black/60">{g.length}</span>
               </td>
               <td className={td}>{guideCell(g)}</td>
-              <td className={cn(td, "text-[15px] leading-[22px] text-black")}>{g.body}</td>
+              <td className={cn(td, "fs-15 lh-22 text-black")}>{g.body}</td>
             </tr>
           ))}
         </tbody>
@@ -205,11 +202,11 @@ function GuidesTable() {
             key={g.title}
             className={cn("border-b border-[#b1b8ba] p-[14px]", i % 2 === 0 && "bg-black/[0.05]")}
           >
-            <p className="text-[12px] uppercase tracking-[0.04em] text-black/60">
+            <p className="fs-12 uppercase tracking-[0.04em] text-black/60">
               {g.format} · {g.length}
             </p>
             <div className="mt-[6px]">{guideCell(g)}</div>
-            <p className="mt-[10px] text-[15px] leading-[22px] text-black">{g.body}</p>
+            <p className="mt-[10px] fs-15 lh-22 text-black">{g.body}</p>
           </div>
         ))}
       </div>
@@ -246,7 +243,7 @@ function SideCard({
       />
       <span className="absolute inset-0 bg-[linear-gradient(160deg,rgb(18_34_92/0.92)_0%,rgb(17_55_124/0.8)_100%)]" />
       <div className="relative">
-        <h3 className="text-[27px] font-normal leading-[40px] md:text-[28px] md:leading-[36px] min-[1440px]:text-[30px] min-[1440px]:leading-[40px]">
+        <h3 className="fs-27 font-normal lh-40 md:fs-28 md:lh-36 min-[1440px]:fs-30 min-[1440px]:lh-40">
           {title}
         </h3>
         <p className={cn(fxCopyDark, "mt-[10px]")}>{body}</p>
@@ -280,7 +277,7 @@ function GuidesPage() {
                 for shorter updates as we ship.
               </p>
             </div>
-            <p className="mt-[16px] text-[13px] leading-[20px] text-black/60">
+            <p className="mt-[16px] fs-13 lh-20 text-black/60">
               Reading times are estimates. Guides are free and need a TrioPay account to download.
             </p>
             <GuidesTable />

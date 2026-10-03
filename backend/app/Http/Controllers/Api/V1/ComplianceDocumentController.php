@@ -44,6 +44,8 @@ class ComplianceDocumentController extends Controller
         ], [
             'file.mimes' => 'Upload a PDF, JPG or PNG file.',
             'file.max' => 'Files can be up to 5 MB.',
+            // PHP refused the file before it reached us (too big for the server, say).
+            'file.uploaded' => "That file didn't upload. Try a PDF, JPG or PNG of up to 5 MB.",
         ]);
 
         $forPerson = array_key_exists($data['type'], ComplianceDocument::PERSON_TYPES);

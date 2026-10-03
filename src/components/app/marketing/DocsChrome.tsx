@@ -35,7 +35,7 @@ export function DocsMasthead() {
     /* Sits directly under the 80px site header, which is itself sticky. */
     <div className="sticky top-20 z-40 bg-white/95 backdrop-blur">
       <div className="page-container flex h-16 items-center gap-3 sm:gap-4">
-        <span className="hidden shrink-0 text-[16px] font-medium text-fx-navy lg:block">
+        <span className="hidden shrink-0 fs-16 font-medium text-fx-navy lg:block">
           Documentation
         </span>
 
@@ -50,7 +50,7 @@ export function DocsMasthead() {
               to={t.to}
               aria-current={t.active ? "page" : undefined}
               className={cn(
-                "rounded-full px-[16px] py-[5px] text-[13px] font-medium uppercase tracking-[0.03em] transition-colors",
+                "rounded-full px-[16px] py-[5px] fs-13 font-medium uppercase tracking-[0.03em] transition-colors",
                 t.active ? "bg-fx-navy text-white" : "text-fx-navy hover:bg-fx-navy/[0.06]",
               )}
             >
@@ -66,11 +66,11 @@ export function DocsMasthead() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search the docs"
             aria-label="Search the documentation"
-            className="h-[40px] w-full rounded-full border-2 border-fx-navy/20 bg-white pl-[40px] pr-[14px] text-[14px] text-black outline-none transition-colors placeholder:text-black/40 focus:border-fx-navy"
+            className="h-[40px] w-full rounded-full border-2 border-fx-navy/20 bg-white pl-[40px] pr-[14px] fs-14 text-black outline-none transition-colors placeholder:text-black/40 focus:border-fx-navy"
           />
         </label>
 
-        <GreenPill to="/register" className="ml-auto h-[38px] px-[18px] text-[12px] md:ml-0">
+        <GreenPill to="/register" className="ml-auto h-[38px] px-[18px] fs-12 md:ml-0">
           Get sandbox keys
         </GreenPill>
       </div>
@@ -98,11 +98,11 @@ export function DocsSidebar({ groups, label }: { groups: DocsNavGroup[]; label: 
       className="lg:sticky lg:top-40 lg:max-h-[calc(100vh-11rem)] lg:self-start lg:overflow-y-auto lg:pr-2"
     >
       {filtered.length === 0 ? (
-        <p className="text-[14px] text-black/60">No match for &ldquo;{q}&rdquo;.</p>
+        <p className="fs-14 text-black/60">No match for &ldquo;{q}&rdquo;.</p>
       ) : (
         filtered.map((g) => (
           <div key={g.group} className="mb-[28px]">
-            <p className="text-[13px] font-semibold uppercase tracking-[0.04em] text-fx-navy">
+            <p className="fs-13 font-semibold uppercase tracking-[0.04em] text-fx-navy">
               {g.group}
             </p>
             <ul className="mt-[10px] space-y-[2px]">
@@ -110,7 +110,7 @@ export function DocsSidebar({ groups, label }: { groups: DocsNavGroup[]; label: 
                 <li key={it.label}>
                   <a
                     href={it.href}
-                    className="-mx-[12px] block rounded-[4px] px-[12px] py-[6px] text-[15px] text-black/70 transition-colors hover:bg-fx-bg hover:text-fx-navy"
+                    className="-mx-[12px] block rounded-[4px] px-[12px] py-[6px] fs-15 text-black/70 transition-colors hover:bg-fx-bg hover:text-fx-navy"
                   >
                     {it.label}
                   </a>
@@ -175,8 +175,8 @@ export function Mono({ children }: { children: ReactNode }) {
 export function Callout({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="rounded-[10px] bg-fx-bg px-[20px] py-[18px]">
-      <p className="text-[16px] font-medium text-fx-navy">{title}</p>
-      <div className="mt-[6px] text-[15px] leading-[22px] text-black">{children}</div>
+      <p className="fs-16 font-medium text-fx-navy">{title}</p>
+      <div className="mt-[6px] fs-15 lh-22 text-black">{children}</div>
     </div>
   );
 }
@@ -204,7 +204,7 @@ export function CodePanel({
       {endpoint ? (
         <div className="flex items-center gap-2.5 border-b border-white/[0.07] px-4 py-3">
           {method ? (
-            <span className="rounded-[4px] bg-fx-green px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wide text-white">
+            <span className="rounded-[4px] bg-fx-green px-2 py-0.5 font-mono fs-10 font-bold uppercase tracking-wide text-white">
               {method}
             </span>
           ) : null}
@@ -227,7 +227,7 @@ export function CodePanel({
           </button>
         ))}
       </div>
-      <pre className="overflow-x-auto p-5 font-mono text-[12.5px] leading-relaxed text-gray-200">
+      <pre className="overflow-x-auto p-5 font-mono text-[length:calc(12.5px*var(--type-scale,1))] leading-relaxed text-gray-200">
         {source}
       </pre>
     </div>

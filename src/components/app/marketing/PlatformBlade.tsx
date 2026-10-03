@@ -56,7 +56,7 @@ const proof = [
 
 /** Green text link ending in », as the reference prints them. */
 const greenLink =
-  "text-[16px] font-medium leading-[22px] text-brand transition-colors hover:text-white hover:underline";
+  "fs-16 font-medium lh-22 text-brand transition-colors hover:text-white hover:underline";
 
 export function PlatformBlade() {
   return (
@@ -138,13 +138,13 @@ export function PlatformBlade() {
           >
             <span className="mb-[8px] hidden shrink-0 items-center gap-[10px] md:flex">
               <LogoMark className="h-[44px]" />
-              <span className="text-[26px] font-light tracking-[0.02em] text-white">
+              <span className="fs-26 font-light tracking-[0.02em] text-white">
                 TRIO<span className="font-medium">PAY</span>
               </span>
             </span>
             <span className={cn(fxH3, "text-brand group-hover:underline md:text-right")}>
               Ready to get started? Dive deep into our API documentation.{" "}
-              <span className="text-[30px] leading-none">»</span>
+              <span className="fs-30 leading-none">»</span>
             </span>
           </Link>
         </div>

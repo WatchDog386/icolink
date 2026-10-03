@@ -42,9 +42,7 @@ export function LegalPage({
       <Section tone="mist">
         <div className="grid gap-14 lg:grid-cols-[240px_1fr] lg:gap-20">
           <nav className="lg:sticky lg:top-28 lg:self-start" aria-label="Contents">
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-gray-400">
-              Contents
-            </p>
+            <p className="fs-11 font-bold uppercase tracking-[0.14em] text-gray-400">Contents</p>
             <ol className="mt-5 space-y-1">
               {sections.map((s, i) => (
                 <li key={s.id}>

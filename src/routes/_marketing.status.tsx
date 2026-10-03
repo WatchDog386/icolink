@@ -90,7 +90,7 @@ const faqs = [
 
 /** The reference's striped table cells: grey hairlines, every other row tinted. */
 const th =
-  "border-b-2 border-[#b1b8ba] px-[12px] py-[12px] text-left text-[14px] font-semibold text-fx-navy";
+  "border-b-2 border-[#b1b8ba] px-[12px] py-[12px] text-left fs-14 font-semibold text-fx-navy";
 const td = "border-t border-[#b1b8ba] px-[12px] py-[14px] align-top";
 
 /* ───────────────────────────────────────────────────────────────── hero */
@@ -101,10 +101,10 @@ function Hero() {
       <div className="page-container">
         <div className="mx-auto max-w-[950px] py-[96px] text-center lg:py-[111px]">
           <h1 className={cn(fxPageH1, "text-white")}>Service status</h1>
-          <p className="mx-auto mt-[20px] max-w-[640px] text-[18px] leading-[1.4] text-white">
+          <p className="mx-auto mt-[20px] max-w-[640px] fs-18 leading-[1.4] text-white">
             Get the latest status of our payments, payouts, dashboard and more.
           </p>
-          <p className="mt-[24px] inline-flex items-center gap-[10px] rounded-full bg-white/10 px-[18px] py-[10px] text-[14px] font-medium text-white">
+          <p className="mt-[24px] inline-flex items-center gap-[10px] rounded-full bg-white/10 px-[18px] py-[10px] fs-14 font-medium text-white">
             <span className="relative flex size-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand opacity-75 motion-reduce:animate-none" />
               <span className="relative inline-flex size-2 rounded-full bg-brand" />
@@ -165,13 +165,10 @@ function StatusCenter() {
             <tbody>
               {services.map((s, i) => (
                 <tr key={s.name} className={i % 2 === 0 ? "bg-black/[0.05]" : undefined}>
-                  <th
-                    scope="row"
-                    className={cn(td, "text-left text-[16px] font-medium text-fx-navy")}
-                  >
+                  <th scope="row" className={cn(td, "text-left fs-16 font-medium text-fx-navy")}>
                     {s.name}
                   </th>
-                  <td className={cn(td, "text-[16px] leading-[22px] text-black")}>
+                  <td className={cn(td, "fs-16 lh-22 text-black")}>
                     <span className="inline-flex items-center gap-[8px]">
                       <span className="size-[9px] rounded-full bg-fx-green" aria-hidden />
                       Operating normally
@@ -182,9 +179,7 @@ function StatusCenter() {
                       <div className="hidden flex-1 md:block">
                         <UptimeBars dips={s.dips} />
                       </div>
-                      <span className="numeric text-[14px] font-medium text-fx-navy">
-                        {s.uptime}
-                      </span>
+                      <span className="numeric fs-14 font-medium text-fx-navy">{s.uptime}</span>
                     </div>
                   </td>
                 </tr>
@@ -217,14 +212,14 @@ function StatusCenter() {
             <tbody>
               {incidents.map((inc, i) => (
                 <tr key={inc.title} className={i % 2 === 0 ? "bg-black/[0.05]" : undefined}>
-                  <td className={cn(td, "numeric whitespace-nowrap text-[14px] text-black")}>
+                  <td className={cn(td, "numeric whitespace-nowrap fs-14 text-black")}>
                     {inc.date}
                   </td>
                   <td className={td}>
-                    <p className="text-[16px] font-medium text-fx-navy">{inc.title}</p>
-                    <p className="mt-[6px] text-[15px] leading-[22px] text-black">{inc.body}</p>
+                    <p className="fs-16 font-medium text-fx-navy">{inc.title}</p>
+                    <p className="mt-[6px] fs-15 lh-22 text-black">{inc.body}</p>
                   </td>
-                  <td className={cn(td, "text-[14px] text-black")}>
+                  <td className={cn(td, "fs-14 text-black")}>
                     {inc.duration}
                     <span className="mt-[6px] block font-medium text-fx-green">Resolved</span>
                   </td>
@@ -244,15 +239,15 @@ function Helpful() {
   const [vote, setVote] = useState<"yes" | "no" | null>(null);
   if (vote) {
     return (
-      <p className="mt-[16px] text-[14px] text-fx-green" role="status">
+      <p className="mt-[16px] fs-14 text-fx-green" role="status">
         Thank you for your feedback!
       </p>
     );
   }
   const btn =
-    "rounded-full border-2 border-fx-navy px-[16px] py-[4px] text-[13px] font-medium text-fx-navy transition-colors hover:bg-fx-navy hover:text-white";
+    "rounded-full border-2 border-fx-navy px-[16px] py-[4px] fs-13 font-medium text-fx-navy transition-colors hover:bg-fx-navy hover:text-white";
   return (
-    <div className="mt-[16px] flex items-center gap-[10px] text-[14px] text-black/70">
+    <div className="mt-[16px] flex items-center gap-[10px] fs-14 text-black/70">
       Was this answer helpful?
       <button type="button" onClick={() => setVote("yes")} className={btn}>
         Yes
@@ -272,7 +267,7 @@ function Faq() {
         <Accordion type="single" collapsible className="mt-[24px] border-t border-[#b1b8ba]">
           {faqs.map((f, i) => (
             <AccordionItem key={f.q} value={`faq-${i}`} className="border-[#b1b8ba]">
-              <AccordionTrigger className="py-[20px] text-left text-[20px] font-medium leading-[26px] text-fx-navy hover:no-underline">
+              <AccordionTrigger className="py-[20px] text-left fs-20 font-medium lh-26 text-fx-navy hover:no-underline">
                 {f.q}
               </AccordionTrigger>
               <AccordionContent className="pb-[24px]">
@@ -305,13 +300,13 @@ function Topics() {
       <div className="page-container pb-[160px] pt-[50px] lg:pb-[190px] lg:pt-[60px]">
         <div className="grid gap-[40px] lg:grid-cols-2 lg:gap-[60px]">
           <div>
-            <p className="text-[20px] leading-[26px] text-white">Popular topics</p>
+            <p className="fs-20 lh-26 text-white">Popular topics</p>
             <div className="mt-[16px] flex flex-wrap gap-[10px]">
               {topics.map((t) => (
                 <Link
                   key={t.label}
                   to={t.to}
-                  className="rounded-full border border-white/40 px-[16px] py-[7px] text-[14px] text-white transition-colors hover:bg-white hover:text-fx-navy"
+                  className="rounded-full border border-white/40 px-[16px] py-[7px] fs-14 text-white transition-colors hover:bg-white hover:text-fx-navy"
                 >
                   {t.label}
                 </Link>
@@ -319,7 +314,7 @@ function Topics() {
             </div>
           </div>
           <div>
-            <p className="text-[20px] leading-[26px] text-white">Developer resources</p>
+            <p className="fs-20 lh-26 text-white">Developer resources</p>
             <p className={cn(fxCopyDark, "mt-[10px]")}>
               Not sure whether it&apos;s you or us? The docs cover every error code, and the API
               reference lists what each endpoint returns when something goes wrong.

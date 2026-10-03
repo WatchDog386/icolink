@@ -199,7 +199,7 @@ function Th({ children }: { children: ReactNode }) {
   return (
     <th
       scope="col"
-      className="border-b-2 border-[#b1b8ba] px-[12px] py-[12px] text-left text-[14px] font-semibold text-fx-navy"
+      className="border-b-2 border-[#b1b8ba] px-[12px] py-[12px] text-left fs-14 font-semibold text-fx-navy"
     >
       {children}
     </th>
@@ -208,7 +208,7 @@ function Th({ children }: { children: ReactNode }) {
 
 function Td({ children }: { children: ReactNode }) {
   return (
-    <td className="border-t border-[#b1b8ba] px-[12px] py-[12px] align-top text-[15px] leading-[22px] text-black">
+    <td className="border-t border-[#b1b8ba] px-[12px] py-[12px] align-top fs-15 lh-22 text-black">
       {children}
     </td>
   );

@@ -65,7 +65,7 @@ function ToSubscribe({
     <a
       href="#subscribe"
       className={cn(
-        "inline-flex items-center gap-[8px] text-[14px] font-medium uppercase tracking-[0.03em] transition-opacity hover:opacity-70",
+        "inline-flex items-center gap-[8px] fs-14 font-medium uppercase tracking-[0.03em] transition-opacity hover:opacity-70",
         tone === "white" ? "text-white" : "text-fx-navy",
         className,
       )}
@@ -81,7 +81,7 @@ function MediaStill({ src, alt, tab }: { src: string; alt: string; tab: string }
   return (
     <div className="relative overflow-hidden rounded-[10px]">
       <img src={src} alt={alt} loading="lazy" className="aspect-[16/9] w-full object-cover" />
-      <span className="absolute bottom-0 left-0 bg-white/85 px-[10px] py-[6px] text-[12px] text-fx-blue">
+      <span className="absolute bottom-0 left-0 bg-white/85 px-[10px] py-[6px] fs-12 text-fx-blue">
         {tab}
       </span>
     </div>
@@ -96,7 +96,7 @@ function DecodeFintech() {
         <div className="page-container">
           <div className="grid items-center gap-[40px] py-[110px] lg:grid-cols-2 lg:py-[121px]">
             <div>
-              <p className="text-[13px] font-semibold uppercase tracking-[0.04em] text-fx-blue">
+              <p className="fs-13 font-semibold uppercase tracking-[0.04em] text-fx-blue">
                 Decode Fintech
               </p>
               <h1 className={cn(fxPageH1, "mt-[12px] text-fx-navy")}>
@@ -213,14 +213,14 @@ function DecodeFintech() {
           <div className="mt-[20px] flex flex-col-reverse gap-[30px] py-[12px] lg:flex-row lg:items-center lg:py-[40px]">
             <div className="lg:flex-1">
               <div className="grid aspect-[16/10] place-items-center rounded-[10px] bg-fx-navy">
-                <span className="grid size-[140px] place-items-center rounded-full bg-white/10 text-[44px] font-normal text-white ring-1 ring-white/25">
+                <span className="grid size-[140px] place-items-center rounded-full bg-white/10 fs-44 font-normal text-white ring-1 ring-white/25">
                   AW
                 </span>
               </div>
             </div>
             <div className="lg:flex-1 lg:pl-[30px]">
               <h3 className={cn(fxPageH3, "text-fx-navy")}>Meet your editor</h3>
-              <p className="mt-[16px] text-[16px] font-medium text-black">
+              <p className="mt-[16px] fs-16 font-medium text-black">
                 Amina Were, Product specialist, TrioPay
               </p>
               <p className={cn(fxCopy, "mt-[10px]")}>
@@ -267,13 +267,13 @@ function DecodeFintech() {
                 className="flex flex-col rounded-[10px] bg-white p-[30px] shadow-[0_0_10px_0_rgb(0_0_0/0.14)]"
               >
                 <Newspaper className="size-[40px] text-fx-blue" strokeWidth={1.5} aria-hidden />
-                <p className="numeric mt-[18px] text-[12px] uppercase tracking-[0.04em] text-black/60">
+                <p className="numeric mt-[18px] fs-12 uppercase tracking-[0.04em] text-black/60">
                   Issue {i.n} · {i.date}
                 </p>
                 <h4 className={cn(fxCardTitle, "mt-[6px] flex-1 text-fx-navy")}>{i.title}</h4>
                 <a
                   href={ISSUE_HREF}
-                  className="mt-[20px] inline-flex items-center gap-[8px] text-[14px] font-medium uppercase tracking-[0.03em] text-fx-navy transition-opacity hover:opacity-70"
+                  className="mt-[20px] inline-flex items-center gap-[8px] fs-14 font-medium uppercase tracking-[0.03em] text-fx-navy transition-opacity hover:opacity-70"
                 >
                   Read the issue
                   <Triangle />

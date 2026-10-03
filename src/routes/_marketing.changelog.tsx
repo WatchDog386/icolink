@@ -115,7 +115,7 @@ function ChangelogPage() {
               <Panel hover>
                 <span
                   className={cn(
-                    "inline-flex rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em]",
+                    "inline-flex rounded-full px-3 py-1 fs-11 font-bold uppercase tracking-[0.12em]",
                     tagStyle[e.tag],
                   )}
                 >

@@ -157,9 +157,14 @@ class ComplianceProfile extends Model
         'settlement_method', 'signatory_name', 'signatory_title',
     ];
 
-    /** @var list<string> */
+    /**
+     * The tax number is asked of registered businesses too, but a Kenyan one
+     * may leave its KRA PIN blank for now: see requiredFields.
+     *
+     * @var list<string>
+     */
     public const REGISTERED_REQUIRED = [
-        'legal_name', 'registration_type', 'registration_number', 'registration_date', 'tax_pin', 'registered_address_same',
+        'legal_name', 'registration_type', 'registration_number', 'registration_date', 'registered_address_same',
     ];
 
     /** @var list<string> */
@@ -175,15 +180,16 @@ class ComplianceProfile extends Model
 
     /**
      * Documents each registration type must upload, per Paystack's Kenyan
-     * requirements. A starter business uploads only its owner's ID.
+     * requirements. A starter business uploads only its owner's ID. The KRA
+     * PIN certificate is optional for now, like the PIN itself.
      *
      * @var array<string, list<string>>
      */
     public const REQUIRED_DOCUMENTS = [
-        'sole_proprietorship' => ['business_registration_certificate', 'kra_pin_certificate'],
-        'partnership' => ['business_registration_certificate', 'kra_pin_certificate'],
-        'limited_company' => ['certificate_of_incorporation', 'cr12', 'kra_pin_certificate'],
-        'ngo' => ['certificate_of_incorporation', 'board_resolution', 'kra_pin_certificate'],
+        'sole_proprietorship' => ['business_registration_certificate'],
+        'partnership' => ['business_registration_certificate'],
+        'limited_company' => ['certificate_of_incorporation', 'cr12'],
+        'ngo' => ['certificate_of_incorporation', 'board_resolution'],
     ];
 
     public function merchant(): BelongsTo
@@ -230,6 +236,10 @@ class ComplianceProfile extends Model
 
         if ($this->isRegistered()) {
             $fields = [...$fields, ...self::REGISTERED_REQUIRED];
+            // The KRA PIN is optional for now; other countries' tax numbers aren't.
+            if (strtoupper((string) ($this->country ?: 'KE')) !== 'KE') {
+                $fields[] = 'tax_pin';
+            }
             if ($this->registered_address_same === false) {
                 $fields[] = 'registered_address';
             }

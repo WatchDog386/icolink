@@ -33,7 +33,7 @@ export function Eyebrow({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em]",
+        "inline-flex items-center gap-2 rounded-full px-3 py-1 fs-11 font-bold uppercase tracking-[0.14em]",
         dark ? "bg-white/10 text-brand-soft" : "bg-brand/10 text-brand-ink",
         className,
       )}
@@ -274,7 +274,7 @@ export function WindowFrame({
  * hero) and an outline on light ones.
  */
 const primaryButton =
-  "group inline-flex h-12 items-center justify-center gap-2 rounded bg-[#1fc341] px-8 text-[14px] font-medium uppercase text-white transition-colors duration-200 hover:bg-[#1aab39]";
+  "group inline-flex h-12 items-center justify-center gap-2 rounded bg-[#1fc341] px-8 fs-14 font-medium uppercase text-white transition-colors duration-200 hover:bg-[#1aab39]";
 
 /**
  * `params` is only ever passed for dynamic routes such as /pay/$reference.
@@ -353,7 +353,7 @@ export function SecondaryLink({
   className?: string | undefined;
 }) {
   const cls = cn(
-    "inline-flex h-12 items-center justify-center gap-2 rounded px-8 text-[14px] font-medium uppercase transition-colors duration-200",
+    "inline-flex h-12 items-center justify-center gap-2 rounded px-8 fs-14 font-medium uppercase transition-colors duration-200",
     dark
       ? "bg-white text-black hover:bg-gray-100"
       : "text-ink ring-1 ring-ink/20 ring-inset hover:bg-ink/[0.04]",

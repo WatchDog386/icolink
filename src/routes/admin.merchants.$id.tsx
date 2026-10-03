@@ -20,6 +20,7 @@ import {
   DOCUMENTS,
   documentSlots,
   ID_TYPES,
+  idHasBack,
   INDUSTRIES,
   KENYAN_BANKS,
   labelOf,
@@ -104,7 +105,8 @@ function describeMissing(code: string, people: CompliancePerson[]): string {
   if (person) {
     const who = people.find((p) => String(p.id) === person[1]);
     const name = who ? `${who.first_name} ${who.last_name}` : "A person";
-    return `${name}: ${person[2] === "id_document" ? "ID copy" : person[2]!.replace(/_/g, " ")}`;
+    const field = person[2]!;
+    return `${name}: ${DOCUMENTS[field]?.label ?? field.replace(/_/g, " ")}`;
   }
   if (code.startsWith("documents.")) {
     const type = code.slice("documents.".length);
@@ -232,13 +234,23 @@ function ApplicationBody({
                   <Field label="Email" value={p.email} />
                   <Field label="Address" value={p.address} />
                   <Field
-                    label="ID copy"
+                    label={idHasBack(p.id_type) ? "ID front" : "Passport photo page"}
                     value={
                       p.id_document ? (
                         <ViewButton merchantId={merchantId} documentId={p.id_document.id} />
                       ) : null
                     }
                   />
+                  {idHasBack(p.id_type) || p.id_document_back ? (
+                    <Field
+                      label="ID back"
+                      value={
+                        p.id_document_back ? (
+                          <ViewButton merchantId={merchantId} documentId={p.id_document_back.id} />
+                        ) : null
+                      }
+                    />
+                  ) : null}
                 </dl>
               </div>
             ))}

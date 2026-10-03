@@ -373,13 +373,21 @@
 /* ── Global loading overlay ──────────────────────────────────────── */
 
 @keyframes loading-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes loading-fade-out {
-  from { opacity: 1; }
-  to { opacity: 0; }
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
 }
 
 .loading-overlay-enter {
@@ -601,6 +609,36 @@
   font-family: var(--font-sans);
 }
 
+/* Marketing type scale. fs-N and lh-N are a font size and line height of N
+   pixels times --type-scale, which is 1 unless an ancestor sets it.
+   .type-scaled sets it to 0.8 and carries it to inherited text and to
+   Tailwind's named sizes (text-sm, text-base…) as well, so everything inside
+   reads at 80%. The marketing layout applies it to every page and the footer,
+   not the banner or navbar, and portalled popups add it themselves. */
+@utility fs-* {
+  font-size: calc(--value(integer) * 1px * var(--type-scale, 1));
+}
+@utility lh-* {
+  line-height: calc(--value(integer) * 1px * var(--type-scale, 1));
+}
+.type-scaled {
+  --type-scale: 0.8;
+  font-size: calc(14px * var(--type-scale));
+  --text-xs: calc(0.75rem * var(--type-scale));
+  --text-sm: calc(0.875rem * var(--type-scale));
+  --text-base: calc(1rem * var(--type-scale));
+  --text-lg: calc(1.125rem * var(--type-scale));
+  --text-xl: calc(1.25rem * var(--type-scale));
+  --text-2xl: calc(1.5rem * var(--type-scale));
+  --text-3xl: calc(1.875rem * var(--type-scale));
+  --text-4xl: calc(2.25rem * var(--type-scale));
+  --text-5xl: calc(3rem * var(--type-scale));
+  --text-6xl: calc(3.75rem * var(--type-scale));
+  --text-7xl: calc(4.5rem * var(--type-scale));
+  --text-8xl: calc(6rem * var(--type-scale));
+  --text-9xl: calc(8rem * var(--type-scale));
+}
+
 /* Roboto, after enterprisedb.com, for the live dashboard's page and section
    titles (live/ui.tsx). The marketing site no longer uses it. Declared after
    .marketing-type so it wins wherever it is applied. */
@@ -665,17 +703,6 @@
 }
 .fx-zoom {
   animation: fx-zoom 7s ease-out both;
-}
-
-/* The homepage stories strip's progress line, filling over one story. Its
-   animationend moves the strip on. */
-@keyframes story-progress {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
