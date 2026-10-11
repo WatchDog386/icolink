@@ -9,6 +9,7 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { useEffect, useState, useRef, type ReactNode } from "react";
+import { ArrowLeft, House } from "lucide-react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -18,22 +19,52 @@ import { LoadingOverlay } from "../components/app/LoadingOverlay";
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
-        </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Go home
-          </Link>
-        </div>
-      </div>
+    <div className="flex min-h-screen items-center bg-mist px-5 py-10">
+      <main className="mx-auto grid w-full max-w-6xl items-center gap-5 md:grid-cols-[1.15fr_0.85fr] md:gap-12">
+        <section className="order-2 md:order-1">
+          <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-brand-ink">
+            Error 404
+          </p>
+          <h1 className="mt-4 max-w-lg font-display text-3xl font-bold leading-tight text-ink md:text-4xl">
+            It seems you’ve hit a dead end
+          </h1>
+          <p className="mt-4 max-w-md text-base leading-7 text-muted-foreground">
+            Let’s help you find your way back.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() => window.history.back()}
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-border bg-white px-5 text-sm font-semibold text-foreground transition-colors hover:bg-accent"
+            >
+              <ArrowLeft size={16} aria-hidden="true" />
+              Go back
+            </button>
+            <Link
+              to="/"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+            >
+              <House size={16} aria-hidden="true" />
+              Go home
+            </Link>
+          </div>
+          <p className="mt-10 text-xs text-muted-foreground">
+            <a
+              href="https://storyset.com/web"
+              target="_blank"
+              rel="noreferrer"
+              className="underline decoration-border underline-offset-4 transition-colors hover:text-foreground"
+            >
+              Web illustrations by Storyset
+            </a>
+          </p>
+        </section>
+        <img
+          src="/404-storyset.png"
+          alt="Two people reconnecting a plug beneath a 404 page not found sign"
+          className="order-1 mx-auto aspect-[4/3] w-full max-w-[620px] object-contain md:order-2"
+        />
+      </main>
     </div>
   );
 }
