@@ -36,3 +36,6 @@ dist-ssr
 .env.local
 .env.*.local
 !.env.example
+
+# Vercel build output (NITRO_PRESET=vercel) and CLI project link
+.vercel
