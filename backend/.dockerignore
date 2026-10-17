@@ -1,0 +1,38 @@
+# Secrets: settings come from the host's environment, never the image.
+.env
+.env.*
+!.env.example
+auth.json
+
+# Installed or built inside the image instead.
+vendor
+node_modules
+public/build
+public/hot
+public/storage
+
+# Local runtime state.
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/app/private/*
+storage/pail
+bootstrap/cache/*.php
+database/*.sqlite*
+
+# Tooling and editor files.
+.git
+.agents
+.claude
+.codex
+.cursor
+.idea
+.vscode
+.mcp.json
+opencode.json
+boost.json
+.phpunit.cache
+.phpunit.result.cache
+tests
+*.log

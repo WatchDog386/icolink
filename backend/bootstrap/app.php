@@ -17,6 +17,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Hosted behind a TLS-terminating proxy (Render), which is the only
+        // thing that can reach the app, so trust its forwarded scheme and
+        // client IP: requests read as https and rate limits see the caller.
+        $middleware->trustProxies(at: '*');
+
         $middleware->alias([
             'api.key' => AuthenticateApiKey::class,
             'auth.any' => AuthenticateAny::class,
