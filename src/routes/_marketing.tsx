@@ -23,14 +23,15 @@ const INK_HERO_ROUTES = new Set(["/compliance"]);
 function MarketingLayout() {
   const { pathname } = useLocation();
   const normalised = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
-  const inkHero = INK_HERO_ROUTES.has(normalised);
+  // The homepage hero sits on paper, so the bar takes paper there too.
+  const tone = INK_HERO_ROUTES.has(normalised) ? "dark" : normalised === "/" ? "paper" : "light";
 
   // Every page and the footer read at 80% (`type-scaled`, styles.css); the
   // banner and navbar keep their full size.
   return (
     <div id="top" className="marketing-type min-h-screen bg-white text-gray-900">
       <TopBanner />
-      <SiteHeader dark={inkHero} />
+      <SiteHeader tone={tone} />
       <main className="type-scaled">
         <Outlet />
       </main>

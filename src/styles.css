@@ -164,6 +164,15 @@
   --color-edb-slate: #28495a;
   --color-edb-gold: #e7c568;
 
+  /* Homepage hero and site header. A warm paper canvas instead of a navy
+     slab, and one colour per payment rail, taken from the logo's own
+     green, red and blue so the three streams read as TrioPay's "trio". */
+  --color-paper: #f6f4ee;
+  --color-paper-line: #e6e1d4;
+  --color-rail-mpesa: #00b87a;
+  --color-rail-airtel: #e5484d;
+  --color-rail-card: #3b6ff5;
+
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04);
   --shadow-pop: 0 4px 12px rgb(0 0 0 / 0.06);
   --shadow-hero: 0 8px 24px rgb(0 0 0 / 0.06);
@@ -398,62 +407,6 @@
   animation: loading-fade-out 0.2s ease-in;
 }
 
-/* Hero map pins (WorldMap.tsx). Each pin springs in on its own delay — the
-   stagger they had when the map panned between regions — then sends out a
-   slow ripple so the parked map still reads as live. Transform origins are set
-   inline, per pin, in SVG user space. */
-@keyframes map-pin-in {
-  0% {
-    opacity: 0;
-    transform: scale(0.5);
-  }
-  60% {
-    opacity: 1;
-    transform: scale(1.12);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes map-pin-ping {
-  0% {
-    opacity: 0.8;
-    transform: scale(1);
-  }
-  60%,
-  100% {
-    opacity: 0;
-    transform: scale(2.6);
-  }
-}
-
-.map-pin-in {
-  animation: map-pin-in 0.7s ease-out both;
-}
-
-.map-pin-ping {
-  animation: map-pin-ping 4s cubic-bezier(0, 0, 0.2, 1) infinite both;
-}
-
-/* The hero map's hover card (WorldMap.tsx): eases out of the pin it belongs
-   to, so it reads as attached rather than appearing from nowhere. */
-@keyframes map-card-in {
-  from {
-    opacity: 0;
-    transform: scale(0.94);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-.map-card-in {
-  animation: map-card-in 0.18s ease-out both;
-}
-
 /* SuccessOverlay.tsx: the card springs in from the middle of the screen. */
 @keyframes success-pop {
   0% {
@@ -483,15 +436,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .map-pin-in {
-    animation: none;
-  }
-  .map-pin-ping {
-    display: none;
-  }
-  .map-card-in {
-    animation: none;
-  }
   .success-pop {
     animation: none;
   }
@@ -722,5 +666,54 @@
   }
   .brand-glow {
     animation: none;
+  }
+}
+
+/* Homepage hero (HeroFlow.tsx). Payments travel down each rail into the hub
+   as small dots driven by SVG animateMotion; the dots are dropped entirely
+   for reduced motion, leaving the still diagram. The rail cards bob gently
+   out of step so the composition never sits dead. */
+@keyframes hero-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes hero-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+.hero-bob {
+  animation: hero-bob 5s ease-in-out infinite;
+}
+.hero-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hero-pulse 2.4s ease-out infinite;
+}
+
+/* A hairline dot grid for the paper hero, faded out toward the edges. */
+.hero-grid {
+  background-image: radial-gradient(rgb(17 24 39 / 0.09) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse 70% 60% at 70% 45%, #000 30%, transparent 75%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-bob,
+  .hero-pulse {
+    animation: none;
+  }
+  .hero-flow-dot {
+    display: none;
   }
 }
