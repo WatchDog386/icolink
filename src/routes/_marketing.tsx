@@ -3,6 +3,8 @@ import { TopBanner } from "@/components/app/marketing/TopBanner";
 import { SiteHeader } from "@/components/app/marketing/SiteHeader";
 import { SiteFooter } from "@/components/app/marketing/SiteFooter";
 import { PromoPopup } from "@/components/app/marketing/PromoPopup";
+import { MobileSplash } from "@/components/app/MobileSplash";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_marketing")({
   component: MarketingLayout,
@@ -23,22 +25,35 @@ const INK_HERO_ROUTES = new Set(["/compliance"]);
 function MarketingLayout() {
   const { pathname } = useLocation();
   const normalised = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
-  // The homepage hero sits on paper, so the bar takes paper there too.
-  const tone = INK_HERO_ROUTES.has(normalised) ? "dark" : normalised === "/" ? "paper" : "light";
+
+  // Phones get a splash instead of the homepage (MobileSplash.tsx). The whole
+  // site chrome is hidden below `md` on "/", so nothing sits behind the
+  // splash to scroll or overflow; from `md` up the splash is hidden instead.
+  const isHome = normalised === "/";
+  const inkHero = INK_HERO_ROUTES.has(normalised);
 
   // Every page and the footer read at 80% (`type-scaled`, styles.css); the
   // banner and navbar keep their full size.
   return (
-    <div id="top" className="marketing-type min-h-screen bg-white text-gray-900">
-      <TopBanner />
-      <SiteHeader tone={tone} />
-      <main className="type-scaled">
-        <Outlet />
-      </main>
-      <div className="type-scaled">
-        <SiteFooter />
+    <>
+      {isHome ? <MobileSplash /> : null}
+      <div
+        id="top"
+        className={cn(
+          "marketing-type min-h-screen bg-white text-gray-900",
+          isHome && "home-palette max-md:hidden",
+        )}
+      >
+        <TopBanner />
+        <SiteHeader dark={inkHero} />
+        <main className="type-scaled">
+          <Outlet />
+        </main>
+        <div className="type-scaled">
+          <SiteFooter />
+        </div>
+        <PromoPopup />
       </div>
-      <PromoPopup />
-    </div>
+    </>
   );
 }

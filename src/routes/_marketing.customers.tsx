@@ -8,7 +8,7 @@ import {
   fxPageH1,
   fxPageH2,
   fxPageH3,
-  GreenPill,
+  ActionPill,
   OutlinePill,
 } from "@/components/app/marketing/fx";
 import { cn } from "@/lib/utils";
@@ -181,7 +181,7 @@ function Promo({
             ))}
           </ul>
           <div className="mt-[32px] flex flex-wrap gap-[10px]">
-            <GreenPill to={primary.to}>{primary.label}</GreenPill>
+            <ActionPill to={primary.to}>{primary.label}</ActionPill>
             {secondary ? <OutlinePill to={secondary.to}>{secondary.label}</OutlinePill> : null}
           </div>
           <ArrowLink to={more.to} className="mt-[22px]">
@@ -496,9 +496,9 @@ function GetStarted() {
               Apply online in minutes with our simple, secure form.
             </p>
           </div>
-          <GreenPill to="/register" className="shrink-0">
+          <ActionPill to="/register" className="shrink-0">
             Create a free account
-          </GreenPill>
+          </ActionPill>
         </div>
       </div>
     </div>

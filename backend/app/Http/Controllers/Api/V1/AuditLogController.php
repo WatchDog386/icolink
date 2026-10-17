@@ -19,7 +19,7 @@ class AuditLogController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         $logs = AuditLog::where('merchant_id', $this->merchant($request)->id)
-            ->when($request->string('action')->toString(), fn ($q, $action) => $q->where('action', 'like', "%{$action}%"))
+            ->when($request->string('action')->toString(), fn ($q, $action) => $q->whereLike('action', "%{$action}%"))
             ->latest()
             ->paginate($this->perPage($request));
 

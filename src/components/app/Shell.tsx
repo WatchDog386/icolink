@@ -51,6 +51,7 @@ import { CommandPalette, openPalette } from "@/components/app/CommandPalette";
 import { EnvProvider, useEnvMode } from "@/components/app/EnvMode";
 import { ContentLoader } from "@/components/app/LoadingOverlay";
 import { MerchantTutorial } from "@/components/app/MerchantTutorial";
+import { MobileNav } from "@/components/app/MobileNav";
 import { PageMetaProvider, usePageMeta } from "@/components/app/PageHeader";
 import {
   AlertDialog,
@@ -689,7 +690,8 @@ function SupportButton() {
   };
 
   return (
-    <div className="fixed bottom-[20px] right-[20px] z-30">
+    // On phones it floats above the tab bar rather than over it.
+    <div className="fixed bottom-[20px] right-[20px] z-30 max-md:bottom-[calc(max(env(safe-area-inset-bottom),6px)+76px)] max-md:right-[14px]">
       <button
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="menu"
@@ -822,6 +824,14 @@ function businessId(id: string | undefined) {
   return id ?? "—";
 }
 
+/** "Duka Fresh" → "DF", for the phone header's business badge. */
+function initialsOf(name: string) {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  const letters =
+    words.length > 1 ? `${words[0]![0]}${words[1]![0]}` : (words[0] ?? "?").slice(0, 2);
+  return letters.toUpperCase();
+}
+
 export function Shell({
   groups,
   account,
@@ -893,8 +903,15 @@ function ShellInner({ groups, account }: { groups: NavGroup[]; account: string }
     </>
   );
 
+  // Phones swap the drawer for a bottom tab bar; its "More" sheet lists the rest.
+  const morePages = [
+    ...(canUseCommandCenter ? [commandCenterItem] : []),
+    ...bottomNav,
+    { to: "/dashboard/developers", label: "API Keys", icon: KeyRound },
+  ];
+
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-white font-sans text-[14px] text-dash-text">
+    <div className="flex h-dvh w-full overflow-hidden bg-white font-sans text-[14px] text-dash-text">
       <CommandPalette />
 
       <aside className="hidden h-full w-[232px] shrink-0 flex-col bg-dash-nav lg:flex">
@@ -917,16 +934,29 @@ function ShellInner({ groups, account }: { groups: NavGroup[]; account: string }
       <div className="flex min-w-0 flex-1 flex-col">
         <TwoFactorBanner />
 
-        <header className="flex h-[66px] shrink-0 items-center gap-[12px] border-b border-dash-line bg-white px-[16px] sm:px-[30px]">
+        <header className="flex h-[66px] shrink-0 items-center gap-[12px] border-b border-dash-line bg-white px-[16px] max-md:h-auto max-md:min-h-[60px] max-md:pb-[10px] max-md:pt-[max(env(safe-area-inset-top),10px)] sm:px-[30px]">
+          {/* Tablets open the sidebar as a drawer; phones use the tab bar below. */}
           <button
-            className="-ml-[6px] grid size-[34px] shrink-0 place-items-center rounded text-dash-muted hover:text-dash-text lg:hidden"
+            className="-ml-[6px] hidden size-[34px] shrink-0 place-items-center rounded text-dash-muted hover:text-dash-text md:grid lg:hidden"
             onClick={() => setOpen(true)}
             aria-label="Open navigation"
           >
             <Menu size={21} />
           </button>
 
-          <PageTitle />
+          {/* Phones: the business's badge, its name over the page title. */}
+          <span
+            aria-hidden
+            className="grid size-[38px] shrink-0 place-items-center rounded-[12px] bg-dash-nav text-[15px] font-semibold text-white md:hidden"
+          >
+            {initialsOf(account)}
+          </span>
+          <div className="flex min-w-0 flex-1 flex-col">
+            <span className="truncate text-[12px] leading-[16px] text-dash-muted md:hidden">
+              {account}
+            </span>
+            <PageTitle />
+          </div>
 
           <div className="flex shrink-0 items-center gap-[14px] sm:gap-[22px]">
             {underReview ? (
@@ -978,6 +1008,12 @@ function ShellInner({ groups, account }: { groups: NavGroup[]; account: string }
           </main>
           <ContentLoader />
         </div>
+
+        <MobileNav
+          groups={visibleGroups}
+          more={morePages}
+          businessSwitcher={<BusinessSwitcher account={account} merchantId={merchantId} />}
+        />
       </div>
 
       <SupportButton />

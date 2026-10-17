@@ -184,7 +184,7 @@ export function TwoFactorSetup({
             <span
               className={cn(
                 "grid size-9 shrink-0 place-items-center rounded-lg",
-                enabled ? "bg-emerald-50 text-emerald-600" : "bg-gray-100 text-gray-500",
+                enabled ? "bg-dash-green-soft text-brand" : "bg-gray-100 text-gray-500",
               )}
             >
               {enabled ? <ShieldCheck className="size-5" /> : <ShieldAlert className="size-5" />}
@@ -195,7 +195,7 @@ export function TwoFactorSetup({
                 <span
                   className={cn(
                     "ml-2 rounded-full px-2 py-0.5 text-[11px] font-medium",
-                    enabled ? "bg-emerald-50 text-emerald-700" : "bg-gray-100 text-gray-600",
+                    enabled ? "bg-dash-green-soft text-brand-ink" : "bg-gray-100 text-gray-600",
                   )}
                 >
                   {enabled ? "On" : "Off"}

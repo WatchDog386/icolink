@@ -16,7 +16,7 @@ import {
   fxCopyDark,
   fxPageH1,
   fxPageH2,
-  GreenPill,
+  ActionPill,
   OutlinePill,
 } from "@/components/app/marketing/fx";
 import { WindowFrame } from "@/components/app/marketing/ui";
@@ -92,7 +92,7 @@ function Hero() {
             the way.
           </p>
           <div className="mt-[28px] flex flex-wrap gap-[10px]">
-            <GreenPill to="/register">Get sandbox keys</GreenPill>
+            <ActionPill to="/register">Get sandbox keys</ActionPill>
             <OutlinePill to="/docs" tone="white">
               Read the docs
             </OutlinePill>

@@ -22,14 +22,14 @@ class AuditController extends Controller
 
         if ($search = trim((string) $request->query('search', ''))) {
             $query->where(function ($q) use ($search): void {
-                $q->where('actor', 'like', "%{$search}%")
-                    ->orWhere('action', 'like', "%{$search}%")
-                    ->orWhere('resource', 'like', "%{$search}%");
+                $q->whereLike('actor', "%{$search}%")
+                    ->orWhereLike('action', "%{$search}%")
+                    ->orWhereLike('resource', "%{$search}%");
             });
         }
 
         if ($request->boolean('operators_only')) {
-            $query->where('action', 'like', 'platform.%');
+            $query->whereLike('action', 'platform.%');
         }
 
         $logs = $query->latest()->paginate($this->perPage($request, 40));

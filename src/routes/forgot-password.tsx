@@ -23,7 +23,6 @@ function ForgotPassword() {
     <AuthLayout
       title="Reset your password"
       subtitle="We'll email a signed link that expires in 60 minutes. Reset attempts are rate limited and audited."
-      backdrop={false}
       footer={
         <Link to="/login" className="font-semibold text-brand-soft hover:text-white">
           Back to sign in

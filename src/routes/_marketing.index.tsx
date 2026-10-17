@@ -1,7 +1,8 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Check } from "lucide-react";
-import { HeroFlow } from "@/components/app/marketing/HeroFlow";
+import { createFileRoute } from "@tanstack/react-router";
+import { PaystackHeroMap } from "@/components/app/WorldMap";
+import { heroLead, heroTitle } from "@/components/app/marketing/fx";
 import { PlatformBlade } from "@/components/app/marketing/PlatformBlade";
+import { PrimaryLink } from "@/components/app/marketing/ui";
 import { cn } from "@/lib/utils";
 import {
   CtaBanner,
@@ -56,121 +57,97 @@ const heroLogos = [
   { name: "Postpidia", url: "https://postpidia.com", logo: "https://postpidia.com/logo.png" },
 ];
 
-/** The rails named in the eyebrow, each with its colour from the hero diagram. */
-const heroRails = [
-  { name: "M-Pesa", dot: "bg-rail-mpesa" },
-  { name: "Airtel Money", dot: "bg-rail-airtel" },
-  { name: "Cards", dot: "bg-rail-card" },
-];
-
-/** Terms from the pricing page, repeated under the calls to action. */
-const heroTerms = ["No setup fees", "No monthly minimums", "Settles T+1"];
-
 function Hero() {
+  // Parked on Africa: the map holds still, showing the continent and the
+  // pointers to its right rather than panning between regions.
+  const region = "africa" as const;
+
   return (
-    <section className="hero-type relative overflow-hidden border-b border-paper-line bg-paper">
+    <section className="hero-type relative overflow-hidden bg-ink">
       <div className="pointer-events-none absolute inset-0" aria-hidden>
-        <div className="hero-grid absolute inset-0" />
-        <div className="absolute hidden rounded-full bg-brand/[0.08] blur-3xl lg:block lg:right-[-8%] lg:top-[12%] lg:size-[680px]" />
+        <div className="absolute inset-x-[-30%] top-[-48%] h-[66%] overflow-hidden rounded-[50%] sm:inset-x-[-20%] lg:inset-x-auto lg:left-[44%] lg:top-20 lg:h-[calc(100%-5rem)] lg:w-[56%] lg:rounded-full">
+          <PaystackHeroMap region={region} />
+        </div>
+        {/* Fades the map into the copy below it on small screens. From lg the
+            map sits beside the copy with its Americas clipped off, so the fade
+            is dropped and the copy side stays one solid ink. */}
+        <div className="absolute inset-0 bg-gradient-to-b from-ink/30 via-transparent to-ink lg:hidden" />
       </div>
-
-      <div className="relative page-container grid items-center gap-14 pb-14 pt-12 lg:grid-cols-[1.08fr_1fr] lg:gap-12 lg:pb-20 lg:pt-20">
-        <div>
-          <p className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded-full bg-white px-3.5 py-1.5 fs-14 font-medium text-gray-700 shadow-sm ring-1 ring-paper-line">
-            {heroRails.map((r) => (
-              <span key={r.name} className="inline-flex items-center gap-1.5">
-                <span className={cn("size-2 rounded-full", r.dot)} aria-hidden />
-                {r.name}
-              </span>
-            ))}
-          </p>
-
-          <h1 className="mt-6 font-display fs-44 font-bold lh-48 tracking-[-0.035em] text-ink text-balance sm:fs-60 sm:lh-64 lg:fs-76 lg:lh-80">
-            Get paid{" "}
-            <span className="relative inline-block whitespace-nowrap">
-              every way
-              <svg
-                viewBox="0 0 300 18"
-                preserveAspectRatio="none"
-                className="absolute inset-x-0 -bottom-[0.16em] h-[0.22em] w-full text-brand"
-                aria-hidden
-              >
-                <path
-                  d="M3 12 C 60 3, 120 3, 170 9 S 260 15, 297 5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="6"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </span>{" "}
-            Kenya pays.
+      {/* The grid does not take the mouse, so the empty half of the hero lets
+          hover through to the map pins painted beneath it. The copy column
+          turns pointer events back on for its own links and buttons. */}
+      <div className="pointer-events-none relative page-container grid items-center gap-12 pb-14 pt-16 lg:min-h-[800px] lg:grid-cols-2 lg:pb-48 lg:pt-24">
+        <div className="pointer-events-auto">
+          <h1
+            className={cn(heroTitle, "text-balance text-white")}
+            style={{ fontFamily: "'Poppins', sans-serif" }}
+          >
+            Moving money for the businesses building Africa
           </h1>
-
-          <p className="mt-6 max-w-[540px] fs-19 lh-30 text-gray-600">
+          <p className={cn(heroLead, "text-white/65")}>
             M-Pesa, Airtel Money and cards through a single integration. TrioPay collects every
             payment, reconciles every shilling and settles it to your account, with payouts and
             fraud checks built in.
           </p>
-
           <div className="mt-9 flex flex-wrap items-center gap-3">
-            <Link
+            {/* Same blue as the header CTA and the pricing section. */}
+            <PrimaryLink
               to="/register"
-              className="group inline-flex h-[52px] items-center gap-3 rounded-full bg-ink pl-6 pr-2 fs-16 font-semibold text-white transition-colors hover:bg-ink-raised"
+              hideArrow
+              className="rounded bg-fx-green px-8 fs-13 font-medium uppercase shadow-none hover:translate-y-0 hover:bg-fx-green-hover hover:shadow-none"
             >
               Create a free account
-              <span className="grid size-9 place-items-center rounded-full bg-brand transition-transform group-hover:translate-x-0.5">
-                <ArrowRight className="size-4" strokeWidth={2.5} />
-              </span>
-            </Link>
-            <Link
+            </PrimaryLink>
+            <PrimaryLink
               to="/contact"
-              className="inline-flex h-[52px] items-center rounded-full bg-white px-6 fs-16 font-semibold text-ink ring-1 ring-gray-900/15 transition-colors hover:ring-gray-900/40"
+              hideArrow
+              className="rounded bg-white px-8 fs-13 font-medium uppercase text-black shadow-none hover:translate-y-0 hover:bg-gray-100 hover:text-black hover:shadow-none"
             >
-              Talk to sales
-            </Link>
+              Contact sales
+            </PrimaryLink>
           </div>
-
-          <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 fs-14 text-gray-600">
-            {heroTerms.map((t) => (
-              <li key={t} className="inline-flex items-center gap-1.5">
-                <Check className="size-4 text-brand" strokeWidth={2.5} aria-hidden />
-                {t}
-              </li>
-            ))}
-          </ul>
         </div>
 
-        <HeroFlow className="lg:ml-auto" />
+        {/* Layout spacer for the map column. It must not take the mouse,
+            or it would swallow hover on the map pins beneath it. */}
+        <div className="pointer-events-none relative hidden min-h-[440px] lg:block" aria-hidden />
       </div>
 
-      {/* Trust strip, set off from the hero by a hairline. */}
-      <div className="relative border-t border-paper-line">
-        <div className="page-container flex flex-col gap-5 py-8 lg:flex-row lg:items-center lg:gap-12">
-          <p className="shrink-0 fs-15 text-gray-600">
-            Trusted by <span className="font-semibold text-ink">2,400+ businesses</span> across
-            Kenya
+      {/* The reference anchors a trust strip to the bottom edge of the hero
+          rather than nesting it in the copy column: a line of copy over a row
+          of merchant wordmarks, pinned bottom on desktop and in normal flow on
+          mobile. The fourth name drops off on the narrowest screens. */}
+      <div className="relative z-10 pb-14 lg:absolute lg:inset-x-0 lg:bottom-0 lg:pb-12">
+        <div className="page-container">
+          <p
+            className="fs-26 font-normal leading-[1.2] tracking-tight text-white"
+            style={{ fontFamily: "'Poppins', sans-serif" }}
+          >
+            Trusted by <span className="text-brand-soft">2,400+ businesses</span>
           </p>
-          <div className="flex flex-wrap items-center gap-x-10 gap-y-4">
+          <div className="mt-5 flex flex-wrap items-center gap-x-9 gap-y-5">
             {heroLogos.map(({ name, url, logo }) => (
               <a
                 key={name}
                 href={url}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-2.5 text-gray-500 opacity-80 grayscale transition hover:text-ink hover:opacity-100 hover:grayscale-0"
+                className="flex items-center gap-2.5 text-white"
               >
                 <img
                   src={logo}
-                  alt=""
+                  alt={`${name} logo`}
                   loading="lazy"
                   referrerPolicy="no-referrer"
                   onError={(e) => {
                     e.currentTarget.style.display = "none";
                   }}
-                  className="h-7 w-auto shrink-0 rounded object-contain"
+                  className="h-7 w-auto shrink-0 rounded bg-white object-contain px-1 py-0.5"
                 />
-                <span className="whitespace-nowrap font-display fs-20 font-bold tracking-tight">
+                <span
+                  className="whitespace-nowrap text-2xl font-normal"
+                  style={{ fontFamily: "var(--font-display)" }}
+                >
                   {name}
                 </span>
               </a>
@@ -183,7 +160,7 @@ function Hero() {
 }
 
 /**
- * The hero is TrioPay's own; everything under it follows forex.com's homepage —
+ * The hero is unchanged; everything under it follows forex.com's homepage —
  * see HomeSections.tsx, where the sections are defined in this order.
  */
 function Home() {

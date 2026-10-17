@@ -85,9 +85,9 @@ function Checkout() {
         </div>
 
         {phase === "success" ? (
-          <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-[0_24px_64px_rgb(1_27_51/0.12)]">
+          <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-[0_24px_64px_rgb(9_42_54/0.12)]">
             <div className="px-6 py-12 text-center sm:px-12">
-              <span className="mx-auto grid size-16 place-items-center rounded-full bg-emerald-50">
+              <span className="mx-auto grid size-16 place-items-center rounded-full bg-dash-green-soft">
                 <CheckCircle2 className="size-9 text-brand-hover" />
               </span>
               <h1 className="mt-5 text-[26px] font-medium tracking-tight text-ink">
@@ -127,7 +127,7 @@ function Checkout() {
             <SecureFooter />
           </div>
         ) : (
-          <div className="grid overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-[0_24px_64px_rgb(1_27_51/0.12)] md:grid-cols-[1fr_320px]">
+          <div className="grid overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-[0_24px_64px_rgb(9_42_54/0.12)] md:grid-cols-[1fr_320px]">
             <div className="p-6 sm:p-8">
               <div className="flex items-center gap-3">
                 <div className="grid size-11 place-items-center rounded-xl bg-ink font-display text-sm font-medium text-white">
@@ -156,7 +156,7 @@ function Checkout() {
                     className={cn(
                       "rounded-xl border-2 px-2 py-3 text-center transition-all",
                       method === m.id
-                        ? "border-brand bg-emerald-50/60"
+                        ? "border-brand bg-dash-green-soft/60"
                         : "border-gray-200 hover:border-gray-300",
                     )}
                   >
@@ -261,7 +261,7 @@ function Checkout() {
               <button
                 onClick={pay}
                 disabled={phase === "processing"}
-                className="mt-6 inline-flex h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-brand text-[16px] font-medium text-white shadow-[0_8px_20px_rgb(0_184_122/0.4)] transition-all hover:bg-brand-hover disabled:opacity-70"
+                className="mt-6 inline-flex h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-brand text-[16px] font-medium text-white shadow-[0_8px_20px_rgb(44_130_134/0.4)] transition-all hover:bg-brand-hover disabled:opacity-70"
               >
                 {phase === "processing" ? (
                   <>
@@ -299,7 +299,7 @@ function Checkout() {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-white/60">Gateway fee</span>
-                  <span className="numeric font-medium text-emerald-300">
+                  <span className="numeric font-medium text-brand-soft">
                     {FEE === 0 ? "Free" : formatMoney(FEE)}
                   </span>
                 </div>
@@ -310,7 +310,7 @@ function Checkout() {
               </div>
               <div className="mt-6 rounded-xl bg-white/[0.07] p-4 text-[12px] leading-relaxed text-white/70">
                 <p className="flex items-center gap-2 font-medium text-white">
-                  <Building2 className="size-4 text-emerald-300" /> Buyer protection
+                  <Building2 className="size-4 text-brand-soft" /> Buyer protection
                 </p>
                 <p className="mt-1.5">
                   Full refund within 24h if the merchant doesn&apos;t fulfil. Disputes resolved in 3

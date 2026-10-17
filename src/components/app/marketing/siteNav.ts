@@ -4,21 +4,32 @@ import {
   BookOpen,
   Building2,
   Compass,
+  Facebook,
   Globe,
   GraduationCap,
   Headset,
   LifeBuoy,
+  Linkedin,
   Newspaper,
   Play,
   Rocket,
   SearchCheck,
   Store,
+  Twitter,
 } from "lucide-react";
 
 /*
- * The site header's dropdown menus. Kept out of SiteHeader.tsx so it can
+ * The site header's dropdown menus, and the social links the TopBanner and
+ * the homepage hero share. Kept out of the component files so they can
  * export only components.
  */
+
+/** Placeholder profile URLs — swap for TrioPay's real accounts. */
+export const socialLinks: { label: string; href: string; icon: typeof Facebook }[] = [
+  { label: "Facebook", href: "https://www.facebook.com/triopay", icon: Facebook },
+  { label: "X", href: "https://x.com/triopay", icon: Twitter },
+  { label: "LinkedIn", href: "https://www.linkedin.com/company/triopay", icon: Linkedin },
+];
 
 export type MenuEntry = {
   icon: typeof BookOpen;

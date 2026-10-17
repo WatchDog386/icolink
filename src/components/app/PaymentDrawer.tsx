@@ -138,7 +138,7 @@ export function PaymentDrawer({
                 <h3 className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.12em] text-gray-400">
                   <FileJson className="size-3.5" /> Look it up with the API
                 </h3>
-                <pre className="numeric mt-2 overflow-x-auto rounded-xl bg-ink p-4 text-[11.5px] leading-relaxed text-emerald-100/90">
+                <pre className="numeric mt-2 overflow-x-auto rounded-xl bg-ink p-4 text-[11.5px] leading-relaxed text-brand-soft">
                   {`GET /api/v1/payments/${payment.reference}/verify\nAuthorization: Bearer sk_live_…`}
                 </pre>
               </section>

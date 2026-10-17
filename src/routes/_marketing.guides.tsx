@@ -5,7 +5,7 @@ import {
   fxCopy,
   fxCopyDark,
   fxPageH1,
-  GreenPill,
+  ActionPill,
   OutlinePill,
 } from "@/components/app/marketing/fx";
 import { cn } from "@/lib/utils";
@@ -120,7 +120,7 @@ function Hero() {
             make them work.
           </p>
           <div className="mt-[28px] flex flex-wrap gap-[10px]">
-            <GreenPill to="/register">Create a free account</GreenPill>
+            <ActionPill to="/register">Create a free account</ActionPill>
             <OutlinePill to="/video-tutorials" tone="white">
               Watch video tutorials
             </OutlinePill>
@@ -247,9 +247,9 @@ function SideCard({
           {title}
         </h3>
         <p className={cn(fxCopyDark, "mt-[10px]")}>{body}</p>
-        <GreenPill to={to} className="mt-[24px]">
+        <ActionPill to={to} className="mt-[24px]">
           {label}
-        </GreenPill>
+        </ActionPill>
       </div>
     </div>
   );

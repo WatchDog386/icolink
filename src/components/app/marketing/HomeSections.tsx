@@ -54,7 +54,7 @@ import {
 import {
   ArrowLink,
   FxLink,
-  GreenPill,
+  ActionPill,
   OutlinePill,
   fxBody,
   fxH2,
@@ -74,123 +74,35 @@ import {
 /* ─────────────────────────────────────────── 2. the way Kenya pays: rails */
 
 /*
- * Laid out after a VR store's "Most popular" shelf, set straight on the
- * section: a coverflow of payment rails. The selected rail sits enlarged in the middle,
- * its art breaking out over the top of the card, and its details are set
- * large underneath. Clicking, swiping or arrowing to a side card rotates it
- * to the middle.
+ * Laid out after basispoint.group's Services section: a centred intro on the
+ * off-white band, then a coverflow of rail cards that straddles the line
+ * where the band turns navy. The selected rail sits large in the middle with
+ * an "Explore" bar along its foot; the others step back and shrink to either
+ * side. Under the cards, on the navy, the rails are listed as uppercase tabs:
+ * the active one turns terracotta with a rule beneath, and its details follow.
+ * Clicking a card or a tab, swiping, or arrowing moves the shelf.
  *
  * Everything inside a card is sized in cqw of the card itself, so the side
  * cards are exact scaled-down copies at every width.
  */
 
-/** A rounded trapezoid in a 100×108 box: the top edge rises to the right and
-    both sides splay outward, as the reference's cards. A mask rather than a
-    clip path, so it stretches with the card. */
-const CARD_MASK = `url("data:image/svg+xml,${encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 108" preserveAspectRatio="none"><path d="M19.9 8.3L70.1 2.5Q92 0 93.6 21.9L99 94Q100 108 86 108L14 108Q0 108 0.7 94L4.2 25Q5 10 19.9 8.3Z"/></svg>',
-)}")`;
-
-/** A cut-out photo rising out of the card, fading into it at the bottom. */
-function Cutout({ src, className }: { src: string; className: string }) {
-  return (
-    <img
-      src={src}
-      alt=""
-      loading="lazy"
-      className={cn(
-        "pointer-events-none absolute select-none [mask-image:linear-gradient(to_bottom,black_58%,transparent_92%)]",
-        className,
-      )}
-    />
-  );
-}
-
-/** A phone showing the M-Pesa PIN prompt, and the receipt that follows. */
-function StkArt() {
-  return (
-    <>
-      <span className="absolute left-[7%] top-[-27%] flex aspect-[9/17] w-[31%] -rotate-[13deg] flex-col rounded-[5.5cqw] bg-[#0b0f1a] p-[1.3cqw] shadow-[0_3cqw_7cqw_rgb(0_0_0/0.45)]">
-        <span className="flex flex-1 flex-col overflow-hidden rounded-[4.4cqw] bg-white">
-          <span className="block bg-fx-green px-[2.6cqw] pb-[1.8cqw] pt-[3.6cqw] text-[3.2cqw] font-semibold tracking-[0.06em] text-white">
-            M-PESA
-          </span>
-          <span className="flex flex-1 flex-col px-[2.6cqw] py-[2.4cqw] text-[2.4cqw] leading-[1.35] text-fx-navy">
-            <span className="block">
-              Pay <span className="font-semibold">KES 1,250</span> to Duka Fresh Ltd?
-            </span>
-            <span className="block mt-[2cqw] text-black/50">Enter M-PESA PIN</span>
-            <span className="mt-[1.4cqw] flex gap-[1.4cqw]">
-              {[0, 1, 2, 3].map((d) => (
-                <span key={d} className="size-[2cqw] rounded-full bg-fx-navy" />
-              ))}
-            </span>
-            <span className="mt-auto rounded-full bg-fx-green py-[1.3cqw] text-center font-semibold text-white">
-              OK
-            </span>
-          </span>
-        </span>
-      </span>
-      <span className="absolute right-[8%] top-[4%] flex rotate-[5deg] items-center gap-[1.6cqw] rounded-full bg-white py-[2cqw] pl-[2cqw] pr-[3.2cqw] text-[3.4cqw] font-semibold text-fx-navy shadow-[0_2cqw_5cqw_rgb(0_0_0/0.3)]">
-        <span className="grid size-[4.6cqw] place-items-center rounded-full bg-fx-green text-white">
-          <Check className="size-[3cqw]" strokeWidth={3} />
-        </span>
-        KES 1,250 received
-      </span>
-    </>
-  );
-}
-
-/** Two cards fanned out of the top of the card. */
-function CardArt() {
-  return (
-    <span className="absolute left-[12%] top-[-24%] w-[60%] -rotate-[8deg]">
-      <span className="absolute inset-0 translate-x-[14%] translate-y-[-12%] rotate-[14deg] rounded-[4cqw] bg-[linear-gradient(135deg,#ffd166_0%,#f59e0b_100%)] shadow-[0_2cqw_5cqw_rgb(0_0_0/0.25)]" />
-      <span className="block relative aspect-[1.586] rounded-[4cqw] bg-[linear-gradient(135deg,#0f172a_0%,#12225c_60%,#1e3a8a_100%)] p-[4.6cqw] text-white shadow-[0_3cqw_7cqw_rgb(0_0_0/0.4)]">
-        <span className="block h-[7cqw] w-[10cqw] rounded-[1.6cqw] bg-[linear-gradient(135deg,#f6e27a_0%,#c9a227_100%)]" />
-        <span className="numeric mt-[5cqw] block text-[4.6cqw] tracking-[0.14em]">•••• 4242</span>
-        <span className="absolute bottom-[4cqw] right-[4.6cqw] text-[3.4cqw] font-semibold tracking-[0.1em] text-white/80">
-          DEBIT
-        </span>
-      </span>
-    </span>
-  );
-}
-
-/** A Pesalink transfer, already matched to its invoice. */
-function SlipArt() {
-  return (
-    <span className="absolute left-[14%] top-[-25%] w-[58%] rotate-[7deg] rounded-[3.6cqw] bg-white p-[4.6cqw] text-fx-navy shadow-[0_3cqw_7cqw_rgb(0_0_0/0.35)]">
-      <span className="flex items-center gap-[1.8cqw] text-[3.6cqw] font-semibold text-[#6d28d9]">
-        <Landmark className="size-[4.4cqw]" strokeWidth={2} />
-        Pesalink
-      </span>
-      <span className="block mt-[2.6cqw] text-[3cqw] text-black/50">Transfer received</span>
-      <span className="block numeric text-[7cqw] font-semibold leading-tight">KES 48,000</span>
-      <span className="mt-[2.2cqw] flex items-center gap-[1.4cqw] text-[3cqw] font-medium text-fx-green">
-        <Check className="size-[3.6cqw]" strokeWidth={3} />
-        Matched to INV-0042
-      </span>
-    </span>
-  );
-}
+/** Unsplash, cropped for the cards. */
+const railPhoto = (id: string) =>
+  `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1000&h=900&q=75`;
 
 type Rail = {
   id: string;
   name: string;
-  /** The card's three lines, top to bottom, beside its pill. */
-  kind: string;
-  note: string;
   /** The pill: the rate wherever pricing publishes one. */
   pill: string;
-  /** Leads the facts row under the selected rail. */
+  /** Leads the facts line under the tabs. */
   lead: string;
+  note: string;
   body: string;
-  bg: string;
-  /** Navy type, where white can't hold on a light card. */
-  darkInk?: boolean;
+  /** The card's photograph, and what it shows. */
+  photo: string;
+  alt: string;
   icon: LucideIcon;
-  art: ReactNode;
 };
 
 /* Rates, caps and settlement as on the pricing page. Pricing publishes no
@@ -199,63 +111,57 @@ const rails: Rail[] = [
   {
     id: "bank",
     name: "Bank transfer",
-    kind: "Any Kenyan bank",
-    note: "Matched automatically",
     pill: "Pesalink",
     lead: "Pesalink",
+    note: "Matched automatically",
     body: "Pesalink transfers from any Kenyan bank, matched to the right payment automatically.",
-    bg: "linear-gradient(150deg, #b794f6 0%, #7c3aed 48%, #4c1d95 100%)",
+    photo: railPhoto("1541354329998-f4d9a9f9297f"),
+    alt: "A stone bank building with tall columns",
     icon: Landmark,
-    art: <SlipArt />,
   },
   {
     id: "airtel",
     name: "Airtel Money",
-    kind: "Airtel prompt",
-    note: "Fee capped at KES 300",
     pill: "1.5%",
     lead: "1.5% per payment",
+    note: "Fee capped at KES 300",
     body: "A payment prompt straight to your customer's Airtel line, at the same rate and fee cap as M-Pesa.",
-    bg: "linear-gradient(150deg, #ff7a59 0%, #ef233c 48%, #a3101b 100%)",
+    photo: railPhoto("1611095973763-414019e72400"),
+    alt: "A man paying on his phone at a cafe table",
     icon: Smartphone,
-    art: <Cutout src="/pay-airtel.webp" className="left-[3%] top-[-31%] w-[52%]" />,
   },
   {
     id: "mpesa",
     name: "M-Pesa",
-    kind: "STK push · Paybill · Till",
-    note: "Fee capped at KES 300",
     pill: "1.5%",
     lead: "1.5% per payment",
+    note: "Fee capped at KES 300",
     body: "STK push, Paybill and Till — the way most of Kenya pays. Your customer approves with their M-Pesa PIN, on any phone, with no app to install.",
-    bg: "radial-gradient(110% 85% at 100% 0%, #13a86c 0%, rgb(19 168 108 / 0) 58%), linear-gradient(165deg, #1d2438 0%, #151a2a 100%)",
+    photo: railPhoto("1556742049-0cfed4f6a45d"),
+    alt: "A customer paying by phone at a shop counter",
     icon: Smartphone,
-    art: <StkArt />,
   },
   {
     id: "cards",
     name: "Local cards",
-    kind: "Visa & Mastercard",
-    note: "Fee capped at KES 500",
     pill: "2.9%",
     lead: "2.9% per payment",
+    note: "Fee capped at KES 500",
     body: "Visa and Mastercard issued in Kenya. Large payments get cheap fast: the fee never goes above KES 500.",
-    bg: "linear-gradient(150deg, #4fd1ff 0%, #2f6bff 50%, #2a2fb8 100%)",
+    photo: railPhoto("1563013544-824ae1b704d3"),
+    alt: "A hand holding a debit card beside a laptop",
     icon: CreditCard,
-    art: <CardArt />,
   },
   {
     id: "intl",
     name: "International cards",
-    kind: "Cross-border",
-    note: "Charge in KES or USD",
     pill: "3.8%",
     lead: "3.8% per payment",
+    note: "Charge in KES or USD",
     body: "Visa and Mastercard from around the world. Charge in KES or USD, and settle into a Kenya-based USD account.",
-    bg: "linear-gradient(150deg, #ffe066 0%, #ffb703 50%, #fb8500 100%)",
-    darkInk: true,
+    photo: railPhoto("1436491865332-7a61a109cc05"),
+    alt: "An aircraft wing above the clouds at sunrise",
     icon: Globe2,
-    art: <Cutout src="/pay-intl.webp" className="left-[34%] top-[-33%] w-[58%]" />,
   },
 ];
 
@@ -265,58 +171,42 @@ function slotOf(i: number, sel: number) {
   return ((i - sel + n + 2) % n) - 2;
 }
 
-function RailCard({ rail }: { rail: Rail }) {
+/** A square-cornered photo card: the rail's photograph edge to edge, the
+    rate in a glass pill, and, on the selected card only, the reference's
+    translucent navy "Explore" bar along the foot. */
+function RailCard({ rail, active }: { rail: Rail; active: boolean }) {
   return (
-    <span
-      className={cn(
-        "@container absolute inset-0 block text-left",
-        rail.darkInk ? "text-fx-navy" : "text-white",
-      )}
-    >
+    <span className="@container absolute inset-0 block overflow-hidden bg-ink text-left text-white shadow-[13px_11px_50px_0_rgb(13_38_51/0.55)]">
+      <img
+        src={rail.photo}
+        alt={rail.alt}
+        loading="lazy"
+        draggable={false}
+        className="absolute inset-0 size-full select-none object-cover"
+      />
       <span
-        className="absolute inset-0 [filter:drop-shadow(0_5cqw_6cqw_rgb(18_34_92/0.28))]"
+        className="absolute inset-0 bg-[linear-gradient(180deg,rgb(9_42_54/0.35)_0%,rgb(9_42_54/0)_30%,rgb(9_42_54/0)_62%,rgb(9_42_54/0.55)_100%)]"
         aria-hidden
+      />
+
+      <span className="numeric absolute right-[5cqw] top-[5cqw] rounded-full border border-white/30 bg-[rgb(9_42_54/0.45)] px-[3.6cqw] py-[1.6cqw] text-[3.8cqw] font-medium backdrop-blur-sm">
+        {rail.pill}
+      </span>
+
+      <span
+        className={cn(
+          "absolute inset-x-0 bottom-0 flex justify-center bg-[rgb(9_42_54/0.87)] py-[3.2cqw] transition-opacity duration-700",
+          active ? "opacity-100" : "opacity-0",
+        )}
       >
-        <span
-          className="absolute inset-0"
-          style={{
-            background: rail.bg,
-            maskImage: CARD_MASK,
-            maskSize: "100% 100%",
-            WebkitMaskImage: CARD_MASK,
-            WebkitMaskSize: "100% 100%",
-          }}
+        <Link
+          to="/pricing"
+          tabIndex={active ? 0 : -1}
+          onClick={(e) => e.stopPropagation()}
+          className="rounded-full border border-white/70 px-[5cqw] py-[1.8cqw] text-[3.4cqw] text-white transition-colors hover:border-white hover:bg-white hover:text-fx-navy"
         >
-          <span className="absolute inset-0 bg-[radial-gradient(80%_60%_at_15%_5%,rgb(255_255_255/0.3),transparent_65%)]" />
-        </span>
-      </span>
-
-      <span className="pointer-events-none absolute inset-0" aria-hidden>
-        {rail.art}
-      </span>
-
-      <span className="absolute inset-x-[8cqw] bottom-[8cqw]">
-        <span className="block text-balance text-[8cqw] font-medium leading-[1.15]">
-          {rail.name}
-        </span>
-        <span className="mt-[4cqw] flex items-end justify-between gap-[3cqw]">
-          <span className="min-w-0 space-y-[1.2cqw] text-[4.4cqw] leading-[1.25]">
-            <span className="block opacity-75">{rail.kind}</span>
-            <span className="block">{rail.note}</span>
-            <span className="flex items-center gap-[1.6cqw]">
-              <Clock className="size-[4.2cqw] shrink-0" strokeWidth={2} aria-hidden />
-              Settles T+1
-            </span>
-          </span>
-          <span
-            className={cn(
-              "numeric shrink-0 rounded-[3.4cqw] px-[4.2cqw] py-[2.8cqw] text-[5.6cqw] font-medium",
-              rail.darkInk ? "bg-white/55" : "bg-black/25",
-            )}
-          >
-            {rail.pill}
-          </span>
-        </span>
+          Explore {rail.name}
+        </Link>
       </span>
     </span>
   );
@@ -423,46 +313,89 @@ export function WhyTrioPay() {
   }, [sel, paused]);
 
   return (
-    <section className="overflow-x-clip bg-fx-bg">
-      <div className={cn("page-container", fxPad)}>
-        <h2 className={cn(fxH2, "mt-[16px] text-fx-navy")}>
+    <section className="relative overflow-x-clip bg-fx-bg text-fx-navy">
+      <div className="page-container pt-[72px] text-center lg:pt-[96px]">
+        <p className="fs-13 font-medium uppercase tracking-[0.22em] text-fx-blue">
+          Payment methods
+        </p>
+        <h2 className={cn(fxH2, "mx-auto mt-[18px] max-w-[760px] text-fx-navy")}>
           Payments that work the way Kenya pays
         </h2>
+        <p className="mx-auto mt-[24px] max-w-[574px] fs-16 lh-25 text-fx-navy/80">
+          Mobile money, bank transfers and cards through one integration, each priced in the open
+          and settled to your account the next business day.
+        </p>
+      </div>
 
-        {/* Card sizes and offsets below are in cqw of this wrapper. */}
-        <div {...hold.bind} className="@container mt-[48px] lg:mt-[60px]">
+      {/* Card sizes and offsets below are in cqw of this wrapper; --h is the
+          card height, and the navy starts halfway down it. */}
+      <div
+        {...hold.bind}
+        className="@container relative mt-[56px] pb-[88px] [--h:calc(var(--w)*0.9)] [--k1:0.8] [--k2:0.66] [--s1:52cqw] [--s2:84cqw] [--w:68cqw] sm:[--s1:34cqw] sm:[--s2:58cqw] sm:[--w:44cqw] lg:mt-[72px] lg:[--s1:27cqw] lg:[--s2:46cqw] lg:[--w:34cqw]"
+      >
+        <div
+          className="absolute inset-x-0 bottom-0 top-[calc(var(--h)/2+16px)] bg-ink"
+          aria-hidden
+        />
+
+        <div
+          className="relative h-[calc(var(--h)+32px)] touch-pan-y"
+          onPointerDown={(e) => {
+            swipe.current = { x: e.clientX, swiped: false };
+          }}
+          onPointerUp={(e) => {
+            const dx = e.clientX - swipe.current.x;
+            if (Math.abs(dx) < 40) return;
+            swipe.current.swiped = true;
+            select(sel + (dx < 0 ? 1 : -1));
+          }}
+        >
+          {rails.map((r, i) => {
+            const slot = slotOf(i, sel);
+            const side = Math.abs(slot);
+            const offset =
+              slot === 0
+                ? "0px"
+                : `calc(${Math.sign(slot)} * var(${side === 1 ? "--s1" : "--s2"}))`;
+            const scale = slot === 0 ? "1" : side === 1 ? "var(--k1)" : "var(--k2)";
+            return (
+              <div
+                key={r.id}
+                aria-hidden={slot !== 0}
+                onClick={() => {
+                  if (swipe.current.swiped) swipe.current.swiped = false;
+                  else if (slot !== 0) select(i);
+                }}
+                className={cn(
+                  "absolute left-1/2 top-[16px] ml-[calc(var(--w)/-2)] h-(--h) w-(--w) transition-[transform,opacity,filter] duration-[700ms] ease-in-out motion-reduce:transition-none",
+                  slot !== 0 && "cursor-pointer brightness-[0.82]",
+                  jumped(i) && "opacity-0 transition-none",
+                )}
+                style={{
+                  transform: `translateX(${offset}) scale(${scale})`,
+                  zIndex: 10 - side,
+                }}
+              >
+                <RailCard rail={r} active={slot === 0} />
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="page-container relative">
           <div
             role="tablist"
             aria-label="Payment methods"
-            className="relative h-[calc(var(--w)*1.46)] touch-pan-y [--k:0.66] [--s1:56cqw] [--s2:100cqw] [--w:64cqw] sm:[--k:0.6] sm:[--s1:31cqw] sm:[--s2:55cqw] sm:[--w:36cqw] lg:[--k:0.56] lg:[--s1:22cqw] lg:[--s2:38cqw] lg:[--w:25cqw]"
+            className="-mx-4 mt-[44px] flex snap-x gap-[28px] overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-5 lg:gap-0 lg:overflow-visible lg:px-0"
             onKeyDown={(e) => {
               if (e.key === "ArrowLeft") select(sel - 1, true);
               else if (e.key === "ArrowRight") select(sel + 1, true);
               else return;
               e.preventDefault();
             }}
-            onPointerDown={(e) => {
-              swipe.current = { x: e.clientX, swiped: false };
-            }}
-            onPointerUp={(e) => {
-              const dx = e.clientX - swipe.current.x;
-              if (Math.abs(dx) < 40) return;
-              swipe.current.swiped = true;
-              select(sel + (dx < 0 ? 1 : -1));
-            }}
           >
-            {/* Floor shadow under the selected card. */}
-            <span
-              className="absolute left-1/2 top-[calc(var(--w)*1.36)] h-[calc(var(--w)*0.07)] w-[calc(var(--w)*0.8)] -translate-x-1/2 rounded-[50%] bg-fx-navy/20 blur-[14px]"
-              aria-hidden
-            />
             {rails.map((r, i) => {
-              const slot = slotOf(i, sel);
-              const side = Math.abs(slot);
-              const offset =
-                slot === 0
-                  ? "0px"
-                  : `calc(${Math.sign(slot)} * var(${side === 1 ? "--s1" : "--s2"}))`;
+              const on = i === sel;
               return (
                 <button
                   key={r.id}
@@ -472,83 +405,49 @@ export function WhyTrioPay() {
                   type="button"
                   role="tab"
                   id={`rail-tab-${r.id}`}
-                  aria-selected={slot === 0}
+                  aria-selected={on}
                   aria-controls="rail-panel"
-                  aria-label={r.name}
-                  tabIndex={slot === 0 ? 0 : -1}
-                  onClick={() => {
-                    if (swipe.current.swiped) swipe.current.swiped = false;
-                    else select(i);
-                  }}
-                  className={cn(
-                    "absolute left-1/2 top-[calc(var(--w)*0.3)] ml-[calc(var(--w)/-2)] h-[calc(var(--w)*1.08)] w-(--w) rounded-[24px] outline-none transition-[transform,opacity] duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:ring-2 focus-visible:ring-fx-blue focus-visible:ring-offset-4 motion-reduce:transition-none",
-                    slot !== 0 && "cursor-pointer",
-                    jumped(i) && "opacity-0 transition-none",
-                  )}
-                  style={{
-                    transform: `translateX(${offset}) scale(${slot === 0 ? 1 : "var(--k)"})`,
-                    zIndex: 10 - side,
-                  }}
+                  tabIndex={on ? 0 : -1}
+                  onClick={() => select(i)}
+                  className="group shrink-0 snap-center py-[6px] outline-none"
                 >
-                  <RailCard rail={r} />
+                  <span
+                    className={cn(
+                      "relative mx-auto block w-fit whitespace-nowrap pb-[8px] fs-15 uppercase tracking-[0.14em] transition-colors duration-300 group-focus-visible:outline group-focus-visible:outline-2 group-focus-visible:outline-offset-4 group-focus-visible:outline-fx-sky lg:fs-17",
+                      on ? "text-fx-green" : "text-white hover:text-fx-sky",
+                      "after:absolute after:bottom-0 after:left-1/2 after:h-[2px] after:-translate-x-1/2 after:bg-fx-green after:transition-[width] after:duration-300",
+                      on ? "after:w-full" : "after:w-0",
+                    )}
+                  >
+                    {r.name}
+                  </span>
                 </button>
               );
             })}
           </div>
 
-          {/* The selected rail, set large, as the reference's title block. */}
           <div
             id="rail-panel"
             role="tabpanel"
             aria-labelledby={`rail-tab-${rail.id}`}
             aria-live={paused ? "polite" : "off"}
-            className="grid gap-[22px] lg:grid-cols-[1fr_auto] lg:items-end lg:gap-[60px]"
+            className="mx-auto mt-[36px] max-w-[640px] text-center text-white"
           >
             <div
               key={rail.id}
               className="duration-500 animate-in fade-in slide-in-from-bottom-2 motion-reduce:animate-none"
             >
-              <div className="flex flex-wrap items-center gap-x-[18px] gap-y-[12px]">
-                <span
-                  className={cn(
-                    "grid size-[40px] shrink-0 place-items-center rounded-[8px]",
-                    rail.darkInk ? "text-fx-navy" : "text-white",
-                  )}
-                  style={{ background: rail.bg }}
-                  aria-hidden
-                >
-                  <rail.icon size={20} strokeWidth={1.8} />
-                </span>
-                <h3 className={cn(fxPageH3, "text-fx-navy")}>{rail.name}</h3>
-                <p className={cn(fxBody, "text-fx-navy")}>
-                  <span className="font-medium">{rail.lead}</span>
-                  <span className="text-black/45"> · {rail.note} · Settles T+1</span>
-                </p>
-              </div>
-              <p className="mt-[16px] max-w-[640px] fs-16 lh-25 text-fx-navy">{rail.body}</p>
+              <p className="fs-14 uppercase tracking-[0.12em] text-fx-sky">
+                {rail.lead} · {rail.note} · Settles T+1
+              </p>
+              <p className="mt-[14px] fs-16 lh-25 text-white/80">{rail.body}</p>
             </div>
-
-            <div className="flex items-center justify-between gap-[20px] lg:flex-col lg:items-end">
-              <ArrowLink to="/pricing">See pricing</ArrowLink>
-              <div className="flex items-center gap-[10px]">
-                <button
-                  type="button"
-                  onClick={() => select(sel - 1)}
-                  aria-label="Previous payment method"
-                  className="grid size-[44px] place-items-center rounded-full border border-fx-navy/15 bg-white text-fx-navy transition-colors hover:bg-fx-navy hover:text-white"
-                >
-                  <ChevronLeft size={20} strokeWidth={2} aria-hidden />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => select(sel + 1)}
-                  aria-label="Next payment method"
-                  className="grid size-[44px] place-items-center rounded-full border border-fx-navy/15 bg-white text-fx-navy transition-colors hover:bg-fx-navy hover:text-white"
-                >
-                  <ChevronRight size={20} strokeWidth={2} aria-hidden />
-                </button>
-              </div>
-            </div>
+            <Link
+              to="/pricing"
+              className="mt-[28px] inline-flex h-[40px] items-center rounded-full border border-fx-sky/70 px-[28px] fs-14 text-white transition-colors hover:border-fx-sky hover:bg-fx-sky hover:text-fx-navy"
+            >
+              See pricing
+            </Link>
           </div>
         </div>
       </div>
@@ -593,7 +492,7 @@ export function PricingFeature() {
             on local cards.
           </p>
           <div className="mt-[28px] flex flex-wrap gap-[12px]">
-            <GreenPill to="/register">Create a free account</GreenPill>
+            <ActionPill to="/register">Create a free account</ActionPill>
             <OutlinePill to="/pricing" tone="white">
               See full pricing
             </OutlinePill>
@@ -739,8 +638,8 @@ function DeviceShot() {
               <svg viewBox="0 0 260 90" className="mt-[12px] w-full" aria-hidden>
                 <defs>
                   <linearGradient id="fx-spark" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#0e89c8" stopOpacity="0.5" />
-                    <stop offset="100%" stopColor="#0e89c8" stopOpacity="0" />
+                    <stop offset="0%" stopColor="var(--color-fx-sky)" stopOpacity="0.5" />
+                    <stop offset="100%" stopColor="var(--color-fx-sky)" stopOpacity="0" />
                   </linearGradient>
                 </defs>
                 <path
@@ -750,7 +649,7 @@ function DeviceShot() {
                 <path
                   d="M0 70 L26 58 L52 64 L78 40 L104 48 L130 28 L156 36 L182 18 L208 26 L234 12 L260 20"
                   fill="none"
-                  stroke="#0e89c8"
+                  stroke="var(--color-fx-sky)"
                   strokeWidth="2"
                   strokeLinecap="round"
                 />
@@ -759,7 +658,7 @@ function DeviceShot() {
                 {["M-Pesa · ORDER-10234", "Card · ORDER-10235"].map((r) => (
                   <div key={r} className="flex items-center justify-between gap-3">
                     <span className="truncate fs-11 text-white/60">{r}</span>
-                    <span className="size-[6px] shrink-0 rounded-full bg-fx-green" />
+                    <span className="size-[6px] shrink-0 rounded-full bg-rail-mpesa" />
                   </div>
                 ))}
               </div>
@@ -775,7 +674,7 @@ function DeviceShot() {
           <p className="fs-10 uppercase tracking-[0.08em] text-fx-navy/60">Pay TrioPay</p>
           <p className="numeric mt-[2px] fs-17 font-semibold text-fx-navy">KES 2,500</p>
           <div className="mt-[10px] space-y-[6px]">
-            <span className="flex h-[24px] items-center rounded-[4px] bg-fx-green px-[8px] fs-10 font-semibold text-white">
+            <span className="flex h-[24px] items-center rounded-[4px] bg-rail-mpesa px-[8px] fs-10 font-semibold text-white">
               M-Pesa
             </span>
             <span className="flex h-[24px] items-center rounded-[4px] border border-fx-line px-[8px] fs-10 text-fx-navy">
@@ -907,20 +806,20 @@ function highlightCode(code: string, lang: string) {
 
         let colorClass = "text-gray-800";
         if (isComment) colorClass = "text-gray-500 italic";
-        else if (isString) colorClass = "text-emerald-700";
+        else if (isString) colorClass = "text-brand-ink";
         else if (isNumber) colorClass = "text-amber-700";
         else if (isKeyword) colorClass = "text-fuchsia-700";
-        else if (isFunction) colorClass = "text-blue-700";
+        else if (isFunction) colorClass = "text-brand-ink";
         else if (isOperator) colorClass = "text-gray-600";
         else if (isPunctuation) colorClass = "text-gray-500";
         else if (isVariable) colorClass = "text-cyan-700";
 
         if (lang === "curl") {
           if (/^-H|^-d|^curl/.test(token)) colorClass = "text-fuchsia-700";
-          else if (/^https?:\/\//.test(token)) colorClass = "text-emerald-700";
+          else if (/^https?:\/\//.test(token)) colorClass = "text-brand-ink";
           else if (/^\$/.test(token)) colorClass = "text-cyan-700";
-          else if (/^"[^"]*":/.test(token)) colorClass = "text-blue-700";
-          else if (/^"[^"]*"$/.test(token)) colorClass = "text-emerald-700";
+          else if (/^"[^"]*":/.test(token)) colorClass = "text-brand-ink";
+          else if (/^"[^"]*"$/.test(token)) colorClass = "text-brand-ink";
         }
 
         if (lang === "php" && /^\$[\w_]+/.test(token)) colorClass = "text-cyan-700";
@@ -1534,9 +1433,9 @@ export function TailoredContent() {
             />
           </span>
           <p className={cn(fxH3, "text-fx-navy")}>and looking for:</p>
-          <GreenPill to="/register" className="ml-auto">
+          <ActionPill to="/register" className="ml-auto">
             Create a free account
-          </GreenPill>
+          </ActionPill>
         </div>
 
         <div className="mt-[28px] overflow-hidden rounded-[8px] border border-fx-line bg-white shadow-[0_2px_18px_rgb(1_27_51/0.06)]">
@@ -1550,7 +1449,7 @@ export function TailoredContent() {
                   "flex min-w-[170px] flex-col items-center gap-[8px] px-[18px] py-[18px] fs-15 transition-colors",
                   i === tab
                     ? "bg-white text-fx-navy"
-                    : "bg-[linear-gradient(90deg,#11377c_0%,#1e95cb_100%)] text-white/90 hover:text-white",
+                    : "bg-[linear-gradient(90deg,var(--color-hero-deep)_0%,var(--color-hero)_100%)] text-white/90 hover:text-white",
                 )}
               >
                 <t.icon size={20} strokeWidth={1.5} aria-hidden />
@@ -1824,7 +1723,7 @@ export function StepsBand() {
             Open your account today
           </p>
           <div className="mt-[16px] flex flex-wrap gap-[12px] lg:justify-end">
-            <GreenPill to="/register">Create a free account</GreenPill>
+            <ActionPill to="/register">Create a free account</ActionPill>
             <OutlinePill to="/contact" tone="white">
               Contact sales
             </OutlinePill>
@@ -1911,7 +1810,7 @@ export function ToolsGrid() {
           ))}
         </div>
         <div className="mt-[40px] flex justify-center">
-          <GreenPill to="/why">Explore the dashboard</GreenPill>
+          <ActionPill to="/why">Explore the dashboard</ActionPill>
         </div>
       </div>
     </section>
@@ -2044,9 +1943,9 @@ export function SupportGuidance() {
               />
               <h3 className={cn(fxH3, "mt-[18px] text-white")}>{r.title}</h3>
               <p className="mt-[10px] fs-16 lh-25 text-white/85">{r.body}</p>
-              <GreenPill to={r.to} className="mt-[18px]">
+              <ActionPill to={r.to} className="mt-[18px]">
                 {r.label}
-              </GreenPill>
+              </ActionPill>
             </div>
           ))}
         </div>
@@ -2244,7 +2143,7 @@ export function Advantage() {
                     style={lag(700)}
                     className="mt-[28px] flex flex-wrap items-center gap-[14px]"
                   >
-                    <GreenPill to="/register">Create a free account</GreenPill>
+                    <ActionPill to="/register">Create a free account</ActionPill>
                     <OutlinePill to={s.to} tone="white">
                       {s.label}
                     </OutlinePill>
@@ -2333,7 +2232,7 @@ export function NewsletterBand() {
         <div className="grid gap-[40px] text-center md:grid-cols-3 md:gap-[30px]">
           {promises.map((p) => (
             <div key={p.title} className="flex flex-col items-center px-[10px]">
-              <p.icon size={56} strokeWidth={1.5} className="text-[#1fc341]" aria-hidden />
+              <p.icon size={56} strokeWidth={1.5} className="text-fx-green" aria-hidden />
               <h3 className={cn(fxH3, "mt-[24px] text-fx-navy")}>{p.title}</h3>
               <p className={cn(fxBody, "mt-[14px] max-w-[360px] text-fx-navy/80")}>{p.body}</p>
             </div>
@@ -2344,7 +2243,7 @@ export function NewsletterBand() {
       <div className="mt-[95px] bg-[#ececf4]">
         <div className="page-container flex flex-col gap-[20px] py-[30px] lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-center gap-[24px]">
-            <Mail size={56} strokeWidth={1.5} className="shrink-0 text-[#1fc341]" aria-hidden />
+            <Mail size={56} strokeWidth={1.5} className="shrink-0 text-fx-green" aria-hidden />
             <div>
               <p className={cn(fxH3, "text-fx-navy")}>Newsletter</p>
               <p className={cn(fxBody, "mt-[4px] text-fx-navy/80")}>
@@ -2366,7 +2265,7 @@ export function NewsletterBand() {
             </label>
             <button
               type="submit"
-              className="h-[38px] shrink-0 bg-[#1fc341] px-[30px] fs-13 font-bold uppercase tracking-[0.04em] text-white transition-colors hover:bg-[#1aab39]"
+              className="h-[38px] shrink-0 bg-fx-green px-[30px] fs-13 font-bold uppercase tracking-[0.04em] text-white transition-colors hover:bg-fx-green-hover"
             >
               Subscribe
             </button>

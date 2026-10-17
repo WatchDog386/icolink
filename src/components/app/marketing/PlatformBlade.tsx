@@ -1,29 +1,19 @@
 import { Link } from "@tanstack/react-router";
 import { LogoMark } from "@/components/app/Logo";
-import {
-  OutlinePill,
-  fxCardTitle,
-  fxCopyDark,
-  fxH3,
-  fxPageH2,
-  fxPageH3,
-} from "@/components/app/marketing/fx";
 import { cn } from "@/lib/utils";
 
 /*
  * "Get the most out of TrioPay", laid out after enterprisedb.com's
- * resources page but on ink, the same navy as the SiteFooter below it, with
- * brand-green links and a white pill:
+ * resources page, in its colours and type:
  *
- *   ┌ strip ─ headline + green link ────────────────── green link » ┐
- *   ├ blade ─ product shot │ headline, list, white pill             ┤
- *   ├ blade ─ title; three columns                                 ┤
- *   │   └ raised bar ─ logo ────────── green "Ready to get started? »" ┤
+ *   ┌ charcoal strip ─ headline + gold link ─────────── gold link » ┐
+ *   ├ navy blade ─ product shot │ light headline, list, gold pill  ┤
+ *   ├ slate blade ─ light title; three columns split by hairlines  ┤
+ *   │   └ navy bar ─ logo ──────────── gold "Ready to get started? »" ┤
  *   └──────────────────────────────────────────────────────────────┘
  *
- * Type is the rest of the site's forex.com scale (see fx.tsx): Poppins, 16/22
- * body, regular-weight headings. Pixel sizes because the root font size is
- * 14px.
+ * Roboto throughout (see .edb-type), light 300 for headings and body, 600
+ * for the gold links. Pixel sizes because the root font size is 14px.
  */
 
 const highlights = [
@@ -54,33 +44,34 @@ const proof = [
   },
 ];
 
-/** Green text link ending in », as the reference prints them. */
-const greenLink =
-  "fs-16 font-medium lh-22 text-brand transition-colors hover:text-white hover:underline";
+/** Bold gold text link ending in », as the reference prints them. */
+const goldLink = "font-semibold text-edb-gold transition-colors hover:text-white hover:underline";
 
 export function PlatformBlade() {
   return (
-    <>
-      {/* Strip */}
-      <section className="bg-ink">
+    <div className="edb-type">
+      {/* Charcoal strip */}
+      <section className="bg-edb-charcoal">
         <div className="page-container flex flex-col gap-[14px] py-[32px] md:flex-row md:items-center md:justify-between">
           <div>
-            <h2 className={cn(fxPageH3, "text-white")}>Start accepting payments in minutes</h2>
-            <p className={cn(fxCopyDark, "mt-[8px]")}>
-              <Link to="/register" className="font-medium text-brand hover:underline">
+            <h2 className="text-[30px] font-normal leading-[1.1] tracking-normal text-white sm:text-[37px]">
+              Start accepting payments in minutes
+            </h2>
+            <p className="mt-[8px] text-[16px] font-medium text-white">
+              <Link to="/register" className="text-edb-gold hover:underline">
                 Create a free account
               </Link>{" "}
               and get your test keys straight away.
             </p>
           </div>
-          <Link to="/integration" className={cn(greenLink, "shrink-0")}>
+          <Link to="/integration" className={cn(goldLink, "shrink-0 text-[16px]")}>
             Integration guide »
           </Link>
         </div>
       </section>
 
-      {/* Product shot and pitch */}
-      <section className="overflow-hidden bg-ink px-0 py-[24px] text-white">
+      {/* Navy blade: product shot and pitch */}
+      <section className="overflow-hidden bg-edb-navy px-0 py-[24px] text-white">
         <div className="page-container flex items-center gap-[40px] py-[32px]">
           <div className="hidden w-1/2 sm:block">
             <img
@@ -93,39 +84,50 @@ export function PlatformBlade() {
             />
           </div>
           <div className="w-full sm:w-1/2">
-            <h2 className={cn(fxPageH2, "text-white")}>Get the most out of TrioPay</h2>
-            <p className={cn(fxCopyDark, "my-[16px]")}>
+            <h2 className="text-[28px] font-light leading-[1.2] tracking-normal text-white sm:text-[32px]">
+              Get the most out of TrioPay
+            </h2>
+            <p className="my-[16px] text-[16px] font-light leading-[1.5] text-white">
               Grow faster with the payments platform built for Kenyan businesses. TrioPay gives you
               everything you need to get paid by anyone, anywhere, offering:
             </p>
-            <ul className={cn(fxCopyDark, "list-disc space-y-[8px] pl-[18px]")}>
+            <ul className="list-disc space-y-[8px] pl-[18px] text-[16px] font-light leading-[1.5]">
               {highlights.map((h) => (
                 <li key={h}>{h}</li>
               ))}
             </ul>
-            <OutlinePill
+            <Link
               to="/how-it-works"
-              tone="white"
-              className="mt-[40px] bg-white text-ink hover:bg-gray-100"
+              className="mt-[50px] inline-flex rounded-[24px] bg-edb-gold px-[36px] py-[10px] text-[17.6px] font-semibold leading-[1.4] text-white transition-[filter] hover:brightness-90"
             >
               Explore how TrioPay works
-            </OutlinePill>
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* Proof in three columns, then the docs bar */}
-      <section className="bg-ink pb-[50px] text-white">
+      {/* Slate blade: proof in three columns, then the docs bar */}
+      <section className="bg-edb-slate pb-[50px] text-white">
         <div className="page-container">
-          <h2 className={cn(fxPageH2, "pt-[50px] text-white")}>
+          <h2 className="pt-[50px] text-[28px] font-light leading-[1.2] tracking-normal text-white sm:text-[32px]">
             See why growing businesses trust TrioPay
           </h2>
           <ul className="mb-[50px] mt-[24px] flex flex-col gap-[28px] pb-[50px] md:flex-row md:gap-[64px]">
-            {proof.map((p) => (
-              <li key={p.title} className="flex-1 pt-[12px] md:pr-[20px]">
-                <h3 className={cn(fxCardTitle, "mb-[6px] text-white")}>{p.title}</h3>
-                <p className={cn(fxCopyDark, "mb-[10px]")}>{p.body}</p>
-                <Link to={p.to} className={greenLink}>
+            {proof.map((p, i) => (
+              <li
+                key={p.title}
+                className={cn(
+                  "relative flex-1 pt-[12px] md:pr-[20px]",
+                  // A white hairline between columns, 40% tall, from 20% down.
+                  i < proof.length - 1 &&
+                    "md:after:absolute md:after:right-0 md:after:top-[20%] md:after:h-[40%] md:after:w-px md:after:bg-white",
+                )}
+              >
+                <h3 className="mb-[4px] text-[20px] font-light leading-[28px] tracking-normal text-white">
+                  {p.title}
+                </h3>
+                <p className="mb-[8px] text-[16px] font-light leading-[1.5]">{p.body}</p>
+                <Link to={p.to} className={cn(goldLink, "text-[16px] leading-[24px]")}>
                   {p.link} »
                 </Link>
               </li>
@@ -134,21 +136,21 @@ export function PlatformBlade() {
 
           <Link
             to="/docs"
-            className="group flex items-center justify-between gap-[24px] bg-white/10 px-[24px] pb-[14px] pt-[18px] md:px-[50px] md:pb-[10px] md:pt-[20px]"
+            className="group flex items-center justify-between gap-[24px] bg-edb-navy px-[24px] pb-[14px] pt-[18px] md:px-[50px] md:pb-[10px] md:pt-[20px]"
           >
             <span className="mb-[8px] hidden shrink-0 items-center gap-[10px] md:flex">
               <LogoMark className="h-[44px]" />
-              <span className="fs-26 font-light tracking-[0.02em] text-white">
+              <span className="text-[26px] font-light tracking-[0.02em] text-white">
                 TRIO<span className="font-medium">PAY</span>
               </span>
             </span>
-            <span className={cn(fxH3, "text-brand group-hover:underline md:text-right")}>
+            <span className="text-[24px] font-light leading-[1.3] text-edb-gold group-hover:underline md:text-right">
               Ready to get started? Dive deep into our API documentation.{" "}
-              <span className="fs-30 leading-none">»</span>
+              <span className="text-[30px] leading-none">»</span>
             </span>
           </Link>
         </div>
       </section>
-    </>
+    </div>
   );
 }

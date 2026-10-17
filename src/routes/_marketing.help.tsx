@@ -32,6 +32,11 @@ export const Route = createFileRoute("/_marketing/help")({
       },
     ],
   }),
+  // `?q=` comes from the navbar's search pill and fills the search card.
+  validateSearch: (search: Record<string, unknown>): { q?: string } => {
+    const q = search["q"];
+    return typeof q === "string" && q.trim() ? { q } : {};
+  },
   component: HelpPage,
 });
 
@@ -263,6 +268,18 @@ function HelpPage() {
   const [open, setOpen] = useState<string[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
   const hash = useLocation({ select: (l) => l.hash.replace(/^#/, "") });
+  const { q } = Route.useSearch();
+
+  // A search from the navbar arrives as ?q=: run it in the card, as picking a
+  // popular term does. Keyed on q, so a new search while already here re-runs.
+  useEffect(() => {
+    if (!q) return;
+    setQuery(q);
+    const id = requestAnimationFrame(() =>
+      document.getElementById("help-search")?.scrollIntoView({ block: "start" }),
+    );
+    return () => cancelAnimationFrame(id);
+  }, [q]);
 
   // A link to /help#<answer> opens that answer. The router has already
   // scrolled to it while it was shut, so scroll again once it has opened.

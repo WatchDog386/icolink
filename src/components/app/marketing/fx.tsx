@@ -75,8 +75,8 @@ export function Triangle({ className }: { className?: string }) {
 export const pillBase =
   "inline-flex h-[44px] shrink-0 items-center justify-center gap-[8px] rounded-full px-[24px] fs-14 font-medium uppercase tracking-[0.03em] transition-colors";
 
-/** The green action pill, with its chevron. */
-export function GreenPill({
+/** The blue action pill, with its chevron. */
+export function ActionPill({
   to,
   children,
   className,

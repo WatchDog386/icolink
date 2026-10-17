@@ -19,8 +19,8 @@ class PaymentController extends Controller
 
         if ($search = trim((string) $request->query('search', ''))) {
             $query->where(function ($q) use ($search): void {
-                $q->where('reference', 'like', "%{$search}%")
-                    ->orWhere('provider_reference', 'like', "%{$search}%");
+                $q->whereLike('reference', "%{$search}%")
+                    ->orWhereLike('provider_reference', "%{$search}%");
             });
         }
 

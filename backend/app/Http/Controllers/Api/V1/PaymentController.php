@@ -31,8 +31,8 @@ class PaymentController extends Controller
             ->when($request->date('from'), fn ($q, $from) => $q->where('created_at', '>=', $from))
             ->when($request->date('to'), fn ($q, $to) => $q->where('created_at', '<=', $to))
             ->when($request->string('search')->toString(), fn ($q, $search) => $q->where(
-                fn ($q) => $q->where('reference', 'like', "%{$search}%")->orWhereHas(
-                    'customer', fn ($q) => $q->where('email', 'like', "%{$search}%")
+                fn ($q) => $q->whereLike('reference', "%{$search}%")->orWhereHas(
+                    'customer', fn ($q) => $q->whereLike('email', "%{$search}%")
                 )
             ))
             ->latest()

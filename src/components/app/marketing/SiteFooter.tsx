@@ -70,7 +70,7 @@ export function SiteFooter() {
               <LogoMark />
               <span className="fs-26 font-normal leading-[1.2] tracking-tight">
                 <span className="text-white">Trio</span>
-                <span className="text-brand">Pay</span>
+                <span className="text-brand-soft">Pay</span>
               </span>
             </span>
             <p className="mt-5 max-w-[230px] fs-15 lh-24 text-white/55">

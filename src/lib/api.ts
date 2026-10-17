@@ -14,9 +14,29 @@ import type { ComplianceDocument, CompliancePerson } from "@/lib/compliance";
 const TOKEN_KEY = "pf-auth-token";
 
 /** Set VITE_API_URL in .env to point at a non-default backend. */
-export const API_URL: string =
+const CONFIGURED_API_URL: string =
   (import.meta.env["VITE_API_URL"] as string | undefined)?.replace(/\/$/, "") ??
   "http://localhost:8000";
+
+const LOOPBACK_URL = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
+const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
+/**
+ * A localhost API only exists on the machine running it. When the dev site is
+ * opened from a phone (http://192.168.x.x:8080), "localhost" would be the phone
+ * itself and every call would fail. So on any other host, a localhost API is
+ * reached through the server that sent the page instead (`npm run dev` and
+ * `npm run phone` both forward /api to VITE_API_URL): same origin, so it works
+ * on phone and desktop alike. A deployed API URL is never rewritten.
+ */
+function resolveApiUrl(): string {
+  if (typeof window === "undefined") return CONFIGURED_API_URL;
+  if (!LOOPBACK_URL.test(CONFIGURED_API_URL)) return CONFIGURED_API_URL;
+  if (LOOPBACK_HOSTS.has(window.location.hostname)) return CONFIGURED_API_URL;
+  return window.location.origin;
+}
+
+export const API_URL: string = resolveApiUrl();
 
 export function getToken(): string | null {
   try {

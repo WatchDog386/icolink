@@ -16,7 +16,7 @@ import {
   fxCopyDark,
   fxPageH1,
   fxPageH2,
-  GreenPill,
+  ActionPill,
 } from "@/components/app/marketing/fx";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
@@ -450,9 +450,9 @@ function VideoTutorials() {
               Take a test payment in the sandbox in the next thirty minutes.
             </p>
           </div>
-          <GreenPill to="/register" className="shrink-0">
+          <ActionPill to="/register" className="shrink-0">
             Start free in sandbox
-          </GreenPill>
+          </ActionPill>
         </div>
       </section>
 

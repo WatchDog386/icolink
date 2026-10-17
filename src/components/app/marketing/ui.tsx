@@ -270,11 +270,11 @@ export function WindowFrame({
 /**
  * Primary / secondary button styles shared by every marketing CTA: the flat,
  * square-cornered, uppercase button the header's "Create free account" uses,
- * in its #1fc341 green. Secondary is solid white on dark sections (as in the
+ * in the brand blue. Secondary is solid white on dark sections (as in the
  * hero) and an outline on light ones.
  */
 const primaryButton =
-  "group inline-flex h-12 items-center justify-center gap-2 rounded bg-[#1fc341] px-8 fs-14 font-medium uppercase text-white transition-colors duration-200 hover:bg-[#1aab39]";
+  "group inline-flex h-12 items-center justify-center gap-2 rounded bg-brand px-8 fs-14 font-medium uppercase text-white transition-colors duration-200 hover:bg-brand-hover";
 
 /**
  * `params` is only ever passed for dynamic routes such as /pay/$reference.

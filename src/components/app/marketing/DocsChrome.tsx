@@ -1,7 +1,7 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
-import { fxCardTitle, fxCopy, fxPageH3, GreenPill } from "@/components/app/marketing/fx";
+import { fxCardTitle, fxCopy, fxPageH3, ActionPill } from "@/components/app/marketing/fx";
 import { cn } from "@/lib/utils";
 
 /**
@@ -70,9 +70,9 @@ export function DocsMasthead() {
           />
         </label>
 
-        <GreenPill to="/register" className="ml-auto h-[38px] px-[18px] fs-12 md:ml-0">
+        <ActionPill to="/register" className="ml-auto h-[38px] px-[18px] fs-12 md:ml-0">
           Get sandbox keys
-        </GreenPill>
+        </ActionPill>
       </div>
     </div>
   );

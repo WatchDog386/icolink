@@ -2,7 +2,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { useLocation } from "@tanstack/react-router";
 import { X } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { GreenPill, OutlinePill } from "@/components/app/marketing/fx";
+import { ActionPill, OutlinePill } from "@/components/app/marketing/fx";
 import { cn } from "@/lib/utils";
 
 const DISMISSED_KEY = "triopay:promo-dismissed";
@@ -72,7 +72,8 @@ export function PromoPopup() {
         <DialogPrimitive.Content
           className={cn(
             // Portalled to <body>, outside the layout, so it restates the
-            // marketing typeface.
+            // marketing typeface, and the homepage's palette on "/".
+            pathname === "/" && "home-palette",
             "marketing-type type-scaled fixed left-1/2 top-1/2 z-50 max-h-[calc(100dvh-32px)] w-[calc(100%-32px)] max-w-[720px] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg bg-fx-bg px-5 pb-8 pt-6 text-center text-black shadow-float outline-none sm:px-8",
             "duration-200 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
           )}
@@ -103,9 +104,9 @@ export function PromoPopup() {
               title="Open a live business account."
               body="Accept M-Pesa, Airtel Money and cards with transparent pricing and T+1 settlement."
             >
-              <GreenPill to="/register" onClick={dismiss}>
+              <ActionPill to="/register" onClick={dismiss}>
                 Open an account
-              </GreenPill>
+              </ActionPill>
             </Offer>
             <Offer
               title="Try the free sandbox."

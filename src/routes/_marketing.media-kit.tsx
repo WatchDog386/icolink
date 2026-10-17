@@ -27,12 +27,12 @@ export const Route = createFileRoute("/_marketing/media-kit")({
 
 /* Mirrors the tokens in src/styles.css — keep the two in step. */
 const colors = [
-  { name: "Brand green", hex: "#00b87a", use: "Primary actions, accents" },
-  { name: "Deep green", hex: "#00987f", use: "Links and eyebrows on light" },
-  { name: "Mint", hex: "#3ddba4", use: "Accents on dark surfaces" },
-  { name: "Ink navy", hex: "#011b33", use: "Dark sections, headings" },
-  { name: "Midnight", hex: "#0b1329", use: "Dashboard rail, banners" },
-  { name: "Cyan", hex: "#00c3f7", use: "Active nav, secondary data" },
+  { name: "Teal", hex: "#2c8286", use: "Links, eyebrows, active states" },
+  { name: "Terracotta", hex: "#d07756", use: "Primary actions" },
+  { name: "Soft teal", hex: "#7cc4c6", use: "Accents on dark surfaces" },
+  { name: "Ink navy", hex: "#092a36", use: "Dark sections, headings" },
+  { name: "Deep slate", hex: "#1d464f", use: "Raised dark surfaces, rails" },
+  { name: "Off-white", hex: "#f8fafa", use: "Page and light sections" },
 ];
 
 const BOILERPLATE = `TrioPay is payments infrastructure for Kenya, giving businesses one API and one dashboard for M-Pesa, Airtel Money and card payments — with reconciliation, payouts and fraud tools built in. Founded in 2023 and based in Nairobi, TrioPay processes over KES 48 billion a year for 2,400+ businesses.`;

@@ -9,7 +9,7 @@ import {
   fxPageH1,
   fxPageH2,
   fxPageH3,
-  GreenPill,
+  ActionPill,
   OutlinePill,
   Triangle,
 } from "@/components/app/marketing/fx";
@@ -312,7 +312,7 @@ function IntegrationsPage() {
                 Pick a plugin, or build your own on the API — no custom work required.
               </p>
               <div className="mt-[28px] flex flex-wrap gap-[10px]">
-                <GreenPill to="/register">Create a free account</GreenPill>
+                <ActionPill to="/register">Create a free account</ActionPill>
                 <OutlinePill to="/docs">Read the docs</OutlinePill>
               </div>
             </div>
@@ -522,7 +522,7 @@ function IntegrationsPage() {
                 ))}
               </ul>
               <div className="mt-[30px] flex flex-wrap gap-[10px]">
-                <GreenPill to="/contact">Request an integration</GreenPill>
+                <ActionPill to="/contact">Request an integration</ActionPill>
                 <OutlinePill to="/contact">Submit your integration</OutlinePill>
               </div>
             </div>

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { RefreshCw, Zap } from "lucide-react";
 import type { ReactNode } from "react";
-import { fxPad, fxPageH1, fxPageH2, GreenPill, OutlinePill } from "@/components/app/marketing/fx";
+import { fxPad, fxPageH1, fxPageH2, ActionPill, OutlinePill } from "@/components/app/marketing/fx";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_marketing/why")({
@@ -64,7 +64,7 @@ function Hero() {
             and your bank.
           </p>
           <div className="mt-[24px] flex flex-wrap gap-[10px]">
-            <GreenPill to="/register">Create a free account</GreenPill>
+            <ActionPill to="/register">Create a free account</ActionPill>
             <OutlinePill to="/pay/ORDER-12345" tone="white">
               Try the live demo
             </OutlinePill>
@@ -198,9 +198,9 @@ function SuccessRates() {
                 </div>
               ))}
             </dl>
-            <GreenPill to="/status" className="mt-[28px] bg-fx-orange hover:bg-fx-orange-hover">
+            <ActionPill to="/status" className="mt-[28px]">
               View live status
-            </GreenPill>
+            </ActionPill>
             <p className="mt-[24px] fs-13 lh-20 text-fx-navy/70">
               *Success rate is the share of payment prompts that complete, as a rolling 30-day
               average across all TrioPay merchants. It does not count payments a customer cancels
@@ -356,7 +356,7 @@ function Advantage() {
           ))}
         </div>
         <div className="mt-[50px] text-center">
-          <GreenPill to="/register">Create a free account</GreenPill>
+          <ActionPill to="/register">Create a free account</ActionPill>
         </div>
       </div>
     </section>
@@ -514,7 +514,7 @@ function Close() {
           <OutlinePill to="/login" tone="white">
             Log in
           </OutlinePill>
-          <GreenPill to="/register">Create a free account</GreenPill>
+          <ActionPill to="/register">Create a free account</ActionPill>
         </div>
       </div>
     </section>

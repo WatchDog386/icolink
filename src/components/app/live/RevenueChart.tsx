@@ -12,9 +12,9 @@ import { money } from "@/components/app/live/ui";
  */
 
 const SERIES = [
-  { key: "mpesa", label: "M-Pesa", color: "#2a78d6" },
+  { key: "mpesa", label: "M-Pesa", color: "#00b87a" },
   { key: "airtel", label: "Airtel Money", color: "#eb6834" },
-  { key: "card", label: "Card", color: "#1baf7a" },
+  { key: "card", label: "Card", color: "#2c8286" },
   { key: "other", label: "Other", color: "#8b9099" },
 ] as const;
 

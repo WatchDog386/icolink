@@ -48,10 +48,10 @@ class MerchantController extends Controller
 
         if ($search = trim((string) $request->query('search', ''))) {
             $query->where(function ($q) use ($search): void {
-                $q->where('trading_name', 'like', "%{$search}%")
-                    ->orWhere('legal_name', 'like', "%{$search}%")
-                    ->orWhere('email', 'like', "%{$search}%")
-                    ->orWhere('public_id', 'like', "%{$search}%");
+                $q->whereLike('trading_name', "%{$search}%")
+                    ->orWhereLike('legal_name', "%{$search}%")
+                    ->orWhereLike('email', "%{$search}%")
+                    ->orWhereLike('public_id', "%{$search}%");
             });
         }
 

@@ -45,7 +45,7 @@ function Success() {
       `}</style>
       <div className="relative z-10 flex w-full max-w-[400px] flex-col items-center text-center">
         <span
-          className="grid size-28 place-items-center rounded-full bg-emerald-500 shadow-[0_0_48px_rgb(0_184_122/0.35)]"
+          className="grid size-28 place-items-center rounded-full bg-brand shadow-[0_0_48px_rgb(44_130_134/0.35)]"
           style={{ animation: "pf-check-pop 0.5s ease-out both" }}
         >
           <svg viewBox="0 0 52 52" className="size-14" aria-hidden>

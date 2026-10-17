@@ -1,7 +1,8 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ArrowRight, Check, ChevronDown, Globe, Menu, BookOpen, X } from "lucide-react";
+import { Check, ChevronDown, Globe, Menu, BookOpen, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { LogoMark } from "@/components/app/Logo";
+import { ActionPill } from "@/components/app/marketing/fx";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,8 +18,10 @@ import {
 } from "@/components/app/marketing/siteNav";
 import { cn } from "@/lib/utils";
 
+/** `hash` targets the section ids rendered by _marketing.learn.tsx. */
 /*
- * Markets we quote prices in, picked from a flag at the far right of the bar.
+ * Markets we quote prices in. The reference parks this at the far right of the
+ * bar, past the sign-up button, as a flag with a dropdown.
  *
  * Flags come from images rather than emoji: Windows ships no flag-emoji font,
  * so a regional-indicator pair renders as the bare letters ("KE") in every
@@ -93,29 +96,30 @@ function Flag({ code, className }: { code: string; className?: string }) {
 const mobileNavLinks: { label: string; to: string }[] = [
   { label: "Why TrioPay", to: "/why" },
   { label: "Customers", to: "/customers" },
-  { label: "Pricing", to: "/pricing" },
   { label: "Learn", to: "/learn" },
+  { label: "Pricing", to: "/pricing" },
 ];
 
 /**
- * The card every dropdown is drawn on: generous corners, a deep soft shadow
- * in place of a border, and quiet gray copy.
+ * The white card every dropdown is drawn on, after tesla.com's menus: near-square
+ * corners, a soft diffuse shadow in place of a border, and quiet gray copy.
  */
 const panelCard =
-  "rounded-2xl bg-white p-2 text-gray-900 shadow-[0_24px_60px_-20px_rgb(1_27_51/0.35)] ring-1 ring-gray-900/[0.06]";
+  "rounded-[4px] bg-white p-2 text-gray-900 shadow-[0_12px_40px_-12px_rgb(17_24_39/0.22)] ring-1 ring-gray-900/[0.06]";
 
-/** Menu easing: a quick start that settles slowly. */
-const menuEase = "ease-[cubic-bezier(0.5,0,0,0.75)]";
+/** tesla.com's menu easing: a quick start that settles slowly. */
+const teslaEase = "ease-[cubic-bezier(0.5,0,0,0.75)]";
 
-/** Positioning shared by every dropdown: hidden until the group is hovered or focused. */
+/** Positioning shared by every dropdown: hidden until the group is hovered. */
 const panelWrap = cn(
-  "invisible absolute top-full z-10 translate-y-1 pt-2 opacity-0 transition-all duration-300 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100",
-  menuEase,
+  "invisible absolute top-full translate-y-1 pt-2 opacity-0 transition-all duration-300 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100",
+  teslaEase,
 );
 
 /**
- * Dropdown row: the icon sits in a paper-coloured tile that turns green on
- * hover, beside the title and its one-line summary.
+ * Dropdown row: a thin-stroke icon beside the title and its one-line summary,
+ * at tesla.com's menu sizes (14/20 medium title, 13/18 gray summary). The row
+ * takes a faint gray wash on hover rather than changing colour.
  *
  * Params are applied conditionally because the project runs with
  * exactOptionalPropertyTypes, so passing an explicit undefined to Link's
@@ -135,16 +139,15 @@ function MenuRow({
   body: string;
 }) {
   const cls =
-    "group/row flex items-start gap-3.5 rounded-xl px-3 py-2.5 transition-colors duration-200 hover:bg-paper";
+    "group/row flex items-start gap-3.5 rounded-[4px] px-3 py-2.5 transition-colors duration-200 hover:bg-gray-900/[0.05]";
   const inner: ReactNode = (
     <>
-      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-paper text-gray-600 transition-colors group-hover/row:bg-brand/12 group-hover/row:text-brand-ink">
-        <Icon className="size-[18px]" strokeWidth={1.75} />
-      </span>
+      <Icon
+        className="mt-[1px] size-5 shrink-0 text-gray-500 transition-colors group-hover/row:text-gray-900"
+        strokeWidth={1.5}
+      />
       <span className="min-w-0">
-        <span className="block text-[14px] font-semibold leading-[20px] text-gray-900">
-          {title}
-        </span>
+        <span className="block text-[14px] font-medium leading-[20px] text-gray-900">{title}</span>
         <span className="mt-[2px] block text-[13px] leading-[18px] text-gray-500">{body}</span>
       </span>
     </>
@@ -160,36 +163,15 @@ function MenuRow({
   );
 }
 
-/** Small uppercase label over a group of links in the mobile menu. */
-function MobileLabel({ dark, children }: { dark: boolean; children: ReactNode }) {
-  return (
-    <p
-      className={cn(
-        "mt-4 px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.14em]",
-        dark ? "text-white/40" : "text-gray-400",
-      )}
-    >
-      {children}
-    </p>
-  );
-}
-
-export type HeaderTone = "light" | "paper" | "dark";
-
 /**
  * Site header.
  *
- * `tone` matches the bar to the hero under it so the two read as one surface:
- * `paper` on the homepage, `dark` over an ink PageHero, `light` everywhere
- * else. There is no static bottom border for the same reason; once the page
- * scrolls the bar frosts over and takes a hairline to separate it from the
- * content passing underneath.
- *
- * On wide screens the bar is a three-column grid so the main nav sits in the
- * true centre whatever the widths of the logo and the actions either side.
+ * `dark` gives the bar the same ink navy as an ink PageHero so the two read as
+ * one continuous surface. There is no static bottom border for the same
+ * reason: a hairline only appears once the page has scrolled, to separate the
+ * bar from content passing underneath it.
  */
-export function SiteHeader({ tone = "light" }: { tone?: HeaderTone | undefined }) {
-  const dark = tone === "dark";
+export function SiteHeader({ dark = false }: { dark?: boolean | undefined }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [country, setCountry] = useCountry();
@@ -213,63 +195,71 @@ export function SiteHeader({ tone = "light" }: { tone?: HeaderTone | undefined }
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Nav links take a green bar underneath on hover, while their menu is open,
-  // and on the page you are on (TanStack marks active links data-status).
   const navItem = cn(
-    "relative flex items-center gap-1 whitespace-nowrap px-3 py-2 text-[14.5px] font-medium transition-colors 2xl:px-4",
-    "after:absolute after:inset-x-3 after:bottom-0 after:h-[2px] after:origin-center after:scale-x-0 after:rounded-full after:bg-brand after:transition-transform after:duration-300 2xl:after:inset-x-4",
-    "hover:after:scale-x-100 group-hover:after:scale-x-100 data-[status=active]:after:scale-x-100",
-    dark
-      ? "text-white/80 hover:text-white group-hover:text-white data-[status=active]:text-white"
-      : "text-gray-700 hover:text-ink group-hover:text-ink data-[status=active]:text-ink",
+    "whitespace-nowrap rounded-lg px-2.5 py-2 transition-colors 2xl:px-3.5",
+    dark ? "hover:bg-white/10 hover:text-white" : "hover:bg-gray-100 hover:text-gray-900",
   );
-  const chevron = (
-    <ChevronDown
-      className="size-3.5 opacity-60 transition-transform duration-300 group-hover:rotate-180"
-      strokeWidth={2.5}
-    />
+  // Same size and weight as the main nav: forex.com's 14px header links.
+  const actionItem = cn(
+    "hidden whitespace-nowrap rounded-full px-2.5 py-2 text-[14px] font-normal transition-colors sm:inline 2xl:px-3.5",
+    dark
+      ? "text-white/85 hover:bg-white/10 hover:text-white"
+      : "text-gray-700 hover:bg-gray-900/[0.05] hover:text-gray-900",
   );
 
   return (
     <header
       className={cn(
-        "hero-type sticky top-0 z-50 transition-[background-color,box-shadow] duration-300",
-        dark ? "bg-ink" : tone === "paper" ? "bg-paper" : "bg-white",
+        "sticky top-0 z-50 transition-shadow duration-200",
+        dark ? "bg-ink" : "bg-white",
         scrolled &&
-          (dark
-            ? "shadow-[0_1px_0_rgb(255_255_255/0.12)]"
-            : "bg-white/85 shadow-[0_1px_0_rgb(17_24_39/0.08)] backdrop-blur-md"),
+          (dark ? "shadow-[0_1px_0_rgb(255_255_255/0.12)]" : "shadow-[0_1px_0_rgb(17_24_39/0.08)]"),
       )}
     >
-      {/* While a dropdown is open the page below the bar dims and blurs so
-          the card stands off whatever is underneath. It sits first so the
-          panels paint over it, and lets the pointer through so moving onto a
-          panel never closes it. */}
+      {/* While a dropdown is open the page below the bar dims and blurs, as on
+          tesla.com, so the white card stands off whatever is underneath. It
+          sits first so the panels paint over it, and lets the pointer through
+          so moving onto a panel never closes it. */}
       <div
         aria-hidden
         className={cn(
-          "pointer-events-none invisible absolute inset-x-0 top-full h-screen bg-ink/10 opacity-0 backdrop-blur-[6px] transition-all duration-300",
+          "pointer-events-none invisible absolute inset-x-0 top-full h-screen bg-gray-900/10 opacity-0 backdrop-blur-[6px] transition-all duration-300",
           "[header:has(.group:hover)_&]:visible [header:has(.group:hover)_&]:opacity-100",
-          menuEase,
+          teslaEase,
         )}
       />
-      <div className="page-container flex h-[72px] items-center gap-3 xl:grid xl:grid-cols-[1fr_auto_1fr]">
-        <Link
-          to="/"
-          className="flex shrink-0 items-center gap-2 justify-self-start"
-          aria-label="TrioPay home"
-        >
-          <LogoMark className="h-10 sm:h-11" />
-          <span className="font-display text-[22px] font-bold leading-none tracking-[-0.03em]">
-            <span className={dark ? "text-white" : "text-ink"}>Trio</span>
+      {/* Wider than the page-container content column: the bar keeps the 48px
+          left gutter that TopBanner and the hero share, but the right gutter is
+          narrow so the country picker and the sign-up button sit against the
+          edge of the screen. */}
+      <div className="mx-auto flex h-20 w-full max-w-[1680px] items-center gap-2 pl-[16px] pr-[4px] lg:pl-[48px] lg:pr-[8px]">
+        <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label="TrioPay home">
+          <LogoMark className="h-16" />
+          {/* Hero's Poppins, a step down from its scale and set bold. It holds at
+              30px through xl, where the full nav leaves no room to grow, and
+              takes the last step up at 2xl. */}
+          <span className="text-[26px] font-normal leading-[1.2] tracking-tight">
+            <span className={dark ? "text-white" : "text-gray-900"}>Trio</span>
             <span className="text-brand">Pay</span>
           </span>
         </Link>
 
-        <nav className="hidden items-center xl:flex" aria-label="Main">
+        {/* Sits directly beside the logo. Developers, Support and Login are the
+            only nav items that live on the right, in the group below. Set at
+            forex.com's header size: 14px regular, gray-700. */}
+        <nav
+          className={cn(
+            "hidden items-center gap-1 text-[14px] font-normal xl:ml-4 xl:flex 2xl:ml-10",
+            dark ? "text-white/85" : "text-gray-700",
+          )}
+        >
           <div className="group relative">
-            <button type="button" className={navItem}>
-              Why TrioPay {chevron}
+            <button className={cn("flex items-center gap-1", navItem)}>
+              Why TrioPay{" "}
+              <ChevronDown
+                className="size-4 transition-transform group-hover:rotate-180"
+                strokeWidth={3}
+              />
             </button>
             <div className={cn(panelWrap, "left-0 w-[680px]")}>
               <div className={cn(panelCard, "grid grid-cols-2 gap-2")}>
@@ -285,8 +275,10 @@ export function SiteHeader({ tone = "light" }: { tone?: HeaderTone | undefined }
                     />
                   ))}
                 </div>
-                <div className="rounded-xl bg-paper p-2">
-                  <p className="px-3 pb-1 pt-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-500">
+                {/* A hairline divider, not a filled panel, sets the stages
+                    apart, as tesla.com does with its secondary links. */}
+                <div className="border-l border-gray-900/[0.08] py-1 pl-4">
+                  <p className="px-3 pb-1 pt-2 text-[12px] font-medium leading-[16px] text-gray-500">
                     Your growth stage
                   </p>
                   {growthStages.map((s) => (
@@ -294,9 +286,9 @@ export function SiteHeader({ tone = "light" }: { tone?: HeaderTone | undefined }
                       key={s.label}
                       to={s.to}
                       hash={s.hash}
-                      className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[14px] font-medium leading-[20px] text-gray-900 transition-colors duration-200 hover:bg-white"
+                      className="flex items-center gap-2.5 rounded-[4px] px-3 py-2 text-[14px] font-medium leading-[20px] text-gray-900 transition-colors duration-200 hover:bg-gray-900/[0.05]"
                     >
-                      <s.icon className="size-4 text-gray-500" strokeWidth={1.75} /> {s.label}
+                      <s.icon className="size-4 text-gray-500" strokeWidth={1.5} /> {s.label}
                     </Link>
                   ))}
                 </div>
@@ -307,28 +299,16 @@ export function SiteHeader({ tone = "light" }: { tone?: HeaderTone | undefined }
           <Link to="/customers" className={navItem}>
             Customers
           </Link>
-          <Link to="/pricing" className={navItem}>
-            Pricing
-          </Link>
 
           <div className="group relative">
-            <Link to="/developers" className={navItem}>
-              Developers {chevron}
+            <Link to="/learn" className={cn("flex items-center gap-1", navItem)}>
+              Learn{" "}
+              <ChevronDown
+                className="size-4 transition-transform group-hover:rotate-180"
+                strokeWidth={3}
+              />
             </Link>
-            <div className={cn(panelWrap, "left-1/2 w-[420px] -translate-x-1/2")}>
-              <div className={panelCard}>
-                {developerMenu.map((m) => (
-                  <MenuRow key={m.title} to={m.to} icon={m.icon} title={m.title} body={m.body} />
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="group relative">
-            <Link to="/learn" className={navItem}>
-              Learn {chevron}
-            </Link>
-            <div className={cn(panelWrap, "left-1/2 w-[420px] -translate-x-1/2")}>
+            <div className={cn(panelWrap, "left-0 w-[420px]")}>
               <div className={panelCard}>
                 {learnMenu.map((m) => (
                   <MenuRow key={m.title} to={m.to} icon={m.icon} title={m.title} body={m.body} />
@@ -337,9 +317,40 @@ export function SiteHeader({ tone = "light" }: { tone?: HeaderTone | undefined }
             </div>
           </div>
 
-          <div className="group relative">
-            <Link to="/help" className={navItem}>
-              Support {chevron}
+          <Link to="/pricing" className={navItem}>
+            Pricing
+          </Link>
+        </nav>
+
+        {/* `ml-auto` pins this whole group right at every width, leaving the
+            main nav beside the logo. */}
+        <div className="ml-auto flex items-center gap-1">
+          {/* Anchored to its right edge: this sits close to the viewport edge,
+              so a left-anchored panel would overflow the page. */}
+          <div className="group relative hidden sm:block">
+            <Link to="/developers" className={cn("flex items-center gap-1", actionItem, "sm:flex")}>
+              Developers
+              <ChevronDown
+                className="size-4 transition-transform group-hover:rotate-180"
+                strokeWidth={3}
+              />
+            </Link>
+            <div className={cn(panelWrap, "right-0 w-[420px]")}>
+              <div className={panelCard}>
+                {developerMenu.map((m) => (
+                  <MenuRow key={m.title} to={m.to} icon={m.icon} title={m.title} body={m.body} />
+                ))}
+              </div>
+            </div>
+          </div>
+          {/* Support sits beside Login, anchored right like the Developers panel. */}
+          <div className="group relative hidden sm:block">
+            <Link to="/help" className={cn("flex items-center gap-1", actionItem, "sm:flex")}>
+              Support
+              <ChevronDown
+                className="size-4 transition-transform group-hover:rotate-180"
+                strokeWidth={3}
+              />
             </Link>
             <div className={cn(panelWrap, "right-0 w-[420px]")}>
               <div className={panelCard}>
@@ -349,72 +360,48 @@ export function SiteHeader({ tone = "light" }: { tone?: HeaderTone | undefined }
               </div>
             </div>
           </div>
-        </nav>
-
-        <div className="ml-auto flex items-center gap-1.5 justify-self-end sm:gap-2">
-          <Link
-            to="/login"
-            preload={false}
-            className={cn(
-              "hidden whitespace-nowrap rounded-full px-3.5 py-2 text-[14.5px] font-medium transition-colors sm:inline",
-              dark
-                ? "text-white/85 hover:bg-white/10 hover:text-white"
-                : "text-gray-700 hover:bg-gray-900/[0.05] hover:text-ink",
-            )}
-          >
-            Log in
+          <Link to="/login" preload={false} className={actionItem}>
+            Login
           </Link>
-          {/* The same ink pill with a green arrow as the hero's main action. */}
-          <Link
-            to="/register"
-            className={cn(
-              "group/cta inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full pl-4 pr-1.5 text-[14px] font-semibold transition-colors sm:h-11 sm:gap-2.5 sm:pl-5",
-              dark
-                ? "bg-white text-ink hover:bg-gray-100"
-                : "bg-ink text-white hover:bg-ink-raised",
-            )}
-          >
-            Get started
-            <span className="grid size-7 place-items-center rounded-full bg-brand text-white transition-transform group-hover/cta:translate-x-0.5 sm:size-8">
-              <ArrowRight className="size-3.5" strokeWidth={2.5} />
-            </span>
-          </Link>
+          {/* Same pill as the "Pricing that moves your business forward"
+              section, so the site has one blue action button. */}
+          <ActionPill to="/register" className="ml-3 hidden sm:inline-flex">
+            Create free account
+          </ActionPill>
 
           {/* Opens on click rather than hover so it works on touch screens
-              and from the keyboard. Not modal: a modal menu locks page
-              scroll, which nudges the sticky bar sideways as the scrollbar
-              goes. */}
+              and from the keyboard. Right-aligned because it sits against the
+              viewport edge. The flag alone carries the control — no chevron.
+              Not modal: a modal menu locks page scroll, which nudges the
+              sticky bar sideways as the scrollbar goes. */}
           <DropdownMenu modal={false}>
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
                 className={cn(
-                  "hidden items-center gap-1.5 rounded-full py-2 pl-2 pr-1.5 transition-colors sm:flex",
-                  dark
-                    ? "text-white/80 hover:bg-white/10"
-                    : "text-gray-600 hover:bg-gray-900/[0.05]",
+                  "ml-2 hidden items-center rounded-full px-2 py-2 transition-colors sm:flex",
+                  dark ? "hover:bg-white/10" : "hover:bg-gray-900/[0.05]",
                 )}
                 aria-label={`Country: ${countryName}. Change country`}
               >
-                <Flag code={country} className="h-[18px] w-6" />
-                <ChevronDown className="size-3.5 opacity-60" strokeWidth={2.5} />
+                <Flag code={country} className={dark ? "text-white" : "text-gray-700"} />
               </button>
             </DropdownMenuTrigger>
             {/* The menu portals out of the marketing layout, so it restates
-                the header's type. The card is drawn inside the content rather
+                the site's type. The card is drawn inside the content rather
                 than on it, because the content's default shadow would not
                 give way to the card's own. */}
             <DropdownMenuContent
               align="end"
-              sideOffset={10}
-              className="marketing-type hero-type w-[220px] border-0 bg-transparent p-0 shadow-none"
+              sideOffset={8}
+              className="marketing-type w-[220px] border-0 bg-transparent p-0 shadow-none"
             >
               <div className={panelCard}>
                 {countries.map((c) => (
                   <DropdownMenuItem
                     key={c.name}
                     onSelect={() => pickCountry(c.code)}
-                    className="cursor-pointer gap-3 rounded-xl px-3 py-2.5 text-[14px] font-medium text-gray-900 focus:bg-paper focus:text-gray-900 [&>svg]:size-auto"
+                    className="cursor-pointer gap-3 rounded-[4px] px-3 py-2.5 text-[14px] font-medium text-gray-900 focus:bg-gray-900/[0.05] focus:text-gray-900 [&>svg]:size-auto"
                   >
                     <Flag code={c.code} />
                     {c.name}
@@ -426,18 +413,13 @@ export function SiteHeader({ tone = "light" }: { tone?: HeaderTone | undefined }
               </div>
             </DropdownMenuContent>
           </DropdownMenu>
-
           <button
-            type="button"
             className={cn(
-              "grid size-10 place-items-center rounded-full ring-1 transition-colors xl:hidden",
-              dark
-                ? "text-white ring-white/20 hover:bg-white/10"
-                : "bg-white/60 text-gray-700 ring-gray-900/12 hover:bg-white",
+              "grid size-10 place-items-center rounded-lg ring-1 xl:hidden",
+              dark ? "text-white ring-white/20" : "text-gray-700 ring-gray-900/12",
             )}
             onClick={() => setMobileOpen((v) => !v)}
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
-            aria-expanded={mobileOpen}
           >
             {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
@@ -447,13 +429,15 @@ export function SiteHeader({ tone = "light" }: { tone?: HeaderTone | undefined }
       {mobileOpen ? (
         <div
           className={cn(
-            "max-h-[calc(100dvh-72px)] overflow-y-auto border-t pb-6 pt-3 xl:hidden",
-            dark ? "border-white/10 bg-ink" : "border-gray-900/[0.06] bg-white",
+            "border-t px-[16px] pb-6 pt-3 xl:hidden",
+            dark ? "border-white/10 bg-ink" : "border-gray-100 bg-white",
           )}
         >
           <nav
-            className={cn("page-container grid gap-0.5", dark ? "text-white/85" : "text-gray-800")}
-            aria-label="Mobile"
+            className={cn(
+              "grid gap-1 text-base font-semibold",
+              dark ? "text-white/85" : "text-gray-700",
+            )}
           >
             {mobileNavLinks.map((l) => (
               <Link
@@ -461,50 +445,77 @@ export function SiteHeader({ tone = "light" }: { tone?: HeaderTone | undefined }
                 to={l.to}
                 onClick={() => setMobileOpen(false)}
                 className={cn(
-                  "rounded-xl px-3 py-3 text-[17px] font-semibold tracking-[-0.01em] transition-colors",
-                  dark ? "hover:bg-white/10 hover:text-white" : "hover:bg-paper hover:text-ink",
+                  "rounded-lg px-3 py-2.5 transition-colors",
+                  dark
+                    ? "hover:bg-white/10 hover:text-white"
+                    : "hover:bg-gray-100 hover:text-gray-900",
                 )}
               >
                 {l.label}
               </Link>
             ))}
 
-            {(
-              [
-                ["Developers", developerMenu],
-                ["Support", supportMenu],
-              ] as const
-            ).map(([label, items]) => (
-              <div key={label}>
-                <MobileLabel dark={dark}>{label}</MobileLabel>
-                <div className="grid gap-0.5 sm:grid-cols-2">
-                  {items.map((m) => (
-                    <Link
-                      key={m.title}
-                      to={m.to}
-                      onClick={() => setMobileOpen(false)}
-                      className={cn(
-                        "flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-medium transition-colors",
-                        dark
-                          ? "hover:bg-white/10 hover:text-white"
-                          : "hover:bg-paper hover:text-ink",
-                      )}
-                    >
-                      <m.icon
-                        className={cn("size-[18px]", dark ? "text-white/50" : "text-gray-400")}
-                        strokeWidth={1.75}
-                      />
-                      {m.title}
-                    </Link>
-                  ))}
-                </div>
-              </div>
+            <p
+              className={cn(
+                "mt-3 px-3 pb-1 text-[11px] font-bold uppercase tracking-[0.14em]",
+                dark ? "text-white/40" : "text-gray-400",
+              )}
+            >
+              Developers
+            </p>
+            {developerMenu.map((m) => (
+              <Link
+                key={m.title}
+                to={m.to}
+                onClick={() => setMobileOpen(false)}
+                className={cn(
+                  "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors",
+                  dark
+                    ? "hover:bg-white/10 hover:text-white"
+                    : "hover:bg-gray-100 hover:text-gray-900",
+                )}
+              >
+                <m.icon className={cn("size-4", dark ? "text-white/50" : "text-gray-400")} />
+                {m.title}
+              </Link>
+            ))}
+
+            <p
+              className={cn(
+                "mt-3 px-3 pb-1 text-[11px] font-bold uppercase tracking-[0.14em]",
+                dark ? "text-white/40" : "text-gray-400",
+              )}
+            >
+              Support
+            </p>
+            {supportMenu.map((m) => (
+              <Link
+                key={m.title}
+                to={m.to}
+                onClick={() => setMobileOpen(false)}
+                className={cn(
+                  "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors",
+                  dark
+                    ? "hover:bg-white/10 hover:text-white"
+                    : "hover:bg-gray-100 hover:text-gray-900",
+                )}
+              >
+                <m.icon className={cn("size-4", dark ? "text-white/50" : "text-gray-400")} />
+                {m.title}
+              </Link>
             ))}
 
             {/* The flag picker in the bar is hidden on phones, so it lives here
                 below sm. The menu stays open on a pick so the choice shows. */}
             <div className="sm:hidden">
-              <MobileLabel dark={dark}>Country</MobileLabel>
+              <p
+                className={cn(
+                  "mt-3 px-3 pb-1 text-[11px] font-bold uppercase tracking-[0.14em]",
+                  dark ? "text-white/40" : "text-gray-400",
+                )}
+              >
+                Country
+              </p>
               <div className="grid grid-cols-2 gap-1">
                 {countries.map((c) => (
                   <button
@@ -513,14 +524,14 @@ export function SiteHeader({ tone = "light" }: { tone?: HeaderTone | undefined }
                     onClick={() => pickCountry(c.code)}
                     aria-pressed={c.code === country}
                     className={cn(
-                      "flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[14px] font-medium transition-colors",
+                      "flex items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-semibold transition-colors",
                       c.code === country
                         ? dark
                           ? "bg-white/10 text-white"
-                          : "bg-paper text-ink"
+                          : "bg-gray-100 text-gray-900"
                         : dark
                           ? "hover:bg-white/10 hover:text-white"
-                          : "hover:bg-paper hover:text-ink",
+                          : "hover:bg-gray-100 hover:text-gray-900",
                     )}
                   >
                     <Flag code={c.code} />
@@ -530,28 +541,24 @@ export function SiteHeader({ tone = "light" }: { tone?: HeaderTone | undefined }
               </div>
             </div>
           </nav>
-          <div className="page-container mt-5 grid gap-2 sm:grid-cols-2">
+          <div className="mt-4 grid gap-2">
             <Link
               to="/register"
               onClick={() => setMobileOpen(false)}
-              className={cn(
-                "flex items-center justify-center gap-2 rounded-full py-3.5 text-[15px] font-semibold",
-                dark ? "bg-white text-ink" : "bg-ink text-white",
-              )}
+              className="rounded-full bg-brand py-3.5 text-center text-sm font-bold text-white shadow-[0_6px_18px_rgb(0_184_122/0.3)]"
             >
-              Create a free account
-              <ArrowRight className="size-4 text-brand" strokeWidth={2.5} />
+              Create free account
             </Link>
             <Link
               to="/login"
               preload={false}
               onClick={() => setMobileOpen(false)}
               className={cn(
-                "rounded-full py-3.5 text-center text-[15px] font-semibold ring-1",
-                dark ? "text-white ring-white/20" : "text-ink ring-gray-900/15",
+                "rounded-full py-3.5 text-center text-sm font-bold ring-1",
+                dark ? "text-white ring-white/20" : "text-gray-700 ring-gray-900/12",
               )}
             >
-              Log in
+              Login
             </Link>
           </div>
         </div>

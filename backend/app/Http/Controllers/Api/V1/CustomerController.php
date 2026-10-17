@@ -20,7 +20,7 @@ class CustomerController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         $customers = Customer::where('merchant_id', $this->merchant($request)->id)
-            ->when($request->string('search')->toString(), fn ($q, $search) => $q->where('email', 'like', "%{$search}%"))
+            ->when($request->string('search')->toString(), fn ($q, $search) => $q->whereLike('email', "%{$search}%"))
             ->latest()
             ->paginate($this->perPage($request));
 
