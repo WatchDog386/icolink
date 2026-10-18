@@ -226,7 +226,7 @@ export function TextField({
   );
 }
 
-/** The panel's main action: a terracotta pill, centred, full width on phones. */
+/** The panel's main action: a green pill, centred, full width on phones. */
 export function AuthButton({
   children,
   className,
@@ -235,7 +235,7 @@ export function AuthButton({
   return (
     <button
       className={cn(
-        "mx-auto flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[linear-gradient(90deg,#d07756_0%,#b9623f_100%)] px-10 text-center text-[13px] font-semibold uppercase tracking-[0.18em] text-white shadow-[0_12px_28px_rgb(208_119_86/0.35)] transition-[filter,transform,opacity]",
+        "mx-auto flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[linear-gradient(90deg,#1fc341_0%,#1aab39_100%)] px-10 text-center text-[13px] font-semibold uppercase tracking-[0.18em] text-white shadow-[0_12px_28px_rgb(31_195_65/0.35)] transition-[filter,transform,opacity]",
         "hover:brightness-110 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:brightness-100 sm:w-[280px]",
         className,
       )}

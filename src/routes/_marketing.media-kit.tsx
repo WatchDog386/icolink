@@ -28,7 +28,7 @@ export const Route = createFileRoute("/_marketing/media-kit")({
 /* Mirrors the tokens in src/styles.css — keep the two in step. */
 const colors = [
   { name: "Teal", hex: "#2c8286", use: "Links, eyebrows, active states" },
-  { name: "Terracotta", hex: "#d07756", use: "Primary actions" },
+  { name: "Green", hex: "#1fc341", use: "Primary actions, sign-up" },
   { name: "Soft teal", hex: "#7cc4c6", use: "Accents on dark surfaces" },
   { name: "Ink navy", hex: "#092a36", use: "Dark sections, headings" },
   { name: "Deep slate", hex: "#1d464f", use: "Raised dark surfaces, rails" },

@@ -15,7 +15,6 @@ import {
   RateTable,
   StartQuestions,
   StatsPanel,
-  StepsBand,
   SupportGuidance,
   TailoredContent,
   ToolsGrid,
@@ -188,7 +187,6 @@ function Home() {
       <PlatformBlade />
       <FaqSection />
       <NewsletterBand />
-      <StepsBand />
     </>
   );
 }

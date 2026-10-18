@@ -79,7 +79,7 @@ import {
  * where the band turns navy. The selected rail sits large in the middle with
  * an "Explore" bar along its foot; the others step back and shrink to either
  * side. Under the cards, on the navy, the rails are listed as uppercase tabs:
- * the active one turns terracotta with a rule beneath, and its details follow.
+ * the active one turns green with a rule beneath, and its details follow.
  * Clicking a card or a tab, swiping, or arrowing moves the shelf.
  *
  * Everything inside a card is sized in cqw of the card itself, so the side
@@ -1682,53 +1682,6 @@ export function FaqSection() {
             </AccordionItem>
           ))}
         </Accordion>
-      </div>
-    </section>
-  );
-}
-
-/* ─────────────────────────────────────────────── 13. numbered account strip */
-
-const steps = [
-  { n: "1", title: "Apply", body: "for a free account" },
-  { n: "2", title: "Integrate", body: "in an afternoon" },
-  { n: "3", title: "Get paid", body: "on every rail" },
-];
-
-/**
- * Ink, matching SiteFooter directly below it, so the band and the footer read
- * as one continuous dark surface at the foot of the page.
- */
-export function StepsBand() {
-  return (
-    <section className="bg-ink">
-      <div className="page-container grid gap-[34px] py-[56px] lg:grid-cols-2 lg:items-center">
-        <ol className="flex items-start justify-between gap-[12px] sm:justify-start sm:gap-[26px]">
-          {steps.map((s, i) => (
-            <li key={s.n} className="flex items-start gap-[12px] sm:gap-[26px]">
-              <div className="text-center text-white">
-                <p className="fs-38 font-light leading-none sm:fs-46">{s.n}</p>
-                <p className="mt-[10px] fs-17 font-medium">{s.title}</p>
-                <p className="fs-14 text-white/80">{s.body}</p>
-              </div>
-              {i < steps.length - 1 ? (
-                <span className="mt-[24px] hidden h-px w-[60px] bg-white/40 sm:block" aria-hidden />
-              ) : null}
-            </li>
-          ))}
-        </ol>
-        <div className="lg:text-right">
-          {/* Sized to stay on one line beside the three numbered steps. */}
-          <p className="whitespace-nowrap fs-24 font-light leading-[1.2] text-white sm:fs-30 lg:fs-34">
-            Open your account today
-          </p>
-          <div className="mt-[16px] flex flex-wrap gap-[12px] lg:justify-end">
-            <ActionPill to="/register">Create a free account</ActionPill>
-            <OutlinePill to="/contact" tone="white">
-              Contact sales
-            </OutlinePill>
-          </div>
-        </div>
       </div>
     </section>
   );

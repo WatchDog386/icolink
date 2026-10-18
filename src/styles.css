@@ -68,15 +68,15 @@
   --color-sidebar-ring: var(--sidebar-ring);
 
   /* Brand palette, after basispoint.group: teal (#2c8286) for links, active
-     states and icons, terracotta (#d07756) for every main action, and a deep
+     states and icons, bright green (#1fc341) for every main action, and a deep
      teal-navy ink (#092a36) for dark surfaces, on soft off-white.
      Every one of these is a real Tailwind utility: bg-brand, text-brand-ink,
      border-ink-line, bg-mist … Use them instead of arbitrary hexes. */
 
-  /* The one green: "Create account" buttons in the homepage hero and the
-     site header, so signing up stands out from every other action. */
-  --color-cta: #00b87a;
-  --color-cta-hover: #00a36d;
+  /* "Create account" in the homepage hero and the site header: the same
+     green as every main action (fx-green, primary). */
+  --color-cta: #1fc341;
+  --color-cta-hover: #1aab39;
 
   /* Dark surfaces. `ink` is the marketing/auth navy, `ink-nav` the dashboard
      rail, `ink-raised`/`ink-hover` its two interactive tints, `ink-line` the
@@ -85,7 +85,7 @@
   /* Light surfaces */
 
   /* Merchant dashboard, in the site's basispoint.group palette: cool
-     teal-grey type and hairlines on off-white, terracotta for the main action,
+     teal-grey type and hairlines on off-white, green for the main action,
      teal for links, tabs and highlights. The `green`/`blue` names are
      historical roles, not colours. */
   --color-dash-text: #3d4f55;
@@ -95,8 +95,8 @@
   --color-dash-row: #eef1f0;
   --color-dash-canvas: #f8fafa;
   --color-dash-rail: #f3f6f5;
-  --color-dash-action: #d07756;
-  --color-dash-action-hover: #b9623f;
+  --color-dash-action: #1fc341;
+  --color-dash-action-hover: #1aab39;
   --color-dash-green: #2c8286;
   --color-dash-green-hover: #1b6d71;
   --color-dash-green-soft: #e4f0ef;
@@ -178,12 +178,11 @@
   --color-hero-mist: #eef1f0;
 
   /* Marketing sections, after basispoint.group: one deep teal-navy, an
-     off-white page, terracotta for the main action (the fx-green name is
-     historical) and teal for links and icons. */
+     off-white page, green for the main action and teal for links and icons. */
   --color-fx-navy: #092a36;
   --color-fx-bg: #eef1f0;
-  --color-fx-green: #d07756;
-  --color-fx-green-hover: #b9623f;
+  --color-fx-green: #1fc341;
+  --color-fx-green-hover: #1aab39;
   --color-fx-blue: #2c8286;
   --color-fx-sky: #7cc4c6;
   --color-fx-line: #dde5e4;
@@ -208,7 +207,7 @@
   --color-edb-charcoal: #092a36;
   --color-edb-navy: #132f38;
   --color-edb-slate: #1d464f;
-  --color-edb-gold: #d07756;
+  --color-edb-gold: #1fc341;
 }
 
 /*
@@ -229,7 +228,7 @@
   --radius: 0.5rem;
 
   /* After basispoint.group: white cards on soft off-white, teal-navy type,
-     cool teal-grey hairlines, terracotta for the primary action and teal for
+     cool teal-grey hairlines, green for the primary action and teal for
      focus, info and the active rail item. */
   --background: #ffffff;
   --foreground: #132f38;
@@ -239,8 +238,8 @@
   --popover: #ffffff;
   --popover-foreground: #132f38;
 
-  /* One terracotta for every primary action */
-  --primary: #d07756;
+  /* One green for every primary action */
+  --primary: #1fc341;
   --primary-foreground: #ffffff;
 
   --secondary: #eef1f0;
@@ -268,7 +267,7 @@
 
   --chart-1: #2c8286;
   --chart-2: #7cc4c6;
-  --chart-3: #d07756;
+  --chart-3: #1fc341;
   --chart-4: #dde5e4;
   --chart-5: #092a36;
 
@@ -290,7 +289,7 @@
   --card-foreground: #e8efee;
   --popover: #0c2a35;
   --popover-foreground: #e8efee;
-  --primary: #e0896a;
+  --primary: #3fd664;
   --primary-foreground: #092a36;
   --secondary: #12343f;
   --secondary-foreground: #e8efee;
@@ -397,13 +396,13 @@
   0%,
   100% {
     box-shadow:
-      0 8px 24px rgb(208 119 86 / 0.4),
-      0 0 18px 2px rgb(208 119 86 / 0.35);
+      0 8px 24px rgb(31 195 65 / 0.4),
+      0 0 18px 2px rgb(31 195 65 / 0.35);
   }
   50% {
     box-shadow:
-      0 10px 30px rgb(208 119 86 / 0.6),
-      0 0 36px 9px rgb(208 119 86 / 0.5);
+      0 10px 30px rgb(31 195 65 / 0.6),
+      0 0 36px 9px rgb(31 195 65 / 0.5);
   }
 }
 
@@ -417,8 +416,8 @@
   .glow-brand {
     animation: none;
     box-shadow:
-      0 8px 24px rgb(208 119 86 / 0.45),
-      0 0 24px 4px rgb(208 119 86 / 0.4);
+      0 8px 24px rgb(31 195 65 / 0.45),
+      0 0 24px 4px rgb(31 195 65 / 0.4);
   }
 }
 
@@ -473,8 +472,8 @@
   .glow-brand {
     animation: none;
     box-shadow:
-      0 8px 24px rgb(208 119 86 / 0.45),
-      0 0 24px 4px rgb(208 119 86 / 0.4);
+      0 8px 24px rgb(31 195 65 / 0.45),
+      0 0 24px 4px rgb(31 195 65 / 0.4);
   }
 }
 

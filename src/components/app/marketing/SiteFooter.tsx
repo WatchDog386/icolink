@@ -1,5 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { LogoMark } from "@/components/app/Logo";
+import { DottedWorld } from "@/components/app/WorldMap";
+import { ActionPill, OutlinePill } from "@/components/app/marketing/fx";
 
 type FooterLink = { label: string; to: string };
 type FooterCol = { title: string; titleTo?: string; links: FooterLink[] };
@@ -59,10 +61,63 @@ const cols: FooterCol[] = [
   },
 ];
 
-export function SiteFooter() {
+const steps = [
+  { n: "1", title: "Apply", body: "for a free account" },
+  { n: "2", title: "Integrate", body: "in an afternoon" },
+  { n: "3", title: "Get paid", body: "on every rail" },
+];
+
+/** The homepage's numbered account strip: three steps beside "Open your
+    account today" and its two pills. */
+function OpenAccountBand() {
   return (
-    <footer className="bg-ink">
-      <div className="page-container py-16">
+    <div className="page-container grid gap-[34px] border-b border-white/10 py-[56px] lg:grid-cols-2 lg:items-center">
+      <ol className="flex items-start justify-between gap-[12px] sm:justify-start sm:gap-[26px]">
+        {steps.map((s, i) => (
+          <li key={s.n} className="flex items-start gap-[12px] sm:gap-[26px]">
+            <div className="text-center text-white">
+              <p className="fs-38 font-light leading-none sm:fs-46">{s.n}</p>
+              <p className="mt-[10px] fs-17 font-medium">{s.title}</p>
+              <p className="fs-14 text-white/80">{s.body}</p>
+            </div>
+            {i < steps.length - 1 ? (
+              <span className="mt-[24px] hidden h-px w-[60px] bg-white/40 sm:block" aria-hidden />
+            ) : null}
+          </li>
+        ))}
+      </ol>
+      <div className="lg:text-right">
+        {/* Sized to stay on one line beside the three numbered steps. */}
+        <p className="whitespace-nowrap fs-24 font-light leading-[1.2] text-white sm:fs-30 lg:fs-34">
+          Open your account today
+        </p>
+        <div className="mt-[16px] flex flex-wrap gap-[12px] lg:justify-end">
+          <ActionPill to="/register">Create a free account</ActionPill>
+          <OutlinePill to="/contact" tone="white">
+            Contact sales
+          </OutlinePill>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Set on the sign-in panel's background (AuthLayout.tsx): the deep teal-navy
+ * radial gradient with the hero's dotted world map over it. With
+ * `openAccount` (the homepage), the numbered account strip opens the footer,
+ * so the two share one continuous background.
+ */
+export function SiteFooter({ openAccount = false }: { openAccount?: boolean }) {
+  return (
+    <footer className="relative overflow-hidden bg-ink bg-[radial-gradient(120%_90%_at_0%_0%,#1d464f_0%,#092a36_55%,#071f28_100%)]">
+      <DottedWorld className="absolute left-1/2 top-1/2 w-[135%] max-w-none -translate-x-1/2 -translate-y-1/2 text-white/[0.09] md:w-[110%]" />
+      {openAccount ? (
+        <div className="relative">
+          <OpenAccountBand />
+        </div>
+      ) : null}
+      <div className="relative page-container py-16">
         <div className="grid gap-12 md:grid-cols-[1.2fr_repeat(5,1fr)]">
           <div>
             {/* Wordmark set like the header's: Poppins regular, tracking tight. */}

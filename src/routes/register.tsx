@@ -59,7 +59,7 @@ const BUSINESS_TYPES = [
 /** One row of the form: stacked on phones, two a row from sm, three from lg. */
 const trio = "grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3";
 
-/** A pill in a two-way choice: hairline when off, terracotta when on. */
+/** A pill in a two-way choice: hairline when off, green when on. */
 function Choice({
   selected,
   onSelect,

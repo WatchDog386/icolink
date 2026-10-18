@@ -363,8 +363,8 @@ export function SiteHeader({ dark = false }: { dark?: boolean | undefined }) {
           <Link to="/login" preload={false} className={actionItem}>
             Login
           </Link>
-          {/* The site's action pill, in the sign-up green (cta) rather than
-              terracotta, matching the homepage hero's button. */}
+          {/* The site's action pill, in the sign-up green (cta), matching
+              the homepage hero's button. */}
           <ActionPill
             to="/register"
             className="ml-3 hidden bg-cta hover:bg-cta-hover sm:inline-flex"
