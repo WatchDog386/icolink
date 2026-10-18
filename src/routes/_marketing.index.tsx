@@ -90,11 +90,11 @@ function Hero() {
             fraud checks built in.
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-3">
-            {/* Same blue as the header CTA and the pricing section. */}
+            {/* The sign-up green (cta), as on the header's button. */}
             <PrimaryLink
               to="/register"
               hideArrow
-              className="rounded bg-fx-green px-8 fs-13 font-medium uppercase shadow-none hover:translate-y-0 hover:bg-fx-green-hover hover:shadow-none"
+              className="rounded bg-cta px-8 fs-13 font-medium uppercase shadow-none hover:translate-y-0 hover:bg-cta-hover hover:shadow-none"
             >
               Create a free account
             </PrimaryLink>

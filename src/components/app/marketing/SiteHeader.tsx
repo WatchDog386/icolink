@@ -363,9 +363,12 @@ export function SiteHeader({ dark = false }: { dark?: boolean | undefined }) {
           <Link to="/login" preload={false} className={actionItem}>
             Login
           </Link>
-          {/* Same pill as the "Pricing that moves your business forward"
-              section, so the site has one blue action button. */}
-          <ActionPill to="/register" className="ml-3 hidden sm:inline-flex">
+          {/* The site's action pill, in the sign-up green (cta) rather than
+              terracotta, matching the homepage hero's button. */}
+          <ActionPill
+            to="/register"
+            className="ml-3 hidden bg-cta hover:bg-cta-hover sm:inline-flex"
+          >
             Create free account
           </ActionPill>
 
@@ -545,7 +548,7 @@ export function SiteHeader({ dark = false }: { dark?: boolean | undefined }) {
             <Link
               to="/register"
               onClick={() => setMobileOpen(false)}
-              className="rounded-full bg-brand py-3.5 text-center text-sm font-bold text-white shadow-[0_6px_18px_rgb(0_184_122/0.3)]"
+              className="rounded-full bg-cta py-3.5 text-center text-sm font-bold text-white shadow-[0_6px_18px_rgb(0_184_122/0.3)] hover:bg-cta-hover"
             >
               Create free account
             </Link>

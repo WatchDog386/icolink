@@ -73,6 +73,11 @@
      Every one of these is a real Tailwind utility: bg-brand, text-brand-ink,
      border-ink-line, bg-mist … Use them instead of arbitrary hexes. */
 
+  /* The one green: "Create account" buttons in the homepage hero and the
+     site header, so signing up stands out from every other action. */
+  --color-cta: #00b87a;
+  --color-cta-hover: #00a36d;
+
   /* Dark surfaces. `ink` is the marketing/auth navy, `ink-nav` the dashboard
      rail, `ink-raised`/`ink-hover` its two interactive tints, `ink-line` the
      hairline that separates them. One scale, no competing navies. */

@@ -1,5 +1,4 @@
 import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
-import { TopBanner } from "@/components/app/marketing/TopBanner";
 import { SiteHeader } from "@/components/app/marketing/SiteHeader";
 import { SiteFooter } from "@/components/app/marketing/SiteFooter";
 import { PromoPopup } from "@/components/app/marketing/PromoPopup";
@@ -33,7 +32,7 @@ function MarketingLayout() {
   const inkHero = INK_HERO_ROUTES.has(normalised);
 
   // Every page and the footer read at 80% (`type-scaled`, styles.css); the
-  // banner and navbar keep their full size.
+  // navbar keeps its full size.
   return (
     <>
       {isHome ? <MobileSplash /> : null}
@@ -44,7 +43,8 @@ function MarketingLayout() {
           isHome && "home-palette max-md:hidden",
         )}
       >
-        <TopBanner />
+        {/* No strip above the header: TopBanner.tsx is kept, unused, in
+            case the social links and changelog note come back. */}
         <SiteHeader dark={inkHero} />
         <main className="type-scaled">
           <Outlet />
