@@ -17,16 +17,16 @@ const PANEL_PHOTO =
 
 /**
  * Auth screen shell (sign in, sign up, two-step, password reset), laid out as
- * a split card on the off-white page: a Nairobi photograph on the left with
- * a two-line headline set huge across it, and the form on a deep teal-navy
- * panel on the right over the hero's dotted world map. On phones the photo
- * shrinks to a band above the form and the card fills the screen.
+ * a full-screen split: a Nairobi photograph on the left with a two-line
+ * headline set huge across it, and the form on a deep teal-navy panel on the
+ * right over the hero's dotted world map. On phones the photo shrinks to a
+ * band above the form.
  *
  * `headline` is the photo's two lines (small, then huge); `tagline` is the
  * title's muted second line ("Welcome back!"); `subtitle` is an optional
  * paragraph for screens that need to explain more. `wide` is for long forms
  * (sign-up): from `lg` the form panel opens at the width it has on sign-in
- * and spreads left over the photo to fill the card, so the whole form fits
+ * and spreads left over the photo to fill the screen, so the whole form fits
  * in view, then its contents fade in (auth-spread in styles.css).
  *
  * Sizes are in px: the root font size is 14px, so rem utilities would come
@@ -52,8 +52,8 @@ export function AuthLayout({
   wide?: boolean;
 }) {
   return (
-    <div className="marketing-type flex min-h-screen justify-center bg-ink sm:items-center sm:bg-canvas sm:px-6 sm:py-10 lg:py-14">
-      <div className="relative flex w-full max-w-[1180px] flex-col overflow-hidden bg-ink shadow-[13px_11px_50px_0_rgb(13_38_51/0.55)] lg:min-h-[700px] lg:flex-row">
+    <div className="marketing-type min-h-screen bg-ink">
+      <div className="relative flex min-h-screen w-full flex-col overflow-hidden bg-ink lg:flex-row">
         {/* ── Photo panel ─────────────────────────────────────────────── */}
         {/* On wide screens the spread panel slides over this, so it leaves
             the flow and sits underneath. */}
