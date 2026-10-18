@@ -3,7 +3,6 @@ import { TopBanner } from "@/components/app/marketing/TopBanner";
 import { SiteHeader } from "@/components/app/marketing/SiteHeader";
 import { SiteFooter } from "@/components/app/marketing/SiteFooter";
 import { PromoPopup } from "@/components/app/marketing/PromoPopup";
-import { MobileSplash } from "@/components/app/MobileSplash";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_marketing")({
@@ -26,9 +25,6 @@ function MarketingLayout() {
   const { pathname } = useLocation();
   const normalised = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
 
-  // Phones get a splash instead of the homepage (MobileSplash.tsx). The whole
-  // site chrome is hidden below `md` on "/", so nothing sits behind the
-  // splash to scroll or overflow; from `md` up the splash is hidden instead.
   const isHome = normalised === "/";
   const inkHero = INK_HERO_ROUTES.has(normalised);
 
@@ -36,12 +32,11 @@ function MarketingLayout() {
   // banner and navbar keep their full size.
   return (
     <>
-      {isHome ? <MobileSplash /> : null}
       <div
         id="top"
         className={cn(
           "marketing-type min-h-screen bg-white text-gray-900",
-          isHome && "home-palette max-md:hidden",
+          isHome && "home-palette",
         )}
       >
         <TopBanner />

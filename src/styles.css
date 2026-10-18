@@ -760,22 +760,6 @@
   }
 }
 
-/* Phone splash on "/" (MobileSplash.tsx): the logo eases in. */
-@keyframes mobile-splash-in {
-  from {
-    opacity: 0;
-    transform: scale(0.86);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.mobile-splash-in {
-  animation: mobile-splash-in 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-
 /* Hero map pins (WorldMap.tsx). Each pin springs in on its own delay — the
    stagger they had when the map panned between regions — then sends out a
    slow ripple so the parked map still reads as live. Transform origins are set

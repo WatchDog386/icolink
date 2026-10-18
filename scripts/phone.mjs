@@ -2,7 +2,7 @@
  * `npm run phone`: the site as a phone should see it, on this PC's Wi-Fi.
  *
  * `npm run dev` serves ~300 separate, untranspiled modules compiled on demand.
- * That is fine on this machine but a phone over Wi-Fi can sit on the splash
+ * That is fine on this machine but a phone over Wi-Fi can sit on a blank page
  * spinner for ages (or fail outright on an older browser). This builds the
  * production bundle instead (a few minified files, for a Node server rather
  * than Cloudflare), serves it on every interface, and forwards /api to the

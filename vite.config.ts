@@ -34,7 +34,7 @@ export default defineConfig({
       },
       // Transform the SSR graph at startup instead of on the first page request.
       warmup: {
-        // The browser side of the phone flow (splash → sign-in → dashboard), compiled
+        // The browser side of the phone flow (home → sign-in → dashboard), compiled
         // up front so a phone on a forwarded port isn't left waiting on each first request.
         clientFiles: [
           "./src/router.tsx",
