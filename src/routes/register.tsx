@@ -7,7 +7,7 @@ import {
   GoogleBlock,
   TextField,
 } from "@/components/app/AuthLayout";
-import { authInput, authLabel } from "@/components/app/authStyles";
+import { authInput, authLabel, authPressed, authRaised } from "@/components/app/authStyles";
 import { ApiError, authApi } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { toast } from "@/lib/actions";
@@ -59,7 +59,8 @@ const BUSINESS_TYPES = [
 /** One row of the form: stacked on phones, two a row from sm, three from lg. */
 const trio = "grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3";
 
-/** A pill in a two-way choice: hairline when off, terracotta when on. */
+/** An option in a two-way choice: a raised white card, sunk in and
+    terracotta-rimmed once chosen. */
 function Choice({
   selected,
   onSelect,
@@ -77,13 +78,7 @@ function Choice({
       role="radio"
       aria-checked={selected}
       onClick={onSelect}
-      className={cn(
-        "border text-left transition-colors",
-        selected
-          ? "border-fx-green bg-fx-green/15 text-white"
-          : "border-white/20 text-white/70 hover:border-white/40 hover:text-white",
-        className,
-      )}
+      className={cn("rounded-xl text-left", selected ? authPressed : authRaised, className)}
     >
       {children}
     </button>
@@ -267,7 +262,7 @@ function Register() {
               name="country"
               value={country}
               onChange={(e) => setCountry(e.target.value)}
-              className={cn(authInput(errors["country"]), "mt-1 [&>option]:text-gray-900")}
+              className={cn(authInput(errors["country"]), "mt-2 [&>option]:text-gray-900")}
             >
               {COUNTRIES.map(([code, name]) => (
                 <option key={code} value={code}>
@@ -310,7 +305,7 @@ function Register() {
                   key={o.label}
                   selected={isDeveloper === o.value}
                   onSelect={() => setIsDeveloper(o.value)}
-                  className="h-[40px] rounded-full text-center text-[14px] font-medium"
+                  className="h-[46px] text-center text-[14px] font-medium"
                 >
                   {o.label}
                 </Choice>
@@ -334,10 +329,10 @@ function Register() {
                 key={b.id}
                 selected={businessType === b.id}
                 onSelect={() => setBusinessType(b.id)}
-                className="p-3"
+                className="p-4"
               >
-                <span className="block text-[14px] font-semibold text-white">{b.title}</span>
-                <span className="mt-1 block text-[12px] leading-relaxed text-white/55">
+                <span className="block text-[14px] font-semibold text-[#092a36]">{b.title}</span>
+                <span className="mt-1 block text-[12px] leading-relaxed text-[#4d6168]">
                   {b.body}
                 </span>
               </Choice>

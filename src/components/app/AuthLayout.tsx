@@ -8,7 +8,7 @@ import {
 } from "react";
 import { LogoMark } from "@/components/app/Logo";
 import { DottedWorld } from "@/components/app/WorldMap";
-import { authInput, authLabel } from "@/components/app/authStyles";
+import { authInput, authLabel, authRaised } from "@/components/app/authStyles";
 import { cn } from "@/lib/utils";
 
 /** Nairobi's skyline on a clear day, the KICC at its centre (Unsplash, imsogabriel). */
@@ -197,7 +197,7 @@ export function TextField({
         </label>
         {labelAction}
       </div>
-      <div className="relative mt-1">
+      <div className="relative mt-2">
         <input
           id={inputId}
           type={isPassword && reveal ? "text" : type}
@@ -205,7 +205,7 @@ export function TextField({
             authInput(error),
             // Edge draws its own reveal eye inside password fields; hide it so
             // only the toggle below shows.
-            isPassword && "pr-9 [&::-ms-clear]:hidden [&::-ms-reveal]:hidden",
+            isPassword && "pr-11 [&::-ms-clear]:hidden [&::-ms-reveal]:hidden",
             className,
           )}
           {...rest}
@@ -215,7 +215,7 @@ export function TextField({
             type="button"
             onClick={() => setReveal((r) => !r)}
             aria-label={reveal ? "Hide password" : "Show password"}
-            className="absolute inset-y-0 right-0 grid w-9 place-items-center text-white/50 transition-colors hover:text-white"
+            className="absolute inset-y-0 right-0 grid w-11 place-items-center text-[#5f7177] transition-colors hover:text-[#092a36]"
           >
             {reveal ? <EyeOff className="size-[18px]" /> : <Eye className="size-[18px]" />}
           </button>
@@ -226,7 +226,8 @@ export function TextField({
   );
 }
 
-/** The panel's main action: a terracotta pill, centred, full width on phones. */
+/** The panel's main action, made like the fields: full width, white and
+    raised (authRaised), sinking in when pressed. */
 export function AuthButton({
   children,
   className,
@@ -235,8 +236,9 @@ export function AuthButton({
   return (
     <button
       className={cn(
-        "mx-auto flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[linear-gradient(90deg,#d07756_0%,#b9623f_100%)] px-10 text-center text-[13px] font-semibold uppercase tracking-[0.18em] text-white shadow-[0_12px_28px_rgb(208_119_86/0.35)] transition-[filter,transform,opacity]",
-        "hover:brightness-110 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:brightness-100 sm:w-[280px]",
+        "flex h-[46px] w-full items-center justify-center gap-2 rounded-xl px-8 text-center text-[13px] font-semibold uppercase tracking-[0.18em]",
+        authRaised,
+        "disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-y-0",
         className,
       )}
       {...rest}
@@ -287,7 +289,10 @@ export function GoogleBlock({ onClick, className }: { onClick: () => void; class
       <button
         type="button"
         onClick={onClick}
-        className="mx-auto mt-6 flex h-11 w-full items-center justify-center gap-2.5 border border-white/20 bg-white/5 text-[14px] font-medium text-white transition-colors hover:border-white/40 hover:bg-white/10 sm:w-[280px]"
+        className={cn(
+          "mt-6 flex h-[46px] w-full items-center justify-center gap-2.5 rounded-xl text-[14px] font-medium",
+          authRaised,
+        )}
       >
         <GoogleMark />
         Continue with Google
