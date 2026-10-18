@@ -841,12 +841,12 @@
 }
 
 /* Sign-up (AuthLayout.tsx, `wide`): from lg the form panel opens at the width
-   it has on sign-in (58% of the screen) and spreads left over the photo to fill
+   it has on sign-in (half the screen) and spreads left over the photo to fill
    the screen, so the long form fits in view. Its contents wait for most of the
    spread, then rise in. Phones keep the stacked layout, unanimated. */
 @keyframes auth-spread {
   from {
-    width: 58%;
+    width: 50%;
   }
   to {
     width: 100%;

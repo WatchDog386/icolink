@@ -59,7 +59,7 @@ export function AuthLayout({
             the flow and sits underneath. */}
         <aside
           className={cn(
-            "@container relative h-[340px] shrink-0 overflow-hidden sm:h-[380px] lg:h-auto lg:w-[42%]",
+            "@container relative h-[340px] shrink-0 overflow-hidden sm:h-[380px] lg:h-auto lg:w-1/2",
             wide && "lg:absolute lg:inset-y-0 lg:left-0",
           )}
         >
