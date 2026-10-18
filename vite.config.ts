@@ -30,14 +30,7 @@ export default defineConfig({
         // this repo but are never imported by src/. Watching them floods the dev server's event
         // loop with chokidar work, which pushes the first SSR request past Vite's fixed 60s
         // module-runner timeout ("transport invoke timed out after 60000ms").
-        // The Android project (Gradle caches) is the same story.
-        ignored: [
-          "**/backend/**",
-          "**/.output/**",
-          "**/.wrangler/**",
-          "**/.kilo/**",
-          "**/android/**",
-        ],
+        ignored: ["**/backend/**", "**/.output/**", "**/.wrangler/**", "**/.kilo/**"],
       },
       // Transform the SSR graph at startup instead of on the first page request.
       warmup: {

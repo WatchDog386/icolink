@@ -38,7 +38,7 @@ export function AuthLayout({
   subtitle,
   children,
   footer,
-  headline = ["Payments for", "Kenya"],
+  headline = ["Payments for", "Businesses"],
   wide = false,
 }: {
   title: string;
@@ -90,7 +90,7 @@ export function AuthLayout({
             aria-hidden
           >
             <span className="block text-[10.5cqw]">{headline[0]}</span>
-            <span className="block text-[27cqw]">{headline[1]}</span>
+            <span className="block text-[14.5cqw]">{headline[1]}</span>
           </p>
 
           <p className="absolute inset-x-0 bottom-[26px] text-center text-[11px] font-medium uppercase tracking-[0.24em] text-white/80">
