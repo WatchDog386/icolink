@@ -16,18 +16,18 @@ const PANEL_PHOTO =
   "https://images.unsplash.com/photo-1741991110666-88115e724741?auto=format&fit=crop&w=1200&q=72";
 
 /**
- * Auth screen shell (sign in, sign up, two-step, password reset), laid out as
- * a full-screen split: a Nairobi photograph on the left with a two-line
- * headline set huge across it, and the form on a deep teal-navy panel on the
- * right over the hero's dotted world map. On phones the photo shrinks to a
- * band above the form.
+ * Auth screen shell (sign in, sign up, two-step, password reset): the form on
+ * a full-screen deep teal-navy panel over the hero's dotted world map, with
+ * the logo in its top-left corner.
  *
- * `headline` is the photo's two lines (small, then huge); `tagline` is the
- * title's muted second line ("Welcome back!"); `subtitle` is an optional
- * paragraph for screens that need to explain more. `wide` is for long forms
- * (sign-up): from `lg` the form panel opens at the width it has on sign-in
- * and spreads left over the photo to fill the screen, so the whole form fits
- * in view, then its contents fade in (auth-spread in styles.css).
+ * `wide` is for long forms (sign-up). It adds a Nairobi photograph with
+ * `headline` (two lines, small then huge) set across it: from `lg` the form
+ * panel opens at half the screen beside the photo and spreads left over it to
+ * fill the screen, so the whole form fits in view, then its contents fade in
+ * (auth-spread in styles.css). On phones the photo is a band above the form.
+ *
+ * `tagline` is the title's muted second line ("Welcome back!"); `subtitle` is
+ * an optional paragraph for screens that need to explain more.
  *
  * Sizes are in px: the root font size is 14px, so rem utilities would come
  * out smaller than intended.
@@ -54,73 +54,73 @@ export function AuthLayout({
   return (
     <div className="marketing-type min-h-screen bg-ink">
       <div className="relative flex min-h-screen w-full flex-col overflow-hidden bg-ink lg:flex-row">
-        {/* ── Photo panel ─────────────────────────────────────────────── */}
-        {/* On wide screens the spread panel slides over this, so it leaves
-            the flow and sits underneath. */}
-        <aside
-          className={cn(
-            "@container relative h-[340px] shrink-0 overflow-hidden sm:h-[380px] lg:h-auto lg:w-1/2",
-            wide && "lg:absolute lg:inset-y-0 lg:left-0",
-          )}
-        >
-          <img
-            src={PANEL_PHOTO}
-            alt=""
-            className="absolute inset-0 size-full object-cover"
-            draggable={false}
-          />
-          <span
-            className="absolute inset-0 bg-[linear-gradient(180deg,rgb(9_42_54/0.55)_0%,rgb(9_42_54/0.1)_38%,rgb(9_42_54/0.15)_62%,rgb(9_42_54/0.85)_100%)]"
-            aria-hidden
-          />
+        {/* ── Photo panel (sign-up only) ──────────────────────────────── */}
+        {/* From lg the spread panel slides over this, so it leaves the flow
+            and sits underneath. */}
+        {wide ? (
+          <aside className="@container relative h-[340px] shrink-0 overflow-hidden sm:h-[380px] lg:absolute lg:inset-y-0 lg:left-0 lg:h-auto lg:w-1/2">
+            <img
+              src={PANEL_PHOTO}
+              alt=""
+              className="absolute inset-0 size-full object-cover"
+              draggable={false}
+            />
+            <span
+              className="absolute inset-0 bg-[linear-gradient(180deg,rgb(9_42_54/0.55)_0%,rgb(9_42_54/0.1)_38%,rgb(9_42_54/0.15)_62%,rgb(9_42_54/0.85)_100%)]"
+              aria-hidden
+            />
 
-          <Link
-            to="/"
-            className="absolute left-1/2 top-[28px] flex -translate-x-1/2 items-center gap-2"
-            aria-label="TrioPay home"
-          >
-            <LogoMark className="h-10" />
-            <span className="text-[24px] font-normal leading-none tracking-tight text-white">
-              Trio<span className="text-brand-soft">Pay</span>
-            </span>
-          </Link>
+            <Link
+              to="/"
+              className="absolute left-1/2 top-[28px] flex -translate-x-1/2 items-center gap-2"
+              aria-label="TrioPay home"
+            >
+              <LogoMark className="h-10" />
+              <span className="text-[24px] font-normal leading-none tracking-tight text-white">
+                Trio<span className="text-brand-soft">Pay</span>
+              </span>
+            </Link>
 
-          <p
-            className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center font-extrabold uppercase leading-[0.86] tracking-[-0.02em] text-white [text-shadow:0_4px_30px_rgb(9_42_54/0.45)]"
-            aria-hidden
-          >
-            <span className="block text-[10.5cqw]">{headline[0]}</span>
-            <span className="block text-[27cqw]">{headline[1]}</span>
-          </p>
+            <p
+              className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center font-extrabold uppercase leading-[0.86] tracking-[-0.02em] text-white [text-shadow:0_4px_30px_rgb(9_42_54/0.45)]"
+              aria-hidden
+            >
+              <span className="block text-[10.5cqw]">{headline[0]}</span>
+              <span className="block text-[27cqw]">{headline[1]}</span>
+            </p>
 
-          <p className="absolute inset-x-0 bottom-[26px] text-center text-[11px] font-medium uppercase tracking-[0.24em] text-white/80">
-            M-Pesa · Airtel Money · Cards
-          </p>
-        </aside>
+            <p className="absolute inset-x-0 bottom-[26px] text-center text-[11px] font-medium uppercase tracking-[0.24em] text-white/80">
+              M-Pesa · Airtel Money · Cards
+            </p>
+          </aside>
+        ) : null}
 
         {/* ── Form panel ──────────────────────────────────────────────── */}
         <main
           className={cn(
             "relative flex flex-1 items-center overflow-hidden bg-[radial-gradient(120%_90%_at_0%_0%,#1d464f_0%,#092a36_55%,#071f28_100%)] px-6 py-12 sm:px-12 lg:px-16 lg:py-14",
-            wide &&
-              "auth-spread lg:ml-auto lg:w-full lg:flex-none lg:shadow-[-30px_0_60px_rgb(0_0_0/0.35)]",
+            wide
+              ? "auth-spread lg:ml-auto lg:w-full lg:flex-none lg:shadow-[-30px_0_60px_rgb(0_0_0/0.35)]"
+              : "min-h-screen pt-24",
           )}
         >
           <DottedWorld className="absolute left-1/2 top-1/2 w-[135%] max-w-none -translate-x-1/2 -translate-y-1/2 text-white/[0.09]" />
 
-          {/* The spread panel covers the photo's logo, so it carries its own. */}
-          {wide ? (
-            <Link
-              to="/"
-              className="auth-spread-content absolute left-10 top-8 hidden items-center gap-2 lg:flex"
-              aria-label="TrioPay home"
-            >
-              <LogoMark className="h-8" />
-              <span className="text-[20px] font-normal leading-none tracking-tight text-white">
-                Trio<span className="text-brand-soft">Pay</span>
-              </span>
-            </Link>
-          ) : null}
+          {/* The panel's own logo. On sign-up the photo band carries it on
+              phones, so this one shows once the panel has spread (lg). */}
+          <Link
+            to="/"
+            className={cn(
+              "absolute left-6 top-6 items-center gap-2 sm:left-10 sm:top-8",
+              wide ? "auth-spread-content hidden lg:flex" : "flex",
+            )}
+            aria-label="TrioPay home"
+          >
+            <LogoMark className="h-8" />
+            <span className="text-[20px] font-normal leading-none tracking-tight text-white">
+              Trio<span className="text-brand-soft">Pay</span>
+            </span>
+          </Link>
 
           <div
             className={cn(
