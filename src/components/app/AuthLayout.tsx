@@ -8,7 +8,7 @@ import {
 } from "react";
 import { LogoMark } from "@/components/app/Logo";
 import { DottedWorld } from "@/components/app/WorldMap";
-import { authInput, authLabel, authRaised } from "@/components/app/authStyles";
+import { authInput, authLabel } from "@/components/app/authStyles";
 import { cn } from "@/lib/utils";
 
 /** Nairobi's skyline on a clear day, the KICC at its centre (Unsplash, imsogabriel). */
@@ -16,18 +16,18 @@ const PANEL_PHOTO =
   "https://images.unsplash.com/photo-1741991110666-88115e724741?auto=format&fit=crop&w=1200&q=72";
 
 /**
- * Auth screen shell (sign in, sign up, two-step, password reset): the form on
- * a full-screen deep teal-navy panel over the hero's dotted world map, with
- * the logo in its top-left corner.
+ * Auth screen shell (sign in, sign up, two-step, password reset), laid out as
+ * a split card on the off-white page: a Nairobi photograph on the left with
+ * a two-line headline set huge across it, and the form on a deep teal-navy
+ * panel on the right over the hero's dotted world map. On phones the photo
+ * shrinks to a band above the form and the card fills the screen.
  *
- * `wide` is for long forms (sign-up). It adds a Nairobi photograph with
- * `headline` (two lines, small then huge) set across it: from `lg` the form
- * panel opens at half the screen beside the photo and spreads left over it to
- * fill the screen, so the whole form fits in view, then its contents fade in
- * (auth-spread in styles.css). On phones the photo is a band above the form.
- *
- * `tagline` is the title's muted second line ("Welcome back!"); `subtitle` is
- * an optional paragraph for screens that need to explain more.
+ * `headline` is the photo's two lines (small, then huge); `tagline` is the
+ * title's muted second line ("Welcome back!"); `subtitle` is an optional
+ * paragraph for screens that need to explain more. `wide` is for long forms
+ * (sign-up): from `lg` the form panel opens at the width it has on sign-in
+ * and spreads left over the photo to fill the card, so the whole form fits
+ * in view, then its contents fade in (auth-spread in styles.css).
  *
  * Sizes are in px: the root font size is 14px, so rem utilities would come
  * out smaller than intended.
@@ -52,75 +52,75 @@ export function AuthLayout({
   wide?: boolean;
 }) {
   return (
-    <div className="marketing-type min-h-screen bg-ink">
-      <div className="relative flex min-h-screen w-full flex-col overflow-hidden bg-ink lg:flex-row">
-        {/* ── Photo panel (sign-up only) ──────────────────────────────── */}
-        {/* From lg the spread panel slides over this, so it leaves the flow
-            and sits underneath. */}
-        {wide ? (
-          <aside className="@container relative h-[340px] shrink-0 overflow-hidden sm:h-[380px] lg:absolute lg:inset-y-0 lg:left-0 lg:h-auto lg:w-1/2">
-            <img
-              src={PANEL_PHOTO}
-              alt=""
-              className="absolute inset-0 size-full object-cover"
-              draggable={false}
-            />
-            <span
-              className="absolute inset-0 bg-[linear-gradient(180deg,rgb(9_42_54/0.55)_0%,rgb(9_42_54/0.1)_38%,rgb(9_42_54/0.15)_62%,rgb(9_42_54/0.85)_100%)]"
-              aria-hidden
-            />
+    <div className="marketing-type flex min-h-screen justify-center bg-ink sm:items-center sm:bg-canvas sm:px-6 sm:py-10 lg:py-14">
+      <div className="relative flex w-full max-w-[1180px] flex-col overflow-hidden bg-ink shadow-[13px_11px_50px_0_rgb(13_38_51/0.55)] lg:min-h-[700px] lg:flex-row">
+        {/* ── Photo panel ─────────────────────────────────────────────── */}
+        {/* On wide screens the spread panel slides over this, so it leaves
+            the flow and sits underneath. */}
+        <aside
+          className={cn(
+            "@container relative h-[340px] shrink-0 overflow-hidden sm:h-[380px] lg:h-auto lg:w-[42%]",
+            wide && "lg:absolute lg:inset-y-0 lg:left-0",
+          )}
+        >
+          <img
+            src={PANEL_PHOTO}
+            alt=""
+            className="absolute inset-0 size-full object-cover"
+            draggable={false}
+          />
+          <span
+            className="absolute inset-0 bg-[linear-gradient(180deg,rgb(9_42_54/0.55)_0%,rgb(9_42_54/0.1)_38%,rgb(9_42_54/0.15)_62%,rgb(9_42_54/0.85)_100%)]"
+            aria-hidden
+          />
 
-            <Link
-              to="/"
-              className="absolute left-1/2 top-[28px] flex -translate-x-1/2 items-center gap-2"
-              aria-label="TrioPay home"
-            >
-              <LogoMark className="h-10" />
-              <span className="text-[24px] font-normal leading-none tracking-tight text-white">
-                Trio<span className="text-brand-soft">Pay</span>
-              </span>
-            </Link>
+          <Link
+            to="/"
+            className="absolute left-1/2 top-[28px] flex -translate-x-1/2 items-center gap-2"
+            aria-label="TrioPay home"
+          >
+            <LogoMark className="h-10" />
+            <span className="text-[24px] font-normal leading-none tracking-tight text-white">
+              Trio<span className="text-brand-soft">Pay</span>
+            </span>
+          </Link>
 
-            <p
-              className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center font-extrabold uppercase leading-[0.86] tracking-[-0.02em] text-white [text-shadow:0_4px_30px_rgb(9_42_54/0.45)]"
-              aria-hidden
-            >
-              <span className="block text-[10.5cqw]">{headline[0]}</span>
-              <span className="block text-[27cqw]">{headline[1]}</span>
-            </p>
+          <p
+            className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center font-extrabold uppercase leading-[0.86] tracking-[-0.02em] text-white [text-shadow:0_4px_30px_rgb(9_42_54/0.45)]"
+            aria-hidden
+          >
+            <span className="block text-[10.5cqw]">{headline[0]}</span>
+            <span className="block text-[27cqw]">{headline[1]}</span>
+          </p>
 
-            <p className="absolute inset-x-0 bottom-[26px] text-center text-[11px] font-medium uppercase tracking-[0.24em] text-white/80">
-              M-Pesa · Airtel Money · Cards
-            </p>
-          </aside>
-        ) : null}
+          <p className="absolute inset-x-0 bottom-[26px] text-center text-[11px] font-medium uppercase tracking-[0.24em] text-white/80">
+            M-Pesa · Airtel Money · Cards
+          </p>
+        </aside>
 
         {/* ── Form panel ──────────────────────────────────────────────── */}
         <main
           className={cn(
             "relative flex flex-1 items-center overflow-hidden bg-[radial-gradient(120%_90%_at_0%_0%,#1d464f_0%,#092a36_55%,#071f28_100%)] px-6 py-12 sm:px-12 lg:px-16 lg:py-14",
-            wide
-              ? "auth-spread lg:ml-auto lg:w-full lg:flex-none lg:shadow-[-30px_0_60px_rgb(0_0_0/0.35)]"
-              : "min-h-screen pt-24",
+            wide &&
+              "auth-spread lg:ml-auto lg:w-full lg:flex-none lg:shadow-[-30px_0_60px_rgb(0_0_0/0.35)]",
           )}
         >
           <DottedWorld className="absolute left-1/2 top-1/2 w-[135%] max-w-none -translate-x-1/2 -translate-y-1/2 text-white/[0.09]" />
 
-          {/* The panel's own logo. On sign-up the photo band carries it on
-              phones, so this one shows once the panel has spread (lg). */}
-          <Link
-            to="/"
-            className={cn(
-              "absolute left-6 top-6 items-center gap-2 sm:left-10 sm:top-8",
-              wide ? "auth-spread-content hidden lg:flex" : "flex",
-            )}
-            aria-label="TrioPay home"
-          >
-            <LogoMark className="h-8" />
-            <span className="text-[20px] font-normal leading-none tracking-tight text-white">
-              Trio<span className="text-brand-soft">Pay</span>
-            </span>
-          </Link>
+          {/* The spread panel covers the photo's logo, so it carries its own. */}
+          {wide ? (
+            <Link
+              to="/"
+              className="auth-spread-content absolute left-10 top-8 hidden items-center gap-2 lg:flex"
+              aria-label="TrioPay home"
+            >
+              <LogoMark className="h-8" />
+              <span className="text-[20px] font-normal leading-none tracking-tight text-white">
+                Trio<span className="text-brand-soft">Pay</span>
+              </span>
+            </Link>
+          ) : null}
 
           <div
             className={cn(
@@ -197,7 +197,7 @@ export function TextField({
         </label>
         {labelAction}
       </div>
-      <div className="relative mt-2">
+      <div className="relative mt-1">
         <input
           id={inputId}
           type={isPassword && reveal ? "text" : type}
@@ -205,7 +205,7 @@ export function TextField({
             authInput(error),
             // Edge draws its own reveal eye inside password fields; hide it so
             // only the toggle below shows.
-            isPassword && "pr-11 [&::-ms-clear]:hidden [&::-ms-reveal]:hidden",
+            isPassword && "pr-9 [&::-ms-clear]:hidden [&::-ms-reveal]:hidden",
             className,
           )}
           {...rest}
@@ -215,7 +215,7 @@ export function TextField({
             type="button"
             onClick={() => setReveal((r) => !r)}
             aria-label={reveal ? "Hide password" : "Show password"}
-            className="absolute inset-y-0 right-0 grid w-11 place-items-center text-[#5f7177] transition-colors hover:text-[#092a36]"
+            className="absolute inset-y-0 right-0 grid w-9 place-items-center text-white/50 transition-colors hover:text-white"
           >
             {reveal ? <EyeOff className="size-[18px]" /> : <Eye className="size-[18px]" />}
           </button>
@@ -226,8 +226,7 @@ export function TextField({
   );
 }
 
-/** The panel's main action, made like the fields: full width, white and
-    raised (authRaised), sinking in when pressed. */
+/** The panel's main action: a terracotta pill, centred, full width on phones. */
 export function AuthButton({
   children,
   className,
@@ -236,9 +235,8 @@ export function AuthButton({
   return (
     <button
       className={cn(
-        "flex h-[46px] w-full items-center justify-center gap-2 rounded-xl px-8 text-center text-[13px] font-semibold uppercase tracking-[0.18em]",
-        authRaised,
-        "disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-y-0",
+        "mx-auto flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[linear-gradient(90deg,#d07756_0%,#b9623f_100%)] px-10 text-center text-[13px] font-semibold uppercase tracking-[0.18em] text-white shadow-[0_12px_28px_rgb(208_119_86/0.35)] transition-[filter,transform,opacity]",
+        "hover:brightness-110 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:brightness-100 sm:w-[280px]",
         className,
       )}
       {...rest}
@@ -289,10 +287,7 @@ export function GoogleBlock({ onClick, className }: { onClick: () => void; class
       <button
         type="button"
         onClick={onClick}
-        className={cn(
-          "mt-6 flex h-[46px] w-full items-center justify-center gap-2.5 rounded-xl text-[14px] font-medium",
-          authRaised,
-        )}
+        className="mx-auto mt-6 flex h-11 w-full items-center justify-center gap-2.5 border border-white/20 bg-white/5 text-[14px] font-medium text-white transition-colors hover:border-white/40 hover:bg-white/10 sm:w-[280px]"
       >
         <GoogleMark />
         Continue with Google

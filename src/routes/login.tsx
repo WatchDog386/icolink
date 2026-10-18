@@ -1,12 +1,10 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { AuthButton, AuthLayout, GoogleBlock, TextField } from "@/components/app/AuthLayout";
-import { authRaised } from "@/components/app/authStyles";
 import { OtpInput } from "@/components/app/OtpInput";
 import { ApiError, authApi, type BusinessChoice } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { toast } from "@/lib/actions";
-import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/login")({
   head: () => ({
@@ -294,10 +292,7 @@ function Login() {
               type="button"
               disabled={!b.merchant_id || busy}
               onClick={() => void attempt(email, password, b.merchant_id ?? undefined)}
-              className={cn(
-                "h-[46px] w-full truncate rounded-xl px-[14px] text-[15px] font-medium disabled:cursor-not-allowed disabled:opacity-50",
-                authRaised,
-              )}
+              className="h-[44px] w-full truncate border border-white/20 px-[14px] text-[15px] font-medium text-white transition-colors hover:border-white/35 hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {b.trading_name}
             </button>
