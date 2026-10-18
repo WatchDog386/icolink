@@ -13,6 +13,15 @@ FROM dunglas/frankenphp:1-php8.4
 # deploys; opcache for speed; intl, bcmath and zip for Laravel helpers.
 RUN install-php-extensions pdo_pgsql pgsql pcntl opcache intl bcmath zip
 
+# The image grants the binary cap_net_bind_service (for ports 80/443 without
+# root). Hosts that forbid file capabilities, Render included, then refuse to
+# exec it ("Operation not permitted", exit 126). We listen on $PORT (>1024),
+# so drop the capability.
+RUN (command -v setcap >/dev/null \
+      || (apt-get update && apt-get install -y --no-install-recommends libcap2-bin \
+          && rm -rf /var/lib/apt/lists/*)) \
+    && setcap -r /usr/local/bin/frankenphp
+
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 ENV COMPOSER_ALLOW_SUPERUSER=1 \
