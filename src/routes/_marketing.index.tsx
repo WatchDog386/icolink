@@ -42,15 +42,11 @@ export const Route = createFileRoute("/_marketing/")({
   component: Home,
 });
 
-/** Businesses shown in the hero trust strip, with their real logos. */
-const heroLogos = [
-  { name: "Shevify", url: "https://shevify.com", logo: "https://shevify.com/favicon.png" },
-  {
-    name: "Optimas Fiber",
-    url: "https://optimaswifi.co.ke",
-    logo: "https://optimaswifi.co.ke/favicon.jpeg",
-  },
-  { name: "Postpidia", url: "https://postpidia.com", logo: "https://postpidia.com/logo.png" },
+/** Stats shown in the hero trust strip. */
+const heroStats = [
+  { value: "1,200+", label: "Clients connected" },
+  { value: "4", label: "Locations served" },
+  { value: "24/7", label: "Local support" },
 ];
 
 function Hero() {
@@ -111,42 +107,26 @@ function Hero() {
 
       {/* The reference anchors a trust strip to the bottom edge of the hero
           rather than nesting it in the copy column: a line of copy over a row
-          of merchant wordmarks, pinned bottom on desktop and in normal flow on
-          mobile. The fourth name drops off on the narrowest screens. */}
+          of key stats, pinned bottom on desktop and in normal flow on mobile. */}
       <div className="relative z-10 pb-10 lg:absolute lg:inset-x-0 lg:bottom-0 lg:pb-10">
         <div className="page-container">
           <p
             className="fs-26 font-normal leading-[1.2] tracking-tight text-white"
             style={{ fontFamily: "'Poppins', sans-serif" }}
           >
-            Internet for <span className="text-brand-soft">homes, businesses and communities</span>
+            Internet for <span className="text-cta">homes, businesses and communities</span>
           </p>
-          <div className="mt-5 flex flex-wrap items-center gap-x-9 gap-y-5">
-            {heroLogos.map(({ name, url, logo }) => (
-              <a
-                key={name}
-                href={url}
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center gap-2.5 text-white"
-              >
-                <img
-                  src={logo}
-                  alt={`${name} logo`}
-                  loading="lazy"
-                  referrerPolicy="no-referrer"
-                  onError={(e) => {
-                    e.currentTarget.style.display = "none";
-                  }}
-                  className="h-7 w-auto shrink-0 rounded bg-white object-contain px-1 py-0.5"
-                />
+          <div className="mt-5 flex flex-wrap items-center gap-x-9 gap-y-4">
+            {heroStats.map(({ value, label }) => (
+              <div key={label} className="flex items-baseline gap-2 text-white">
                 <span
-                  className="whitespace-nowrap text-2xl font-normal"
+                  className="text-2xl font-semibold"
                   style={{ fontFamily: "var(--font-display)" }}
                 >
-                  {name}
+                  {value}
                 </span>
-              </a>
+                <span className="fs-13 uppercase tracking-wide text-white/65">{label}</span>
+              </div>
             ))}
           </div>
         </div>
