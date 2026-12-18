@@ -105,8 +105,8 @@ const rails: Rail[] = [
     lead: "Home internet",
     note: "Plans vary by service area",
     body: "Monthly internet packages for households. Check the plans listed for your area and contact ICOLINK to confirm availability.",
-    photo: "/icolinkimage.jpg.jpeg",
-    alt: "ICOLINK team member working with a laptop",
+    photo: "https://i.pinimg.com/736x/75/88/48/758848179fe847a8c3edb365c543a9d3.jpg",
+    alt: "Home and business connectivity",
     icon: MonitorSmartphone,
   },
   {
@@ -116,8 +116,8 @@ const rails: Rail[] = [
     lead: "Business internet",
     note: "Ask about local availability",
     body: "Internet connectivity for businesses. Contact our team to discuss availability and the package options listed for your service area.",
-    photo: "/project1.jpg.jpeg",
-    alt: "ICOLINK technicians working on a connectivity installation",
+    photo: "https://i.pinimg.com/736x/75/88/48/758848179fe847a8c3edb365c543a9d3.jpg",
+    alt: "Home and business connectivity",
     icon: Building2,
   },
   {
@@ -138,8 +138,8 @@ const rails: Rail[] = [
     lead: "Customer support",
     note: "Call or email ICOLINK",
     body: "Talk to the team about packages, service availability, installation and support.",
-    photo: "/icolinkimage.jpg.jpeg",
-    alt: "ICOLINK team member assisting with internet service",
+    photo: "https://i.pinimg.com/1200x/9b/7a/8c/9b7a8cddf5b090e4e996fcb30ffa24bf.jpg",
+    alt: "Here to help",
     icon: Headset,
   },
   {
@@ -149,8 +149,8 @@ const rails: Rail[] = [
     lead: "CCTV installation",
     note: "Ask about installation",
     body: "CCTV installation services for homes and businesses. Contact ICOLINK to discuss your requirements.",
-    photo: railPhoto("1436491865332-7a61a109cc05"),
-    alt: "An aircraft wing above the clouds at sunrise",
+    photo: "https://i.pinimg.com/736x/b8/c9/51/b8c951120e1314ba4363bc7206fa59e3.jpg",
+    alt: "CCTV installation for homes and businesses",
     icon: ShieldCheck,
   },
 ];
@@ -528,28 +528,28 @@ export function PricingFeature() {
 /* ──────────────────────────────────────────────────────── 5. customer stories */
 const stories = [
   {
-    company: "ICOLINK · Field work",
+    company: "ICOLINK · Project 1",
     headline: "Internet equipment installation",
-    quote: "ICOLINK technicians working together to install and maintain connectivity equipment.",
-    person: "Connectivity installation",
-    img: "/project3.jpg.jpeg",
-    alt: "ICOLINK technicians working on internet equipment",
+    quote: "ICOLINK Technologies Limited connectivity project.",
+    person: "Project 1",
+    img: "/project1.jpg.jpeg",
+    alt: "ICOLINK Project 1",
   },
   {
-    company: "ICOLINK · Connectivity",
+    company: "ICOLINK · Project 2",
     headline: "Network connection in the field",
-    quote: "Technicians installing and testing network connections for the local community.",
-    person: "Network installation",
-    img: "/gettoknowicolink.jpg.jpeg",
-    alt: "ICOLINK technicians installing a network connection",
+    quote: "ICOLINK Technologies Limited connectivity project.",
+    person: "Project 2",
+    img: "/project2.jpg.jpeg",
+    alt: "ICOLINK Project 2",
   },
   {
-    company: "ICOLINK · Customer support",
-    headline: "People ready to help you connect",
-    quote: "Contact ICOLINK about home internet, business connectivity and service availability.",
-    person: "Customer support",
-    img: "/icolinkimage.jpg.jpeg",
-    alt: "ICOLINK team member assisting with internet services",
+    company: "ICOLINK · Project 3",
+    headline: "Connectivity installation",
+    quote: "ICOLINK Technologies Limited connectivity project.",
+    person: "Project 3",
+    img: "/project3.jpg.jpeg",
+    alt: "ICOLINK Project 3",
   },
 ];
 
@@ -565,10 +565,7 @@ export function CustomerStories() {
                 src={s.img}
                 alt={s.alt}
                 loading="lazy"
-                className={cn(
-                  "h-[190px] w-full object-cover",
-                  s.company === "Duka Fresh · Retail" && "object-top",
-                )}
+                className="h-[230px] w-full object-cover"
               />
               <div className="px-[22px] py-[22px]">
                 <p className="fs-14 uppercase tracking-[0.04em] text-fx-navy/70">{s.company}</p>
@@ -998,261 +995,222 @@ export function DeveloperSection() {
 const RATE_TABS = ["All", "Nyahururu, Ol Kalou & Ma4", "Maralal"] as const;
 type RateTab = (typeof RATE_TABS)[number];
 
-const rates: {
-  method: string;
-  tab: Exclude<RateTab, "All">;
-  fee: string;
-  cap: string;
-  charged: string;
-  detail: string;
-}[] = [
+interface Package {
+  speed: string;
+  location: Exclude<RateTab, "All">;
+  price: string;
+  description: string;
+  features: string[];
+  popular?: boolean;
+}
+
+const packages: Package[] = [
   {
-    method: "8 Mbps · Nyahururu, Ol Kalou & Ma4",
-    tab: "Nyahururu, Ol Kalou & Ma4",
-    fee: "KSh 1,500",
-    cap: "per month",
-    charged: "Homes and businesses",
-    detail: "A monthly 8 Mbps package for everyday browsing, messaging and standard video.",
+    speed: "8 Mbps",
+    location: "Nyahururu, Ol Kalou & Ma4",
+    price: "KSh 1,500",
+    description: "Everyday browsing, messaging and standard video",
+    features: ["Email & social media", "SD video streaming", "Up to 3 devices"],
   },
   {
-    method: "12 Mbps · Nyahururu, Ol Kalou & Ma4",
-    tab: "Nyahururu, Ol Kalou & Ma4",
-    fee: "KSh 2,000",
-    cap: "per month",
-    charged: "Homes and businesses",
-    detail: "Streaming, video calls and connected homes with a little more headroom.",
+    speed: "12 Mbps",
+    location: "Nyahururu, Ol Kalou & Ma4",
+    price: "KSh 2,000",
+    description: "Streaming, video calls and connected homes",
+    features: ["HD video streaming", "Video calls", "Up to 5 devices", "Smart home ready"],
   },
   {
-    method: "20 Mbps · Nyahururu, Ol Kalou & Ma4",
-    tab: "Nyahururu, Ol Kalou & Ma4",
-    fee: "KSh 2,500",
-    cap: "per month",
-    charged: "Homes and businesses",
-    detail: "Several devices online at once, with room for streaming and calls.",
+    speed: "20 Mbps",
+    location: "Nyahururu, Ol Kalou & Ma4",
+    price: "KSh 2,500",
+    description: "Several devices online at once with room for streaming",
+    features: ["Full HD streaming", "Gaming & video calls", "Up to 8 devices", "Work from home ready"],
+    popular: true,
   },
   {
-    method: "25 Mbps · Nyahururu, Ol Kalou & Ma4",
-    tab: "Nyahururu, Ol Kalou & Ma4",
-    fee: "KSh 3,000",
-    cap: "per month",
-    charged: "Homes and businesses",
-    detail: "Heavy streaming, gaming and busy households that need more capacity.",
+    speed: "25 Mbps",
+    location: "Nyahururu, Ol Kalou & Ma4",
+    price: "KSh 3,000",
+    description: "Heavy streaming, gaming and busy households",
+    features: ["4K streaming", "Online gaming", "Up to 12 devices", "Large household"],
   },
   {
-    method: "30 Mbps · Nyahururu, Ol Kalou & Ma4",
-    tab: "Nyahururu, Ol Kalou & Ma4",
-    fee: "KSh 3,500",
-    cap: "per month",
-    charged: "Homes and businesses",
-    detail: "Larger homes and small teams working online through the day.",
+    speed: "30 Mbps",
+    location: "Nyahururu, Ol Kalou & Ma4",
+    price: "KSh 3,500",
+    description: "Larger homes and small teams working online",
+    features: ["4K multi-stream", "Team collaboration", "Up to 15 devices", "Small business ready"],
   },
   {
-    method: "12 Mbps · Maralal",
-    tab: "Maralal",
-    fee: "KSh 2,000",
-    cap: "per month",
-    charged: "Homes and businesses",
-    detail: "Everyday browsing, messaging and video for a connected home.",
+    speed: "12 Mbps",
+    location: "Maralal",
+    price: "KSh 2,000",
+    description: "Everyday browsing, messaging and video for a connected home",
+    features: ["HD video streaming", "Video calls", "Up to 5 devices", "Smart home ready"],
   },
   {
-    method: "15 Mbps · Maralal",
-    tab: "Maralal",
-    fee: "KSh 2,500",
-    cap: "per month",
-    charged: "Homes and businesses",
-    detail: "Smooth streaming and video calls for small households.",
+    speed: "15 Mbps",
+    location: "Maralal",
+    price: "KSh 2,500",
+    description: "Smooth streaming and video calls for small households",
+    features: ["Full HD streaming", "Gaming & video calls", "Up to 7 devices", "Work from home ready"],
   },
   {
-    method: "20 Mbps · Maralal",
-    tab: "Maralal",
-    fee: "KSh 3,000",
-    cap: "per month",
-    charged: "Homes and businesses",
-    detail: "Several devices online at once, with room for streaming.",
+    speed: "20 Mbps",
+    location: "Maralal",
+    price: "KSh 3,000",
+    description: "Several devices online at once with room for streaming",
+    features: ["Full HD streaming", "Online gaming", "Up to 10 devices", "Small business ready"],
+    popular: true,
   },
   {
-    method: "25 Mbps · Maralal",
-    tab: "Maralal",
-    fee: "KSh 3,500",
-    cap: "per month",
-    charged: "Homes and businesses",
-    detail: "Heavy streaming and gaming for busier homes.",
+    speed: "25 Mbps",
+    location: "Maralal",
+    price: "KSh 3,500",
+    description: "Heavy streaming and gaming for busier homes",
+    features: ["4K streaming", "Competitive gaming", "Up to 12 devices", "Large household"],
   },
   {
-    method: "35 Mbps · Maralal",
-    tab: "Maralal",
-    fee: "KSh 4,000",
-    cap: "per month",
-    charged: "Homes and businesses",
-    detail: "The fastest listed package for demanding homes and businesses.",
+    speed: "35 Mbps",
+    location: "Maralal",
+    price: "KSh 4,000",
+    description: "The fastest listed package for demanding homes and businesses",
+    features: ["4K multi-stream", "Team collaboration", "Up to 20 devices", "Business grade"],
   },
 ];
 
 export function RateTable() {
   const [tab, setTab] = useState<RateTab>("All");
   const [query, setQuery] = useState("");
-  const [open, setOpen] = useState<string | null>(null);
-  const [showAll, setShowAll] = useState(false);
 
   const q = query.trim().toLowerCase();
-  const filtered = rates.filter(
-    (r) => (tab === "All" || r.tab === tab) && (!q || r.method.toLowerCase().includes(q)),
+  const filtered = packages.filter(
+    (p) => (tab === "All" || p.location === tab) && (!q || p.speed.toLowerCase().includes(q) || p.description.toLowerCase().includes(q)),
   );
-  const visible = showAll ? filtered : filtered.slice(0, 5);
 
   return (
     <section className="bg-fx-bg">
       <div className={cn("page-container", fxPad)}>
-        <h2 className={cn(fxH2, "text-center text-fx-navy")}>
-          Internet packages by location
-        </h2>
-
-        <div className="mt-[34px] overflow-hidden rounded-none bg-[#f1f1f3]">
-          <div className="custom-scrollbar flex overflow-x-auto bg-ink">
-            {RATE_TABS.map((t) => (
-              <button
-                key={t}
-                onClick={() => {
-                  setTab(t);
-                  setShowAll(false);
-                }}
-                aria-pressed={tab === t}
-                className={cn(
-                  "relative whitespace-nowrap px-[26px] py-[22px] fs-16 transition-colors",
-                  tab === t ? "font-medium text-white" : "text-white/80 hover:text-white",
-                )}
-              >
-                {t}
-                {tab === t ? (
-                  <span className="absolute inset-x-[26px] bottom-0 h-[3px] bg-white" aria-hidden />
-                ) : null}
-              </button>
-            ))}
-          </div>
-
-          <div className="px-[18px] py-[22px] sm:px-[30px]">
-            <label className="relative block w-full sm:w-[300px]">
-              <span className="sr-only">Search internet packages</span>
-              <Search
-                size={16}
-                className="pointer-events-none absolute left-[14px] top-1/2 -translate-y-1/2 text-fx-navy/40"
-                aria-hidden
-              />
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search internet packages"
-                className="h-[40px] w-full rounded-full border border-fx-line pl-[38px] pr-[14px] fs-15 text-fx-navy outline-none placeholder:text-fx-navy/40 focus:border-fx-blue"
-              />
-            </label>
-
-            <table className="mt-[18px] w-full table-fixed text-left">
-              <caption className="sr-only">ICOLINK internet packages by location</caption>
-              <colgroup>
-                <col />
-                <col className="w-[96px]" />
-                <col className="hidden w-[110px] sm:table-column" />
-                <col className="hidden w-[220px] md:table-column" />
-                <col className="w-[40px]" />
-              </colgroup>
-              <thead>
-                <tr className="border-b border-fx-line fs-14 text-fx-navy/70">
-                  <th scope="col" className="py-[12px] pr-[12px] font-normal">
-                    Package
-                  </th>
-                  <th scope="col" className="py-[12px] pr-[12px] font-normal">
-                    Price
-                  </th>
-                  <th scope="col" className="hidden py-[12px] pr-[12px] font-normal sm:table-cell">
-                    Billing
-                  </th>
-                  <th scope="col" className="hidden py-[12px] pr-[12px] font-normal md:table-cell">
-                    Suits
-                  </th>
-                  <th scope="col">
-                    <span className="sr-only">Details</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {visible.map((r) => (
-                  <Fragment key={r.method}>
-                    <tr
-                      tabIndex={0}
-                      role="button"
-                      aria-expanded={open === r.method}
-                      onClick={() => setOpen(open === r.method ? null : r.method)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          setOpen(open === r.method ? null : r.method);
-                        }
-                      }}
-                      className={cn(
-                        "cursor-pointer border-b border-fx-line/70 fs-15 focus:outline-none focus-visible:bg-fx-bg",
-                        open === r.method && "border-b-0",
-                      )}
-                    >
-                      <td className="py-[16px] pr-[12px] text-fx-blue">{r.method}</td>
-                      <td className="numeric py-[16px] pr-[12px] text-fx-navy">{r.fee}</td>
-                      <td className="numeric hidden py-[16px] pr-[12px] text-fx-navy sm:table-cell">
-                        {r.cap}
-                      </td>
-                      <td className="hidden py-[16px] pr-[12px] text-fx-navy md:table-cell">
-                        {r.charged}
-                      </td>
-                      <td className="py-[16px] text-right">
-                        <ChevronDown
-                          size={18}
-                          className={cn(
-                            "inline-block text-fx-navy/50 transition-transform",
-                            open === r.method && "rotate-180",
-                          )}
-                          aria-hidden
-                        />
-                      </td>
-                    </tr>
-                    {open === r.method ? (
-                      <tr className="border-b border-fx-line/70">
-                        <td colSpan={5} className="pb-[16px] fs-16 lh-22 text-fx-navy/80">
-                          {r.detail}
-                        </td>
-                      </tr>
-                    ) : null}
-                  </Fragment>
-                ))}
-                {visible.length === 0 ? (
-                  <tr>
-                    <td colSpan={5} className="py-[26px] text-center fs-15 text-fx-navy/70">
-                      No internet package matches “{query}”.
-                    </td>
-                  </tr>
-                ) : null}
-              </tbody>
-            </table>
-
-            {filtered.length > 5 ? (
-              <div className="mt-[8px] flex justify-center">
-                <button
-                  onClick={() => setShowAll((v) => !v)}
-                  className="inline-flex items-center gap-[8px] py-[10px] fs-15 text-fx-navy"
-                >
-                  {showAll ? "Show less" : "Show more"}
-                  <ChevronDown
-                    size={16}
-                    className={cn("transition-transform", showAll && "rotate-180")}
-                    aria-hidden
-                  />
-                </button>
-              </div>
-            ) : null}
-          </div>
+        <div className="text-center max-w-2xl mx-auto">
+          <h2 className={cn(fxH2, "text-fx-navy")}>WiFi packages for your area</h2>
+          <p className={cn(fxBody, "mt-[10px] text-fx-navy/70")}>
+            Choose a plan that fits your household or business. All prices are monthly.
+          </p>
         </div>
 
-        <p className="mt-[16px] fs-14 text-fx-navy/70">
+        {/* Location Tabs */}
+        <div className="mt-[34px] custom-scrollbar flex flex-wrap gap-2 justify-center bg-[#f1f1f3] p-2 rounded-xl">
+          {RATE_TABS.map((t) => (
+            <button
+              key={t}
+              onClick={() => setTab(t)}
+              aria-pressed={tab === t}
+              className={cn(
+                "whitespace-nowrap px-6 py-3 fs-15 font-medium rounded-lg transition-all duration-200",
+                tab === t
+                  ? "bg-white text-fx-navy shadow-[0_2px_8px_rgb(13_38_51/0.15)]"
+                  : "text-fx-navy/60 hover:text-fx-navy hover:bg-white/50",
+              )}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+
+        {/* Search */}
+        <div className="mt-6 max-w-md mx-auto">
+          <label className="relative block w-full">
+            <span className="sr-only">Search packages</span>
+            <Search
+              size={18}
+              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-fx-navy/40"
+              aria-hidden
+            />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search by speed or feature…"
+              className="h-12 w-full rounded-xl border border-fx-line pl-12 pr-4 fs-15 text-fx-navy outline-none placeholder:text-fx-navy/40 focus:border-fx-blue transition-colors bg-white"
+            />
+          </label>
+        </div>
+
+        {/* Package Cards Grid */}
+        <div className="mt-8">
+          {filtered.length === 0 ? (
+            <div className="text-center py-12 text-fx-navy/60">
+              <p className="fs-16">No packages match "{query}"</p>
+              <p className="mt-2 fs-14">Try a different search or select another area</p>
+            </div>
+          ) : (
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {filtered.map((pkg, index) => (
+                <article
+                  key={`${pkg.location}-${pkg.speed}`}
+                  className={cn(
+                    "relative overflow-hidden rounded-2xl bg-white p-6 transition-all duration-300 hover:shadow-[0_12px_40px_rgb(13_38_51/0.12)] hover:-translate-y-1",
+                    pkg.popular && "ring-2 ring-fx-green",
+                  )}
+                  style={{ animationDelay: `${index * 50}ms` }}
+                >
+                  {/* Popular Badge */}
+                  {pkg.popular && (
+                    <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 fs-11 font-bold uppercase tracking-wide text-white bg-fx-green rounded-full shadow-sm">
+                      Most Popular
+                    </span>
+                  )}
+
+                  {/* Speed */}
+                  <div className="mb-4">
+                    <span className="numeric fs-42 font-bold text-fx-navy">{pkg.speed}</span>
+                    <span className="fs-14 text-fx-navy/50 ml-1">download</span>
+                  </div>
+
+                  {/* Price */}
+                  <div className="mb-4 flex items-baseline gap-1">
+                    <span className="numeric fs-32 font-bold text-fx-navy">{pkg.price}</span>
+                    <span className="fs-14 text-fx-navy/50">/month</span>
+                  </div>
+
+                  {/* Location Tag */}
+                  <div className="mb-4 px-3 py-1.5 fs-12 font-medium text-fx-blue bg-fx-blue/10 rounded-full inline-block">
+                    {pkg.location}
+                  </div>
+
+                  {/* Description */}
+                  <p className="fs-15 lh-24 text-fx-navy/80 mb-5">{pkg.description}</p>
+
+                  {/* Features */}
+                  <ul className="space-y-3 mb-6" role="list">
+                    {pkg.features.map((feature, i) => (
+                      <li key={i} className="flex items-start gap-3">
+                        <span className="shrink-0 mt-0.5 size-2 rounded-full bg-fx-green" aria-hidden />
+                        <span className="fs-14 text-fx-navy/75">{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  {/* CTA */}
+                  <button
+                    className={cn(
+                      "w-full py-3.5 rounded-xl fs-15 font-medium transition-all duration-200",
+                      pkg.popular
+                        ? "bg-fx-navy text-white hover:bg-fx-navy/90 shadow-[0_4px_14px_rgb(13_38_51/0.25)]"
+                        : "bg-fx-navy/5 text-fx-navy hover:bg-fx-navy/10",
+                    )}
+                  >
+                    Select {pkg.speed}
+                  </button>
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <p className="mt-8 text-center fs-14 text-fx-navy/60">
           Prices are per month and depend on your service area.{" "}
-          <FxLink to="/pricing">See the full pricing page</FxLink> or contact ICOLINK to confirm
-          coverage at your address.
+          <FxLink to="/pricing">View all packages</FxLink>{" "}
+          or contact ICOLINK to confirm coverage at your address.
         </p>
       </div>
     </section>
@@ -1293,8 +1251,8 @@ const tailored: Record<
         </>
       ),
       cta: { label: "View internet packages", to: "/pricing" },
-      img: "https://images.unsplash.com/photo-1559526324-4b87b5e36e44?auto=format&fit=crop&w=1200&q=70",
-      alt: "A laptop on a desk",
+      img: "https://images.pexels.com/photos/3987011/pexels-photo-3987011.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      alt: "A woman working on a laptop at home",
     },
     {
       tab: "Installation",
@@ -1307,8 +1265,8 @@ const tailored: Record<
         </>
       ),
       cta: { label: "Ask about installation", to: "/contact" },
-      img: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=70",
-      alt: "A laptop showing work in progress",
+      img: "https://images.pexels.com/photos/442150/pexels-photo-442150.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      alt: "A technician configuring network cables in a server rack",
     },
     {
       tab: "Coverage",
@@ -1321,8 +1279,8 @@ const tailored: Record<
         </>
       ),
       cta: { label: "Compare areas", to: "/pricing" },
-      img: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1200&q=70",
-      alt: "Paperwork and a calculator on a desk",
+      img: "https://images.pexels.com/photos/3781547/pexels-photo-3781547.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      alt: "A woman checking a map to confirm an area",
     },
     {
       tab: "Support",
@@ -1335,8 +1293,8 @@ const tailored: Record<
         </>
       ),
       cta: { label: "Contact support", to: "/help" },
-      img: "https://images.unsplash.com/photo-1554224154-26032ffc0d07?auto=format&fit=crop&w=1200&q=70",
-      alt: "A desk with documents and a phone",
+      img: "https://images.pexels.com/photos/7709109/pexels-photo-7709109.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      alt: "A support agent wearing a headset at work",
     },
   ],
   growing: [
@@ -1351,8 +1309,8 @@ const tailored: Record<
         </>
       ),
       cta: { label: "See how it works", to: "/how-it-works" },
-      img: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1200&q=70",
-      alt: "Paperwork and a calculator on a desk",
+      img: "https://images.pexels.com/photos/12903173/pexels-photo-12903173.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      alt: "A business team working on computers in a modern office",
     },
     {
       tab: "CCTV installation",
@@ -1365,8 +1323,8 @@ const tailored: Record<
         </>
       ),
       cta: { label: "Ask about CCTV", to: "/contact" },
-      img: "https://images.unsplash.com/photo-1580519542036-c47de6196ba5?auto=format&fit=crop&w=1200&q=70",
-      alt: "Bank notes from several countries",
+      img: "https://images.pexels.com/photos/9942069/pexels-photo-9942069.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      alt: "A close-up of a CCTV security camera",
     },
     {
       tab: "Reliability",
@@ -1379,8 +1337,8 @@ const tailored: Record<
         </>
       ),
       cta: { label: "Why ICOLINK", to: "/why" },
-      img: "https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1200&q=70",
-      alt: "A map, camera and notebook",
+      img: "https://images.pexels.com/photos/7129688/pexels-photo-7129688.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      alt: "A person browsing the internet on a laptop at home",
     },
     {
       tab: "Support",
@@ -1393,8 +1351,8 @@ const tailored: Record<
         </>
       ),
       cta: { label: "Contact ICOLINK", to: "/contact" },
-      img: "https://images.unsplash.com/photo-1604594849809-dfedbc827105?auto=format&fit=crop&w=1200&q=70",
-      alt: "Coins stacked on a surface",
+      img: "https://images.pexels.com/photos/7709115/pexels-photo-7709115.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      alt: "A team of customer support professionals wearing headsets",
     },
   ],
   developer: [
@@ -1409,8 +1367,8 @@ const tailored: Record<
         </>
       ),
       cta: { label: "Ask about CCTV", to: "/contact" },
-      img: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=70",
-      alt: "A laptop showing code",
+      img: "https://images.pexels.com/photos/37591155/pexels-photo-37591155.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      alt: "A security camera mounted on the corner of a building",
     },
     {
       tab: "Site survey",
@@ -1423,8 +1381,8 @@ const tailored: Record<
         </>
       ),
       cta: { label: "Contact our team", to: "/contact" },
-      img: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=70",
-      alt: "An analytics dashboard on a tablet",
+      img: "https://images.pexels.com/photos/8961004/pexels-photo-8961004.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      alt: "An engineer in safety gear holding a clipboard during a site survey",
     },
     {
       tab: "Equipment",
@@ -1437,8 +1395,8 @@ const tailored: Record<
         </>
       ),
       cta: { label: "Talk to our team", to: "/contact" },
-      img: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=1200&q=70",
-      alt: "A phone on a desk",
+      img: "https://images.pexels.com/photos/14773064/pexels-photo-14773064.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      alt: "Security cameras mounted on a metal pole",
     },
     {
       tab: "Aftercare",
@@ -1451,8 +1409,8 @@ const tailored: Record<
         </>
       ),
       cta: { label: "Contact support", to: "/help" },
-      img: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=70",
-      alt: "A laptop showing code",
+      img: "https://images.pexels.com/photos/442154/pexels-photo-442154.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      alt: "A technician maintaining equipment after installation",
     },
   ],
 };
@@ -1547,22 +1505,22 @@ const articles = [
     title: "How to choose the right internet speed for your home",
     category: "Internet tips",
     date: "Sep 12, 2026",
-    img: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=900&q=70",
-    alt: "A phone on a desk",
+    img: "https://images.pexels.com/photos/32698507/pexels-photo-32698507.jpeg?auto=compress&cs=tinysrgb&w=900",
+    alt: "A modern WiFi 6 router with antennas on a wooden desk",
   },
   {
     title: "Simple ways to keep your Wi-Fi strong at home",
     category: "Guides",
     date: "Aug 28, 2026",
-    img: "https://images.unsplash.com/photo-1604594849809-dfedbc827105?auto=format&fit=crop&w=900&q=70",
-    alt: "Stacked coins",
+    img: "https://images.pexels.com/photos/29711663/pexels-photo-29711663.jpeg?auto=compress&cs=tinysrgb&w=900",
+    alt: "A white wireless router with four antennas",
   },
   {
     title: "What to expect on installation day",
     category: "Installation",
     date: "Aug 14, 2026",
-    img: "https://images.unsplash.com/photo-1554224154-26032ffc0d07?auto=format&fit=crop&w=900&q=70",
-    alt: "Documents and a phone on a desk",
+    img: "https://images.pexels.com/photos/38171148/pexels-photo-38171148.jpeg?auto=compress&cs=tinysrgb&w=900",
+    alt: "A technician installing cables during a home setup",
   },
 ];
 

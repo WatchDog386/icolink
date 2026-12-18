@@ -1,18 +1,26 @@
-import { Link } from "@tanstack/react-router";
-import { ArrowRight, Sparkles, Wifi } from "lucide-react";
-import { useState } from "react";
-import { fxBody, fxCardTitle, fxH2, fxPad } from "@/components/app/marketing/fx";
+﻿import { Link } from "@tanstack/react-router";
+import {
+  ArrowRight,
+  Check,
+  MapPin,
+  ShieldCheck,
+  Wifi,
+  X,
+  Zap,
+} from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { fxBody, fxH2, fxPad } from "@/components/app/marketing/fx";
 import { cn } from "@/lib/utils";
 
 const LOCATIONS = ["Nyahururu", "Maralal", "Ol Kalou", "Ma4"] as const;
 type Location = (typeof LOCATIONS)[number];
 
-type Plan = { speed: number; price: number };
+type Plan = { speed: number; price: number; popular?: boolean };
 
 const STANDARD_PLANS: Plan[] = [
   { speed: 8, price: 1500 },
   { speed: 12, price: 2000 },
-  { speed: 20, price: 2500 },
+  { speed: 20, price: 2500, popular: true },
   { speed: 25, price: 3000 },
   { speed: 30, price: 3500 },
 ];
@@ -22,7 +30,7 @@ const PACKAGES: Record<Location, Plan[]> = {
   Maralal: [
     { speed: 12, price: 2000 },
     { speed: 15, price: 2500 },
-    { speed: 20, price: 3000 },
+    { speed: 20, price: 3000, popular: true },
     { speed: 25, price: 3500 },
     { speed: 35, price: 4000 },
   ],
@@ -30,92 +38,418 @@ const PACKAGES: Record<Location, Plan[]> = {
   Ma4: STANDARD_PLANS,
 };
 
+const PLAN_TIERS: Record<number, { label: string; idealFor: string }> = {
+  8: { label: "Basic", idealFor: "Light browsing" },
+  12: { label: "Essential", idealFor: "Everyday home" },
+  15: { label: "Home Plus", idealFor: "Streaming & WFH" },
+  20: { label: "Standard", idealFor: "Best value" },
+  25: { label: "Family Pro", idealFor: "Heavy streaming" },
+  30: { label: "Ultra", idealFor: "Small offices" },
+  35: { label: "Premium", idealFor: "Power teams" },
+};
+
+const PLAN_FEATURES: Record<number, { included: string[]; excluded: string[] }> = {
+  8: {
+    included: ["Email & social media", "SD video streaming"],
+    excluded: ["4K streaming", "Gaming", "Work from home"],
+  },
+  12: {
+    included: ["HD video streaming", "Video calls", "Smart home ready"],
+    excluded: ["4K streaming", "Competitive gaming"],
+  },
+  15: {
+    included: ["Full HD streaming", "Gaming & video calls", "Work from home ready"],
+    excluded: ["4K multi-stream", "Business grade"],
+  },
+  20: {
+    included: ["Full HD streaming", "Online gaming", "Work from home ready", "Up to 8 devices"],
+    excluded: ["4K multi-stream"],
+  },
+  25: {
+    included: ["4K streaming", "Competitive gaming", "Large household", "Up to 12 devices"],
+    excluded: ["Business grade"],
+  },
+  30: {
+    included: ["4K multi-stream", "Team collaboration", "Small business ready", "Up to 15 devices"],
+    excluded: [],
+  },
+  35: {
+    included: ["4K multi-stream", "Team collaboration", "Business grade", "Up to 20 devices"],
+    excluded: [],
+  },
+};
+
+/* ─── Hexagonal Button ─── */
+function HexButton({
+  children,
+  variant = "teal",
+  className,
+}: {
+  children: ReactNode;
+  variant?: "teal" | "orange" | "white";
+  className?: string;
+}) {
+  const colorMap = {
+    teal: "bg-[#0ea5b8] text-white hover:bg-[#0c8a99]",
+    orange: "bg-[#f97316] text-white hover:bg-[#ea580c]",
+    white: "bg-white text-[#071426] hover:bg-slate-100",
+  };
+
+  return (
+    <Link
+      to="/contact"
+      className={cn(
+        "group relative inline-flex h-9 items-center justify-center gap-1.5 px-5 fs-11 font-bold uppercase tracking-wider transition-all duration-200",
+        colorMap[variant],
+        className,
+      )}
+      style={{
+        clipPath: "polygon(10% 0%, 90% 0%, 100% 50%, 90% 100%, 10% 100%, 0% 50%)",
+      }}
+    >
+      {children}
+      <ArrowRight
+        size={12}
+        className="transition-transform duration-200 group-hover:translate-x-1"
+        aria-hidden
+      />
+    </Link>
+  );
+}
+
+/* ─── Diagonal Stripe Pattern ─── */
+function StripePattern({ color }: { color: "teal" | "orange" }) {
+  const bgColor = color === "teal" ? "#0ea5b8" : "#f97316";
+  return (
+    <svg
+      className="pointer-events-none absolute inset-0 h-full w-full opacity-10"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <defs>
+        <pattern
+          id={`stripes-${color}`}
+          width="8"
+          height="8"
+          patternUnits="userSpaceOnUse"
+          patternTransform="rotate(45)"
+        >
+          <line
+            x1="0"
+            y1="0"
+            x2="0"
+            y2="8"
+            stroke={bgColor}
+            strokeWidth="2"
+          />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill={`url(#stripes-${color})`} />
+    </svg>
+  );
+}
+
+/* ─── Single Pricing Card ─── */
+function PricingCard({
+  plan,
+  location,
+  variant,
+  index,
+  isRaised,
+}: {
+  plan: Plan;
+  location: Location;
+  variant: "teal" | "white" | "orange";
+  index: number;
+  isRaised?: boolean;
+}) {
+  const tier = PLAN_TIERS[plan.speed] ?? { label: "Fiber", idealFor: "High-speed" };
+  const features = PLAN_FEATURES[plan.speed] ?? {
+    included: ["Unlimited data", "Local support"],
+    excluded: [],
+  };
+
+  const isDark = variant !== "white";
+  const ribbonColor =
+    variant === "teal"
+      ? "bg-[#0c8a99]"
+      : variant === "orange"
+        ? "bg-[#ea580c]"
+        : "bg-[#f97316]";
+
+  const cardBg =
+    variant === "teal"
+      ? "bg-[#0ea5b8]"
+      : variant === "orange"
+        ? "bg-[#f97316]"
+        : "bg-white";
+
+  const textColor = isDark ? "text-white" : "text-[#071426]";
+  const mutedColor = isDark ? "text-white/70" : "text-slate-500";
+  const subMuted = isDark ? "text-white/50" : "text-slate-400";
+  const dividerColor = isDark ? "bg-white/20" : "bg-slate-200";
+
+  const btnVariant =
+    variant === "teal" ? "orange" : variant === "orange" ? "white" : "teal";
+
+  return (
+    <article
+      style={{ animationDelay: `${index * 80}ms` }}
+      className="group relative z-10 flex h-full flex-col"
+    >
+      {/* Ribbon fold top */}
+      <div className="relative">
+        <div
+          className={cn(
+            "relative mx-auto w-[85%] rounded-t-lg px-3 pt-3 pb-2.5 text-center",
+            ribbonColor,
+          )}
+        >
+          <p className="fs-10 font-bold uppercase tracking-[0.12em] text-white/80">
+            {tier.idealFor}
+          </p>
+          <h3 className="mt-0.5 text-lg font-extrabold uppercase tracking-wide text-white">
+            {tier.label}
+          </h3>
+        </div>
+        {/* Fold shadow */}
+        <div
+          className="absolute -bottom-2 left-1/2 h-4 w-[85%] -translate-x-1/2"
+          style={{
+            background:
+              "linear-gradient(to bottom, rgba(0,0,0,0.15), transparent)",
+          }}
+        />
+      </div>
+
+      {/* Main card body */}
+      <div
+        className={cn(
+          "relative flex flex-1 flex-col overflow-hidden rounded-b-2xl px-4 pt-5 pb-6 shadow-lg",
+          cardBg,
+          isRaised && "shadow-2xl",
+          variant === "teal" && "shadow-[0_12px_40px_rgba(14,165,184,0.3)]",
+          variant === "orange" && "shadow-[0_12px_40px_rgba(249,115,22,0.3)]",
+          variant === "white" && "shadow-[0_12px_40px_rgba(7,20,38,0.12)]",
+        )}
+      >
+        {/* Diagonal stripe overlay for dark cards */}
+        {isDark && <StripePattern color={variant === "teal" ? "teal" : "orange"} />}
+
+        {/* Speed Display */}
+        <div className="relative z-10 mt-1 text-center">
+          <div className="flex items-baseline justify-center gap-1">
+            <span
+              className={cn(
+                "text-3xl font-black leading-none tracking-tight",
+                textColor,
+              )}
+            >
+              {plan.speed}
+            </span>
+            <span
+              className={cn("fs-11 font-bold uppercase tracking-wide", mutedColor)}
+            >
+              Mbps
+            </span>
+          </div>
+        </div>
+
+        {/* Divider */}
+        <div className={cn("relative z-10 my-4 h-px", dividerColor)} />
+
+        {/* Features List */}
+        <ul className="relative z-10 mb-5 flex-1 space-y-2">
+          {features.included.map((feature, i) => (
+            <li key={`inc-${i}`} className="flex items-center gap-2">
+              <span
+                className={cn(
+                  "grid size-4 shrink-0 place-items-center rounded-full",
+                  variant === "teal"
+                    ? "bg-white/20 text-white"
+                    : variant === "orange"
+                      ? "bg-white/20 text-white"
+                      : "bg-[#0ea5b8]/10 text-[#0ea5b8]",
+                )}
+              >
+                <Check size={10} strokeWidth={3} aria-hidden />
+              </span>
+              <span
+                className={cn("fs-12 font-medium leading-snug", textColor)}
+              >
+                {feature}
+              </span>
+            </li>
+          ))}
+          {features.excluded.map((feature, i) => (
+            <li key={`exc-${i}`} className="flex items-center gap-2">
+              <span
+                className={cn(
+                  "grid size-4 shrink-0 place-items-center rounded-full",
+                  variant === "teal"
+                    ? "bg-white/10 text-white/40"
+                    : variant === "orange"
+                      ? "bg-white/10 text-white/40"
+                      : "bg-slate-100 text-slate-400",
+                )}
+              >
+                <X size={9} strokeWidth={3} aria-hidden />
+              </span>
+              <span
+                className={cn("fs-12 leading-snug line-through", subMuted)}
+              >
+                {feature}
+              </span>
+            </li>
+          ))}
+        </ul>
+
+        {/* Price */}
+        <div className="relative z-10 mb-5 text-center">
+          <div className="flex items-baseline justify-center gap-0.5">
+            <span className={cn("fs-12 font-bold", mutedColor)}>KSh</span>
+            <span
+              className={cn(
+                "text-2xl font-black leading-none tracking-tight",
+                textColor,
+              )}
+            >
+              {plan.price.toLocaleString("en-KE")}
+            </span>
+          </div>
+          <p className={cn("mt-1 fs-11 font-medium", subMuted)}>per month</p>
+        </div>
+
+        {/* CTA Button */}
+        <div className="relative z-10 flex justify-center">
+          <HexButton variant={btnVariant}>
+            Buy Now
+          </HexButton>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/* ─── Main Section ─── */
 export function PackagesSection() {
   const [location, setLocation] = useState<Location>("Nyahururu");
   const plans = PACKAGES[location];
 
   return (
-    <section id="internet-packages" className="bg-white">
-      <div className={cn("page-container", fxPad)}>
-        <div className="text-center">
-          <p className="fs-13 font-medium uppercase tracking-[0.12em] text-cta">
-            Internet packages
-          </p>
-          <h2 className={cn(fxH2, "mt-[12px] text-fx-navy")}>Choose your perfect plan</h2>
-          <p className={cn(fxBody, "mt-[12px] text-fx-navy/70")}>
-            Explore the available internet packages for your area.
+    <section
+      id="internet-packages"
+      className="relative overflow-hidden bg-[#f4f7fb]"
+    >
+      {/* Subtle ambient background */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -top-24 left-1/2 h-[420px] w-[780px] -translate-x-1/2 rounded-full bg-gradient-to-r from-[#0ea5b8]/8 via-[#f97316]/6 to-[#0ea5b8]/8 blur-3xl"
+      />
+
+      <div className={cn("page-container relative z-10", fxPad)}>
+        {/* Header */}
+        <div className="mx-auto max-w-2xl text-center">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#0ea5b8]/20 bg-white/80 px-3.5 py-1.5 fs-13 font-semibold uppercase tracking-[0.12em] text-[#0ea5b8] shadow-xs backdrop-blur-sm">
+            <Zap size={14} className="fill-current" aria-hidden />
+            Fiber Internet Packages
+          </span>
+
+          <h2 className={cn(fxH2, "mt-4 text-[#071426]")}>
+            Fast, reliable Wi-Fi built for your area
+          </h2>
+
+          <p className={cn(fxBody, "mt-3 text-slate-600")}>
+            Pick your town below to view unlimited monthly home and business plans with zero data caps.
           </p>
         </div>
 
-        <div className="mt-[30px] flex flex-col items-center gap-[10px]">
-          <span className="inline-flex items-center gap-[6px] fs-13 font-medium uppercase tracking-[0.12em] text-fx-navy/65">
-            <Sparkles size={14} aria-hidden />
-            Select location
-          </span>
+        {/* Location Selector */}
+        <div className="mt-8 flex flex-col items-center gap-3">
+          <div className="inline-flex items-center gap-1.5 fs-13 font-medium text-slate-500">
+            <MapPin size={15} className="text-[#0ea5b8]" aria-hidden />
+            <span>Showing coverage for</span>
+            <strong className="font-semibold text-[#071426]">{location}</strong>
+          </div>
+
           <div
             role="group"
             aria-label="Select location"
-            className="inline-flex flex-wrap justify-center gap-[4px] rounded-2xl border border-fx-line bg-mist p-[4px] sm:rounded-full"
+            className="inline-flex flex-wrap justify-center gap-1.5 rounded-2xl border border-slate-200/90 bg-white/90 p-1.5 shadow-[0_6px_24px_rgba(7,20,38,0.06)] backdrop-blur-md sm:rounded-full"
           >
-            {LOCATIONS.map((loc) => (
-              <button
-                key={loc}
-                type="button"
-                onClick={() => setLocation(loc)}
-                aria-pressed={location === loc}
-                className={cn(
-                  "h-[36px] rounded-full px-[18px] fs-13 font-medium transition-colors",
-                  location === loc
-                    ? "bg-[#0b5fb0] text-white shadow-sm"
-                    : "text-fx-navy/65 hover:bg-white hover:text-fx-navy",
-                )}
-              >
-                {loc}
-              </button>
-            ))}
+            {LOCATIONS.map((loc) => {
+              const active = location === loc;
+              return (
+                <button
+                  key={loc}
+                  type="button"
+                  onClick={() => setLocation(loc)}
+                  aria-pressed={active}
+                  className={cn(
+                    "h-[38px] cursor-pointer rounded-full px-5 fs-13 font-semibold transition-all duration-200",
+                    active
+                      ? "bg-[#071426] text-white shadow-[0_4px_12px_rgba(7,20,38,0.22)]"
+                      : "text-slate-600 hover:bg-slate-100 hover:text-[#071426]",
+                  )}
+                >
+                  {loc}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        <div className="mt-[38px] grid gap-[18px] sm:grid-cols-2 lg:grid-cols-5">
-          {plans.map((plan) => (
-            <article
-              key={plan.speed}
-              className="group relative flex flex-col rounded-[16px] border border-[#dbe5f2] bg-white p-[20px] pt-[24px] transition-all duration-300 hover:-translate-y-1 hover:border-[#0b5fb0]/35 hover:shadow-[0_18px_40px_rgba(8,43,87,0.12)]"
-            >
-              <span className="mx-auto grid size-[44px] place-items-center rounded-full bg-[#edf4fd] text-[#0b5fb0] transition-colors duration-300 group-hover:bg-[#0b5fb0] group-hover:text-white">
-                <Wifi size={20} strokeWidth={1.8} aria-hidden />
-              </span>
+        {/* Ribbon Pricing Cards */}
+        <div className="mt-14 grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+          {plans.map((plan, index) => {
+            const variantOrder: Array<"teal" | "white" | "orange"> = [
+              "teal",
+              "white",
+              "orange",
+              "white",
+              "teal",
+            ];
+            const variant = variantOrder[index % variantOrder.length] ?? "white";
+            const isRaised = Boolean(plan.popular);
 
-              <h3 className="mt-[16px] text-center text-fx-navy">
-                <span className="numeric fs-24 font-medium leading-none">{plan.speed}</span>{" "}
-                <span className="fs-13 font-medium text-fx-navy/65">Mbps</span>
-              </h3>
-
-              <div className="my-[18px] h-px bg-fx-line" />
-
-              <p className="text-center text-fx-navy">
-                <span className="fs-13 font-medium text-fx-navy/65">KSh</span>{" "}
-                <span className="numeric fs-30 font-semibold leading-none tracking-tight">
-                  {plan.price.toLocaleString("en-KE")}
-                </span>
-              </p>
-              <p className="mt-[8px] text-center fs-13 text-fx-navy/60">per month · {location}</p>
-
-              <div className="mt-auto pt-[22px]">
-                <Link
-                  to="/contact"
-                  className="inline-flex h-[42px] w-full items-center justify-center gap-[6px] rounded-full bg-cta fs-13 font-medium uppercase tracking-[0.03em] text-white transition-colors hover:bg-cta-hover"
-                >
-                  Get started
-                  <ArrowRight
-                    size={15}
-                    className="transition-transform group-hover:translate-x-0.5"
-                    aria-hidden
-                  />
-                </Link>
+            return (
+              <div key={`${location}-${plan.speed}`} className="h-full w-full">
+                <PricingCard
+                  plan={plan}
+                  location={location}
+                  variant={variant}
+                  index={index}
+                  isRaised={isRaised}
+                />
               </div>
-            </article>
-          ))}
+            );
+          })}
+        </div>
+
+        {/* View All Plans Link */}
+        <div className="mt-10 text-center">
+          <Link
+            to="/pricing"
+            className="inline-flex items-center gap-2 fs-13 font-semibold text-[#0ea5b8] transition-colors hover:text-[#0c8a99]"
+          >
+            View all {plans.length} available plans
+            <ArrowRight size={14} aria-hidden />
+          </Link>
+        </div>
+
+        {/* Bottom Trust Strip */}
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs font-medium text-slate-500">
+          <span className="inline-flex items-center gap-1.5">
+            <ShieldCheck size={15} className="text-[#10b981]" aria-hidden />
+            No hidden charges
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <Wifi size={15} className="text-[#0ea5b8]" aria-hidden />
+            Truly unlimited data
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <Zap size={15} className="text-[#f97316]" aria-hidden />
+            Fast local installation & 24/7 support
+          </span>
         </div>
       </div>
     </section>

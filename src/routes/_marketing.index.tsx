@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PaystackHeroMap } from "@/components/app/WorldMap";
 import { heroLead, heroTitle } from "@/components/app/marketing/fx";
-import { PackagesSection } from "@/components/app/marketing/PackagesSection";
+
 import { PrimaryLink } from "@/components/app/marketing/ui";
+import { PackagesSection } from "@/components/app/marketing/PackagesSection";
 import { cn } from "@/lib/utils";
 import {
   CtaBanner,
