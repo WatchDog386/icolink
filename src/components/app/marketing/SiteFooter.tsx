@@ -103,7 +103,7 @@ function OpenAccountBand() {
  */
 export function SiteFooter({ openAccount = false }: { openAccount?: boolean }) {
   return (
-    <footer className="relative overflow-hidden bg-ink bg-[radial-gradient(120%_90%_at_0%_0%,#1d464f_0%,#092a36_55%,#071f28_100%)]">
+    <footer className="relative overflow-hidden bg-[#082b57]">
       <DottedWorld className="absolute left-1/2 top-1/2 w-[135%] max-w-none -translate-x-1/2 -translate-y-1/2 text-white/[0.09] md:w-[110%]" />
       {openAccount ? (
         <div className="relative">
