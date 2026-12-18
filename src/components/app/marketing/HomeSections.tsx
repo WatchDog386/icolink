@@ -905,7 +905,7 @@ const CODE_FILES: Record<(typeof CODE_TABS)[number], { name: string; dot: string
   windows: { name: "windows.txt", dot: "bg-[#0078d4]" },
   macos: { name: "macos.txt", dot: "bg-[#6e6e73]" },
   android: { name: "android.txt", dot: "bg-[#3ddc84]" },
-  router: { name: "router.txt", dot: "bg-[#00b87a]" },
+  router: { name: "router.txt", dot: "bg-[#3b82f6]" },
 };
 
 /**

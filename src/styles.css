@@ -6,7 +6,7 @@
 
 /*
  * ICOLINK Gateway — Paystack dashboard design system.
- * Canvas #F5F6FA, white cards, navy ink (#011B33), Paystack green (#00B87A),
+ * Canvas #F5F6FA, white cards, navy ink (#011B33), blue accent (#2563EB),
  * hairline #E4E9F0 borders, 8px radius, Graphik/Inter type.
  * Never hardcode colors in components — use these tokens.
  */
@@ -67,11 +67,11 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  /* Brand palette, after basispoint.group: teal (#2c8286) for links, active
-     states and icons, bright green (#1fc341) for every main action, and a deep
-     teal-navy ink (#092a36) for dark surfaces, on soft off-white.
-     Every one of these is a real Tailwind utility: bg-brand, text-brand-ink,
-     border-ink-line, bg-mist … Use them instead of arbitrary hexes. */
+  /* Brand palette: blue (#2563eb) for links, active states and icons, orange
+     (#fe710d) for every main action, and a deep navy ink (#0b2239) for dark
+     surfaces, on soft off-white. Every one of these is a real Tailwind
+     utility: bg-brand, text-brand-ink, border-ink-line, bg-mist … Use them
+     instead of arbitrary hexes. */
 
   /* "Create account" in the homepage hero and the site header: the same
      green as every main action (fx-green, primary). */
@@ -84,55 +84,54 @@
 
   /* Light surfaces */
 
-  /* Merchant dashboard, in the site's basispoint.group palette: cool
-     teal-grey type and hairlines on off-white, green for the main action,
-     teal for links, tabs and highlights. The `green`/`blue` names are
-     historical roles, not colours. */
-  --color-dash-text: #3d4f55;
-  --color-dash-muted: #74868b;
-  --color-dash-faint: #a9b6b9;
-  --color-dash-line: #e3e9e8;
-  --color-dash-row: #eef1f0;
-  --color-dash-canvas: #f8fafa;
-  --color-dash-rail: #f3f6f5;
+  /* Merchant dashboard: cool slate type and hairlines on off-white, green for
+     the main action, blue for links, tabs and highlights. The `green`/`blue`
+     names are historical roles, not colours. */
+  --color-dash-text: #475569;
+  --color-dash-muted: #7b8a9e;
+  --color-dash-faint: #a3b0c2;
+  --color-dash-line: #e1e8f2;
+  --color-dash-row: #eef3fb;
+  --color-dash-canvas: #f7f9fd;
+  --color-dash-rail: #f3f6fc;
   --color-dash-action: #fe710d;
   --color-dash-action-hover: #c55d13;
-  --color-dash-green: #2c8286;
-  --color-dash-green-hover: #1b6d71;
-  --color-dash-green-soft: #e4f0ef;
-  --color-dash-blue: #2c8286;
+  --color-dash-green: #2563eb;
+  --color-dash-green-hover: #1d4ed8;
+  --color-dash-green-soft: #dbeafe;
+  --color-dash-blue: #2563eb;
   --color-dash-red: #f05050;
   --color-dash-amber: #e8a33d;
-  /* The dashboard's top bar: the site's deep teal-navy. */
-  --color-dash-nav: #092a36;
-  --color-dash-nav-raised: #1d464f;
-  --color-dash-nav-text: #e6efef;
-  --color-dash-nav-label: #8fa6ab;
-  --color-dash-nav-active: #7cc4c6;
-  --color-dash-support: #132f38;
+  /* The dashboard's top bar: the site's deep navy. */
+  --color-dash-nav: #0b2239;
+  --color-dash-nav-raised: #1d3a52;
+  --color-dash-nav-text: #e6efff;
+  --color-dash-nav-label: #8fa3bd;
+  --color-dash-nav-active: #93c5fd;
+  --color-dash-support: #132a3f;
 
   /* Live dashboard (/v2), shown once a business is approved: a light rail
-     on a pale off-white canvas, white rounded panels, teal-navy type and one
-     teal for the active state. `lv-blue` is that role, not a colour. */
-  --color-lv-canvas: #f3f5f4;
-  --color-lv-line: #e1e7e6;
-  --color-lv-soft: #edf1f0;
-  --color-lv-text: #092a36;
-  --color-lv-body: #2f4249;
-  --color-lv-muted: #5f7177;
-  --color-lv-faint: #97a6aa;
-  --color-lv-blue: #2c8286;
-  --color-lv-blue-hover: #1b6d71;
-  --color-lv-blue-soft: #e4f0ef;
-  --color-lv-green: #12825f;
-  --color-lv-green-soft: #e6f5ee;
+     on a pale off-white canvas, white rounded panels, navy type and one
+     blue for the active state. `lv-blue` is that role, not a colour. */
+  --color-lv-canvas: #f3f6fc;
+  --color-lv-line: #e1e8f2;
+  --color-lv-soft: #edf1f9;
+  --color-lv-text: #0b2239;
+  --color-lv-body: #334155;
+  --color-lv-muted: #64748b;
+  --color-lv-faint: #94a3b8;
+  --color-lv-blue: #2563eb;
+  --color-lv-blue-hover: #1d4ed8;
+  --color-lv-blue-soft: #dbeafe;
+  --color-lv-green: #2563eb;
+  --color-lv-green-soft: #dbeafe;
   --color-lv-red: #cc3b35;
   --color-lv-red-soft: #fdeceb;
   --color-lv-amber: #a86400;
   --color-lv-amber-soft: #fff3de;
   /* The Command Center rail's one accent, behind the page you're on and
      the business initial. */
-  --color-lv-rail-accent: #2c8286;
+  --color-lv-rail-accent: #2563eb;
 
   /* forex.com's secondary action, used once on the Why page. */
   --color-fx-orange: #fe710d;
@@ -149,7 +148,7 @@
      green, red and blue so the three streams read as ICOLINK's "trio". */
   --color-paper: #f6f4ee;
   --color-paper-line: #e6e1d4;
-  --color-rail-mpesa: #00b87a;
+  --color-rail-mpesa: #3b82f6;
   --color-rail-airtel: #e5484d;
   --color-rail-card: #3b6ff5;
 
@@ -169,59 +168,59 @@
  * can re-tint them if a page ever needs to.
  */
 @theme {
-  /* Hero teal: the gradient under the hero, deep at the copy side and
+  /* Hero blue: the gradient under the hero, deep at the copy side and
      lightening toward the photo. The header's Sign up pill and search button
      take it too. */
-  --color-hero-deep: #092a36;
-  --color-hero: #2c8286;
-  --color-hero-light: #7cc4c6;
-  --color-hero-mist: #eef1f0;
+  --color-hero-deep: #0b2239;
+  --color-hero: #2563eb;
+  --color-hero-light: #60a5fa;
+  --color-hero-mist: #eef3fb;
 
-  /* Marketing sections, after basispoint.group: one deep teal-navy, an
-     off-white page, green for the main action and teal for links and icons. */
-  --color-fx-navy: #092a36;
-  --color-fx-bg: #eef1f0;
+  /* Marketing sections: one deep navy ink, an off-white page, orange for
+     the main action and blue for links and icons. */
+  --color-fx-navy: #0b2239;
+  --color-fx-bg: #eef3fb;
   --color-fx-green: #fe710d;
   --color-fx-green-hover: #c55d13;
-  --color-fx-blue: #2c8286;
-  --color-fx-sky: #7cc4c6;
-  --color-fx-line: #dde5e4;
+  --color-fx-blue: #2563eb;
+  --color-fx-sky: #60a5fa;
+  --color-fx-line: #dbe4f0;
 
   /* Brand, ink, light surfaces and the hero/blade accents. Kept here, not in
      `@theme inline`, so bg-brand, bg-ink and the rest compile to var() and
      a wrapper can re-tint them. Each group is described in `@theme inline` above. */
-  --color-brand: #2c8286;
-  --color-brand-hover: #1b6d71;
-  --color-brand-ink: #1b6d71;
-  --color-brand-soft: #7cc4c6;
-  --color-brand-blue: #2c8286;
+  --color-brand: #2563eb;
+  --color-brand-hover: #1d4ed8;
+  --color-brand-ink: #1d4ed8;
+  --color-brand-soft: #60a5fa;
+  --color-brand-blue: #2563eb;
   --color-ink: #082b57;
-  --color-ink-nav: #082631;
-  --color-ink-raised: #1d464f;
-  --color-ink-hover: #132f38;
-  --color-ink-pop: #0d2633;
-  --color-ink-line: #1d464f;
-  --color-ink-code: #082631;
-  --color-mist: #f8fafa;
-  --color-canvas: #eef1f0;
-  --color-edb-charcoal: #092a36;
-  --color-edb-navy: #132f38;
-  --color-edb-slate: #1d464f;
+  --color-ink-nav: #0a1f33;
+  --color-ink-raised: #1d3a52;
+  --color-ink-hover: #132a3f;
+  --color-ink-pop: #0d2133;
+  --color-ink-line: #1d3a52;
+  --color-ink-code: #0a1f33;
+  --color-mist: #f7f9fd;
+  --color-canvas: #eef3fb;
+  --color-edb-charcoal: #0b2239;
+  --color-edb-navy: #132a3f;
+  --color-edb-slate: #1d3a52;
   --color-edb-gold: #fe710d;
 
-  /* Navbar, after hostpinnacle.co.ke: deep navy and lime green action. */
+  /* Navbar: deep navy and orange action. */
   --color-hp-navy: #0c293a;
   --color-hp-green: #fe710d;
 }
 
 /*
  * The homepage's surfaces, after basispoint.group. The page sits on soft
- * off-white #f8fafa rather than pure white (white sections included), its
- * alternate bands on #eef1f0 (fx-bg above). Colour only: no layout changes.
+ * off-white #f7f9fd rather than pure white (white sections included), its
+ * alternate bands on #eef3fb (fx-bg above). Colour only: no layout changes.
  */
 .home-palette {
   background-color: var(--color-mist);
-  color: #132f38;
+  color: #132a3f;
 }
 
 .home-palette section.bg-white {
@@ -231,95 +230,94 @@
 :root {
   --radius: 0.5rem;
 
-  /* After basispoint.group: white cards on soft off-white, teal-navy type,
-     cool teal-grey hairlines, green for the primary action and teal for
-     focus, info and the active rail item. */
+  /* White cards on soft off-white, navy type, cool slate hairlines, orange
+     for the primary action and blue for focus, info and the active rail item. */
   --background: #ffffff;
-  --foreground: #132f38;
+  --foreground: #132a3f;
 
   --card: #ffffff;
-  --card-foreground: #132f38;
+  --card-foreground: #132a3f;
   --popover: #ffffff;
-  --popover-foreground: #132f38;
+  --popover-foreground: #132a3f;
 
   /* One orange for every primary action */
   --primary: #fe710d;
   --primary-foreground: #ffffff;
 
-  --secondary: #eef1f0;
-  --secondary-foreground: #132f38;
+  --secondary: #eef3fb;
+  --secondary-foreground: #132a3f;
 
-  --muted: #f8fafa;
-  --muted-foreground: #4d6168;
+  --muted: #f7f9fd;
+  --muted-foreground: #4b5c72;
 
   /* neutral hover tint */
-  --accent: #eef1f0;
-  --accent-foreground: #132f38;
+  --accent: #eef3fb;
+  --accent-foreground: #132a3f;
 
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
-  --success: #047857;
+  --success: #2563eb;
   --success-foreground: #ffffff;
   --warning: #92400e;
   --warning-foreground: #fef3c7;
-  --info: #2c8286;
+  --info: #2563eb;
   --info-foreground: #ffffff;
 
-  --border: #e1e7e6;
-  --input: #cfd9d8;
-  --ring: rgb(44 130 134 / 0.45);
+  --border: #e1e8f2;
+  --input: #cbd5e1;
+  --ring: rgb(37 99 235 / 0.45);
 
-  --chart-1: #2c8286;
-  --chart-2: #7cc4c6;
-  --chart-3: #1fc341;
-  --chart-4: #dde5e4;
-  --chart-5: #092a36;
+  --chart-1: #2563eb;
+  --chart-2: #60a5fa;
+  --chart-3: #3b82f6;
+  --chart-4: #dbe4f0;
+  --chart-5: #0b2239;
 
   /* Sidebar tokens mirror the reference rail (handled inline in Shell) */
-  --sidebar: #092a36;
-  --sidebar-foreground: #a9bcbf;
-  --sidebar-primary: #7cc4c6;
-  --sidebar-primary-foreground: #092a36;
-  --sidebar-accent: #1d464f;
-  --sidebar-accent-foreground: #e6efef;
-  --sidebar-border: #1d464f;
-  --sidebar-ring: #7cc4c6;
+  --sidebar: #0b2239;
+  --sidebar-foreground: #a8b6c8;
+  --sidebar-primary: #60a5fa;
+  --sidebar-primary-foreground: #0b2239;
+  --sidebar-accent: #1d3a52;
+  --sidebar-accent-foreground: #e6efff;
+  --sidebar-border: #1d3a52;
+  --sidebar-ring: #60a5fa;
 }
 
 .dark {
-  --background: #071f28;
-  --foreground: #e8efee;
-  --card: #0c2a35;
-  --card-foreground: #e8efee;
-  --popover: #0c2a35;
-  --popover-foreground: #e8efee;
-  --primary: #3fd664;
-  --primary-foreground: #092a36;
-  --secondary: #12343f;
-  --secondary-foreground: #e8efee;
-  --muted: #12343f;
-  --muted-foreground: #93a9ad;
-  --accent: #4fb3b6;
-  --accent-foreground: #092a36;
+  --background: #081a2b;
+  --foreground: #e8effa;
+  --card: #0d2236;
+  --card-foreground: #e8effa;
+  --popover: #0d2236;
+  --popover-foreground: #e8effa;
+  --primary: #60a5fa;
+  --primary-foreground: #0b2239;
+  --secondary: #122c45;
+  --secondary-foreground: #e8effa;
+  --muted: #122c45;
+  --muted-foreground: #93a3b8;
+  --accent: #60a5fa;
+  --accent-foreground: #0b2239;
   --destructive: #f06666;
   --destructive-foreground: #ffffff;
-  --success: #3ccf91;
-  --success-foreground: #062a1c;
+  --success: #60a5fa;
+  --success-foreground: #0b2239;
   --warning: #f5b942;
   --warning-foreground: #3d2a05;
-  --info: #4fb3b6;
-  --info-foreground: #092a36;
+  --info: #60a5fa;
+  --info-foreground: #0b2239;
   --border: rgb(255 255 255 / 12%);
   --input: rgb(255 255 255 / 16%);
-  --ring: #4fb3b6;
-  --sidebar: #082631;
-  --sidebar-foreground: #b7c8cb;
-  --sidebar-primary: #4fb3b6;
-  --sidebar-primary-foreground: #092a36;
-  --sidebar-accent: rgb(79 179 182 / 0.14);
-  --sidebar-accent-foreground: #d9efef;
+  --ring: #60a5fa;
+  --sidebar: #0a1f33;
+  --sidebar-foreground: #b6c4d6;
+  --sidebar-primary: #60a5fa;
+  --sidebar-primary-foreground: #0b2239;
+  --sidebar-accent: rgb(96 165 250 / 0.14);
+  --sidebar-accent-foreground: #dbeafe;
   --sidebar-border: rgb(255 255 255 / 10%);
-  --sidebar-ring: #4fb3b6;
+  --sidebar-ring: #60a5fa;
 }
 
 @layer base {
@@ -350,7 +348,7 @@
     font-family: var(--font-sans);
     letter-spacing: -0.01em;
     font-weight: 500;
-    color: #092a36;
+    color: #0b2239;
   }
 
   ::selection {
@@ -400,13 +398,13 @@
   0%,
   100% {
     box-shadow:
-      0 8px 24px rgb(31 195 65 / 0.4),
-      0 0 18px 2px rgb(31 195 65 / 0.35);
+      0 8px 24px rgb(37 99 235 / 0.4),
+      0 0 18px 2px rgb(37 99 235 / 0.35);
   }
   50% {
     box-shadow:
-      0 10px 30px rgb(31 195 65 / 0.6),
-      0 0 36px 9px rgb(31 195 65 / 0.5);
+      0 10px 30px rgb(37 99 235 / 0.6),
+      0 0 36px 9px rgb(37 99 235 / 0.5);
   }
 }
 
@@ -420,8 +418,8 @@
   .glow-brand {
     animation: none;
     box-shadow:
-      0 8px 24px rgb(31 195 65 / 0.45),
-      0 0 24px 4px rgb(31 195 65 / 0.4);
+      0 8px 24px rgb(37 99 235 / 0.45),
+      0 0 24px 4px rgb(37 99 235 / 0.4);
   }
 }
 
@@ -476,8 +474,8 @@
   .glow-brand {
     animation: none;
     box-shadow:
-      0 8px 24px rgb(31 195 65 / 0.45),
-      0 0 24px 4px rgb(31 195 65 / 0.4);
+      0 8px 24px rgb(37 99 235 / 0.45),
+      0 0 24px 4px rgb(37 99 235 / 0.4);
   }
 }
 
@@ -535,12 +533,12 @@
 /* Former gradient headline — now a solid brand color for legibility. */
 @utility text-gradient-brand {
   background: none;
-  color: #2c8286;
+  color: #2563eb;
 }
 
 @utility text-gradient-brand-dark {
   background: none;
-  color: #7cc4c6;
+  color: #60a5fa;
 }
 
 /* Marketing content column, matched to paystack.com's `l-container--lg`: at

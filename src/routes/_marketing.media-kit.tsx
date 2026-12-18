@@ -27,12 +27,12 @@ export const Route = createFileRoute("/_marketing/media-kit")({
 
 /* Mirrors the tokens in src/styles.css — keep the two in step. */
 const colors = [
-  { name: "Teal", hex: "#2c8286", use: "Links, eyebrows, active states" },
-  { name: "Green", hex: "#1fc341", use: "Primary actions, sign-up" },
-  { name: "Soft teal", hex: "#7cc4c6", use: "Accents on dark surfaces" },
-  { name: "Ink navy", hex: "#092a36", use: "Dark sections, headings" },
-  { name: "Deep slate", hex: "#1d464f", use: "Raised dark surfaces, dividers" },
-  { name: "Off-white", hex: "#f8fafa", use: "Page and light sections" },
+  { name: "Blue", hex: "#2563eb", use: "Links, eyebrows, active states" },
+  { name: "Orange", hex: "#fe710d", use: "Primary actions, sign-up" },
+  { name: "Soft blue", hex: "#60a5fa", use: "Accents on dark surfaces" },
+  { name: "Ink navy", hex: "#0b2239", use: "Dark sections, headings" },
+  { name: "Deep slate", hex: "#1d3a52", use: "Raised dark surfaces, dividers" },
+  { name: "Off-white", hex: "#f7f9fd", use: "Page and light sections" },
 ];
 
 const BOILERPLATE = `ICOLINK Technologies Limited provides fast, reliable and affordable internet and CCTV installation for homes, businesses and communities in Kenya. We serve Nyahururu, Maralal, Ol Kalou and Ma4, with monthly internet packages from KSh 1,500 and CCTV installation for homes and businesses.`;

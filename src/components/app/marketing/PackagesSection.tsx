@@ -90,7 +90,7 @@ function HexButton({
   className?: string;
 }) {
   const colorMap = {
-    teal: "bg-[#0ea5b8] text-white hover:bg-[#0c8a99]",
+    teal: "bg-[#2563eb] text-white hover:bg-[#1d4ed8]",
     orange: "bg-[#f97316] text-white hover:bg-[#ea580c]",
     white: "bg-white text-[#071426] hover:bg-slate-100",
   };
@@ -119,7 +119,7 @@ function HexButton({
 
 /* ─── Diagonal Stripe Pattern ─── */
 function StripePattern({ color }: { color: "teal" | "orange" }) {
-  const bgColor = color === "teal" ? "#0ea5b8" : "#f97316";
+  const bgColor = color === "teal" ? "#2563eb" : "#f97316";
   return (
     <svg
       className="pointer-events-none absolute inset-0 h-full w-full opacity-10"
@@ -171,14 +171,14 @@ function PricingCard({
   const isDark = variant !== "white";
   const ribbonColor =
     variant === "teal"
-      ? "bg-[#0c8a99]"
+      ? "bg-[#1d4ed8]"
       : variant === "orange"
         ? "bg-[#ea580c]"
         : "bg-[#f97316]";
 
   const cardBg =
     variant === "teal"
-      ? "bg-[#0ea5b8]"
+      ? "bg-[#2563eb]"
       : variant === "orange"
         ? "bg-[#f97316]"
         : "bg-white";
@@ -227,7 +227,7 @@ function PricingCard({
           "relative flex flex-1 flex-col overflow-hidden rounded-b-2xl px-4 pt-5 pb-6 shadow-lg",
           cardBg,
           isRaised && "shadow-2xl",
-          variant === "teal" && "shadow-[0_12px_40px_rgba(14,165,184,0.3)]",
+          variant === "teal" && "shadow-[0_12px_40px_rgba(37,99,235,0.3)]",
           variant === "orange" && "shadow-[0_12px_40px_rgba(249,115,22,0.3)]",
           variant === "white" && "shadow-[0_12px_40px_rgba(7,20,38,0.12)]",
         )}
@@ -268,7 +268,7 @@ function PricingCard({
                     ? "bg-white/20 text-white"
                     : variant === "orange"
                       ? "bg-white/20 text-white"
-                      : "bg-[#0ea5b8]/10 text-[#0ea5b8]",
+                      : "bg-[#2563eb]/10 text-[#2563eb]",
                 )}
               >
                 <Check size={10} strokeWidth={3} aria-hidden />
@@ -343,13 +343,13 @@ export function PackagesSection() {
       {/* Subtle ambient background */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -top-24 left-1/2 h-[420px] w-[780px] -translate-x-1/2 rounded-full bg-gradient-to-r from-[#0ea5b8]/8 via-[#f97316]/6 to-[#0ea5b8]/8 blur-3xl"
+        className="pointer-events-none absolute -top-24 left-1/2 h-[420px] w-[780px] -translate-x-1/2 rounded-full bg-gradient-to-r from-[#2563eb]/8 via-[#f97316]/6 to-[#2563eb]/8 blur-3xl"
       />
 
       <div className={cn("page-container relative z-10", fxPad)}>
         {/* Header */}
         <div className="mx-auto max-w-2xl text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#0ea5b8]/20 bg-white/80 px-3.5 py-1.5 fs-13 font-semibold uppercase tracking-[0.12em] text-[#0ea5b8] shadow-xs backdrop-blur-sm">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#2563eb]/20 bg-white/80 px-3.5 py-1.5 fs-13 font-semibold uppercase tracking-[0.12em] text-[#2563eb] shadow-xs backdrop-blur-sm">
             <Zap size={14} className="fill-current" aria-hidden />
             Fiber Internet Packages
           </span>
@@ -366,7 +366,7 @@ export function PackagesSection() {
         {/* Location Selector */}
         <div className="mt-8 flex flex-col items-center gap-3">
           <div className="inline-flex items-center gap-1.5 fs-13 font-medium text-slate-500">
-            <MapPin size={15} className="text-[#0ea5b8]" aria-hidden />
+            <MapPin size={15} className="text-[#2563eb]" aria-hidden />
             <span>Showing coverage for</span>
             <strong className="font-semibold text-[#071426]">{location}</strong>
           </div>
@@ -429,7 +429,7 @@ export function PackagesSection() {
         <div className="mt-10 text-center">
           <Link
             to="/pricing"
-            className="inline-flex items-center gap-2 fs-13 font-semibold text-[#0ea5b8] transition-colors hover:text-[#0c8a99]"
+            className="inline-flex items-center gap-2 fs-13 font-semibold text-[#2563eb] transition-colors hover:text-[#1d4ed8]"
           >
             View all {plans.length} available plans
             <ArrowRight size={14} aria-hidden />
@@ -439,11 +439,11 @@ export function PackagesSection() {
         {/* Bottom Trust Strip */}
         <div className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs font-medium text-slate-500">
           <span className="inline-flex items-center gap-1.5">
-            <ShieldCheck size={15} className="text-[#10b981]" aria-hidden />
+            <ShieldCheck size={15} className="text-[#3b82f6]" aria-hidden />
             No hidden charges
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <Wifi size={15} className="text-[#0ea5b8]" aria-hidden />
+            <Wifi size={15} className="text-[#2563eb]" aria-hidden />
             Truly unlimited data
           </span>
           <span className="inline-flex items-center gap-1.5">

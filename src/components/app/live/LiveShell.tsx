@@ -314,7 +314,7 @@ function BusinessMenu() {
   );
 }
 
-const TINTS = ["#d6453d", "#2c8286", "#3b6fd4", "#b7621b", "#7c4dbd", "#1f8a92"];
+const TINTS = ["#d6453d", "#2563eb", "#3b6fd4", "#b7621b", "#7c4dbd", "#3b82f6"];
 
 function initials(name: string) {
   return (
