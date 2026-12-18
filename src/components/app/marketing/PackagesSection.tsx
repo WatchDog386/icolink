@@ -263,15 +263,15 @@ function PricingCard({
             <li key={`inc-${i}`} className="flex items-center gap-2">
               <span
                 className={cn(
-                  "grid size-4 shrink-0 place-items-center rounded-full",
+                  "grid size-5 shrink-0 place-items-center rounded-full",
                   variant === "teal"
-                    ? "bg-white/20 text-white"
+                    ? "bg-white text-[#2563eb]"
                     : variant === "orange"
-                      ? "bg-white/20 text-white"
-                      : "bg-[#2563eb]/10 text-[#2563eb]",
+                      ? "bg-white text-[#f97316]"
+                      : "bg-[#2563eb] text-white",
                 )}
               >
-                <Check size={10} strokeWidth={3} aria-hidden />
+                <Check size={12} strokeWidth={3} aria-hidden />
               </span>
               <span
                 className={cn("fs-12 font-medium leading-snug", textColor)}
@@ -284,15 +284,15 @@ function PricingCard({
             <li key={`exc-${i}`} className="flex items-center gap-2">
               <span
                 className={cn(
-                  "grid size-4 shrink-0 place-items-center rounded-full",
+                  "grid size-5 shrink-0 place-items-center rounded-full",
                   variant === "teal"
-                    ? "bg-white/10 text-white/40"
+                    ? "bg-white/25 text-white"
                     : variant === "orange"
-                      ? "bg-white/10 text-white/40"
-                      : "bg-slate-100 text-slate-400",
+                      ? "bg-white/25 text-white"
+                      : "bg-slate-200 text-slate-500",
                 )}
               >
-                <X size={9} strokeWidth={3} aria-hidden />
+                <X size={11} strokeWidth={3} aria-hidden />
               </span>
               <span
                 className={cn("fs-12 leading-snug line-through", subMuted)}
@@ -438,16 +438,22 @@ export function PackagesSection() {
 
         {/* Bottom Trust Strip */}
         <div className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs font-medium text-slate-500">
-          <span className="inline-flex items-center gap-1.5">
-            <ShieldCheck size={15} className="text-[#3b82f6]" aria-hidden />
+          <span className="inline-flex items-center gap-2">
+            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#2563eb] text-white">
+              <ShieldCheck size={16} aria-hidden />
+            </span>
             No hidden charges
           </span>
-          <span className="inline-flex items-center gap-1.5">
-            <Wifi size={15} className="text-[#2563eb]" aria-hidden />
+          <span className="inline-flex items-center gap-2">
+            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#2563eb] text-white">
+              <Wifi size={16} aria-hidden />
+            </span>
             Truly unlimited data
           </span>
-          <span className="inline-flex items-center gap-1.5">
-            <Zap size={15} className="text-[#f97316]" aria-hidden />
+          <span className="inline-flex items-center gap-2">
+            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#2563eb] text-white">
+              <Zap size={16} aria-hidden />
+            </span>
             Fast local installation & 24/7 support
           </span>
         </div>
