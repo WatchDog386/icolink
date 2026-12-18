@@ -18,235 +18,119 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_marketing/integration")({
   head: () => ({
     meta: [
-      { title: "Integrations — TrioPay" },
+      { title: "Getting Connected — ICOLINK" },
       {
         name: "description",
         content:
-          "Collect payments quickly with plugins, platforms and integrations that connect your store, site or workflow to TrioPay.",
+          "How ICOLINK gets your home, business or community online: coverage checks, internet installation, router setup and CCTV installation in Nyahururu, Maralal, Ol Kalou and Ma4.",
       },
     ],
   }),
-  component: IntegrationsPage,
+  component: GettingConnectedPage,
 });
 
-/*
- * Laid out after forex.com's "Trading tools" page: a light hero with the copy
- * beside an image, a navy
- * band of two alternating callouts, a large image-left promo, a grey band
- * that opens on a centred title (here the searchable directory, as shadowed
- * cards), and a promo with a bullet list beside an image.
- */
-
-const CATEGORIES = [
-  "Online Store",
-  "Site Builder",
-  "Form Builder",
-  "Invoicing & Accounting",
-  "Memberships & Subscriptions",
-  "Events & Ticketing",
-  "Workflow Automation",
-  "App Builder",
-  "Learning",
-  "Web Host Management",
-] as const;
+const CATEGORIES = ["Service Areas", "Installation", "Router Setup", "CCTV", "Support"] as const;
 
 type Category = (typeof CATEGORIES)[number];
 
-type Integration = {
+type Topic = {
   name: string;
   body: string;
   categories: Category[];
-  /** Two-letter mark used in place of a partner logo. */
+  /** Two-letter mark used in place of an icon. */
   mark: string;
 };
 
-const integrations: Integration[] = [
+const topics: Topic[] = [
   {
-    name: "WooCommerce",
-    body: "The most popular open-source eCommerce platform, built on WordPress.",
-    categories: ["Online Store"],
-    mark: "Wo",
+    name: "Nyahururu",
+    body: "Internet packages from 8 Mbps at KSh 1,500, with installation and CCTV support for homes, shops and offices.",
+    categories: ["Service Areas"],
+    mark: "Ny",
   },
   {
-    name: "Shopify",
-    body: "The all-in-one commerce platform to start, run and grow a business.",
-    categories: ["Online Store"],
-    mark: "Sh",
+    name: "Maralal",
+    body: "Packages from 12 Mbps at KSh 2,000, with internet installation and CCTV support for homes and businesses.",
+    categories: ["Service Areas"],
+    mark: "Ma",
   },
   {
-    name: "WordPress",
-    body: "Drop a TrioPay checkout into any WordPress page with a shortcode.",
-    categories: ["Site Builder", "Online Store"],
-    mark: "Wp",
+    name: "Ol Kalou",
+    body: "Home and business internet from 8 Mbps at KSh 1,500, plus router setup and CCTV installation.",
+    categories: ["Service Areas"],
+    mark: "Ok",
   },
   {
-    name: "Wix",
-    body: "A site builder that gives you the freedom to design and manage your web presence.",
-    categories: ["Site Builder"],
-    mark: "Wx",
+    name: "Ma4",
+    body: "Reliable internet from 8 Mbps at KSh 1,500, with installation and CCTV support for the community.",
+    categories: ["Service Areas"],
+    mark: "M4",
   },
   {
-    name: "Zapier",
-    body: "An automation platform that connects your apps and automates workflows.",
-    categories: ["Workflow Automation"],
-    mark: "Zp",
-  },
-  {
-    name: "Xero",
-    body: "An accounting suite for managing everyday business tasks and reconciliation.",
-    categories: ["Invoicing & Accounting"],
-    mark: "Xe",
-  },
-  {
-    name: "QuickBooks",
-    body: "Match TrioPay settlements to your ledger without manual journal entries.",
-    categories: ["Invoicing & Accounting"],
-    mark: "Qb",
-  },
-  {
-    name: "Zoho Books",
-    body: "One platform for managing your accounting tasks and running your finances.",
-    categories: ["Invoicing & Accounting"],
-    mark: "Zb",
-  },
-  {
-    name: "Bubble",
-    body: "A framework that lets you design and build applications without a line of code.",
-    categories: ["App Builder"],
-    mark: "Bu",
-  },
-  {
-    name: "Webflow",
-    body: "Design, build and launch responsive sites visually, then take payments on them.",
-    categories: ["Site Builder"],
-    mark: "Wf",
-  },
-  {
-    name: "BigCommerce",
-    body: "A flexible, open SaaS platform for building your online store.",
-    categories: ["Online Store"],
-    mark: "Bc",
-  },
-  {
-    name: "Medusa",
-    body: "A lightweight and intuitive JavaScript engine for scalable eCommerce.",
-    categories: ["Online Store"],
-    mark: "Me",
-  },
-  {
-    name: "Gravity Forms",
-    body: "A WordPress form management plugin for building custom payment forms.",
-    categories: ["Form Builder"],
-    mark: "Gf",
-  },
-  {
-    name: "Typeform",
-    body: "Collect a payment at the end of a form without leaving the conversation.",
-    categories: ["Form Builder"],
-    mark: "Tf",
-  },
-  {
-    name: "MemberPress",
-    body: "A WordPress plugin for creating compelling membership sites.",
-    categories: ["Memberships & Subscriptions"],
-    mark: "Mp",
-  },
-  {
-    name: "Chargebee",
-    body: "Subscription management — automate billing, reduce churn and grow recurring revenue.",
-    categories: ["Memberships & Subscriptions"],
-    mark: "Cb",
-  },
-  {
-    name: "Paid Memberships Pro",
-    body: "Manage member subscriptions with recurring payments on WordPress.",
-    categories: ["Memberships & Subscriptions"],
-    mark: "Pm",
-  },
-  {
-    name: "Ticketsasa",
-    body: "Sell event tickets across Kenya and settle takings straight to M-Pesa.",
-    categories: ["Events & Ticketing"],
-    mark: "Ts",
-  },
-  {
-    name: "The Events Calendar",
-    body: "Calendars, ticketing and WordPress tools to manage your events.",
-    categories: ["Events & Ticketing"],
-    mark: "Ec",
-  },
-  {
-    name: "Eventbrite",
-    body: "Take ticket payments on local currency rails without a separate gateway.",
-    categories: ["Events & Ticketing"],
-    mark: "Eb",
-  },
-  {
-    name: "Moodle",
-    body: "A learning management system for building and selling learning sites.",
-    categories: ["Learning"],
-    mark: "Mo",
-  },
-  {
-    name: "Teachable",
-    body: "A friendly platform to create, sell and manage online courses.",
-    categories: ["Learning"],
-    mark: "Te",
-  },
-  {
-    name: "Thinkific",
-    body: "Create, sell and manage online courses with ease.",
-    categories: ["Learning"],
-    mark: "Th",
-  },
-  {
-    name: "Make",
-    body: "Build visual automations that fire on TrioPay webhooks.",
-    categories: ["Workflow Automation"],
-    mark: "Mk",
-  },
-  {
-    name: "Bumpa",
-    body: "The order and inventory management tool that growing Kenyan shops run on.",
-    categories: ["Online Store"],
-    mark: "Bp",
-  },
-  {
-    name: "OpenCart",
-    body: "A free, open-source eCommerce platform with a TrioPay payment module.",
-    categories: ["Online Store"],
-    mark: "Oc",
-  },
-  {
-    name: "PrestaShop",
-    body: "An efficient open-source solution for launching your online store.",
-    categories: ["Online Store"],
-    mark: "Ps",
-  },
-  {
-    name: "Craft CMS",
-    body: "A flexible, customizable platform for creating bespoke web experiences.",
-    categories: ["Site Builder"],
+    name: "Coverage check",
+    body: "Tell us your location and we confirm which package and service is available for your site.",
+    categories: ["Installation"],
     mark: "Cc",
   },
   {
-    name: "WHMCS",
-    body: "A web hosting automation platform for billing and automating your business.",
-    categories: ["Web Host Management"],
-    mark: "Wh",
+    name: "Package selection",
+    body: "Choose the right speed for your home, shop or office, from 8 Mbps up to 35 Mbps.",
+    categories: ["Installation"],
+    mark: "Ps",
   },
   {
-    name: "Easy Digital Downloads",
-    body: "The simplest way to sell digital products on WordPress.",
-    categories: ["Online Store"],
-    mark: "Ed",
+    name: "Cable & router fitting",
+    body: "Our technicians install the connection, mount the router and test the signal around your premises.",
+    categories: ["Installation"],
+    mark: "Cr",
+  },
+  {
+    name: "Router login",
+    body: "Open your router's admin page at http://192.168.1.1 using the details on the sticker underneath.",
+    categories: ["Router Setup"],
+    mark: "Rl",
+  },
+  {
+    name: "Wi-Fi name & password",
+    body: "Set a memorable network name and a strong WPA2 or WPA3 password for your home or business.",
+    categories: ["Router Setup"],
+    mark: "Wf",
+  },
+  {
+    name: "DNS & band settings",
+    body: "Use reliable DNS servers and choose between 2.4 GHz for range and 5 GHz for speed.",
+    categories: ["Router Setup"],
+    mark: "Dn",
+  },
+  {
+    name: "Camera placement",
+    body: "Plan indoor and outdoor CCTV positions for clear views of entrances, walkways and stock areas.",
+    categories: ["CCTV"],
+    mark: "Cp",
+  },
+  {
+    name: "Remote viewing",
+    body: "Connect your cameras to your ICOLINK network and watch live footage from your phone.",
+    categories: ["CCTV"],
+    mark: "Rv",
+  },
+  {
+    name: "Slow connection help",
+    body: "Move your router to an open central spot, reduce interference and test speeds close to the device.",
+    categories: ["Support"],
+    mark: "Tr",
+  },
+  {
+    name: "Talk to support",
+    body: "Call 0703 126 213 or email icolinktechnologies@gmail.com for billing, setup or fault help.",
+    categories: ["Support"],
+    mark: "Cs",
   },
 ];
 
 const unsplash = (id: string) =>
   `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1400&q=72`;
 
-/** The reference's uppercase link with a trailing triangle, as a button. */
 function ArrowButton({
   onClick,
   children,
@@ -274,22 +158,19 @@ function ArrowButton({
   );
 }
 
-/* ───────────────────────────────────────────────────────────── the page */
-
-function IntegrationsPage() {
+function GettingConnectedPage() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<Category | "All">("All");
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return integrations.filter((i) => {
+    return topics.filter((i) => {
       const inCategory = category === "All" || i.categories.includes(category);
       const matches = !q || i.name.toLowerCase().includes(q) || i.body.toLowerCase().includes(q);
       return inCategory && matches;
     });
   }, [query, category]);
 
-  /** Filters the directory to one category and brings it into view. */
   const browse = (c: Category) => {
     setQuery("");
     setCategory(c);
@@ -301,123 +182,115 @@ function IntegrationsPage() {
 
   return (
     <>
-      {/* ── light hero: copy beside an image ── */}
       <section className="bg-[linear-gradient(100deg,#f9f9fc_0%,#eef2f9_55%,#dfe7f5_100%)]">
         <div className="page-container">
           <div className="grid items-center gap-[40px] py-[101px] lg:grid-cols-2 lg:py-[121px]">
             <div>
-              <h1 className={cn(fxPageH1, "text-fx-navy")}>Integrations</h1>
+              <h1 className={cn(fxPageH1, "text-fx-navy")}>Getting connected</h1>
               <p className={cn(fxCopy, "mt-[20px] max-w-[560px]")}>
-                Connect TrioPay to the store, site, accounting tool or workflow you already use.
-                Pick a plugin, or build your own on the API — no custom work required.
+                From choosing a package to switching on your Wi-Fi and cameras, here is how ICOLINK
+                gets your home, business or community online.
               </p>
               <div className="mt-[28px] flex flex-wrap gap-[10px]">
-                <ActionPill to="/register">Create a free account</ActionPill>
-                <OutlinePill to="/docs">Read the docs</OutlinePill>
+                <ActionPill to="/contact">Book installation</ActionPill>
+                <OutlinePill to="/docs">Read the setup guide</OutlinePill>
               </div>
             </div>
             <img
               src={unsplash("1559526324-4b87b5e36e44")}
-              alt="A laptop on a desk"
+              alt="A laptop on a desk ready for an internet installation"
               className="aspect-[4/3] w-full rounded-[10px] object-cover shadow-[0_0_10px_0_rgb(0_0_0/0.14)]"
             />
           </div>
         </div>
       </section>
 
-      {/* ── navy band: two callouts, the second reversed ── */}
       <section className="bg-fx-navy">
         <div className={cn("page-container space-y-[50px] lg:space-y-[20px]", fxPad)}>
-          {/* Media left, copy right; on phones the copy leads. */}
           <div className="flex flex-col-reverse gap-[30px] lg:flex-row lg:items-center">
             <div className="lg:flex-1">
               <img
                 src={unsplash("1556742049-0cfed4f6a45d")}
-                alt="A customer paying at a shop counter"
+                alt="A technician installing a router in a home"
                 loading="lazy"
                 className="aspect-[16/9] w-full rounded-[10px] object-cover"
               />
             </div>
             <div className="lg:flex-1 lg:pl-[30px]">
-              <h2 className={cn(fxPageH2, "text-white")}>Online store plugins</h2>
+              <h2 className={cn(fxPageH2, "text-white")}>Internet installation</h2>
               <p className={cn(fxCopyDark, "mt-[20px]")}>
-                Install the TrioPay plugin on WooCommerce, Shopify, BigCommerce or OpenCart, paste
-                your keys, and take M-Pesa, Airtel Money and cards at checkout the same day.
+                We confirm coverage in Nyahururu, Maralal, Ol Kalou or Ma4, recommend a package from
+                8 Mbps to 35 Mbps, run the cabling and test your connection before we leave.
               </p>
               <p className="mt-[16px] fs-13 lh-20 text-white/70">
-                Requirements vary by platform and version; each plugin lists its own.
+                Installation time depends on your site and existing wiring; our team will explain
+                what to expect before the visit.
               </p>
               <ArrowButton
-                onClick={() => browse("Online Store")}
+                onClick={() => browse("Installation")}
                 tone="white"
                 className="mt-[24px]"
               >
-                Browse store plugins
+                See installation steps
               </ArrowButton>
             </div>
           </div>
 
-          {/* Copy left, media right; on phones the copy leads. */}
           <div className="flex flex-col-reverse gap-[30px] lg:flex-row-reverse lg:items-center">
             <div className="lg:flex-1">
               <img
                 src={unsplash("1522202176988-66273c2fd55f")}
-                alt="Colleagues working together at a laptop"
+                alt="Colleagues reviewing a CCTV setup at a laptop"
                 loading="lazy"
                 className="aspect-[16/9] w-full rounded-[10px] object-cover"
               />
             </div>
             <div className="lg:flex-1 lg:pr-[30px]">
-              <h2 className={cn(fxPageH2, "text-white")}>Workflow automation</h2>
+              <h2 className={cn(fxPageH2, "text-white")}>CCTV installation</h2>
               <p className={cn(fxCopyDark, "mt-[20px]")}>
-                Fire Zapier and Make workflows on TrioPay events — a new payment, a failed prompt, a
-                settled batch — and update your sheets, CRM or team chat without code or servers.
+                Add indoor and outdoor cameras to your home, shop or business, with recording setup
+                and remote viewing on your phone — planned around your Wi-Fi coverage.
               </p>
-              <ArrowButton
-                onClick={() => browse("Workflow Automation")}
-                tone="white"
-                className="mt-[24px]"
-              >
-                Browse automation tools
+              <ArrowButton onClick={() => browse("CCTV")} tone="white" className="mt-[24px]">
+                See CCTV setup
               </ArrowButton>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ── large image-left promo ── */}
       <section className="bg-white">
         <div className="page-container py-[60px] lg:py-[90px]">
           <div className="flex flex-col items-center gap-[40px] lg:flex-row lg:gap-[50px]">
             <img
               src={unsplash("1498050108023-c5249f4df085")}
-              alt="A laptop showing code"
+              alt="A laptop showing router settings"
               loading="lazy"
               className="aspect-[1153/823] w-full rounded-[10px] object-cover lg:w-[58%]"
             />
             <div className="lg:flex-1">
-              <h2 className={cn(fxPageH3, "text-fx-navy")}>Build your own with the API</h2>
+              <h2 className={cn(fxPageH3, "text-fx-navy")}>
+                Already have a package? Set up your router
+              </h2>
               <p className={cn(fxCopy, "mt-[20px]")}>
-                One REST API for every rail, typed SDKs for Node, PHP and Python, and signed
-                webhooks you can replay. If your platform isn&apos;t listed, you can still be live
-                this week.
+                Our setup guide walks you through router login, choosing your Wi-Fi name and
+                password, applying DNS settings and checking your connection and CCTV cameras.
               </p>
               <OutlinePill to="/docs" className="mt-[28px]">
-                Read the docs
+                Read the setup guide
               </OutlinePill>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ── grey band: the directory as shadowed cards ── */}
       <section id="directory" className="scroll-mt-[90px] bg-fx-bg">
         <div className={cn("page-container", fxPad)}>
           <div className="mx-auto max-w-[990px] text-center">
-            <h2 className={cn(fxPageH2, "text-fx-navy")}>Integrations directory</h2>
+            <h2 className={cn(fxPageH2, "text-fx-navy")}>Coverage &amp; setup directory</h2>
             <p className={cn(fxCopy, "mt-[16px]")}>
-              Every plugin, platform and tool that works with TrioPay today. Search by name, or
-              narrow it down by what you&apos;re building.
+              Service areas and setup topics to help you get online. Search by place or by what you
+              need to do.
             </p>
           </div>
 
@@ -426,8 +299,8 @@ function IntegrationsPage() {
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search integrations"
-              aria-label="Search integrations"
+              placeholder="Search areas and setup topics"
+              aria-label="Search areas and setup topics"
               className="h-[48px] w-full rounded-full border-2 border-fx-navy bg-white pl-[50px] pr-[18px] fs-16 text-black outline-none transition-shadow placeholder:text-black/40 focus:shadow-[0_0_0_3px_rgb(9_84_181/0.25)]"
             />
           </label>
@@ -446,22 +319,22 @@ function IntegrationsPage() {
                     : "border-fx-navy/25 bg-white text-fx-navy hover:border-fx-navy",
                 )}
               >
-                {c === "All" ? "All integrations" : c}
+                {c === "All" ? "All topics" : c}
               </button>
             ))}
           </div>
 
           <p className="mt-[24px] text-center fs-14 text-black/70" aria-live="polite">
-            {results.length} {results.length === 1 ? "integration" : "integrations"}
+            {results.length} {results.length === 1 ? "topic" : "topics"}
           </p>
 
           {results.length === 0 ? (
             <div className="mx-auto mt-[20px] max-w-[560px] rounded-[10px] bg-white p-[40px] text-center shadow-[0_0_10px_0_rgb(0_0_0/0.14)]">
               <p className={cn(fxCardTitle, "text-fx-navy")}>
-                No integration matches &ldquo;{query.trim()}&rdquo;
+                No topic matches &ldquo;{query.trim()}&rdquo;
               </p>
               <p className={cn(fxCopy, "mt-[10px]")}>
-                Try a different term, or browse everything we support.
+                Try a different term, or browse everything we cover.
               </p>
               <button
                 type="button"
@@ -471,7 +344,7 @@ function IntegrationsPage() {
                 }}
                 className="mt-[20px] inline-flex h-[44px] items-center rounded-full bg-fx-green px-[24px] fs-14 font-medium uppercase tracking-[0.03em] text-white transition-colors hover:bg-fx-green-hover"
               >
-                View all integrations
+                View all topics
               </button>
             </div>
           ) : (
@@ -496,20 +369,20 @@ function IntegrationsPage() {
         </div>
       </section>
 
-      {/* ── bullet-list promo beside an image ── */}
       <section className="bg-white">
         <div className="page-container py-[60px] lg:py-[90px]">
           <div className="flex flex-col items-center gap-[40px] lg:flex-row lg:gap-[50px]">
             <div className="lg:flex-1">
-              <h2 className={cn(fxPageH3, "text-fx-navy")}>Can&apos;t find your platform?</h2>
+              <h2 className={cn(fxPageH3, "text-fx-navy")}>Can&apos;t find your area?</h2>
               <p className={cn(fxCopy, "mt-[20px]")}>
-                We add integrations based on what our merchants ask for, so tell us what you use.
+                Our service areas include Nyahururu, Maralal, Ol Kalou and Ma4. If you are nearby or
+                planning an installation, get in touch and we will let you know what is possible.
               </p>
               <ul className="mt-[24px] space-y-[16px]">
                 {[
-                  "Request an integration and we'll let you know when it ships",
-                  "Built one yourself? Send it over and we'll review it for the directory",
-                  "Or call the API directly with our Node, PHP and Python SDKs",
+                  "Tell us your location and what you need — home, business or community internet",
+                  "Ask about CCTV installation for your shop, home or compound",
+                  "Call 0703 126 213 or email icolinktechnologies@gmail.com",
                 ].map((b) => (
                   <li key={b} className={cn(fxCopy, "flex gap-[16px]")}>
                     <Check
@@ -522,13 +395,13 @@ function IntegrationsPage() {
                 ))}
               </ul>
               <div className="mt-[30px] flex flex-wrap gap-[10px]">
-                <ActionPill to="/contact">Request an integration</ActionPill>
-                <OutlinePill to="/contact">Submit your integration</OutlinePill>
+                <ActionPill to="/contact">Talk to ICOLINK</ActionPill>
+                <OutlinePill to="/docs">Read the service guide</OutlinePill>
               </div>
             </div>
             <img
               src={unsplash("1454165804606-c3d57bc86b40")}
-              alt="A team reviewing figures at a table"
+              alt="A team planning a network installation at a table"
               loading="lazy"
               className="aspect-[3/4] w-full max-w-[420px] rounded-[10px] object-cover lg:w-[38%]"
             />

@@ -1,37 +1,28 @@
 import { Link } from "@tanstack/react-router";
 import {
-  Activity,
-  Banknote,
+  Building2,
   Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   Clock,
-  Coins,
   Copy,
   CreditCard,
-  FileCode2,
   FileSpreadsheet,
-  Gauge,
   Globe2,
-  Landmark,
-  LayoutDashboard,
+  Headset,
   LifeBuoy,
-  Mail,
   Link2,
   Lock,
+  Mail,
   MonitorSmartphone,
-  Receipt,
-  RefreshCw,
   Rocket,
   Scale,
   Search,
   Send,
   ShieldCheck,
   Smartphone,
-  Users,
-  Wallet,
-  Webhook,
+  Wrench,
   type LucideIcon,
 } from "lucide-react";
 import {
@@ -65,13 +56,13 @@ import {
 
 /*
  * Everything on the homepage below the hero, laid out section by section after
- * forex.com: "Why TrioPay?" beside a 2×2 card grid, a navy split with one huge figure, an icon list
- * beside a wordmark, story cards, a device shot, the API panel, a tabbed rate
- * table, a tailored-content picker, article cards under a gradient banner,
- * trust copy, FAQs and the numbered account strip.
+ * forex.com: "Why ICOLINK?" beside a 2×2 card grid, a navy split with one huge
+ * figure, an icon list beside a wordmark, story cards, a device shot, a setup
+ * guide, a tabbed package table, a tailored-content picker, article cards under
+ * a gradient banner, trust copy, FAQs and the numbered account strip.
  */
 
-/* ─────────────────────────────────────────── 2. the way Kenya pays: rails */
+/* ───────────────────────────────────────── 2. our services: coverflow cards */
 
 /*
  * Laid out after basispoint.group's Services section: a centred intro on the
@@ -105,63 +96,62 @@ type Rail = {
   icon: LucideIcon;
 };
 
-/* Rates, caps and settlement as on the pricing page. Pricing publishes no
-   collection fee for bank transfer, so that pill names the rail instead. */
+/* Internet services shown in the existing services carousel. */
 const rails: Rail[] = [
   {
-    id: "bank",
-    name: "Bank transfer",
-    pill: "Pesalink",
-    lead: "Pesalink",
-    note: "Matched automatically",
-    body: "Pesalink transfers from any Kenyan bank, matched to the right payment automatically.",
-    photo: railPhoto("1541354329998-f4d9a9f9297f"),
-    alt: "A stone bank building with tall columns",
-    icon: Landmark,
+    id: "home",
+    name: "Home internet",
+    pill: "From KSh 1,500/mo",
+    lead: "Home internet",
+    note: "Plans vary by service area",
+    body: "Monthly internet packages for households. Check the plans listed for your area and contact ICOLINK to confirm availability.",
+    photo: "/icolinkimage.jpg.jpeg",
+    alt: "ICOLINK team member working with a laptop",
+    icon: MonitorSmartphone,
   },
   {
-    id: "airtel",
-    name: "Airtel Money",
-    pill: "1.5%",
-    lead: "1.5% per payment",
-    note: "Fee capped at KES 300",
-    body: "A payment prompt straight to your customer's Airtel line, at the same rate and fee cap as M-Pesa.",
-    photo: railPhoto("1611095973763-414019e72400"),
-    alt: "A man paying on his phone at a cafe table",
-    icon: Smartphone,
+    id: "business",
+    name: "Business internet",
+    pill: "Packages by area",
+    lead: "Business internet",
+    note: "Ask about local availability",
+    body: "Internet connectivity for businesses. Contact our team to discuss availability and the package options listed for your service area.",
+    photo: "/project1.jpg.jpeg",
+    alt: "ICOLINK technicians working on a connectivity installation",
+    icon: Building2,
   },
   {
-    id: "mpesa",
-    name: "M-Pesa",
-    pill: "1.5%",
-    lead: "1.5% per payment",
-    note: "Fee capped at KES 300",
-    body: "STK push, Paybill and Till — the way most of Kenya pays. Your customer approves with their M-Pesa PIN, on any phone, with no app to install.",
-    photo: railPhoto("1556742049-0cfed4f6a45d"),
-    alt: "A customer paying by phone at a shop counter",
-    icon: Smartphone,
+    id: "installation",
+    name: "Internet installation",
+    pill: "Contact our team",
+    lead: "Internet installation",
+    note: "Availability depends on location",
+    body: "ICOLINK technicians install connectivity equipment. Contact the team to ask about service at your address.",
+    photo: "/gettoknowicolink.jpg.jpeg",
+    alt: "ICOLINK technicians installing a connection on a utility pole",
+    icon: Wrench,
   },
   {
-    id: "cards",
-    name: "Local cards",
-    pill: "2.9%",
-    lead: "2.9% per payment",
-    note: "Fee capped at KES 500",
-    body: "Visa and Mastercard issued in Kenya. Large payments get cheap fast: the fee never goes above KES 500.",
-    photo: railPhoto("1563013544-824ae1b704d3"),
-    alt: "A hand holding a debit card beside a laptop",
-    icon: CreditCard,
+    id: "support",
+    name: "Customer support",
+    pill: "Here to help",
+    lead: "Customer support",
+    note: "Call or email ICOLINK",
+    body: "Talk to the team about packages, service availability, installation and support.",
+    photo: "/icolinkimage.jpg.jpeg",
+    alt: "ICOLINK team member assisting with internet service",
+    icon: Headset,
   },
   {
-    id: "intl",
-    name: "International cards",
-    pill: "3.8%",
-    lead: "3.8% per payment",
-    note: "Charge in KES or USD",
-    body: "Visa and Mastercard from around the world. Charge in KES or USD, and settle into a Kenya-based USD account.",
+    id: "cctv",
+    name: "CCTV installation",
+    pill: "Homes and businesses",
+    lead: "CCTV installation",
+    note: "Ask about installation",
+    body: "CCTV installation services for homes and businesses. Contact ICOLINK to discuss your requirements.",
     photo: railPhoto("1436491865332-7a61a109cc05"),
     alt: "An aircraft wing above the clouds at sunrise",
-    icon: Globe2,
+    icon: ShieldCheck,
   },
 ];
 
@@ -185,17 +175,17 @@ function RailCard({ rail, active }: { rail: Rail; active: boolean }) {
         className="absolute inset-0 size-full select-none object-cover"
       />
       <span
-        className="absolute inset-0 bg-[linear-gradient(180deg,rgb(9_42_54/0.35)_0%,rgb(9_42_54/0)_30%,rgb(9_42_54/0)_62%,rgb(9_42_54/0.55)_100%)]"
+        className="absolute inset-0 bg-[linear-gradient(180deg,rgb(8_43_87/0.35)_0%,rgb(8_43_87/0)_30%,rgb(8_43_87/0)_62%,rgb(8_43_87/0.55)_100%)]"
         aria-hidden
       />
 
-      <span className="numeric absolute right-[5cqw] top-[5cqw] rounded-full border border-white/30 bg-[rgb(9_42_54/0.45)] px-[3.6cqw] py-[1.6cqw] text-[3.8cqw] font-medium backdrop-blur-sm">
+      <span className="numeric absolute right-[5cqw] top-[5cqw] rounded-full border border-white/30 bg-[rgb(8_43_87/0.45)] px-[3.6cqw] py-[1.6cqw] text-[3.8cqw] font-medium backdrop-blur-sm">
         {rail.pill}
       </span>
 
       <span
         className={cn(
-          "absolute inset-x-0 bottom-0 flex justify-center bg-[rgb(9_42_54/0.87)] py-[3.2cqw] transition-opacity duration-700",
+          "absolute inset-x-0 bottom-0 flex justify-center bg-[rgb(8_43_87/0.87)] py-[3.2cqw] transition-opacity duration-700",
           active ? "opacity-100" : "opacity-0",
         )}
       >
@@ -260,9 +250,6 @@ function useSlideshowHold() {
   };
 }
 
-/** How long each rail holds the middle before the slideshow moves on. */
-const RAIL_MS = 5000;
-
 /** The rail in the middle, the one before it, and whether the cards that
     wrapped round the ends of the shelf have faded back in yet. */
 type Shelf = { sel: number; from: number; settled: boolean };
@@ -272,7 +259,7 @@ function moveTo(s: Shelf, next: number): Shelf {
   return sel === s.sel ? s : { sel, from: s.sel, settled: false };
 }
 
-export function WhyTrioPay() {
+export function WhyICOLINK() {
   const [shelf, setShelf] = useState<Shelf>({ sel: 2, from: 2, settled: true });
   const { sel } = shelf;
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -305,34 +292,58 @@ export function WhyTrioPay() {
   const hold = useSlideshowHold();
   const { paused } = hold;
 
-  /* Restarts whenever the rail changes, so a manual pick gets a full turn. */
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  /* Vertical scroll through the tall wrapper walks the rail selection from
+     the first service to the last; once finished, the page scrolls on. */
   useEffect(() => {
-    if (paused) return;
-    const t = window.setTimeout(() => setShelf((s) => moveTo(s, s.sel + 1)), RAIL_MS);
-    return () => window.clearTimeout(t);
-  }, [sel, paused]);
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const wrap = wrapRef.current;
+      if (!wrap) return;
+      const rect = wrap.getBoundingClientRect();
+      const total = wrap.offsetHeight - window.innerHeight;
+      const p = total > 0 ? Math.min(1, Math.max(0, -rect.top / total)) : 0;
+      const next = Math.round(p * (rails.length - 1));
+      setShelf((s) => (s.sel === next ? s : moveTo(s, next)));
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
 
   return (
     <section className="relative overflow-x-clip bg-fx-bg text-fx-navy">
-      <div className="page-container pt-[72px] text-center lg:pt-[96px]">
-        <p className="fs-13 font-medium uppercase tracking-[0.22em] text-fx-blue">
-          Payment methods
-        </p>
-        <h2 className={cn(fxH2, "mx-auto mt-[18px] max-w-[760px] text-fx-navy")}>
-          Payments that work the way Kenya pays
-        </h2>
-        <p className="mx-auto mt-[24px] max-w-[574px] fs-16 lh-25 text-fx-navy/80">
-          Mobile money, bank transfers and cards through one integration, each priced in the open
-          and settled to your account the next business day.
-        </p>
-      </div>
-
-      {/* Card sizes and offsets below are in cqw of this wrapper; --h is the
-          card height, and the navy starts halfway down it. */}
       <div
-        {...hold.bind}
-        className="@container relative mt-[56px] pb-[88px] [--h:calc(var(--w)*0.9)] [--k1:0.8] [--k2:0.66] [--s1:52cqw] [--s2:84cqw] [--w:68cqw] sm:[--s1:34cqw] sm:[--s2:58cqw] sm:[--w:44cqw] lg:mt-[72px] lg:[--s1:27cqw] lg:[--s2:46cqw] lg:[--w:34cqw]"
+        ref={wrapRef}
+        style={{ height: `calc(100vh + ${(rails.length - 1) * 80}vh)` }}
       >
+        <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden">
+          <div className="page-container text-center">
+            <p className="fs-13 font-medium uppercase tracking-[0.22em] text-fx-blue">Our services</p>
+            <h2 className={cn(fxH2, "mx-auto mt-[14px] max-w-[760px] text-fx-navy")}>
+              Connectivity for homes and businesses
+            </h2>
+            <p className="mx-auto mt-[16px] max-w-[574px] fs-16 lh-25 text-fx-navy/80">
+              Home internet, business internet, installation, customer support and CCTV installation.
+            </p>
+          </div>
+
+          {/* Card sizes and offsets below are in cqw of this wrapper; --h is the
+              card height, and the navy starts halfway down it. */}
+          <div
+            {...hold.bind}
+            className="@container relative mt-[28px] pb-[24px] [--h:calc(var(--w)*0.9)] [--k1:0.8] [--k2:0.66] [--s1:52cqw] [--s2:84cqw] [--w:68cqw] sm:[--s1:34cqw] sm:[--s2:58cqw] sm:[--w:44cqw] lg:[--s1:26cqw] lg:[--s2:44cqw] lg:[--w:30cqw]"
+          >
         <div
           className="absolute inset-x-0 bottom-0 top-[calc(var(--h)/2+16px)] bg-ink"
           aria-hidden
@@ -384,9 +395,9 @@ export function WhyTrioPay() {
 
         <div className="page-container relative">
           <div
-            role="tablist"
-            aria-label="Payment methods"
-            className="-mx-4 mt-[44px] flex snap-x gap-[28px] overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-5 lg:gap-0 lg:overflow-visible lg:px-0"
+          role="tablist"
+            aria-label="ICOLINK services"
+            className="-mx-4 mt-[28px] flex snap-x gap-[28px] overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-5 lg:gap-0 lg:overflow-visible lg:px-0"
             onKeyDown={(e) => {
               if (e.key === "ArrowLeft") select(sel - 1, true);
               else if (e.key === "ArrowRight") select(sel + 1, true);
@@ -431,14 +442,14 @@ export function WhyTrioPay() {
             role="tabpanel"
             aria-labelledby={`rail-tab-${rail.id}`}
             aria-live={paused ? "polite" : "off"}
-            className="mx-auto mt-[36px] max-w-[640px] text-center text-white"
+            className="mx-auto mt-[20px] max-w-[640px] text-center text-white"
           >
             <div
               key={rail.id}
               className="duration-500 animate-in fade-in slide-in-from-bottom-2 motion-reduce:animate-none"
             >
               <p className="fs-14 uppercase tracking-[0.12em] text-fx-sky">
-                {rail.lead} · {rail.note} · Settles T+1
+                {rail.lead} · {rail.note}
               </p>
               <p className="mt-[14px] fs-16 lh-25 text-white/80">{rail.body}</p>
             </div>
@@ -446,10 +457,12 @@ export function WhyTrioPay() {
               to="/pricing"
               className="mt-[28px] inline-flex h-[40px] items-center rounded-full border border-fx-sky/70 px-[28px] fs-14 text-white transition-colors hover:border-fx-sky hover:bg-fx-sky hover:text-fx-navy"
             >
-              See pricing
+              View packages
             </Link>
           </div>
         </div>
+        </div>
+      </div>
       </div>
     </section>
   );
@@ -459,7 +472,7 @@ export function WhyTrioPay() {
 
 export function PricingFeature() {
   return (
-    <section className="relative overflow-hidden bg-ink">
+    <section className="relative -mt-px overflow-hidden bg-ink">
       {/* The photo bleeds off the right edge, as forex.com's does. */}
       <div className="absolute inset-y-0 right-0 hidden w-[46%] lg:block" aria-hidden>
         <img
@@ -471,42 +484,41 @@ export function PricingFeature() {
         <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/90 to-ink/65" />
         <div className="absolute inset-0 grid place-items-center">
           <p className="text-center text-white">
-            <span className="block fs-26 font-light">Fees as low as</span>
-            <span className="numeric -mt-[10px] block fs-150 font-normal leading-none">1.5%</span>
+            <span className="block fs-26 font-light">KSh per month from</span>
+            <span className="numeric -mt-[10px] block fs-150 font-normal leading-none">1,500</span>
           </p>
         </div>
       </div>
 
       <div className={cn("page-container relative", fxPad)}>
         <div className="max-w-[560px]">
-          <h2 className={cn(fxH2, "text-white")}>Pricing that moves your business forward</h2>
+          <h2 className={cn(fxH2, "text-white")}>Internet packages for your area</h2>
           <h3 className={cn(fxH3, "mt-[24px] font-medium text-white")}>
-            Pay only when you get paid
+            Monthly plans to keep you connected
           </h3>
           <p className={cn(fxBody, "mt-[16px] text-white/85")}>
-            No setup fees, no monthly minimums and nothing charged on failed payments. M-Pesa and
-            Airtel Money cost 1.5% per successful payment, local cards 2.9%.
+            Internet plans are available in Nyahururu, Maralal, Ol Kalou and Ma4. Package speed and
+            price depend on the service area.
           </p>
           <p className={cn(fxBody, "mt-[14px] text-white/85")}>
-            Fees are capped, so large transactions get cheap fast: KES 300 on mobile money, KES 500
-            on local cards.
+            Listed packages range from 8 Mbps to 35 Mbps and KSh 1,500 to KSh 4,000 per month.
+            Contact ICOLINK to confirm coverage at your address.
           </p>
           <div className="mt-[28px] flex flex-wrap gap-[12px]">
-            <ActionPill to="/register">Create a free account</ActionPill>
+            <ActionPill to="/pricing">View internet packages</ActionPill>
             <OutlinePill to="/pricing" tone="white">
-              See full pricing
+              Compare areas
             </OutlinePill>
           </div>
           <p className="mt-[34px] fs-13 italic text-white/70">
-            International cards are 3.8% per successful charge. Payouts are a flat fee banded by
-            amount, from KES 20.
+            Packages begin at KSh 1,500 per month in Nyahururu, Ol Kalou and Ma4.
           </p>
         </div>
 
         {/* Phones and tablets get the figure under the copy instead of beside it. */}
         <p className="mt-[36px] text-white lg:hidden">
-          <span className="block fs-22 font-light">Fees as low as</span>
-          <span className="numeric block fs-86 font-normal leading-none">1.5%</span>
+          <span className="block fs-22 font-light">KSh per month from</span>
+          <span className="numeric block fs-86 font-normal leading-none">1,500</span>
         </p>
       </div>
     </section>
@@ -516,31 +528,28 @@ export function PricingFeature() {
 /* ──────────────────────────────────────────────────────── 5. customer stories */
 const stories = [
   {
-    company: "Duka Fresh · Retail",
-    headline: "M-Pesa failures dropped from 11% to under 3%",
-    quote:
-      "The retry logic and status polling just work. We stopped losing sales to prompts that never arrived.",
-    person: "Grace Wanjiru, Founder",
-    img: "https://i.pinimg.com/1200x/e2/bf/1d/e2bf1dde12c7a5550bdd494327caf8b1.jpg",
-    alt: "Fresh produce on a grocery shelf",
+    company: "ICOLINK · Field work",
+    headline: "Internet equipment installation",
+    quote: "ICOLINK technicians working together to install and maintain connectivity equipment.",
+    person: "Connectivity installation",
+    img: "/project3.jpg.jpeg",
+    alt: "ICOLINK technicians working on internet equipment",
   },
   {
-    company: "Safiri Travel · Travel",
-    headline: "Reconciliation went from a full day to minutes",
-    quote:
-      "It used to take two analysts a full day. Now finance exports the settlement file and they are done.",
-    person: "Brian Otieno, CFO",
-    img: "https://i.pinimg.com/1200x/48/40/fe/4840fea19f4da4e27f230ca3de992927.jpg",
-    alt: "A travel map, camera and backpack",
+    company: "ICOLINK · Connectivity",
+    headline: "Network connection in the field",
+    quote: "Technicians installing and testing network connections for the local community.",
+    person: "Network installation",
+    img: "/gettoknowicolink.jpg.jpeg",
+    alt: "ICOLINK technicians installing a network connection",
   },
   {
-    company: "Nuru Health · Healthcare",
-    headline: "Integrated in an afternoon, live the same week",
-    quote:
-      "The sandbox STK simulator meant we never touched a real phone until go-live, and nothing surprised us.",
-    person: "Faith Achieng, CTO",
-    img: "https://i.pinimg.com/1200x/75/c1/32/75c1321702679acc8d280ab7e3a2df7c.jpg",
-    alt: "A clinician using a phone",
+    company: "ICOLINK · Customer support",
+    headline: "People ready to help you connect",
+    quote: "Contact ICOLINK about home internet, business connectivity and service availability.",
+    person: "Customer support",
+    img: "/icolinkimage.jpg.jpeg",
+    alt: "ICOLINK team member assisting with internet services",
   },
 ];
 
@@ -548,7 +557,7 @@ export function CustomerStories() {
   return (
     <section className="bg-white">
       <div className={cn("page-container", fxPad)}>
-        <h2 className={cn(fxH2, "text-center text-fx-navy")}>Businesses growing with TrioPay</h2>
+        <h2 className={cn(fxH2, "text-center text-fx-navy")}>ICOLINK connectivity projects</h2>
         <div className="mt-[34px] grid gap-[24px] md:grid-cols-3">
           {stories.map((s) => (
             <article key={s.company} className="overflow-hidden rounded-none bg-[#f1f1f3]">
@@ -564,7 +573,7 @@ export function CustomerStories() {
               <div className="px-[22px] py-[22px]">
                 <p className="fs-14 uppercase tracking-[0.04em] text-fx-navy/70">{s.company}</p>
                 <h3 className="mt-[10px] fs-17 font-bold lh-24 text-fx-navy">{s.headline}</h3>
-                <p className="mt-[10px] fs-16 lh-22 text-fx-navy">“{s.quote}”</p>
+                <p className="mt-[10px] fs-16 lh-22 text-fx-navy">{s.quote}</p>
                 <p className="mt-[12px] fs-14 text-fx-navy/70">{s.person}</p>
               </div>
             </article>
@@ -583,28 +592,28 @@ export function CustomerStories() {
 const platforms = [
   {
     icon: MonitorSmartphone,
-    title: "Hosted checkout",
+    title: "Home internet",
     body: (
       <>
-        A checkout your customers already know how to use, on any phone. Share it as a{" "}
-        <FxLink to="/how-it-works">payment link</FxLink> or drop it into your site.
+        Monthly internet packages for households in our listed service areas. Check the{" "}
+        <FxLink to="/pricing">packages and prices</FxLink> for your location.
       </>
     ),
   },
   {
-    icon: LayoutDashboard,
-    title: "Merchant dashboard",
+    icon: Building2,
+    title: "Business internet",
     body: (
       <>
-        Watch payments land in real time, refund in two clicks, and export the{" "}
-        <FxLink to="/why">settlement report</FxLink> your accountant asks for.
+        Connectivity options for businesses. Contact ICOLINK to discuss local service availability
+        and installation.
       </>
     ),
   },
   {
-    icon: Coins,
-    title: "Multi-currency wallets",
-    body: <>Collect in Nairobi, hold dollars, and pay suppliers abroad at mid-market rates.</>,
+    icon: Wrench,
+    title: "Installation and support",
+    body: <>Get in touch about internet installation, CCTV installation or customer support.</>,
   },
 ];
 
@@ -633,8 +642,8 @@ function DeviceShot() {
               ))}
             </div>
             <div className="min-w-0 flex-1 p-[16px]">
-              <p className="fs-11 uppercase tracking-[0.08em] text-white/50">Today</p>
-              <p className="numeric mt-[4px] fs-22 font-semibold text-white">KES 184,200</p>
+              <p className="fs-11 uppercase tracking-[0.08em] text-white/50">ICOLINK packages</p>
+              <p className="numeric mt-[4px] fs-22 font-semibold text-white">8–35 Mbps</p>
               <svg viewBox="0 0 260 90" className="mt-[12px] w-full" aria-hidden>
                 <defs>
                   <linearGradient id="fx-spark" x1="0" y1="0" x2="0" y2="1">
@@ -655,7 +664,7 @@ function DeviceShot() {
                 />
               </svg>
               <div className="mt-[12px] space-y-[8px]">
-                {["M-Pesa · ORDER-10234", "Card · ORDER-10235"].map((r) => (
+                {["Nyahururu · from KSh 1,500/mo", "Maralal · from KSh 2,000/mo"].map((r) => (
                   <div key={r} className="flex items-center justify-between gap-3">
                     <span className="truncate fs-11 text-white/60">{r}</span>
                     <span className="size-[6px] shrink-0 rounded-full bg-rail-mpesa" />
@@ -668,20 +677,20 @@ function DeviceShot() {
       </div>
       <div className="mx-auto h-[10px] w-[64%] rounded-b-[8px] bg-[#2a2a30]" />
 
-      {/* Phone showing the checkout, overlapping the laptop's lower-left. */}
+      {/* Package card overlapping the laptop's lower-left. */}
       <div className="absolute -bottom-[6px] left-0 w-[124px] rounded-[18px] border-[5px] border-[#1b1b1f] bg-white shadow-[0_14px_30px_rgb(1_27_51/0.28)] sm:-left-[10px] sm:w-[140px]">
         <div className="rounded-[13px] bg-white px-[12px] py-[14px]">
-          <p className="fs-10 uppercase tracking-[0.08em] text-fx-navy/60">Pay TrioPay</p>
-          <p className="numeric mt-[2px] fs-17 font-semibold text-fx-navy">KES 2,500</p>
+          <p className="fs-10 uppercase tracking-[0.08em] text-fx-navy/60">Monthly plan</p>
+          <p className="numeric mt-[2px] fs-17 font-semibold text-fx-navy">KSh 2,500</p>
           <div className="mt-[10px] space-y-[6px]">
             <span className="flex h-[24px] items-center rounded-[4px] bg-rail-mpesa px-[8px] fs-10 font-semibold text-white">
-              M-Pesa
+              20 Mbps
             </span>
             <span className="flex h-[24px] items-center rounded-[4px] border border-fx-line px-[8px] fs-10 text-fx-navy">
-              Airtel Money
+              Home internet
             </span>
             <span className="flex h-[24px] items-center rounded-[4px] border border-fx-line px-[8px] fs-10 text-fx-navy">
-              Card
+              Contact support
             </span>
           </div>
           <span className="mt-[10px] block h-[26px] rounded-full bg-fx-navy" />
@@ -692,12 +701,24 @@ function DeviceShot() {
 }
 
 export function WithoutCompromise() {
+  const slides = [
+    { src: "/hero1.png", alt: "Stay connected without compromise" },
+    { src: "/availble.png", alt: "ICOLINK service availability" },
+    { src: "/hero.png", alt: "ICOLINK internet services" },
+    { src: "/project3.jpg.jpeg", alt: "ICOLINK technicians installing network equipment" },
+  ];
+  const [index, setIndex] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setIndex((i) => (i + 1) % slides.length), 4000);
+    return () => clearInterval(id);
+  }, [slides.length]);
+  const go = (delta: number) => setIndex((i) => (i + delta + slides.length) % slides.length);
   return (
     <section className="bg-white">
       <div className={cn("page-container lg:pr-0", fxPad)}>
-        <h2 className={cn(fxH2, "text-center text-fx-navy")}>Get paid without compromise</h2>
+          <h2 className={cn(fxH2, "text-center text-fx-navy")}>Stay connected without compromise</h2>
         <p className={cn(fxBody, "mt-[10px] text-center text-fx-navy")}>
-          Our checkout, dashboard and API give you every possible edge.
+          Explore ICOLINK internet services, installation and customer support.
         </p>
         <div className="mt-[40px] grid items-center gap-[40px] lg:grid-cols-2 lg:gap-[60px]">
           <div>
@@ -713,76 +734,97 @@ export function WithoutCompromise() {
                 </li>
               ))}
             </ul>
-            <OutlinePill to="/integration" className="mt-[30px]">
-              Choose how to integrate
+            <OutlinePill to="/contact" className="mt-[30px]">
+              Ask about availability
             </OutlinePill>
           </div>
-          <img src="/triopay.png" alt="TrioPay" loading="lazy" className="scale-[1.3]" />
+          <div
+            className="relative overflow-hidden rounded-[16px] bg-fx-paper"
+            aria-roledescription="carousel"
+          >
+            <div className="relative aspect-[4/3] w-full">
+              {slides.map((s, i) => (
+                <img
+                  key={s.src}
+                  src={s.src}
+                  alt={s.alt}
+                  loading={i === 0 ? "eager" : "lazy"}
+                  className={cn(
+                    "absolute inset-0 size-full object-contain transition-opacity duration-700",
+                    i === index ? "opacity-100" : "opacity-0",
+                  )}
+                />
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => go(-1)}
+              aria-label="Previous slide"
+              className="absolute left-3 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-fx-navy shadow-sm transition hover:bg-white"
+            >
+              <ChevronLeft size={18} />
+            </button>
+            <button
+              type="button"
+              onClick={() => go(1)}
+              aria-label="Next slide"
+              className="absolute right-3 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-fx-navy shadow-sm transition hover:bg-white"
+            >
+              <ChevronRight size={18} />
+            </button>
+            <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-2">
+              {slides.map((s, i) => (
+                <button
+                  key={s.src}
+                  type="button"
+                  onClick={() => setIndex(i)}
+                  aria-label={`Go to slide ${i + 1}`}
+                  aria-current={i === index}
+                  className={cn(
+                    "size-2 rounded-full transition",
+                    i === index ? "w-5 bg-fx-navy" : "bg-fx-navy/30 hover:bg-fx-navy/50",
+                  )}
+                />
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </section>
   );
 }
 
-/* ──────────────────────────────────────────────────── 7. the API, on navy */
+/* ─────────────────────────────────────────────── 7. internet setup, on white */
 
-const CODE_TABS = ["node", "php", "python", "curl"] as const;
+const CODE_TABS = ["windows", "macos", "android", "router"] as const;
 
 const CODE_SNIPPETS: Record<(typeof CODE_TABS)[number], string> = {
-  node: `import TrioPay from "triopay-node";
+  windows: `# Check your connection before you call support
+ipconfig /all
+ping -n 4 1.1.1.1
+netsh wlan show profiles
 
-const triopay = new TrioPay(process.env.TRIOPAY_SECRET);
+# Note your Wi-Fi name and signal strength
+# 0703 126 213 · icolinktechnologies@gmail.com`,
+  macos: `# Check your connection before you call support
+networksetup -getinfo "Wi-Fi"
+ping -c 4 1.1.1.1
 
-const payment = await triopay.payments.create(
-  {
-    amount: 500000, // KES 5,000.00 in minor units
-    currency: "KES",
-    email: "customer@example.com",
-    reference: "ORDER-12345",
-    payment_method: "mpesa",
-  },
-  { idempotencyKey: "ORDER-12345" },
-);
+# Note your Wi-Fi name and signal strength
+# 0703 126 213 · icolinktechnologies@gmail.com`,
+  android: `# Before you call support
+1. Open Settings > Network & internet > Wi-Fi
+2. Forget and rejoin your ICOLINK network
+3. Note the signal strength and any error
 
-console.log(payment.checkout_url); // send the customer here
-// => https://pay.triopay.io/ORDER-12345`,
-  php: `$triopay = new \\TrioPay\\Client($_ENV['TRIOPAY_SECRET']);
+# 0703 126 213 · icolinktechnologies@gmail.com`,
+  router: `# Router setup at a glance
+1. Connect the router to the ICOLINK cable
+2. Power on and wait for the lights to become steady
+3. Join the Wi-Fi name printed on the router
+4. Open the router page and set a strong password
 
-$payment = $triopay->payments->create([
-    'amount' => 500000, // KES 5,000.00 in minor units
-    'currency' => 'KES',
-    'email' => 'customer@example.com',
-    'reference' => 'ORDER-12345',
-    'payment_method' => 'mpesa',
-], ['idempotency_key' => 'ORDER-12345']);
-
-// => $payment->checkout_url`,
-  python: `import os
-import triopay
-
-client = triopay.Client(api_key=os.environ["TRIOPAY_SECRET"])
-
-payment = client.payments.create(
-    amount=500000,  # KES 5,000.00 in minor units
-    currency="KES",
-    email="customer@example.com",
-    reference="ORDER-12345",
-    payment_method="mpesa",
-    idempotency_key="ORDER-12345",
-)
-
-print(payment.checkout_url)
-# => https://pay.triopay.io/ORDER-12345`,
-  curl: `curl https://api.triopay.io/api/v1/payments \\
-  -H "Authorization: Bearer $TRIOPAY_SECRET" \\
-  -H "Idempotency-Key: ORDER-12345" \\
-  -d '{
-    "amount": 500000,
-    "currency": "KES",
-    "email": "customer@example.com",
-    "reference": "ORDER-12345",
-    "payment_method": "mpesa"
-  }'`,
+# Need help? 0703 126 213`,
 };
 
 function highlightCode(code: string, lang: string) {
@@ -861,22 +903,22 @@ function CopyButton({ text }: { text: string }) {
   );
 }
 
-/** The file each sample is shown as, with its language's colour dot. */
+/** The file each guide is shown as, with its platform's colour dot. */
 const CODE_FILES: Record<(typeof CODE_TABS)[number], { name: string; dot: string }> = {
-  node: { name: "payment.js", dot: "bg-[#f7df1e]" },
-  php: { name: "payment.php", dot: "bg-[#8892bf]" },
-  python: { name: "payment.py", dot: "bg-[#3776ab]" },
-  curl: { name: "payment.sh", dot: "bg-[#89e051]" },
+  windows: { name: "windows.txt", dot: "bg-[#0078d4]" },
+  macos: { name: "macos.txt", dot: "bg-[#6e6e73]" },
+  android: { name: "android.txt", dot: "bg-[#3ddc84]" },
+  router: { name: "router.txt", dot: "bg-[#00b87a]" },
 };
 
 /**
- * Tabbed SDK samples in a light macOS editor window: the MacBook's traffic
- * lights (as in DeviceShot), then one file tab per language on a grey title
+ * Tabbed setup guides in a light macOS editor window: the MacBook's traffic
+ * lights (as in DeviceShot), then one file tab per platform on a grey title
  * bar. The active tab is the editor's white, so it runs straight into the
- * code below it, as file tabs do in a Mac editor.
+ * steps below it, as file tabs do in a Mac editor.
  */
 function CodePanel() {
-  const [tab, setTab] = useState<(typeof CODE_TABS)[number]>("node");
+  const [tab, setTab] = useState<(typeof CODE_TABS)[number]>("windows");
   return (
     <div className="overflow-hidden rounded-[10px] bg-white shadow-[0_18px_44px_rgb(1_27_51/0.12)] ring-1 ring-black/10">
       <div className="flex items-stretch bg-[#ececef]">
@@ -885,7 +927,7 @@ function CodePanel() {
           <span className="size-[11px] rounded-full bg-[#febc2e]" />
           <span className="size-[11px] rounded-full bg-[#28c840]" />
         </div>
-        <div role="tablist" aria-label="Code samples" className="flex min-w-0 overflow-x-auto">
+        <div role="tablist" aria-label="Setup guides" className="flex min-w-0 overflow-x-auto">
           {CODE_TABS.map((t) => (
             <button
               key={t}
@@ -933,17 +975,17 @@ export function DeveloperSection() {
       >
         <CodePanel />
         <div>
-          <h2 className={cn(fxH2, "text-fx-navy")}>Build it your way with the TrioPay API</h2>
+          <h2 className={cn(fxH2, "text-fx-navy")}>Get online with ICOLINK</h2>
           <p className={cn(fxBody, "mt-[20px] text-fx-navy")}>
-            Developers love our clear, predictable APIs. Build anything from a weekend project to a
-            product serving hundreds of thousands of customers.
+            Our team installs your connection, helps you set up your router and Wi-Fi, and stays
+            reachable if you need a hand.
           </p>
           <p className={cn(fxBody, "mt-[14px] text-fx-navy")}>
-            Collect one-time and recurring payments, send instant payouts to M-Pesa and banks, and
-            test everything in a sandbox that never moves real money.
+            Follow the setup steps for your device, check coverage in your area, or call us on
+            0703 126 213.
           </p>
-          <OutlinePill to="/developers" className="mt-[28px]">
-            Explore the quickstart
+          <OutlinePill to="/contact" className="mt-[28px]">
+            Ask about installation
           </OutlinePill>
         </div>
       </div>
@@ -951,9 +993,9 @@ export function DeveloperSection() {
   );
 }
 
-/* ────────────────────────────────────────────── 8. the rate table with tabs */
+/* ────────────────────────────────────────────── 8. internet packages by area */
 
-const RATE_TABS = ["All", "Mobile money", "Cards", "Payouts"] as const;
+const RATE_TABS = ["All", "Nyahururu, Ol Kalou & Ma4", "Maralal"] as const;
 type RateTab = (typeof RATE_TABS)[number];
 
 const rates: {
@@ -965,66 +1007,84 @@ const rates: {
   detail: string;
 }[] = [
   {
-    method: "M-Pesa (STK push, Paybill, Till)",
-    tab: "Mobile money",
-    fee: "1.5%",
-    cap: "KES 300",
-    charged: "Per successful payment",
-    detail:
-      "Your customer approves a prompt on their phone with their M-Pesa PIN. Settles T+1 to your bank account or M-Pesa wallet, net of fees.",
+    method: "8 Mbps · Nyahururu, Ol Kalou & Ma4",
+    tab: "Nyahururu, Ol Kalou & Ma4",
+    fee: "KSh 1,500",
+    cap: "per month",
+    charged: "Homes and businesses",
+    detail: "A monthly 8 Mbps package for everyday browsing, messaging and standard video.",
   },
   {
-    method: "Airtel Money",
-    tab: "Mobile money",
-    fee: "1.5%",
-    cap: "KES 300",
-    charged: "Per successful payment",
-    detail:
-      "Same API call and checkout as M-Pesa, so supporting both rails costs you no extra work. Settles T+1.",
+    method: "12 Mbps · Nyahururu, Ol Kalou & Ma4",
+    tab: "Nyahururu, Ol Kalou & Ma4",
+    fee: "KSh 2,000",
+    cap: "per month",
+    charged: "Homes and businesses",
+    detail: "Streaming, video calls and connected homes with a little more headroom.",
   },
   {
-    method: "Local cards (Visa, Mastercard)",
-    tab: "Cards",
-    fee: "2.9%",
-    cap: "KES 500",
-    charged: "Per successful charge",
-    detail:
-      "Cards issued in Kenya, with 3D Secure. Card data never touches your servers, so your PCI scope stays small.",
+    method: "20 Mbps · Nyahururu, Ol Kalou & Ma4",
+    tab: "Nyahururu, Ol Kalou & Ma4",
+    fee: "KSh 2,500",
+    cap: "per month",
+    charged: "Homes and businesses",
+    detail: "Several devices online at once, with room for streaming and calls.",
   },
   {
-    method: "International cards",
-    tab: "Cards",
-    fee: "3.8%",
-    cap: "No cap",
-    charged: "Per successful charge",
-    detail:
-      "Charge international cards in KES or USD, and settle into a Kenya-based USD account if you prefer.",
+    method: "25 Mbps · Nyahururu, Ol Kalou & Ma4",
+    tab: "Nyahururu, Ol Kalou & Ma4",
+    fee: "KSh 3,000",
+    cap: "per month",
+    charged: "Homes and businesses",
+    detail: "Heavy streaming, gaming and busy households that need more capacity.",
   },
   {
-    method: "Payout to an M-Pesa wallet",
-    tab: "Payouts",
-    fee: "KES 20 – 60",
-    cap: "Flat fee",
-    charged: "Per payout, banded by amount",
-    detail: "KES 20 up to KES 1,500, KES 40 up to KES 20,000, and KES 60 above that.",
+    method: "30 Mbps · Nyahururu, Ol Kalou & Ma4",
+    tab: "Nyahururu, Ol Kalou & Ma4",
+    fee: "KSh 3,500",
+    cap: "per month",
+    charged: "Homes and businesses",
+    detail: "Larger homes and small teams working online through the day.",
   },
   {
-    method: "Payout to a Paybill or Till",
-    tab: "Payouts",
-    fee: "KES 40 – 350",
-    cap: "Flat fee",
-    charged: "Per payout, banded by amount",
-    detail:
-      "From KES 40 on small payouts up to KES 350 on payouts of a million shillings and above.",
+    method: "12 Mbps · Maralal",
+    tab: "Maralal",
+    fee: "KSh 2,000",
+    cap: "per month",
+    charged: "Homes and businesses",
+    detail: "Everyday browsing, messaging and video for a connected home.",
   },
   {
-    method: "Payout to a bank account",
-    tab: "Payouts",
-    fee: "KES 80 – 350",
-    cap: "Flat fee",
-    charged: "Per payout, banded by amount",
-    detail:
-      "From KES 80 up to KES 10,000, and KES 350 on payouts of a million shillings and above.",
+    method: "15 Mbps · Maralal",
+    tab: "Maralal",
+    fee: "KSh 2,500",
+    cap: "per month",
+    charged: "Homes and businesses",
+    detail: "Smooth streaming and video calls for small households.",
+  },
+  {
+    method: "20 Mbps · Maralal",
+    tab: "Maralal",
+    fee: "KSh 3,000",
+    cap: "per month",
+    charged: "Homes and businesses",
+    detail: "Several devices online at once, with room for streaming.",
+  },
+  {
+    method: "25 Mbps · Maralal",
+    tab: "Maralal",
+    fee: "KSh 3,500",
+    cap: "per month",
+    charged: "Homes and businesses",
+    detail: "Heavy streaming and gaming for busier homes.",
+  },
+  {
+    method: "35 Mbps · Maralal",
+    tab: "Maralal",
+    fee: "KSh 4,000",
+    cap: "per month",
+    charged: "Homes and businesses",
+    detail: "The fastest listed package for demanding homes and businesses.",
   },
 ];
 
@@ -1044,7 +1104,7 @@ export function RateTable() {
     <section className="bg-fx-bg">
       <div className={cn("page-container", fxPad)}>
         <h2 className={cn(fxH2, "text-center text-fx-navy")}>
-          Transparent pricing on every payment method
+          Internet packages by location
         </h2>
 
         <div className="mt-[34px] overflow-hidden rounded-none bg-[#f1f1f3]">
@@ -1072,7 +1132,7 @@ export function RateTable() {
 
           <div className="px-[18px] py-[22px] sm:px-[30px]">
             <label className="relative block w-full sm:w-[300px]">
-              <span className="sr-only">Search payment methods</span>
+              <span className="sr-only">Search internet packages</span>
               <Search
                 size={16}
                 className="pointer-events-none absolute left-[14px] top-1/2 -translate-y-1/2 text-fx-navy/40"
@@ -1081,13 +1141,13 @@ export function RateTable() {
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search payment methods"
+                placeholder="Search internet packages"
                 className="h-[40px] w-full rounded-full border border-fx-line pl-[38px] pr-[14px] fs-15 text-fx-navy outline-none placeholder:text-fx-navy/40 focus:border-fx-blue"
               />
             </label>
 
             <table className="mt-[18px] w-full table-fixed text-left">
-              <caption className="sr-only">TrioPay fees by payment method</caption>
+              <caption className="sr-only">ICOLINK internet packages by location</caption>
               <colgroup>
                 <col />
                 <col className="w-[96px]" />
@@ -1098,16 +1158,16 @@ export function RateTable() {
               <thead>
                 <tr className="border-b border-fx-line fs-14 text-fx-navy/70">
                   <th scope="col" className="py-[12px] pr-[12px] font-normal">
-                    Payment method
+                    Package
                   </th>
                   <th scope="col" className="py-[12px] pr-[12px] font-normal">
-                    Fee
+                    Price
                   </th>
                   <th scope="col" className="hidden py-[12px] pr-[12px] font-normal sm:table-cell">
-                    Capped at
+                    Billing
                   </th>
                   <th scope="col" className="hidden py-[12px] pr-[12px] font-normal md:table-cell">
-                    Charged
+                    Suits
                   </th>
                   <th scope="col">
                     <span className="sr-only">Details</span>
@@ -1164,7 +1224,7 @@ export function RateTable() {
                 {visible.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="py-[26px] text-center fs-15 text-fx-navy/70">
-                      No payment method matches “{query}”.
+                      No internet package matches “{query}”.
                     </td>
                   </tr>
                 ) : null}
@@ -1190,8 +1250,9 @@ export function RateTable() {
         </div>
 
         <p className="mt-[16px] fs-14 text-fx-navy/70">
-          Fees are deducted from each successful transaction before settlement, so you never get an
-          invoice. <FxLink to="/pricing">See the full pricing page</FxLink> for volume discounts.
+          Prices are per month and depend on your service area.{" "}
+          <FxLink to="/pricing">See the full pricing page</FxLink> or contact ICOLINK to confirm
+          coverage at your address.
         </p>
       </div>
     </section>
@@ -1203,9 +1264,9 @@ export function RateTable() {
 type Audience = "new" | "growing" | "developer";
 
 const AUDIENCES: { id: Audience; label: string }[] = [
-  { id: "new", label: "new to accepting payments" },
-  { id: "growing", label: "running a growing business" },
-  { id: "developer", label: "a developer" },
+  { id: "new", label: "a home user" },
+  { id: "growing", label: "a business owner" },
+  { id: "developer", label: "planning CCTV" },
 ];
 
 const tailored: Record<
@@ -1222,71 +1283,71 @@ const tailored: Record<
 > = {
   new: [
     {
-      tab: "Getting started",
+      tab: "Packages",
       icon: Rocket,
-      title: "Open a free account",
+      title: "Find a package for your home",
       body: (
         <>
-          Sign up, tell us about your business, and start testing in a sandbox the same day. There
-          is nothing to pay until you take your first real payment.
+          Monthly internet packages for browsing, streaming, learning and everyday use. Compare
+          speeds and prices for your location.
         </>
       ),
-      cta: { label: "Create a free account", to: "/register" },
+      cta: { label: "View internet packages", to: "/pricing" },
       img: "https://images.unsplash.com/photo-1559526324-4b87b5e36e44?auto=format&fit=crop&w=1200&q=70",
       alt: "A laptop on a desk",
     },
     {
-      tab: "Getting paid",
+      tab: "Installation",
       icon: Link2,
-      title: "Get paid without a website",
+      title: "Book your installation",
       body: (
         <>
-          Create a payment link or a storefront, share it on WhatsApp, and your customer pays with
-          M-Pesa, Airtel Money or a card. <FxLink to="/how-it-works">See how it works</FxLink>.
+          Tell us where you are and what you need. Our team will confirm service availability and
+          arrange an installation visit. <FxLink to="/how-it-works">See how it works</FxLink>.
         </>
       ),
-      cta: { label: "See how payments work", to: "/how-it-works" },
-      img: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1200&q=70",
-      alt: "A customer paying at a shop counter",
+      cta: { label: "Ask about installation", to: "/contact" },
+      img: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=70",
+      alt: "A laptop showing work in progress",
     },
     {
-      tab: "What it costs",
+      tab: "Coverage",
       icon: CreditCard,
-      title: "Pay only when you get paid",
+      title: "Check your area",
       body: (
         <>
-          1.5% on mobile money, 2.9% on local cards, capped so big payments stay cheap. No setup
-          fees and nothing charged on failed payments.
+          Internet service is available in Nyahururu, Maralal, Ol Kalou and Ma4. Contact ICOLINK to
+          confirm coverage at your address.
         </>
       ),
-      cta: { label: "See full pricing", to: "/pricing" },
+      cta: { label: "Compare areas", to: "/pricing" },
       img: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1200&q=70",
       alt: "Paperwork and a calculator on a desk",
     },
     {
-      tab: "Going live",
+      tab: "Support",
       icon: ShieldCheck,
-      title: "The pre-launch checklist",
+      title: "Help when you need it",
       body: (
         <>
-          Verify your business, add a payout account and run a test payment on every rail before you
-          switch to live keys.
+          Questions about a package, your bill or your connection? Talk to our support team by phone
+          or email.
         </>
       ),
-      cta: { label: "Read the guides", to: "/guides" },
+      cta: { label: "Contact support", to: "/help" },
       img: "https://images.unsplash.com/photo-1554224154-26032ffc0d07?auto=format&fit=crop&w=1200&q=70",
       alt: "A desk with documents and a phone",
     },
   ],
   growing: [
     {
-      tab: "Reconciliation",
+      tab: "Business internet",
       icon: FileSpreadsheet,
-      title: "Close your books in minutes",
+      title: "Connectivity for your business",
       body: (
         <>
-          Every shilling posts as a balanced double-entry in an immutable ledger, and the settlement
-          report matches your bank statement line for line.
+          Internet options for businesses that depend on staying online. Contact ICOLINK to discuss
+          availability and the right package for your team.
         </>
       ),
       cta: { label: "See how it works", to: "/how-it-works" },
@@ -1294,102 +1355,102 @@ const tailored: Record<
       alt: "Paperwork and a calculator on a desk",
     },
     {
-      tab: "Payouts",
+      tab: "CCTV installation",
       icon: Send,
-      title: "Pay suppliers and staff",
+      title: "Secure your premises",
       body: (
         <>
-          Send money out to M-Pesa wallets, Paybills, Tills and bank accounts, for a flat fee banded
-          by amount rather than a percentage.
+          CCTV installation services for homes and businesses. Talk to our team about cameras and
+          coverage for your space.
         </>
       ),
-      cta: { label: "See payout fees", to: "/pricing" },
+      cta: { label: "Ask about CCTV", to: "/contact" },
       img: "https://images.unsplash.com/photo-1580519542036-c47de6196ba5?auto=format&fit=crop&w=1200&q=70",
       alt: "Bank notes from several countries",
     },
     {
-      tab: "Going global",
+      tab: "Reliability",
       icon: Globe2,
-      title: "Hold and convert currencies",
+      title: "Stay online while you work",
       body: (
         <>
-          Collect in Nairobi, hold USD, EUR or GBP, and pay suppliers abroad at mid-market rates
-          without a bank account in every city.
+          Reliable connectivity with local support, so your team can get on with the day instead of
+          chasing a connection.
         </>
       ),
-      cta: { label: "Why TrioPay", to: "/why" },
+      cta: { label: "Why ICOLINK", to: "/why" },
       img: "https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1200&q=70",
       alt: "A map, camera and notebook",
     },
     {
-      tab: "Risk and rules",
+      tab: "Support",
       icon: Lock,
-      title: "Built to hold real money",
+      title: "A team you can reach",
       body: (
         <>
-          Segregated settlement accounts, fraud scoring on every payment, and controls designed
-          around the CBK&apos;s payment service provider framework.
+          Contact our team about packages, service availability, installation and after-sales
+          support for your business.
         </>
       ),
-      cta: { label: "Read about compliance", to: "/compliance" },
+      cta: { label: "Contact ICOLINK", to: "/contact" },
       img: "https://images.unsplash.com/photo-1604594849809-dfedbc827105?auto=format&fit=crop&w=1200&q=70",
       alt: "Coins stacked on a surface",
     },
   ],
   developer: [
     {
-      tab: "Quickstart",
+      tab: "CCTV installation",
       icon: Rocket,
-      title: "First payment in one call",
+      title: "Monitor and secure your premises",
       body: (
         <>
-          Create a payment, send the customer to the returned checkout URL, and listen for the
-          webhook. Typed SDKs for Node, PHP and Python.
+          Professional CCTV installation for homes and businesses. Contact ICOLINK to discuss your
+          requirements and arrange a visit.
         </>
       ),
-      cta: { label: "Read the quickstart", to: "/developers" },
+      cta: { label: "Ask about CCTV", to: "/contact" },
       img: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=70",
       alt: "A laptop showing code",
     },
     {
-      tab: "API reference",
+      tab: "Site survey",
       icon: FileSpreadsheet,
-      title: "Every endpoint, documented",
+      title: "Tell us about your space",
       body: (
         <>
-          Payments, refunds, payouts, customers and webhooks, with request and response examples for
-          each one.
+          Share what you want to monitor and where. Our technicians will advise on camera positions
+          and the setup that fits.
         </>
       ),
-      cta: { label: "Open the API reference", to: "/docs/api" },
+      cta: { label: "Contact our team", to: "/contact" },
       img: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=70",
       alt: "An analytics dashboard on a tablet",
     },
     {
-      tab: "Testing",
+      tab: "Equipment",
       icon: Smartphone,
-      title: "A sandbox that behaves",
+      title: "Cameras and setup that fit",
       body: (
         <>
-          Test keys never move real money, and the STK simulator lets you approve, decline or time
-          out a prompt without touching a phone.
+          From a small home setup to a larger business installation, we help you choose the right
+          equipment for your premises.
         </>
       ),
-      cta: { label: "Read the docs", to: "/docs" },
+      cta: { label: "Talk to our team", to: "/contact" },
       img: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=1200&q=70",
       alt: "A phone on a desk",
     },
     {
-      tab: "Webhooks",
+      tab: "Aftercare",
       icon: Send,
-      title: "Events you can replay",
+      title: "Support after installation",
       body: (
         <>
-          Every event is signed and carries a unique id, retries back off over five attempts, and
-          you can replay any delivery from the dashboard.
+          Need help with your CCTV system or want to extend it later? Our team is here to support
+          you after the installation.
         </>
       ),
-      cta: { label: "See the webhook guide", to: "/docs" },
+      cta: { label: "Contact support", to: "/help" },
       img: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=70",
       alt: "A laptop showing code",
     },
@@ -1405,7 +1466,7 @@ export function TailoredContent() {
   return (
     <section className="bg-white">
       <div className={cn("page-container", fxPad)}>
-        <h2 className={cn(fxH2, "text-fx-navy")}>Choose what fits your business</h2>
+        <h2 className={cn(fxH2, "text-fx-navy")}>Choose what fits your home or business</h2>
         <p className={cn(fxH3, "mt-[10px] text-fx-navy")}>Where are you starting from?</p>
 
         <div className="mt-[22px] flex flex-wrap items-center gap-[14px]">
@@ -1433,8 +1494,8 @@ export function TailoredContent() {
             />
           </span>
           <p className={cn(fxH3, "text-fx-navy")}>and looking for:</p>
-          <ActionPill to="/register" className="ml-auto">
-            Create a free account
+          <ActionPill to="/contact" className="ml-auto">
+            Talk to ICOLINK
           </ActionPill>
         </div>
 
@@ -1483,22 +1544,22 @@ export function TailoredContent() {
 
 const articles = [
   {
-    title: "Why STK push fails, and how we got success rates above 92%",
-    category: "Engineering & design",
+    title: "How to choose the right internet speed for your home",
+    category: "Internet tips",
     date: "Sep 12, 2026",
     img: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=900&q=70",
     alt: "A phone on a desk",
   },
   {
-    title: "Introducing instant payouts to Paybill and Till numbers",
-    category: "Product updates",
+    title: "Simple ways to keep your Wi-Fi strong at home",
+    category: "Guides",
     date: "Aug 28, 2026",
     img: "https://images.unsplash.com/photo-1604594849809-dfedbc827105?auto=format&fit=crop&w=900&q=70",
     alt: "Stacked coins",
   },
   {
-    title: "A merchant's guide to T+1 settlement in Kenya",
-    category: "Payments 101",
+    title: "What to expect on installation day",
+    category: "Installation",
     date: "Aug 14, 2026",
     img: "https://images.unsplash.com/photo-1554224154-26032ffc0d07?auto=format&fit=crop&w=900&q=70",
     alt: "Documents and a phone on a desk",
@@ -1546,7 +1607,7 @@ export function LatestArticles() {
             <div>
               <p className="fs-24 font-medium text-white">Stay one step ahead</p>
               <p className="mt-[6px] fs-16 text-white/85">
-                Payments in Kenya move fast. Get product news and guides as they land.
+                Connectivity tips, installation guides and ICOLINK news as they land.
               </p>
             </div>
             <Link
@@ -1567,18 +1628,18 @@ export function LatestArticles() {
 const trustBadges = [
   {
     icon: ShieldCheck,
-    title: "Segregated customer funds",
-    body: "Merchant balances are held in ring-fenced settlement accounts, separate from our operating capital.",
+    title: "Reliable connectivity",
+    body: "Dependable internet for homes, businesses and communities, backed by local support when you need it.",
   },
   {
     icon: Lock,
-    title: "Encrypted end to end",
-    body: "TLS in transit, encryption at rest, and card data that never touches your servers.",
+    title: "Professional installation",
+    body: "Our technicians handle internet and CCTV installation carefully and explain the setup before we leave.",
   },
   {
     icon: Check,
-    title: "CBK PSP guidelines",
-    body: "Built around the Central Bank of Kenya's payment service provider framework and its KYC rules.",
+    title: "Local support",
+    body: "A team that knows our service areas and can advise on packages, coverage and installation.",
   },
 ];
 
@@ -1592,14 +1653,13 @@ export function TrustSection() {
         )}
       >
         <div>
-          <h2 className={cn(fxH2, "max-w-[420px] text-fx-navy")}>Money you can depend on</h2>
+          <h2 className={cn(fxH2, "max-w-[420px] text-fx-navy")}>Connections you can rely on</h2>
           <p className={cn(fxBody, "mt-[18px] text-fx-navy")}>
-            Balances sit in ring-fenced settlement accounts, every transaction posts as a balanced
-            double-entry in an immutable ledger, and balances are never derived from a raw sum over
-            transactions.
+            ICOLINK builds dependable internet for homes, businesses and communities — with clear
+            packages, professional installation and a local support team at every step.
           </p>
-          <OutlinePill to="/compliance" className="mt-[26px]">
-            About our compliance
+          <OutlinePill to="/about" className="mt-[26px]">
+            About ICOLINK
           </OutlinePill>
         </div>
         <ul className="space-y-[24px]">
@@ -1627,28 +1687,28 @@ export function TrustSection() {
 
 const faqs = [
   {
-    q: "How fast do I actually get paid?",
-    a: "Successful transactions settle T+1 by default — funds land in your bank or M-Pesa till the next business day, net of fees. Faster settlement schedules are available on request.",
+    q: "How fast is ICOLINK internet?",
+    a: "Available packages range from 8 Mbps to 35 Mbps depending on your area. Contact ICOLINK to confirm which speeds are available at your address.",
   },
   {
-    q: "What are the fees?",
-    a: "1.5% on M-Pesa and Airtel Money, 2.9% on local cards and 3.8% on international cards. Fees are capped at KES 300 on mobile money and KES 500 on local cards. No setup fees, no monthly minimums.",
+    q: "How much does internet cost?",
+    a: "Monthly packages start from KSh 1,500 and vary by location and speed. See the packages page or contact our team for current prices in your area.",
   },
   {
-    q: "Is my customers' money safe?",
-    a: "Yes. Customer funds are held in segregated settlement accounts, every transaction posts as a balanced double-entry in an immutable ledger, and balances are never derived from a raw SUM over transactions.",
+    q: "Where is ICOLINK available?",
+    a: "Internet service is available in Nyahururu, Maralal, Ol Kalou and Ma4. Contact our team to confirm coverage at your location.",
   },
   {
-    q: "Do you support Airtel Money and cards, or just M-Pesa?",
-    a: "All three, behind one API and one hosted checkout: M-Pesa STK push, Airtel Money, and Visa/Mastercard — local and international.",
+    q: "Do you install CCTV?",
+    a: "Yes. ICOLINK offers CCTV installation for homes and businesses. Contact us to discuss your requirements and arrange a visit.",
   },
   {
-    q: "How do I test before going live?",
-    a: "Every account gets sandbox pk_test / sk_test keys that never move real money, plus an STK push simulator so you can test the full flow without a real phone.",
+    q: "How do I arrange an installation?",
+    a: "Get in touch about internet or CCTV installation. Our team will confirm service availability at your address and guide you through the next steps.",
   },
   {
-    q: "What happens if I accidentally send the same payment request twice?",
-    a: "Every mutating endpoint requires an Idempotency-Key. A retried request with the same key returns the original payment instead of charging the customer again.",
+    q: "How do I get support?",
+    a: "Reach our team by phone or email, or visit the contact page. We are happy to help with packages, coverage, billing and technical support.",
   },
 ];
 
@@ -1664,7 +1724,7 @@ export function FaqSection() {
         <h2 className={cn(fxH2, "text-center text-fx-navy")}>Frequently asked questions</h2>
         <p className={cn(fxBody, "mx-auto mt-[10px] max-w-[620px] text-center text-fx-navy")}>
           Can&apos;t find what you are looking for? Visit the <FxLink to="/help">help desk</FxLink>{" "}
-          or <FxLink to="/contact">start a chat with our support team</FxLink>.
+          or <FxLink to="/contact">contact our support team</FxLink>.
         </p>
         <Accordion type="single" collapsible className="mx-auto mt-[30px] max-w-[860px]">
           {faqs.map((f, i) => (
@@ -1711,38 +1771,38 @@ export function CtaBanner({ text, label, to }: { text: string; label: string; to
   );
 }
 
-/* ─────────────────────────────────── 15. six tools, in an icon grid */
+/* ─────────────────────────────────── 15. what's included, in an icon grid */
 
 const tools = [
   {
-    icon: Activity,
-    title: "A live payments feed",
-    body: "Watch M-Pesa, Airtel Money and card payments land as they happen, with the status of every attempt.",
+    icon: Wrench,
+    title: "Professional installation",
+    body: "ICOLINK technicians install your connection and make sure everything is working before they leave.",
   },
   {
-    icon: RefreshCw,
-    title: "Refunds in two clicks",
-    body: "Refund in full or in part from the transaction itself, and follow it until the money is back.",
+    icon: MonitorSmartphone,
+    title: "Router and Wi-Fi setup",
+    body: "Help joining your network, placing the router and getting a strong signal around your home or business.",
   },
   {
-    icon: Receipt,
-    title: "Settlement reports",
-    body: "Export the report that matches your bank statement line for line, ready for your accountant.",
+    icon: Headset,
+    title: "Local customer support",
+    body: "Talk to a team that knows our service areas and can help with coverage, packages and technical questions.",
   },
   {
-    icon: Link2,
-    title: "Payment links and pages",
-    body: "Create a page, share the link, get paid. No developer and no website needed.",
+    icon: Building2,
+    title: "Home and business packages",
+    body: "Monthly internet packages from 8 Mbps to 35 Mbps, depending on what is available in your area.",
   },
   {
-    icon: Users,
-    title: "Team roles and audit logs",
-    body: "Give each colleague the access they need, and see who did what and when.",
+    icon: ShieldCheck,
+    title: "CCTV installation",
+    body: "Professional CCTV installation for homes and businesses, with advice on cameras and coverage.",
   },
   {
-    icon: Webhook,
-    title: "Webhooks and API keys",
-    body: "Signed events you can replay, and separate test and live keys for every environment.",
+    icon: Globe2,
+    title: "Coverage across four areas",
+    body: "Service in Nyahururu, Maralal, Ol Kalou and Ma4. Contact us to confirm coverage at your address.",
   },
 ];
 
@@ -1751,7 +1811,7 @@ export function ToolsGrid() {
     <section className="bg-fx-bg">
       <div className={cn("page-container", fxPad)}>
         <h2 className={cn(fxH2, "text-center text-fx-navy")}>
-          Everything you need, in one dashboard
+          Everything included with ICOLINK internet
         </h2>
         <div className="mt-[40px] grid gap-x-[40px] gap-y-[36px] sm:grid-cols-2 lg:grid-cols-3">
           {tools.map((t) => (
@@ -1763,7 +1823,7 @@ export function ToolsGrid() {
           ))}
         </div>
         <div className="mt-[40px] flex justify-center">
-          <ActionPill to="/why">Explore the dashboard</ActionPill>
+          <ActionPill to="/pricing">View internet packages</ActionPill>
         </div>
       </div>
     </section>
@@ -1774,12 +1834,12 @@ export function ToolsGrid() {
 
 const stats = [
   {
-    figure: "92%",
-    sub: "+",
-    body: "of M-Pesa prompts end in a completed payment after smart retries.*",
+    figure: "8–35",
+    sub: " Mbps",
+    body: "Internet packages available across our service areas, from 8 Mbps to 35 Mbps.*",
   },
-  { figure: "T+1", sub: "", body: "Settlement to your bank account or M-Pesa wallet, by default." },
-  { figure: "2,400", sub: "+", body: "Kenyan businesses already get paid with TrioPay." },
+  { figure: "4", sub: "", body: "Locations served: Nyahururu, Maralal, Ol Kalou and Ma4." },
+  { figure: "KSh 1,500", sub: "", body: "Starting monthly package price for homes and businesses." },
 ];
 
 export function StatsPanel() {
@@ -1788,9 +1848,9 @@ export function StatsPanel() {
       <div className="page-container pb-[56px] lg:pb-[80px]">
         <div className="grid gap-[30px] rounded-[10px] bg-ink px-[30px] py-[40px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:px-[50px]">
           <div>
-            <h2 className={cn(fxH2, "text-white")}>Payments that go through</h2>
+            <h2 className={cn(fxH2, "text-white")}>Internet that keeps you connected</h2>
             <p className={cn(fxBody, "mt-[16px] max-w-[360px] text-white/85")}>
-              Smart retries, provider routing and a checkout your customers already know how to use.
+              Reliable speeds, local support and packages that fit your home or business.
             </p>
           </div>
           <dl className="grid gap-[26px] sm:grid-cols-3">
@@ -1806,9 +1866,8 @@ export function StatsPanel() {
           </dl>
         </div>
         <p className="mt-[16px] fs-13 lh-20 text-fx-navy/70">
-          *Measured across M-Pesa STK push attempts on TrioPay after retries.{" "}
-          <FxLink to="/blog">Read how we measure it</FxLink>. Settlement timing depends on your
-          bank; T+1 is the default schedule and can be changed on request.
+          *Speeds, prices and availability depend on your location.{" "}
+          <FxLink to="/contact">Contact ICOLINK</FxLink> to confirm coverage at your address.
         </p>
       </div>
     </section>
@@ -1819,30 +1878,30 @@ export function StatsPanel() {
 
 const supportLinks = [
   {
-    icon: Banknote,
-    title: "Pricing and charges",
-    body: "We are clear about what every payment costs, and what it never costs.",
+    icon: Scale,
+    title: "Internet pricing",
+    body: "Clear monthly prices for every package, from KSh 1,500 to KSh 4,000 depending on your area.",
     label: "Our pricing",
     to: "/pricing",
   },
   {
-    icon: Wallet,
-    title: "Ways to get paid",
-    body: "M-Pesa, Airtel Money, cards, Pesalink and payment links, in one checkout.",
-    label: "How payments work",
-    to: "/how-it-works",
+    icon: Globe2,
+    title: "Packages and coverage",
+    body: "Check the speeds and prices listed for Nyahururu, Maralal, Ol Kalou and Ma4.",
+    label: "Compare areas",
+    to: "/pricing",
   },
   {
-    icon: FileCode2,
-    title: "Developer documentation",
-    body: "Guides, the full API reference and SDKs for Node, PHP and Python.",
-    label: "Read the docs",
-    to: "/docs",
+    icon: Wrench,
+    title: "Installation help",
+    body: "Ask about internet installation, router setup and CCTV installation for your home or business.",
+    label: "How it works",
+    to: "/how-it-works",
   },
   {
     icon: LifeBuoy,
     title: "Help when you need it",
-    body: "A help desk that answers, and a human on the end of it when you need one.",
+    body: "Reach a local team by phone or email for support with your connection.",
     label: "Help desk",
     to: "/help",
   },
@@ -1850,8 +1909,8 @@ const supportLinks = [
 
 const resources = [
   {
-    title: "Merchant guides",
-    body: "Get the most out of TrioPay. Step-by-step guides on going live, reconciling your books and handling disputes.",
+    title: "Getting started guides",
+    body: "Step-by-step help with choosing a package, booking installation and getting online.",
     label: "See the guides",
     to: "/guides",
     img: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1000&q=70",
@@ -1859,11 +1918,11 @@ const resources = [
   },
   {
     title: "Video tutorials",
-    body: "Short walkthroughs of the dashboard, the checkout and your first integration, from the team that built them.",
+    body: "Short walkthroughs of router setup, Wi-Fi tips and what to expect on installation day.",
     label: "Watch the tutorials",
     to: "/video-tutorials",
     img: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1000&q=70",
-    alt: "A team reviewing figures at a table",
+    alt: "A team working together at a table",
   },
 ];
 
@@ -1871,7 +1930,7 @@ export function SupportGuidance() {
   return (
     <section className="bg-ink">
       <div className={cn("page-container", fxPad)}>
-        <h2 className={cn(fxH2, "text-center text-white")}>Get paid with support and guidance</h2>
+        <h2 className={cn(fxH2, "text-center text-white")}>Internet support and guidance</h2>
         <div className="mt-[40px] grid gap-[30px] sm:grid-cols-2 lg:grid-cols-4">
           {supportLinks.map((s) => (
             <div key={s.title} className="flex flex-col">
@@ -1914,23 +1973,23 @@ const questions = [
     q: "How do I get started?",
     a: (
       <>
-        Create a free account, tell us about your business and start testing in the sandbox the same
-        day. Nothing is charged until you take your first real payment.
+        Tell us where you are and what you need — home internet, business connectivity or CCTV
+        installation — and our team will confirm availability and recommend a package.
       </>
     ),
-    label: "Create a free account",
-    to: "/register",
+    label: "Contact ICOLINK",
+    to: "/contact",
   },
   {
-    q: "Which integration is right for me?",
+    q: "Which service is right for me?",
     a: (
       <>
-        Payment links and storefronts need no code at all. If you have a developer, the API and SDKs
-        give you full control of the checkout.
+        Home internet covers everyday browsing, streaming and learning. Businesses can ask about
+        connectivity and CCTV installation. Packages and prices vary by location.
       </>
     ),
-    label: "Compare integrations",
-    to: "/integration",
+    label: "See internet packages",
+    to: "/pricing",
   },
 ];
 
@@ -2001,36 +2060,36 @@ function useAutoSlider(count: number, ms = 6500) {
 
 const advantageSlides = [
   {
-    title: "Payments that go through",
-    body: "Smart retries and provider routing keep M-Pesa prompts from falling through the cracks, so more of your customers finish paying.",
-    label: "Why TrioPay",
+    title: "Connections you can rely on",
+    body: "Dependable internet for homes, businesses and communities, backed by a local team that keeps you online.",
+    label: "Why ICOLINK",
     to: "/why",
-    img: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1800&q=72",
-    alt: "A customer paying at a shop counter",
+    img: "/icolinkimage.jpg.jpeg",
+    alt: "ICOLINK team member assisting a customer",
   },
   {
-    title: "Money you can account for",
-    body: "Segregated settlement accounts and a double-entry ledger behind every shilling, with a settlement report that matches your bank statement.",
-    label: "How settlement works",
-    to: "/how-it-works",
-    img: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1800&q=72",
-    alt: "A dashboard of figures on a tablet",
-  },
-  {
-    title: "Built for Kenyan rails",
-    body: "M-Pesa, Airtel Money, Pesalink and cards, with payouts to wallets, Paybills, Tills and bank accounts — all behind one integration.",
-    label: "See the payment methods",
+    title: "Clear monthly packages",
+    body: "Straightforward prices from KSh 1,500 to KSh 4,000 per month, with speeds from 8 Mbps to 35 Mbps.",
+    label: "View internet packages",
     to: "/pricing",
-    img: "https://i.pinimg.com/736x/ff/99/6c/ff996c7c0ad94c9bd93002b69dcd5ff0.jpg",
-    alt: "Mobile payments in Kenya",
+    img: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1800&q=72",
+    alt: "A tablet showing network information",
+  },
+  {
+    title: "Internet and CCTV, together",
+    body: "Home and business internet plus professional CCTV installation, all from one local team.",
+    label: "How it works",
+    to: "/how-it-works",
+    img: "/project1.jpg.jpeg",
+    alt: "ICOLINK technicians on a connectivity installation",
   },
   {
     title: "Support that answers",
-    body: "A Nairobi team that knows Daraja error codes and settlement timings, not a queue that forgets your ticket overnight.",
+    body: "A local team that knows our service areas and can help with coverage, packages and installation.",
     label: "Talk to support",
     to: "/help",
     img: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1800&q=72",
-    alt: "Colleagues working together at a laptop",
+    alt: "The ICOLINK support team",
   },
 ];
 
@@ -2045,12 +2104,12 @@ export function Advantage() {
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
       aria-roledescription="carousel"
-      aria-label="The TrioPay advantage"
+      aria-label="The ICOLINK advantage"
     >
       {/*
         The reference slides its track sideways over 1.5s while the copy lags
         behind it — Swiper's parallax, where each line trails the photo by a
-        different distance and settles at 0 as its slide becomes active.
+        different distance and returns to 0 as its slide becomes active.
       */}
       <div
         className="flex transition-transform duration-[1500ms] ease-[cubic-bezier(0.25,0.1,0.25,1)] motion-reduce:transition-none"
@@ -2096,7 +2155,7 @@ export function Advantage() {
                     style={lag(700)}
                     className="mt-[28px] flex flex-wrap items-center gap-[14px]"
                   >
-                    <ActionPill to="/register">Create a free account</ActionPill>
+                    <ActionPill to="/contact">Check coverage</ActionPill>
                     <OutlinePill to={s.to} tone="white">
                       {s.label}
                     </OutlinePill>
@@ -2148,18 +2207,18 @@ export function Advantage() {
 const promises = [
   {
     icon: Clock,
-    title: "Real-time payments",
-    body: "M-Pesa, Airtel Money and card payments appear in your dashboard as they happen, with the status of every attempt and the fee already worked out. Nothing waits for a nightly file.",
+    title: "Fast internet speeds",
+    body: "Internet packages for browsing, streaming, learning and business, with speeds from 8 Mbps to 35 Mbps depending on your area.",
   },
   {
     icon: ShieldCheck,
-    title: "Verified businesses",
-    body: "Every business is checked against the Central Bank of Kenya's KYC rules before it can take live payments, so you know who you are paying and who is paying you.",
+    title: "Professional installations",
+    body: "ICOLINK technicians handle internet installation and CCTV setup for homes and businesses.",
   },
   {
     icon: Scale,
-    title: "Peace of mind",
-    body: "Balances sit in ring-fenced settlement accounts and every shilling posts as a balanced double-entry in an immutable ledger, settled to your bank or M-Pesa the next business day.",
+    title: "Support you can reach",
+    body: "Talk to our team about coverage, packages, billing or technical help. We are here to keep you connected.",
   },
 ];
 
@@ -2174,7 +2233,7 @@ export function NewsletterBand() {
     }
     // There is no mailing-list backend yet, so say so rather than pretend.
     toast.info(
-      "Newsletter sign-up isn't connected yet — email hello@triopay.io and we'll add you.",
+      "Newsletter sign-up isn't connected yet — email icolinktechnologies@gmail.com and we'll add you.",
     );
     setEmail("");
   };
@@ -2200,7 +2259,7 @@ export function NewsletterBand() {
             <div>
               <p className={cn(fxH3, "text-fx-navy")}>Newsletter</p>
               <p className={cn(fxBody, "mt-[4px] text-fx-navy/80")}>
-                Sign up for product news and payment guides
+                Sign up for connectivity news and service updates
               </p>
             </div>
           </div>

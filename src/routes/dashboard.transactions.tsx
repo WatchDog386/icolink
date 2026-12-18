@@ -36,13 +36,13 @@ export const Route = createFileRoute("/dashboard/transactions")({
     isStatus(search["status"]) ? { status: search["status"] } : {},
   head: () => ({
     meta: [
-      { title: "Transactions — TrioPay" },
+      { title: "Transactions — ICOLINK" },
       {
         name: "description",
         content:
           "Every payment attempt on your business: successful, failed, abandoned and reversed.",
       },
-      { property: "og:title", content: "Transactions — TrioPay" },
+      { property: "og:title", content: "Transactions — ICOLINK" },
       {
         property: "og:description",
         content: "Payment history for Kenyan merchants accepting M-Pesa, Airtel Money and cards.",

@@ -25,7 +25,7 @@ import { downloadCsv, toast } from "@/lib/actions";
 import { shortDate } from "@/lib/format";
 
 export const Route = createFileRoute("/v2/payouts")({
-  head: () => ({ meta: [{ title: "Payouts — TrioPay" }] }),
+  head: () => ({ meta: [{ title: "Payouts — ICOLINK" }] }),
   component: PayoutsPage,
 });
 

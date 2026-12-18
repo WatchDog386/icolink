@@ -16,7 +16,7 @@ import { toast } from "@/lib/actions";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/v2/settings/authentication")({
-  head: () => ({ meta: [{ title: "Authentication — Settings — TrioPay" }] }),
+  head: () => ({ meta: [{ title: "Authentication — Settings — ICOLINK" }] }),
   component: AuthenticationSettings,
 });
 

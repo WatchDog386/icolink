@@ -1,10 +1,10 @@
-import { CreditCard, Smartphone, Wifi } from "lucide-react";
+import { Building2, Cctv, House } from "lucide-react";
 import { LogoMark } from "@/components/app/Logo";
 import { cn } from "@/lib/utils";
 
 /*
- * The homepage hero's illustration: TrioPay's three payment rails (M-Pesa,
- * Airtel Money, cards) flowing into one hub and out as a single settlement.
+ * The homepage hero's illustration: ICOLINK's connectivity flow — homes,
+ * businesses and CCTV feeding into one network and out as reliable internet.
  * Drawn in code rather than traced from any reference, so it scales cleanly
  * and every figure in it is plainly a demo.
  *
@@ -23,7 +23,7 @@ const HUB = { x: 280, y: 228 };
 type Rail = {
   name: string;
   amount: string;
-  icon: typeof Smartphone;
+  icon: typeof House;
   /** Tailwind colour classes: icon tile and the dot that rides the line. */
   tile: string;
   stroke: string;
@@ -34,29 +34,29 @@ type Rail = {
 
 const rails: Rail[] = [
   {
-    name: "M-Pesa",
-    amount: "+ KES 2,450",
-    icon: Smartphone,
-    tile: "bg-rail-mpesa/12 text-rail-mpesa",
-    stroke: "var(--color-rail-mpesa)",
+    name: "Homes",
+    amount: "Connected",
+    icon: House,
+    tile: "bg-fx-blue/12 text-fx-blue",
+    stroke: "var(--color-fx-blue)",
     x: 88,
     delay: "0s",
   },
   {
-    name: "Airtel Money",
-    amount: "+ KES 870",
-    icon: Wifi,
-    tile: "bg-rail-airtel/12 text-rail-airtel",
-    stroke: "var(--color-rail-airtel)",
+    name: "Businesses",
+    amount: "Online",
+    icon: Building2,
+    tile: "bg-fx-green/12 text-fx-green",
+    stroke: "var(--color-fx-green)",
     x: 280,
     delay: "0.9s",
   },
   {
-    name: "Cards",
-    amount: "+ KES 12,300",
-    icon: CreditCard,
-    tile: "bg-rail-card/12 text-rail-card",
-    stroke: "var(--color-rail-card)",
+    name: "CCTV",
+    amount: "Monitored",
+    icon: Cctv,
+    tile: "bg-fx-navy/10 text-fx-navy",
+    stroke: "var(--color-fx-navy)",
     x: 472,
     delay: "1.7s",
   },
@@ -72,11 +72,11 @@ function railPath(x: number) {
 
 const pct = (v: number, of: number) => `${(v / of) * 100}%`;
 
-/** Share of today's volume per rail, for the split bar on the settlement card. */
+/** How the network's connections break down, for the bar on the status card. */
 const split = [
-  { name: "M-Pesa", share: 62, color: "bg-rail-mpesa" },
-  { name: "Airtel", share: 23, color: "bg-rail-airtel" },
-  { name: "Cards", share: 15, color: "bg-rail-card" },
+  { name: "Homes", share: 45, color: "bg-fx-blue" },
+  { name: "Business", share: 30, color: "bg-fx-green" },
+  { name: "CCTV", share: 25, color: "bg-fx-navy" },
 ];
 
 export function HeroFlow({ className }: { className?: string }) {
@@ -153,7 +153,7 @@ export function HeroFlow({ className }: { className?: string }) {
           </div>
         ))}
 
-        {/* The hub: TrioPay itself, where the rails meet. */}
+        {/* The hub: ICOLINK itself, where the connections meet. */}
         <div
           className="absolute grid aspect-square w-[13.6%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white shadow-[0_8px_24px_-6px_rgb(1_27_51/0.25)] ring-4 ring-paper"
           style={{ left: pct(HUB.x, W), top: pct(HUB.y, H) }}
@@ -165,15 +165,15 @@ export function HeroFlow({ className }: { className?: string }) {
           style={{ left: pct(HUB.x + 56, W), top: pct(HUB.y, H) }}
         >
           <span className="size-1.5 rounded-full bg-brand" />
-          Reconciled automatically
+          Connected to ICOLINK
         </div>
       </div>
 
-      {/* One settlement out, whichever way the customer paid. */}
+      {/* One connection out, however you join the network. */}
       <div className="relative rounded-2xl bg-ink p-5 text-white shadow-[0_24px_48px_-16px_rgb(1_27_51/0.45)] sm:rounded-3xl sm:p-6">
         <div className="flex items-center justify-between gap-3">
           <span className="text-[12px] font-medium uppercase tracking-[0.12em] text-white/55">
-            Today&apos;s settlement
+            ICOLINK network
           </span>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-brand-soft">
             <span className="relative flex size-1.5">
@@ -184,10 +184,10 @@ export function HeroFlow({ className }: { className?: string }) {
           </span>
         </div>
         <p className="mt-3 font-display text-[28px] font-bold leading-none tracking-tight tabular-nums sm:text-[34px]">
-          KES 1,284,650<span className="text-white/40">.00</span>
+          8–35 Mbps
         </p>
         <p className="mt-2 text-[13px] text-white/55">
-          1,932 payments, paid out to your bank ··· 4821 on T+1
+          Home and business internet across Nyahururu, Maralal, Ol Kalou and Ma4
         </p>
 
         <div className="mt-5 flex h-2 gap-1 overflow-hidden rounded-full">
@@ -204,7 +204,6 @@ export function HeroFlow({ className }: { className?: string }) {
             <span key={s.name} className="flex items-center gap-1.5 text-white/70">
               <span className={cn("size-2 rounded-full", s.color)} />
               {s.name}
-              <span className="font-semibold tabular-nums text-white">{s.share}%</span>
             </span>
           ))}
         </div>

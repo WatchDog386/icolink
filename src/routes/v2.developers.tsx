@@ -34,7 +34,7 @@ import { copyText, toast } from "@/lib/actions";
 import { shortDate } from "@/lib/format";
 
 export const Route = createFileRoute("/v2/developers")({
-  head: () => ({ meta: [{ title: "Developers — TrioPay" }] }),
+  head: () => ({ meta: [{ title: "Developers — ICOLINK" }] }),
   component: DevelopersPage,
 });
 
@@ -253,7 +253,7 @@ function DevelopersPage() {
   return (
     <LivePage
       title="Developers"
-      description="Keys and webhooks for connecting your website or app to TrioPay."
+      description="Keys and webhooks for connecting your website or app to ICOLINK."
       actions={
         <Link to="/docs" className={liveButtonClass("secondary")}>
           <BookOpen size={16} strokeWidth={1.8} aria-hidden /> API docs
@@ -366,7 +366,7 @@ function DevelopersPage() {
             id: "url",
             label: "Endpoint URL",
             type: "url",
-            placeholder: "https://yourbusiness.co.ke/webhooks/triopay",
+            placeholder: "https://yourbusiness.co.ke/webhooks/ICOLINK",
             hint: "Must be reachable over HTTPS from the internet.",
           },
         ]}

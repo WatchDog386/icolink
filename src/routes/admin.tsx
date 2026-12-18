@@ -41,7 +41,7 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
-    meta: [{ title: "Operator console — TrioPay" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Operator console — ICOLINK" }, { name: "robots", content: "noindex" }],
   }),
   component: AdminLayout,
 });
@@ -194,7 +194,7 @@ function AdminLayout() {
         <aside className="sticky top-0 hidden h-screen w-[232px] shrink-0 flex-col bg-dash-nav lg:flex">
           <div className="flex items-center gap-[9px] px-[18px] py-[18px]">
             <LogoMark className="h-7" />
-            <span className="text-[17px] font-bold text-white">TrioPay</span>
+            <span className="text-[17px] font-bold text-white">ICOLINK</span>
           </div>
           <span className="mx-[18px] mb-[12px] w-fit rounded-full bg-white/15 px-[10px] py-[3px] text-[10px] font-bold uppercase tracking-[0.12em] text-white">
             Operator
@@ -265,7 +265,7 @@ function AdminLayout() {
           <header className="bg-dash-nav lg:hidden">
             <div className="flex items-center gap-[14px] px-[16px] pb-[8px] pt-[11px]">
               <LogoMark className="h-6" />
-              <span className="text-[15px] font-bold text-white">TrioPay</span>
+              <span className="text-[15px] font-bold text-white">ICOLINK</span>
               <span className="rounded-full bg-white/15 px-[8px] py-[2px] text-[10px] font-bold uppercase tracking-[0.1em] text-white">
                 Operator
               </span>

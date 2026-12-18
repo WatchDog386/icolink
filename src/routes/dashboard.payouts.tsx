@@ -43,12 +43,12 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/dashboard/payouts")({
   head: () => ({
     meta: [
-      { title: "Payouts — TrioPay" },
+      { title: "Payouts — ICOLINK" },
       {
         name: "description",
         content: "Money settled to your payout account, and withdrawals from your balance.",
       },
-      { property: "og:title", content: "Payouts — TrioPay" },
+      { property: "og:title", content: "Payouts — ICOLINK" },
       {
         property: "og:description",
         content: "Settlements to your bank or M-Pesa, with gross, fees and net for each.",

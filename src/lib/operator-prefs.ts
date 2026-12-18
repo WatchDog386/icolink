@@ -5,7 +5,7 @@
  * platform configuration, and nothing here changes how the gateway behaves
  * for merchants.
  */
-const PREF_KEY = "triopay-operator-prefs";
+const PREF_KEY = "ICOLINK-operator-prefs";
 
 export interface OperatorPrefs {
   /** Days the overview reports on when it opens. */

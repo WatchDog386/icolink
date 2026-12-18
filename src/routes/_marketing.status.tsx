@@ -21,10 +21,11 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_marketing/status")({
   head: () => ({
     meta: [
-      { title: "API status — TrioPay" },
+      { title: "Network status — ICOLINK" },
       {
         name: "description",
-        content: "Live uptime and incident history for the TrioPay API and dashboard.",
+        content:
+          "Service status, maintenance notes and coverage updates for ICOLINK internet and CCTV.",
       },
     ],
   }),
@@ -41,50 +42,50 @@ export const Route = createFileRoute("/_marketing/status")({
  */
 
 const services = [
-  { name: "Payments API", uptime: "99.98%", dips: [] as number[] },
-  { name: "Hosted checkout", uptime: "99.97%", dips: [44] },
-  { name: "Webhooks delivery", uptime: "99.95%", dips: [27, 61] },
-  { name: "M-Pesa STK gateway", uptime: "99.92%", dips: [12, 27, 73] },
-  { name: "Airtel Money gateway", uptime: "99.96%", dips: [58] },
-  { name: "Card processing", uptime: "99.99%", dips: [] },
-  { name: "Merchant dashboard", uptime: "99.99%", dips: [] },
+  { name: "Home internet — Nyahururu", uptime: "99.98%", dips: [] as number[] },
+  { name: "Home internet — Ol Kalou", uptime: "99.97%", dips: [44] },
+  { name: "Home internet — Ma4", uptime: "99.95%", dips: [27, 61] },
+  { name: "Home internet — Maralal", uptime: "99.92%", dips: [12, 27, 73] },
+  { name: "Business internet", uptime: "99.96%", dips: [58] },
+  { name: "CCTV installation service", uptime: "99.99%", dips: [] },
+  { name: "Customer support", uptime: "99.99%", dips: [] },
 ];
 
 const incidents = [
   {
     date: "12 Aug 2026",
-    title: "Elevated STK dispatch latency",
-    body: "A regional carrier issue slowed STK push dispatch for roughly 40 minutes. No payments were lost — affected requests queued and completed automatically once the carrier recovered.",
+    title: "Planned maintenance in Nyahururu",
+    body: "A maintenance window briefly slowed evening internet speeds while our team upgraded network equipment. Service returned to normal after the window and no customer packages changed.",
     duration: "41 minutes",
   },
   {
     date: "03 Jun 2026",
-    title: "Webhook delivery delays",
-    body: "A queue backlog delayed webhook delivery by up to 6 minutes for some merchants. All events were eventually delivered and no data was lost.",
+    title: "CCTV remote viewing delays",
+    body: "Some customers saw delayed notifications in the CCTV viewing app while our team updated the service. Live viewing and recordings remained available during the update.",
     duration: "22 minutes",
   },
 ];
 
 const faqs = [
   {
-    q: "What happens to my payments during an incident?",
-    a: "Affected requests queue and complete automatically once the provider recovers. During the August STK latency incident above, no payments were lost.",
+    q: "What happens to my internet during planned maintenance?",
+    a: "Maintenance windows are scheduled to keep disruption short. If your connection is affected, restart your router once the window ends and contact support if it does not return to normal.",
   },
   {
-    q: "Will a customer be charged twice if I retry during an outage?",
-    a: "No. Every mutating endpoint takes an Idempotency-Key, so a retry returns the original payment instead of creating a new one.",
+    q: "Does maintenance change my monthly package price?",
+    a: "No. Planned maintenance is part of keeping your service reliable, and your monthly package price stays the same.",
   },
   {
-    q: "Do delayed webhooks catch up?",
-    a: "Yes. Webhooks are retried with exponential backoff until your server acknowledges them, and you can replay any delivery from the dashboard.",
+    q: "Where do I check coverage in my area?",
+    a: "ICOLINK serves Nyahururu, Maralal, Ol Kalou and Ma4. Coverage can vary by street and building, so call 0703 126 213 or message WhatsApp ICOLINK to confirm your address.",
   },
   {
     q: "How do I report a problem I think is on your side?",
-    a: "Contact support with the request_id from the API response. Our team replies inside one business day, and faster for anything blocking payments.",
+    a: "Contact support on 0703 126 213 or icolinktechnologies@gmail.com with your location and a short description of the issue. Our team will help troubleshoot and arrange a visit if needed.",
   },
   {
-    q: "Where do I find what changed, rather than what broke?",
-    a: "Every release is written up in the changelog, and breaking changes are announced by email 90 days ahead.",
+    q: "Where do I find updates about internet and CCTV services?",
+    a: "This page lists current service status and past incidents. For planned maintenance or coverage updates in your area, message WhatsApp ICOLINK or use the contact page.",
   },
 ];
 
@@ -102,7 +103,7 @@ function Hero() {
         <div className="mx-auto max-w-[950px] py-[96px] text-center lg:py-[111px]">
           <h1 className={cn(fxPageH1, "text-white")}>Service status</h1>
           <p className="mx-auto mt-[20px] max-w-[640px] fs-18 leading-[1.4] text-white">
-            Get the latest status of our payments, payouts, dashboard and more.
+            Get the latest status of our internet services, CCTV installation and customer support.
           </p>
           <p className="mt-[24px] inline-flex items-center gap-[10px] rounded-full bg-white/10 px-[18px] py-[10px] fs-14 font-medium text-white">
             <span className="relative flex size-2">
@@ -142,13 +143,13 @@ function StatusCenter() {
       <div className="page-container py-[50px] lg:py-[70px]">
         <h2 className={cn(fxPageH2, "text-fx-navy")}>Status center</h2>
         <p className={cn(fxCopy, "mt-[12px]")}>
-          99.97% uptime across all services in the last 90 days · 2 incidents · 31 minutes mean time
-          to resolution.
+          Service updates across ICOLINK internet and CCTV · 2 incidents in the last 90 days · 31
+          minutes mean time to resolution.
         </p>
 
         <div className="mt-[24px] overflow-x-auto">
           <table className="w-full min-w-[560px] border-collapse">
-            <caption className="sr-only">Current status of each TrioPay service</caption>
+            <caption className="sr-only">Current status of each ICOLINK service</caption>
             <thead>
               <tr>
                 <th scope="col" className={cn(th, "w-[30%]")}>
@@ -190,7 +191,7 @@ function StatusCenter() {
 
         <h3 className={cn(fxPageH3, "mt-[50px] text-fx-navy")}>Past incidents</h3>
         <p className={cn(fxCopy, "mt-[10px]")}>
-          Every incident gets a public write-up, including what broke and what we changed
+          Every incident gets a public write-up, including what happened and what we changed
           afterwards.
         </p>
         <div className="mt-[20px] overflow-x-auto">
@@ -285,13 +286,13 @@ function Faq() {
 /* ─────────────────────────────── popular topics, the navy band */
 
 const topics: { label: string; to: string }[] = [
-  { label: "STK push", to: "/docs" },
-  { label: "Webhooks", to: "/docs" },
-  { label: "Idempotency", to: "/docs/api" },
-  { label: "Settlement", to: "/how-it-works" },
-  { label: "Refunds", to: "/help" },
-  { label: "Payouts", to: "/help" },
-  { label: "Changelog", to: "/changelog" },
+  { label: "Internet packages", to: "/pricing" },
+  { label: "Coverage areas", to: "/help" },
+  { label: "Installation", to: "/guides" },
+  { label: "CCTV", to: "/help" },
+  { label: "Wi-Fi help", to: "/help" },
+  { label: "Customer support", to: "/contact" },
+  { label: "Blog", to: "/blog" },
 ];
 
 function Topics() {
@@ -314,17 +315,18 @@ function Topics() {
             </div>
           </div>
           <div>
-            <p className="fs-20 lh-26 text-white">Developer resources</p>
+            <p className="fs-20 lh-26 text-white">Need help with your connection?</p>
             <p className={cn(fxCopyDark, "mt-[10px]")}>
-              Not sure whether it&apos;s you or us? The docs cover every error code, and the API
-              reference lists what each endpoint returns when something goes wrong.
+              Not sure whether the issue is with your router, your devices or our network? Our
+              support team can walk you through simple checks and arrange a technician visit if
+              needed.
             </p>
             <div className="mt-[16px] flex flex-wrap gap-x-[24px] gap-y-[10px]">
-              <ArrowLink to="/docs" tone="white">
-                Documentation
+              <ArrowLink to="/contact" tone="white">
+                Contact support
               </ArrowLink>
-              <ArrowLink to="/docs/api" tone="white">
-                API reference
+              <ArrowLink to="/guides" tone="white">
+                Read the guides
               </ArrowLink>
             </div>
           </div>
@@ -338,22 +340,22 @@ function Topics() {
 
 const resilience = [
   {
-    title: "Retry without fear",
-    body: "Send an Idempotency-Key with every write, and a retry during an incident returns the original payment instead of a new one.",
+    title: "Check your router first",
+    body: "Most slow Wi-Fi problems start at home: restart the router, move it away from walls and metal objects, and connect devices closer before calling support.",
+    to: "/guides",
+    label: "Read the Wi-Fi guide",
+  },
+  {
+    title: "Know your package",
+    body: "Every ICOLINK package lists its speed and monthly price, so you always know what to expect from your connection.",
+    to: "/pricing",
+    label: "Compare packages",
+  },
+  {
+    title: "Plan your CCTV coverage",
+    body: "From one camera to a full business system, our team helps you choose camera positions and check your coverage before installation day.",
     to: "/video-tutorials",
-    label: "Watch the idempotency tutorial",
-  },
-  {
-    title: "Catch up on webhooks",
-    body: "Verify signatures, return a 2xx fast and process asynchronously, so a slow day on our side never costs you an event.",
-    to: "/docs",
-    label: "Read about webhooks",
-  },
-  {
-    title: "Know the payment lifecycle",
-    body: "A payment can only move between the states the machine allows, so you always know what a delayed payment will do next.",
-    to: "/how-it-works",
-    label: "See the lifecycle",
+    label: "Watch installation tutorials",
   },
 ];
 
@@ -361,9 +363,7 @@ function Resilience() {
   return (
     <section className="bg-fx-navy">
       <div className="page-container py-[60px] lg:py-[80px]">
-        <h2 className={cn(fxPageH2, "text-center text-white")}>
-          Tools to help you build for bad days
-        </h2>
+        <h2 className={cn(fxPageH2, "text-center text-white")}>Tools to help you stay connected</h2>
         <div className="mt-[40px] grid gap-[40px] md:grid-cols-3 md:gap-[30px]">
           {resilience.map((r) => (
             <div key={r.title} className="flex flex-col">

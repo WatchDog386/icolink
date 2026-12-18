@@ -5,7 +5,7 @@ import { isApprovedMerchant, isBusinessAdmin, useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/v2")({
   head: () => ({
-    meta: [{ title: "TrioPay Dashboard" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "ICOLINK Dashboard" }, { name: "robots", content: "noindex" }],
   }),
   component: LiveLayout,
 });

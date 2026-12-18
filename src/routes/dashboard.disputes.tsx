@@ -18,13 +18,13 @@ import { downloadCsv, toast } from "@/lib/actions";
 export const Route = createFileRoute("/dashboard/disputes")({
   head: () => ({
     meta: [
-      { title: "Disputes — TrioPay" },
+      { title: "Disputes — ICOLINK" },
       {
         name: "description",
         content:
           "Chargebacks and fraud claims raised against your transactions, and your responses.",
       },
-      { property: "og:title", content: "Disputes — TrioPay" },
+      { property: "og:title", content: "Disputes — ICOLINK" },
       { property: "og:description", content: "Respond to chargebacks before they expire." },
     ],
   }),

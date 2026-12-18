@@ -1,15 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, GraduationCap, HeartPulse, PiggyBank, Timer } from "lucide-react";
+import { ArrowRight, GraduationCap, HeartPulse, Timer, Wifi } from "lucide-react";
 import { PageHero } from "@/components/app/marketing/PageHero";
 import { CtaBand, IconTile, Panel, Section, SectionHeading } from "@/components/app/marketing/ui";
 
 export const Route = createFileRoute("/_marketing/careers")({
   head: () => ({
     meta: [
-      { title: "Careers — TrioPay" },
+      { title: "Careers — ICOLINK" },
       {
         name: "description",
-        content: "Open roles at TrioPay, building payments infrastructure for Kenya.",
+        content:
+          "Open roles at ICOLINK, bringing reliable internet and CCTV to homes, businesses and communities in Kenya.",
       },
     ],
   }),
@@ -18,30 +19,35 @@ export const Route = createFileRoute("/_marketing/careers")({
 
 const roles = [
   {
-    title: "Backend Engineer, Ledger",
-    team: "Engineering",
-    location: "Nairobi · Hybrid",
+    title: "Field Installation Technician",
+    team: "Field Operations",
+    location: "Nyahururu · On-site",
     type: "Full-time",
   },
   {
-    title: "Payments Integration Engineer",
-    team: "Engineering",
-    location: "Nairobi · Hybrid",
+    title: "CCTV Installation Technician",
+    team: "Field Operations",
+    location: "Ol Kalou · On-site",
     type: "Full-time",
   },
   {
-    title: "Compliance Analyst",
-    team: "Risk & Compliance",
-    location: "Nairobi · On-site",
-    type: "Full-time",
-  },
-  {
-    title: "Merchant Support Specialist",
+    title: "Customer Support Officer",
     team: "Support",
-    location: "Nairobi · On-site",
+    location: "Nyahururu · On-site",
     type: "Full-time",
   },
-  { title: "Product Designer", team: "Product", location: "Remote · Kenya", type: "Contract" },
+  {
+    title: "Network Operations Technician",
+    team: "Network",
+    location: "Nyahururu · On-site",
+    type: "Full-time",
+  },
+  {
+    title: "Community Sales Officer",
+    team: "Sales",
+    location: "Maralal · On-site",
+    type: "Full-time",
+  },
 ];
 
 const benefits = [
@@ -53,17 +59,17 @@ const benefits = [
   {
     icon: GraduationCap,
     title: "Learning budget",
-    body: "An annual allowance for courses, books and conferences.",
+    body: "An annual allowance for courses, certifications and conferences.",
   },
   {
     icon: Timer,
     title: "Flexible hours",
-    body: "Built around deep work, with core overlap hours for collaboration.",
+    body: "Built around the field and support schedules, with core hours for collaboration.",
   },
   {
-    icon: PiggyBank,
-    title: "Equity",
-    body: "Every full-time hire gets meaningful ownership in the company.",
+    icon: Wifi,
+    title: "Airtime & data",
+    body: "A monthly allowance so you can stay connected on and off the job.",
   },
 ];
 
@@ -72,18 +78,18 @@ function CareersPage() {
     <>
       <PageHero
         eyebrow="Careers"
-        title="Build payments infrastructure for"
+        title="Connect homes and businesses across"
         highlight="Kenya"
-        description="We're a small team solving a hard problem: money that actually moves, and a ledger you can trust."
+        description="We're a team bringing reliable internet and CCTV to Nyahururu, Maralal, Ol Kalou and Ma4."
       >
         <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-3 text-sm text-gray-500">
           <span>
             <strong className="font-bold text-gray-900">{roles.length}</strong> open roles
           </span>
           <span>
-            <strong className="font-bold text-gray-900">18</strong> people on the team
+            <strong className="font-bold text-gray-900">4</strong> service areas
           </span>
-          <span>Nairobi-based, hybrid-friendly</span>
+          <span>Field, support and network teams</span>
         </div>
       </PageHero>
 
@@ -91,13 +97,13 @@ function CareersPage() {
         <SectionHeading
           eyebrow="Open roles"
           title="Where we need help right now"
-          lead="Every role here reports to a founder and ships to production in the first two weeks."
+          lead="Every role here works directly with the customers and communities we serve."
         />
         <div className="mt-14 space-y-3">
           {roles.map((r) => (
             <a
               key={r.title}
-              href="mailto:careers@triopay.io"
+              href="mailto:icolinktechnologies@gmail.com"
               className="group flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white px-7 py-6 shadow-soft ring-1 ring-gray-900/[0.06] transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-float"
             >
               <div>
@@ -123,7 +129,7 @@ function CareersPage() {
         <SectionHeading
           eyebrow="Benefits"
           title="What you get working here"
-          lead="No ping-pong tables. The things that actually matter when you're building financial infrastructure."
+          lead="No ping-pong tables. The things that actually matter when you're keeping communities connected."
         />
         <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {benefits.map((b) => (
@@ -146,9 +152,9 @@ function CareersPage() {
         />
         <div className="mx-auto mt-14 grid max-w-5xl gap-5 sm:grid-cols-4">
           {[
-            ["01", "Intro call", "30 minutes with a founder."],
-            ["02", "Technical chat", "Talk through work you've shipped."],
-            ["03", "Paid work trial", "One realistic problem, paid at market rate."],
+            ["01", "Intro call", "30 minutes with a team lead."],
+            ["02", "Practical chat", "Talk through work you've done."],
+            ["03", "Paid work trial", "One realistic field or support task, paid at market rate."],
             ["04", "Offer", "References, then a decision within 48 hours."],
           ].map(([n, title, body]) => (
             <Panel key={n} dark>
@@ -162,10 +168,10 @@ function CareersPage() {
 
       <CtaBand
         title="Don't see a role that fits?"
-        lead="Tell us what you'd want to work on. We'd still like to hear from you."
+        lead="Tell us what you'd like to do. We'd still like to hear from you."
         primary={{ to: "/contact", label: "Get in touch" }}
-        secondary={{ to: "/about", label: "About TrioPay" }}
-        note="careers@triopay.io"
+        secondary={{ to: "/about", label: "About ICOLINK" }}
+        note="icolinktechnologies@gmail.com"
       />
     </>
   );

@@ -4,7 +4,7 @@ import { SettingsBlock, ToggleRow } from "@/components/app/live/ui";
 import { toast } from "@/lib/actions";
 
 export const Route = createFileRoute("/v2/settings/notifications")({
-  head: () => ({ meta: [{ title: "Notifications — Settings — TrioPay" }] }),
+  head: () => ({ meta: [{ title: "Notifications — Settings — ICOLINK" }] }),
   component: NotificationSettings,
 });
 

@@ -69,7 +69,7 @@ export const Route = createFileRoute("/v2/transactions")({
     if (Number.isInteger(page) && page > 1) out.page = page;
     return out;
   },
-  head: () => ({ meta: [{ title: "Transactions — TrioPay" }] }),
+  head: () => ({ meta: [{ title: "Transactions — ICOLINK" }] }),
   component: TransactionsPage,
 });
 

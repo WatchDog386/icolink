@@ -12,13 +12,13 @@ import { toast } from "@/lib/actions";
 export const Route = createFileRoute("/dashboard/reports")({
   head: () => ({
     meta: [
-      { title: "Reports — TrioPay" },
+      { title: "Reports — ICOLINK" },
       {
         name: "description",
         content:
           "Queue CSV exports of transactions, revenue, fees, payouts, refunds, settlements and customers.",
       },
-      { property: "og:title", content: "Reports — TrioPay" },
+      { property: "og:title", content: "Reports — ICOLINK" },
       {
         property: "og:description",
         content: "Background-generated CSV financial exports.",

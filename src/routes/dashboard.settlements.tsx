@@ -11,9 +11,9 @@ import { Download } from "lucide-react";
 export const Route = createFileRoute("/dashboard/settlements")({
   head: () => ({
     meta: [
-      { title: "Settlements — TrioPay" },
+      { title: "Settlements — ICOLINK" },
       { name: "description", content: "View settlement batches and payout schedules." },
-      { property: "og:title", content: "Settlements — TrioPay" },
+      { property: "og:title", content: "Settlements — ICOLINK" },
       {
         property: "og:description",
         content: "Settlement batches with gross, fees, net and status.",

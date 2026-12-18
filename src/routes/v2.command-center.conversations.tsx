@@ -19,7 +19,7 @@ export const Route = createFileRoute("/v2/command-center/conversations")({
       ? { currency: search["currency"] }
       : {}),
   }),
-  head: () => ({ meta: [{ title: "Command Center — TrioPay" }] }),
+  head: () => ({ meta: [{ title: "Command Center — ICOLINK" }] }),
   component: CommandCenter,
 });
 

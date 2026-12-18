@@ -4,7 +4,7 @@ import { pageTitleCls } from "@/components/app/live/ui";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/v2/settings")({
-  head: () => ({ meta: [{ title: "Settings — TrioPay" }] }),
+  head: () => ({ meta: [{ title: "Settings — ICOLINK" }] }),
   component: SettingsLayout,
 });
 

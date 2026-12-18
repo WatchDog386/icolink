@@ -62,8 +62,8 @@ function AdminSettingsPage() {
                 stolen session cannot create more of them.
               </p>
               <pre className="mt-[10px] overflow-x-auto rounded-[5px] bg-dash-row px-[12px] py-[10px] text-[13px] text-dash-text">
-                {`php artisan platform:admin someone@triopay.io --create
-php artisan platform:admin someone@triopay.io --revoke`}
+                {`php artisan platform:admin someone@ICOLINK.io --create
+php artisan platform:admin someone@ICOLINK.io --revoke`}
               </pre>
               <Link
                 to="/admin/users"

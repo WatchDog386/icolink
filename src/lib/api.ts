@@ -57,7 +57,7 @@ export function setToken(token: string | null): void {
 
 /**
  * The dashboard's Test / Live switch (EnvProvider keeps this in step). Sent
- * with every call as X-TrioPay-Mode so the API answers from that mode's
+ * with every call as X-ICOLINK-Mode so the API answers from that mode's
  * payments, balances and figures. Null outside the dashboard.
  */
 let apiMode: "test" | "live" | null = null;
@@ -102,7 +102,7 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
 
   const token = auth ? getToken() : null;
   if (token) headers["Authorization"] = `Bearer ${token}`;
-  if (apiMode) headers["X-TrioPay-Mode"] = apiMode;
+  if (apiMode) headers["X-ICOLINK-Mode"] = apiMode;
 
   let response: Response;
   try {

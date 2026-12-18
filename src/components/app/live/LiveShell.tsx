@@ -416,7 +416,7 @@ function PersonMenu() {
       <AlertDialog open={confirming} onOpenChange={(next) => !leaving && setConfirming(next)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Log out of TrioPay?</AlertDialogTitle>
+            <AlertDialogTitle>Log out of ICOLINK?</AlertDialogTitle>
             <AlertDialogDescription>
               You&apos;ll be signed out of this browser and sent back to the home page.
             </AlertDialogDescription>

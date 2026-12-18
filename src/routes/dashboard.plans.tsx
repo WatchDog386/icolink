@@ -29,12 +29,12 @@ export const Route = createFileRoute("/dashboard/plans")({
       : {},
   head: () => ({
     meta: [
-      { title: "Plans — TrioPay" },
+      { title: "Plans — ICOLINK" },
       {
         name: "description",
         content: "Recurring plans your customers subscribe to: amount, interval and subscribers.",
       },
-      { property: "og:title", content: "Plans — TrioPay" },
+      { property: "og:title", content: "Plans — ICOLINK" },
       {
         property: "og:description",
         content: "Set up schedules for collecting recurring payments.",

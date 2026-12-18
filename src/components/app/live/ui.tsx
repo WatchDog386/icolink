@@ -199,7 +199,7 @@ export function LiveButton({
 
 /**
  * Headings in the type of the homepage platform blade: Roboto at 32px (28px
- * on phones) for a page title, as its "Get the most out of TrioPay", and 20px
+ * on phones) for a page title, as its "Get the most out of ICOLINK", and 20px
  * for a section title, as its "Customer stories"; one weight heavier than
  * the blade's light 300, so they hold up on white.
  */

@@ -13,11 +13,11 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_marketing/guides")({
   head: () => ({
     meta: [
-      { title: "TrioPay Guides" },
+      { title: "ICOLINK Guides" },
       {
         name: "description",
         content:
-          "Big ideas in payments, explained in plain English — how money actually moves in Kenya, what chargebacks cost you, and how to sell over WhatsApp.",
+          "Practical internet and CCTV guides explained in plain English — choosing a speed, installation day, better Wi-Fi and planning camera coverage in Kenya.",
       },
     ],
   }),
@@ -41,35 +41,34 @@ type Guide = {
 
 const guides: Guide[] = [
   {
-    title: "How online payments actually work in Kenya",
-    body: "Follow one KES 2,500 sale through every hop — the aggregator, the switch, the ledger, the settlement batch — from the STK prompt on your customer's phone to the money in your bank.",
+    title: "How to choose the right internet speed for your home",
+    body: "What 8 Mbps, 12 Mbps and higher speeds can handle, how many devices each suits, and how to pick a package in Nyahururu, Ol Kalou, Ma4 or Maralal.",
     format: "Guide",
-    length: "24 min read",
+    length: "8 min read",
   },
   {
-    title: "A merchant's guide to chargebacks and disputes",
-    body: "What a chargeback is, the evidence that actually wins one, and how TrioPay helps you manage claims and cut the losses you take to the process.",
+    title: "A guide to installing internet at your home or business",
+    body: "What happens on installation day, where the router goes, and how to prepare your space so the visit goes smoothly.",
     format: "Guide",
-    length: "18 min read",
+    length: "10 min read",
   },
   {
-    title: "The WhatsApp selling guide for Kenyan businesses",
-    body: "Turn WhatsApp into a real sales channel: catalogues, broadcast lists, payment links that close the sale in the thread, and the etiquette that keeps you off the blocked list.",
+    title: "How to get better Wi-Fi around your home",
+    body: "Simple ways to improve coverage: router placement, walls, device distance, and when to call support for a checks visit.",
     format: "Guide",
-    length: "32 min read",
+    length: "12 min read",
   },
   {
-    title: "Reconciling mobile money, cards and bank transfer in one ledger",
-    body: "The reconciliation model we recommend across three rails, how to treat fees and reversals, and the exports your accountant will ask for at month end.",
+    title: "What to think about before installing CCTV",
+    body: "How to plan camera positions, lighting and coverage for a home, shop or community site, and what to expect from an ICOLINK installation.",
     format: "Guide",
-    length: "21 min read",
+    length: "14 min read",
   },
   {
-    title: "Going live: the pre-launch checklist",
-    body: "Everything to verify before you swap test keys for live ones — webhook signatures, idempotency, refunds, settlement details and the monitoring you want on day one.",
+    title: "Your connection at a glance: packages, speeds and prices",
+    body: "A quick reference to ICOLINK internet packages and monthly prices in Nyahururu, Ol Kalou, Ma4 and Maralal.",
     format: "Checklist",
-    length: "8 steps",
-    comingSoon: true,
+    length: "6 checks",
   },
 ];
 
@@ -116,11 +115,11 @@ function Hero() {
           </nav>
           <h1 className={cn(fxPageH1, "mt-[16px] text-white")}>Guides</h1>
           <p className={cn(fxCopyDark, "mt-[20px]")}>
-            Big ideas in payments, explained in plain English — written for the people who have to
-            make them work.
+            Practical internet and CCTV guides, explained in plain English — written for homes,
+            businesses and communities across Kenya.
           </p>
           <div className="mt-[28px] flex flex-wrap gap-[10px]">
-            <ActionPill to="/register">Create a free account</ActionPill>
+            <ActionPill to="/contact">Talk to our team</ActionPill>
             <OutlinePill to="/video-tutorials" tone="white">
               Watch video tutorials
             </OutlinePill>
@@ -131,7 +130,7 @@ function Hero() {
       {/* Below lg the photo sits under the copy instead. */}
       <img
         src={HERO_IMG}
-        alt="A desk with documents and a phone"
+        alt="A workspace with a laptop and router"
         className="block aspect-[3/2] w-full object-cover lg:hidden"
       />
     </section>
@@ -158,8 +157,8 @@ function GuidesTable() {
           Coming soon
         </span>
       ) : (
-        <ArrowLink to="/register" className="mt-[10px]">
-          Get the guide
+        <ArrowLink to="/contact" className="mt-[10px]">
+          Ask our team
         </ArrowLink>
       )}
     </>
@@ -168,7 +167,7 @@ function GuidesTable() {
   return (
     <>
       <table className="mt-[30px] hidden w-full border-collapse md:table">
-        <caption className="sr-only">TrioPay guides</caption>
+        <caption className="sr-only">ICOLINK guides</caption>
         <thead>
           <tr>
             <th scope="col" className={cn(th, "w-[130px]")}>
@@ -265,35 +264,36 @@ function GuidesPage() {
           <div className="min-w-0 lg:w-3/4 lg:pr-[44px]">
             <div className={cn(fxCopy, "space-y-[16px]")}>
               <p>
-                We write these guides for the people who actually have to make payments work — the
-                founders, finance leads and developers behind Kenyan businesses. Each one takes a
-                single topic and follows it all the way through, with worked examples in shillings.
+                We write these guides for homes, businesses and communities across Kenya — whether
+                you are choosing your first internet package, preparing for installation or planning
+                a CCTV setup. Each one takes a single topic and explains it step by step.
               </p>
               <p>
-                New to TrioPay? Start with how online payments work, then read the{" "}
+                New to ICOLINK? Start with how to choose the right internet speed, then read the{" "}
                 <Link to="/blog" className="text-fx-blue hover:underline">
                   blog
                 </Link>{" "}
-                for shorter updates as we ship.
+                for shorter connectivity tips and local updates.
               </p>
             </div>
             <p className="mt-[16px] fs-13 lh-20 text-black/60">
-              Reading times are estimates. Guides are free and need a TrioPay account to download.
+              Reading times are estimates. Guides are free to read, and our team is happy to help
+              you apply them to your home or business.
             </p>
             <GuidesTable />
           </div>
 
           <aside className="space-y-[20px] lg:w-1/4 lg:min-w-[270px] lg:space-y-[30px]">
             <SideCard
-              title="Get paid with confidence"
-              body="Accept M-Pesa, Airtel Money and cards on one account."
-              to="/register"
-              label="Create account"
+              title="Get connected with ICOLINK"
+              body="Fast, reliable and affordable internet for homes, businesses and communities."
+              to="/pricing"
+              label="See packages"
               img={unsplash("1522202176988-66273c2fd55f")}
             />
             <SideCard
               title="Watch and learn"
-              body="Short video walkthroughs, from your first payment to going live."
+              body="Short video walkthroughs for installation, Wi-Fi setup and CCTV."
               to="/video-tutorials"
               label="Watch now"
               img={unsplash("1559526324-4b87b5e36e44")}

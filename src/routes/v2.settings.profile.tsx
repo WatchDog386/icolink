@@ -18,7 +18,7 @@ import { copyText, toast } from "@/lib/actions";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/v2/settings/profile")({
-  head: () => ({ meta: [{ title: "Profile — Settings — TrioPay" }] }),
+  head: () => ({ meta: [{ title: "Profile — Settings — ICOLINK" }] }),
   component: ProfileSettings,
 });
 

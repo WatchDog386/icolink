@@ -5,11 +5,11 @@ import { PageHero } from "@/components/app/marketing/PageHero";
 export const Route = createFileRoute("/_marketing/coming-soon")({
   head: () => ({
     meta: [
-      { title: "TrioPay in your country — get notified" },
+      { title: "ICOLINK in your area — get notified" },
       {
         name: "description",
         content:
-          "TrioPay isn't available in your country yet. Leave your email and we'll let you know the day we launch there.",
+          "ICOLINK isn't available in your area yet. Leave your email and we'll let you know when our internet and CCTV services launch there.",
       },
     ],
   }),
@@ -39,16 +39,16 @@ function ComingSoonPage() {
   return (
     <PageHero
       eyebrow="Coming soon"
-      title="TrioPay isn't in your country"
+      title="ICOLINK isn't in your area"
       highlight="yet"
-      description="We're bringing TrioPay to more markets. Tell us where you are and we'll email you the day you can start taking payments with us."
+      description="We're expanding across Kenya, with internet and CCTV services already available in Nyahururu, Maralal, Ol Kalou and Ma4. Tell us where you are and we'll email you the day we reach you."
     >
       {sent ? (
         <div className="mt-10 max-w-lg rounded-2xl bg-mist p-6 sm:p-8" role="status">
           <p className="text-base font-bold text-gray-900">You&apos;re on the list</p>
           <p className="mt-2 text-sm leading-relaxed text-fx-navy">
             We&apos;ll email <span className="font-bold text-gray-900">{email.trim()}</span> as soon
-            as TrioPay launches in {country.trim()}.
+            as ICOLINK is available in {country.trim()}.
           </p>
           <Link to="/" className="mt-6 inline-block text-sm font-bold text-brand-ink">
             Back to the homepage
@@ -58,14 +58,14 @@ function ComingSoonPage() {
         <form onSubmit={submit} className="mt-10 max-w-lg">
           <label className="block">
             <span className="text-sm font-bold text-gray-900">
-              Your country <span className="text-red-500">*</span>
+              Your town or area <span className="text-red-500">*</span>
             </span>
             <input
               required
               value={country}
               onChange={(e) => setCountry(e.target.value)}
-              autoComplete="country-name"
-              placeholder="e.g. Ethiopia"
+              autoComplete="address-level2"
+              placeholder="e.g. Nyeri"
               className={fieldCls}
             />
           </label>
@@ -92,7 +92,7 @@ function ComingSoonPage() {
             Notify me
           </button>
           <p className="mt-3 text-xs text-gray-500">
-            We&apos;ll only use your email to tell you when TrioPay launches in your country. Read
+            We&apos;ll only use your email to tell you when ICOLINK is available in your area. Read
             our{" "}
             <Link to="/privacy" className="font-semibold text-gray-700 underline">
               Privacy Policy

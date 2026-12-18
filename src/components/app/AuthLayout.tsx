@@ -77,7 +77,7 @@ export function AuthLayout({
           <Link
             to="/"
             className="absolute left-1/2 top-[28px] flex -translate-x-1/2 items-center gap-2"
-            aria-label="TrioPay home"
+            aria-label="ICOLINK home"
           >
             <LogoMark className="h-10" />
             <span className="text-[24px] font-normal leading-none tracking-tight text-white">
@@ -113,7 +113,7 @@ export function AuthLayout({
             <Link
               to="/"
               className="auth-spread-content absolute left-10 top-8 hidden items-center gap-2 lg:flex"
-              aria-label="TrioPay home"
+              aria-label="ICOLINK home"
             >
               <LogoMark className="h-8" />
               <span className="text-[20px] font-normal leading-none tracking-tight text-white">

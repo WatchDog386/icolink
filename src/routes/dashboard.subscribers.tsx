@@ -12,12 +12,12 @@ import { downloadCsv } from "@/lib/actions";
 export const Route = createFileRoute("/dashboard/subscribers")({
   head: () => ({
     meta: [
-      { title: "Subscribers — TrioPay" },
+      { title: "Subscribers — ICOLINK" },
       {
         name: "description",
         content: "Customers with a recurring subscription to one of your plans.",
       },
-      { property: "og:title", content: "Subscribers — TrioPay" },
+      { property: "og:title", content: "Subscribers — ICOLINK" },
       {
         property: "og:description",
         content: "Everyone on a recurring plan, and what they've paid.",

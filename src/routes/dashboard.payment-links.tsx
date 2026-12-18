@@ -17,12 +17,12 @@ import { copyText, toast } from "@/lib/actions";
 export const Route = createFileRoute("/dashboard/payment-links")({
   head: () => ({
     meta: [
-      { title: "Payment Pages — TrioPay" },
+      { title: "Payment Pages — ICOLINK" },
       {
         name: "description",
         content: "Shareable pages that take payments with M-Pesa, Airtel Money or card.",
       },
-      { property: "og:title", content: "Payment Pages — TrioPay" },
+      { property: "og:title", content: "Payment Pages — ICOLINK" },
       {
         property: "og:description",
         content: "Hosted checkout pages you can share as a link, with no website needed.",

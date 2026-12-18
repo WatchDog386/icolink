@@ -15,10 +15,10 @@ import { copyText, toast } from "@/lib/actions";
 export const Route = createFileRoute("/_marketing/media-kit")({
   head: () => ({
     meta: [
-      { title: "Media kit — TrioPay" },
+      { title: "Media kit — ICOLINK" },
       {
         name: "description",
-        content: "Brand assets, boilerplate copy and press contact for TrioPay.",
+        content: "Brand assets, boilerplate copy and press contact for ICOLINK.",
       },
     ],
   }),
@@ -31,11 +31,11 @@ const colors = [
   { name: "Green", hex: "#1fc341", use: "Primary actions, sign-up" },
   { name: "Soft teal", hex: "#7cc4c6", use: "Accents on dark surfaces" },
   { name: "Ink navy", hex: "#092a36", use: "Dark sections, headings" },
-  { name: "Deep slate", hex: "#1d464f", use: "Raised dark surfaces, rails" },
+  { name: "Deep slate", hex: "#1d464f", use: "Raised dark surfaces, dividers" },
   { name: "Off-white", hex: "#f8fafa", use: "Page and light sections" },
 ];
 
-const BOILERPLATE = `TrioPay is payments infrastructure for Kenya, giving businesses one API and one dashboard for M-Pesa, Airtel Money and card payments — with reconciliation, payouts and fraud tools built in. Founded in 2023 and based in Nairobi, TrioPay processes over KES 48 billion a year for 2,400+ businesses.`;
+const BOILERPLATE = `ICOLINK Technologies Limited provides fast, reliable and affordable internet and CCTV installation for homes, businesses and communities in Kenya. We serve Nyahururu, Maralal, Ol Kalou and Ma4, with monthly internet packages from KSh 1,500 and CCTV installation for homes and businesses.`;
 
 function MediaKitPage() {
   return (
@@ -44,7 +44,7 @@ function MediaKitPage() {
         eyebrow="Media kit"
         title="Brand assets and"
         highlight="boilerplate"
-        description="Logos, colours and approved copy for press, partners and integrators. Please don't stretch, recolour or rotate the mark."
+        description="Logos, colours and approved copy for press, partners and the communities we serve. Please don't stretch, recolour or rotate the mark."
       >
         <PrimaryButton
           icon={Download}
@@ -58,7 +58,7 @@ function MediaKitPage() {
       <Section tone="mist">
         <SectionHeading
           eyebrow="Logo"
-          title="The TrioPay mark"
+          title="The ICOLINK mark"
           lead="Use the full lockup where space allows, and the mark alone at small sizes. Keep clear space equal to the height of the mark on all sides."
         />
         <div className="mt-14 grid gap-5 sm:grid-cols-2">
@@ -139,13 +139,13 @@ function MediaKitPage() {
         <SectionHeading
           eyebrow="Typography"
           title="Type we use"
-          lead="Plus Jakarta Sans for display, Inter for body, JetBrains Mono for code; Inter tabular figures for numbers."
+          lead="Plus Jakarta Sans for display, Inter for body, JetBrains Mono for figures; Inter tabular figures for numbers."
         />
         <div className="mt-14 grid gap-5 sm:grid-cols-3">
           {[
             ["Plus Jakarta Sans", "Display & headings", "display text-3xl"],
             ["Inter", "Body & interface", "text-3xl font-medium"],
-            ["JetBrains Mono", "Code & tabular figures", "font-mono text-2xl"],
+            ["JetBrains Mono", "Figures & tabular data", "font-mono text-2xl"],
           ].map(([name, use, cls]) => (
             <Panel key={name}>
               <p className={`${cls} text-gray-900`}>Aa</p>
@@ -158,9 +158,9 @@ function MediaKitPage() {
 
       <CtaBand
         title="Need something else?"
-        lead="For interviews, quotes or additional assets, reach out to our press team."
-        primary={{ to: "/contact", label: "Contact press team" }}
-        note="press@triopay.io"
+        lead="For interviews, quotes or additional assets, reach out to our team."
+        primary={{ to: "/contact", label: "Contact ICOLINK" }}
+        note="icolinktechnologies@gmail.com"
       />
     </>
   );

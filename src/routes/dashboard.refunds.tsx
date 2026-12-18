@@ -20,12 +20,12 @@ import { downloadCsv } from "@/lib/actions";
 export const Route = createFileRoute("/dashboard/refunds")({
   head: () => ({
     meta: [
-      { title: "Refunds — TrioPay" },
+      { title: "Refunds — ICOLINK" },
       {
         name: "description",
         content: "Full and partial refunds to M-Pesa, Airtel Money and cards, and their status.",
       },
-      { property: "og:title", content: "Refunds — TrioPay" },
+      { property: "og:title", content: "Refunds — ICOLINK" },
       { property: "og:description", content: "Track and retry refunds to your customers." },
     ],
   }),
@@ -131,7 +131,7 @@ function Refunds() {
     <Page
       title="Refunds"
       count={visible.length}
-      help="Refunds you or TrioPay started. M-Pesa and Airtel Money refunds land in minutes; card refunds take 5–10 business days."
+      help="Refunds you or ICOLINK started. M-Pesa and Airtel Money refunds land in minutes; card refunds take 5–10 business days."
       filters={
         <>
           <FilterMenu

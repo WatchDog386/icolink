@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 /**
  * Chrome shared by /docs and /docs/api.
  *
- * The masthead lives in the `docs` layout route so the Docs|API switcher and
+ * The masthead lives in the `docs` layout route so the Docs|Setup switcher and
  * the search box survive navigation between the two tabs. Each page supplies
  * its own sidebar — the two navs have nothing in common — and reads the query
  * through this context rather than lifting state into the router.
@@ -29,21 +29,21 @@ export function DocsChromeProvider({ children }: { children: ReactNode }) {
 export function DocsMasthead() {
   const { query, setQuery } = useContext(DocsSearch);
   const { pathname } = useLocation();
-  const onApi = pathname.replace(/\/+$/, "").endsWith("/api");
+  const onSetup = pathname.replace(/\/+$/, "").endsWith("/api");
 
   return (
     /* Sits directly under the 80px site header, which is itself sticky. */
     <div className="sticky top-20 z-40 bg-white/95 backdrop-blur">
       <div className="page-container flex h-16 items-center gap-3 sm:gap-4">
         <span className="hidden shrink-0 fs-16 font-medium text-fx-navy lg:block">
-          Documentation
+          Service guide
         </span>
 
-        {/* Docs | API, as a navy-outlined segmented switch. */}
+        {/* Docs | Setup, as a navy-outlined segmented switch. */}
         <div className="flex shrink-0 items-center rounded-full border-2 border-fx-navy p-[3px]">
           {[
-            { to: "/docs" as const, label: "Docs", active: !onApi },
-            { to: "/docs/api" as const, label: "API", active: onApi },
+            { to: "/docs" as const, label: "Docs", active: !onSetup },
+            { to: "/docs/api" as const, label: "Setup", active: onSetup },
           ].map((t) => (
             <Link
               key={t.label}
@@ -64,14 +64,14 @@ export function DocsMasthead() {
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search the docs"
-            aria-label="Search the documentation"
+            placeholder="Search the guide"
+            aria-label="Search the service guide"
             className="h-[40px] w-full rounded-full border-2 border-fx-navy/20 bg-white pl-[40px] pr-[14px] fs-14 text-black outline-none transition-colors placeholder:text-black/40 focus:border-fx-navy"
           />
         </label>
 
-        <ActionPill to="/register" className="ml-auto h-[38px] px-[18px] fs-12 md:ml-0">
-          Get sandbox keys
+        <ActionPill to="/contact" className="ml-auto h-[38px] px-[18px] fs-12 md:ml-0">
+          Get connected
         </ActionPill>
       </div>
     </div>
@@ -182,9 +182,9 @@ export function Callout({ title, children }: { title: string; children: ReactNod
 }
 
 /**
- * Language-tabbed code block. `method`/`endpoint` render the request line the
- * reference shows above each sample. Same dark window as the code samples on
- * the Developers page.
+ * Tabbed settings block. `method`/`endpoint` render the header line the guide
+ * shows above each sample. Same dark window as the code samples on the Help
+ * & support page.
  */
 export function CodePanel({
   method,

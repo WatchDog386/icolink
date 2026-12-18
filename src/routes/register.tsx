@@ -16,13 +16,13 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/register")({
   head: () => ({
     meta: [
-      { title: "Create your account — TrioPay" },
+      { title: "Create your account — ICOLINK" },
       {
         name: "description",
         content:
-          "Create a free TrioPay sandbox account and start testing M-Pesa, Airtel Money and card payments.",
+          "Create a free ICOLINK sandbox account and start testing M-Pesa, Airtel Money and card payments.",
       },
-      { property: "og:title", content: "Create your account — TrioPay" },
+      { property: "og:title", content: "Create your account — ICOLINK" },
       {
         property: "og:description",
         content: "Free sandbox account for M-Pesa, Airtel Money and card payments.",
@@ -347,7 +347,7 @@ function Register() {
         </div>
 
         <p className="text-center text-[12px] leading-relaxed text-white/50">
-          By clicking &ldquo;Create account&rdquo;, you agree to TrioPay&apos;s Terms of Acceptable
+          By clicking &ldquo;Create account&rdquo;, you agree to ICOLINK&apos;s Terms of Acceptable
           Use. Learn how we use and protect your data in our Privacy Policy.
         </p>
 

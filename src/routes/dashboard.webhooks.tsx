@@ -16,12 +16,12 @@ import { toast } from "@/lib/actions";
 export const Route = createFileRoute("/dashboard/webhooks")({
   head: () => ({
     meta: [
-      { title: "Webhooks — TrioPay" },
+      { title: "Webhooks — ICOLINK" },
       {
         name: "description",
         content: "Signed, retried webhook events with delivery logs and replay.",
       },
-      { property: "og:title", content: "Webhooks — TrioPay" },
+      { property: "og:title", content: "Webhooks — ICOLINK" },
       {
         property: "og:description",
         content: "Signed webhook events with retries and delivery logs.",
@@ -31,7 +31,7 @@ export const Route = createFileRoute("/dashboard/webhooks")({
   component: Webhooks,
 });
 
-/** The events TrioPay sends today. */
+/** The events ICOLINK sends today. */
 const EVENTS = ["payment.success", "payment.failed"];
 
 const failed = (fallback: string) => (err: unknown) =>
@@ -143,7 +143,7 @@ function Webhooks() {
       title="Settings"
       tabs={<SettingsTabs value="api" />}
       filters={<ApiNav current="webhooks" />}
-      help="Every event is signed with your endpoint's secret (the X-TrioPay-Signature header) and carries a timestamp and a unique event ID. Failed deliveries are retried up to 5 times, backing off between attempts."
+      help="Every event is signed with your endpoint's secret (the X-ICOLINK-Signature header) and carries a timestamp and a unique event ID. Failed deliveries are retried up to 5 times, backing off between attempts."
       actions={actionButton}
     >
       <SectionCard title="Endpoints" description="Events are queued and sent in the background">

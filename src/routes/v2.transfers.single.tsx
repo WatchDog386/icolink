@@ -25,7 +25,7 @@ import { shortDate } from "@/lib/format";
 export const Route = createFileRoute("/v2/transfers/single")({
   validateSearch: (s: Record<string, unknown>): { to?: string } =>
     typeof s["to"] === "string" ? { to: s["to"] } : {},
-  head: () => ({ meta: [{ title: "Transfers — TrioPay" }] }),
+  head: () => ({ meta: [{ title: "Transfers — ICOLINK" }] }),
   component: TransfersPage,
 });
 
@@ -123,7 +123,7 @@ function TransfersPage() {
         onRowClick={setSelected}
         empty={
           <EmptyNote title="No transfers">
-            Pay suppliers, staff and partners straight from your TrioPay balance.
+            Pay suppliers, staff and partners straight from your ICOLINK balance.
           </EmptyNote>
         }
       />
@@ -159,7 +159,7 @@ function TransfersPage() {
       >
         {selected?.status === "processing" && selected.awaiting_operator ? (
           <p className="rounded-[8px] bg-lv-soft px-[12px] py-[10px] text-[13px] text-lv-body">
-            Bank transfers are sent by the TrioPay team during business hours. The money has left
+            Bank transfers are sent by the ICOLINK team during business hours. The money has left
             your balance and this updates once it's sent.
           </p>
         ) : null}

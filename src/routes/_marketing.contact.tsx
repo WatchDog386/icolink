@@ -10,7 +10,6 @@ import {
   fxPageH3,
   pillBase,
 } from "@/components/app/marketing/fx";
-import { helpAnswer } from "@/components/app/marketing/helpFaq";
 import { ArrowedLinkList, FaqCategoryTiles } from "@/components/app/marketing/support";
 import { cn } from "@/lib/utils";
 import { toast } from "@/lib/actions";
@@ -18,14 +17,17 @@ import { toast } from "@/lib/actions";
 export const Route = createFileRoute("/_marketing/contact")({
   head: () => ({
     meta: [
-      { title: "Contact us — TrioPay" },
+      { title: "Contact us — ICOLINK" },
       {
         name: "description",
         content:
-          "Talk to TrioPay about support, sales, press or fraud — or search for a quick answer first.",
+          "Talk to ICOLINK about internet availability, packages, installation, CCTV or support — by phone, email or the contact form.",
       },
-      { property: "og:title", content: "Contact us — TrioPay" },
-      { property: "og:description", content: "Sales, support and press contacts for TrioPay." },
+      { property: "og:title", content: "Contact us — ICOLINK" },
+      {
+        property: "og:description",
+        content: "Internet and CCTV service enquiries for ICOLINK.",
+      },
     ],
   }),
   component: ContactPage,
@@ -43,37 +45,31 @@ export const Route = createFileRoute("/_marketing/contact")({
 /** What the request is about. Picking a reason with topics asks for one of them too. */
 const reasons: { value: string; topics: string[] }[] = [
   {
-    value: "Opening a new account",
-    topics: [
-      "Talk to someone about going live",
-      "A question about my application",
-      "Business verification documents",
-    ],
+    value: "New internet connection",
+    topics: ["Check availability in my area", "Book an installation", "Business internet"],
   },
   {
-    value: "Payments and refunds",
-    topics: ["A payment failed", "Refunding a customer", "A chargeback or dispute"],
+    value: "Packages and pricing",
+    topics: ["Home internet packages", "Business internet packages", "Compare speeds"],
   },
   {
-    value: "Payouts and settlement",
-    topics: ["Status of a payout", "Changing my settlement account", "Settlement timing"],
+    value: "Installation and equipment",
+    topics: ["Installation appointment", "Router or equipment", "Moving to a new address"],
   },
   {
-    value: "Integration and API",
-    topics: ["API keys", "Webhooks", "Plugins and SDKs", "Feature request"],
+    value: "CCTV installation",
+    topics: ["CCTV for a home", "CCTV for a business", "Camera maintenance"],
   },
   {
-    value: "Account and billing",
-    topics: [
-      "Fees and invoices",
-      "Team members and roles",
-      "Forgotten password",
-      "Closing my account",
-    ],
+    value: "Existing connection and support",
+    topics: ["Slow connection", "Connection is down", "Change my package"],
+  },
+  {
+    value: "Billing and account",
+    topics: ["A question about my invoice", "Update my contact details", "Closing my account"],
   },
   { value: "Sales and partnerships", topics: [] },
   { value: "Press and media", topics: [] },
-  { value: "Report fraud", topics: [] },
   { value: "Other", topics: [] },
 ];
 
@@ -90,44 +86,43 @@ const dialCodes = [
 
 const MESSAGE_LIMIT = 1000;
 
-/** forex.com's "Give us a call" band, by inbox rather than by phone line. */
+/** ICOLINK's contact band, grouped by the kind of enquiry. */
 const teams: { title: string; lines: string[]; emails: { label?: string; address: string }[] }[] = [
   {
-    title: "New accounts",
-    lines: ["Going live, volume pricing and partnerships."],
-    emails: [{ address: "sales@triopay.io" }],
+    title: "New connections",
+    lines: ["Availability checks, packages and installation."],
+    emails: [{ address: "icolinktechnologies@gmail.com" }],
   },
   {
-    title: "Existing merchants",
-    lines: ["Monday to Friday, 8:00–18:00 EAT."],
-    emails: [{ address: "support@triopay.io" }],
+    title: "Customer support",
+    lines: ["Monday to Friday, 8:00–18:00 EAT.", "Call or WhatsApp 0703 126 213."],
+    emails: [{ address: "icolinktechnologies@gmail.com" }],
   },
   {
-    title: "Report fraud",
-    lines: ["A suspicious charge, or a business misusing TrioPay."],
-    emails: [{ address: "fraud@triopay.io" }],
+    title: "CCTV installation",
+    lines: ["Cameras for homes and businesses."],
+    emails: [{ address: "icolinktechnologies@gmail.com" }],
   },
   {
-    title: "Office address",
-    lines: ["The Pavilion, Lower Kabete Road", "Westlands, Nairobi, Kenya"],
-    emails: [{ address: "hello@triopay.io" }, { label: "Press", address: "press@triopay.io" }],
+    title: "Service areas",
+    lines: ["Nyahururu, Maralal, Ol Kalou and Ma4.", "Phone or WhatsApp 0703 126 213."],
+    emails: [{ address: "icolinktechnologies@gmail.com" }],
   },
 ];
 
 const popularFaqs = [
-  "mpesa-payment-failed",
-  "payout-timing",
-  "going-live",
-  "partial-refund",
-  "forgot-password",
-].map((id) => ({ label: helpAnswer(id).q, to: "/help", hash: id }));
+  { label: "How do I check internet availability in my area?", to: "/contact" },
+  { label: "How long does installation take?", to: "/contact" },
+  { label: "Which internet package is right for my home?", to: "/pricing" },
+  { label: "Do you install CCTV for homes and businesses?", to: "/contact" },
+  { label: "How do I report a connection fault?", to: "/contact" },
+];
 
 const moreAboutUs = [
-  { label: "Pricing", to: "/pricing" },
-  { label: "How TrioPay works", to: "/how-it-works" },
-  { label: "Integration options", to: "/integration" },
-  { label: "API documentation", to: "/docs" },
-  { label: "Service status", to: "/status" },
+  { label: "Internet packages", to: "/pricing" },
+  { label: "Internet and CCTV services", to: "/customers" },
+  { label: "About ICOLINK", to: "/about" },
+  { label: "Contact ICOLINK", to: "/contact" },
 ];
 
 /* ─────────────────────────────────────────────────────── form controls */
@@ -217,8 +212,8 @@ function Hero() {
         <div className="mx-auto max-w-[950px] py-[105px] text-center lg:py-[120px]">
           <h1 className={cn(fxPageH1, "text-white")}>How can we help?</h1>
           <p className="mx-auto mt-[20px] max-w-[640px] fs-18 leading-[1.4] text-white">
-            If you have a question about TrioPay, your account or an integration, or you&apos;d like
-            help going live, get in touch with us.
+            If you have a question about internet availability, packages, installation, CCTV or your
+            connection, get in touch with our team.
           </p>
         </div>
       </div>
@@ -247,15 +242,15 @@ function FastestWay() {
           <div className="relative max-w-[580px] px-[24px] py-[40px] sm:px-[50px] lg:py-[70px]">
             <h2 className={cn(fxPageH2, "text-white")}>The fastest way to contact us</h2>
             <p className={cn(fxCopyDark, "mt-[16px]")}>
-              Email our support team with your merchant ID and the payment reference, and a
-              specialist in Nairobi will pick it up. We reply within one business day, Monday to
-              Friday, 8:00–18:00 EAT.
+              Call or email our team with your location and the service you&apos;re interested in,
+              and we&apos;ll help with availability, packages or a fault. We reply within one
+              business day, Monday to Friday, 8:00–18:00 EAT.
             </p>
             <a
-              href="mailto:support@triopay.io"
+              href="mailto:icolinktechnologies@gmail.com"
               className={cn(pillBase, "mt-[28px] bg-fx-green text-white hover:bg-fx-green-hover")}
             >
-              Email support
+              Email our team
               <ChevronRight size={16} strokeWidth={2.5} aria-hidden />
             </a>
           </div>
@@ -328,8 +323,8 @@ function RequestForm() {
             >
               <h3 className={cn(fxPageH3, "text-fx-navy")}>Contact us</h3>
               <p className={cn(fxCopy, "mt-[6px]")}>
-                Complete the form below to start a request with our support team. Fields marked *
-                are required.
+                Complete the form below to start a request with our team. Fields marked * are
+                required.
               </p>
 
               <div className="mt-[28px] grid gap-[16px] sm:grid-cols-2">
@@ -443,7 +438,7 @@ function RequestForm() {
                   className="mt-[1px] size-[18px] shrink-0 accent-fx-navy"
                 />
                 <span>
-                  By submitting this form I agree to TrioPay&apos;s{" "}
+                  By submitting this form I agree to ICOLINK&apos;s{" "}
                   <Link to="/terms" className="text-fx-blue hover:underline">
                     Terms and Conditions
                   </Link>{" "}
@@ -451,7 +446,7 @@ function RequestForm() {
                   <Link to="/privacy" className="text-fx-blue hover:underline">
                     Privacy Policy
                   </Link>
-                  , and that TrioPay may contact me about my request.
+                  , and that ICOLINK may contact me about my request.
                 </span>
               </label>
 
@@ -529,7 +524,7 @@ function ContactPage() {
             links={popularFaqs}
             action={<OutlinePill to="/help">More FAQs</OutlinePill>}
           />
-          <ArrowedLinkList title="Find out more about TrioPay" links={moreAboutUs} />
+          <ArrowedLinkList title="Find out more about ICOLINK" links={moreAboutUs} />
         </div>
       </section>
     </>

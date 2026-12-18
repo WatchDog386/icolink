@@ -8,11 +8,11 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_marketing/learn")({
   head: () => ({
     meta: [
-      { title: "Learn — TrioPay" },
+      { title: "Learn — ICOLINK" },
       {
         name: "description",
         content:
-          "The TrioPay blog, guides, video tutorials and the Decode Fintech newsletter — everything we publish about payments in Kenya.",
+          "The ICOLINK blog, guides, video tutorials and ICOLINK Explains — everything we publish about internet, Wi-Fi and CCTV in Kenya.",
       },
     ],
   }),
@@ -28,30 +28,30 @@ const channels = [
   {
     icon: BookOpen,
     title: "Blog",
-    body: "Updates and announcements from Team TrioPay — product news, engineering write-ups and lessons on running an online business in Kenya.",
+    body: "Connectivity tips, local internet news and CCTV advice from Team ICOLINK for homes, businesses and communities in Kenya.",
     to: "/blog",
     cta: "Read the blog",
   },
   {
     icon: GraduationCap,
     title: "Guides",
-    body: "Big ideas in payments, explained in plain English. How money actually moves, what chargebacks cost you, and how to sell over WhatsApp.",
+    body: "Practical guides in plain English — choosing an internet speed, preparing for installation, improving Wi-Fi and planning CCTV coverage.",
     to: "/guides",
     cta: "Browse the guides",
   },
   {
     icon: Play,
     title: "Video tutorials",
-    body: "Short walkthroughs of how to use TrioPay, from your first test payment through webhooks, payouts and going live.",
+    body: "Short walkthroughs of ICOLINK internet and CCTV, from installation day and Wi-Fi setup to simple router checks and contacting support.",
     to: "/video-tutorials",
     cta: "Watch the tutorials",
   },
   {
     icon: Newspaper,
-    title: "Decode Fintech",
-    body: "A weekly email of curated news and original commentary on the who, what, when, why and how of African fintech.",
+    title: "ICOLINK Explains",
+    body: "Plain-English explainers on internet speeds, home Wi-Fi, CCTV and staying connected in Kenya, delivered as a weekly email.",
     to: "/decode-fintech",
-    cta: "Subscribe",
+    cta: "Read the explainers",
   },
 ] as const;
 
@@ -60,10 +60,10 @@ function LearnPage() {
     <>
       <section className="bg-white">
         <div className="page-container pb-6 pt-16 lg:pt-20">
-          <h1 className={cn(heroTitle, "text-fx-navy")}>Learn with TrioPay</h1>
+          <h1 className={cn(heroTitle, "text-fx-navy")}>Learn with ICOLINK</h1>
           <p className={cn(heroLead, "text-fx-navy/70")}>
-            Everything we publish about payments in Kenya — written for the people who have to make
-            them work.
+            Everything we publish about internet, Wi-Fi and CCTV in Kenya — written for homes,
+            businesses and communities.
           </p>
         </div>
       </section>
@@ -91,19 +91,19 @@ function LearnPage() {
 
       <Section tone="mist">
         <div className="max-w-xl">
-          <h2 className={cn(fxH2, "text-fx-navy")}>Payments notes, once a month</h2>
+          <h2 className={cn(fxH2, "text-fx-navy")}>Internet notes, once a month</h2>
           <p className="mt-4 text-base leading-relaxed text-fx-navy">
-            One email a month with what changed on the rails, what broke, and what we learned fixing
-            it. No product pitches.
+            One email a month with practical tips for better Wi-Fi, choosing a package and getting
+            the most from your CCTV. No sales pitches.
           </p>
           <SubscribeForm className="mt-7" />
         </div>
       </Section>
 
       <CtaBand
-        title="Ready to build?"
-        lead="Sandbox keys are instant, free, and never move real money."
-        secondary={{ to: "/docs", label: "Read the docs" }}
+        title="Ready to get connected?"
+        lead="Talk to our team about internet or CCTV installation at your home or business."
+        secondary={{ to: "/pricing", label: "See internet packages" }}
       />
     </>
   );

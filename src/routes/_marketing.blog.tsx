@@ -23,11 +23,11 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_marketing/blog")({
   head: () => ({
     meta: [
-      { title: "The TrioPay Blog" },
+      { title: "The ICOLINK Blog" },
       {
         name: "description",
         content:
-          "Updates and announcements from Team TrioPay — product news, engineering write-ups and lessons on running an online business in Kenya.",
+          "Connectivity tips, local internet news and CCTV advice from Team ICOLINK — helping homes, businesses and communities across Kenya stay connected.",
       },
     ],
   }),
@@ -43,20 +43,20 @@ export const Route = createFileRoute("/_marketing/blog")({
  */
 
 const CATEGORIES = [
-  "Product updates",
-  "Engineering & design",
-  "Payments 101",
-  "Operations & finance",
+  "Connectivity tips",
+  "CCTV & security",
+  "Internet basics",
+  "Community news",
   "Company news",
 ] as const;
 
 type Category = (typeof CATEGORIES)[number];
 
 const categoryIcon: Record<Category, LucideIcon> = {
-  "Product updates": Package,
-  "Engineering & design": Code2,
-  "Payments 101": GraduationCap,
-  "Operations & finance": Calculator,
+  "Connectivity tips": GraduationCap,
+  "CCTV & security": Code2,
+  "Internet basics": Calculator,
+  "Community news": Package,
   "Company news": Megaphone,
 };
 
@@ -65,65 +65,65 @@ type Post = { title: string; body: string; category: Category; date: string; min
 /** Newest first; the comparison and the tiles both keep this order. */
 const posts: Post[] = [
   {
-    title: "Why STK push fails, and how we got success rates above 92%",
-    body: "A breakdown of every failure mode in the M-Pesa STK flow — timeouts, wrong PINs, closed prompts, carrier drops — and the routing and retry strategy we built to handle each one.",
-    category: "Engineering & design",
+    title: "How to place your router for stronger Wi-Fi at home",
+    body: "A few small changes to where your router sits can make a big difference to Wi-Fi speed and coverage. Here is where to put it and what to keep away from it.",
+    category: "Connectivity tips",
     date: "Sep 12, 2026",
-    minutes: 11,
+    minutes: 6,
   },
   {
-    title: "Introducing instant payouts to Paybill and Till numbers",
-    body: "You can now pay suppliers straight to a Paybill or Till from the dashboard or the API, with the same flat banded fee and the same settlement guarantees as wallet payouts.",
-    category: "Product updates",
+    title: "ICOLINK expands coverage in Nyahururu and Ol Kalou",
+    body: "More homes and businesses can now connect to ICOLINK internet in Nyahururu and Ol Kalou, with packages from 8 Mbps at KSh 1,500 per month.",
+    category: "Company news",
     date: "Aug 28, 2026",
     minutes: 4,
   },
   {
-    title: "A merchant's guide to T+1 settlement in Kenya",
-    body: "What actually happens to your money between the customer tapping approve and the funds landing in your account, and why the day of the week matters more than the hour.",
-    category: "Payments 101",
+    title: "Choosing a CCTV setup for your shop or home",
+    body: "How to think about camera positions, entrances, lighting and recording, so your CCTV system shows the areas that matter most.",
+    category: "CCTV & security",
     date: "Aug 14, 2026",
     minutes: 8,
   },
   {
-    title: "Idempotency keys, explained with a KES 5,000 example",
-    body: "A timeout is not a failure. We walk through a double-charge scenario end to end and show how one header turns a retry from a liability into a no-op.",
-    category: "Engineering & design",
+    title: "What 8 Mbps, 12 Mbps and 20 Mbps can actually handle",
+    body: "A plain-English look at what each internet speed is good for, how many devices it supports and how to match a package to your household or business.",
+    category: "Internet basics",
     date: "Jul 30, 2026",
     minutes: 7,
   },
   {
-    title: "The new TrioPay dashboard, rebuilt around reconciliation",
-    body: "A behind-the-scenes look at why we rebuilt the dashboard from scratch, the decisions we made about density and defaults, and what we learned watching finance teams use it.",
-    category: "Product updates",
+    title: "Why your internet slows down in the evening, and what to check",
+    body: "Evening is when most devices are online at once. Here are the simple checks to try first, and how to tell when it is time to ask for a higher speed.",
+    category: "Connectivity tips",
     date: "Jul 09, 2026",
     minutes: 6,
   },
   {
-    title: "What finance teams actually need from a payments dashboard",
-    body: "We sat with twelve finance leads across retail, logistics and education. Almost none of them wanted another chart — they wanted the ledger to agree with the bank.",
-    category: "Operations & finance",
+    title: "How Maralal homes and businesses can get connected",
+    body: "ICOLINK internet is available in Maralal with packages from 12 Mbps at KSh 2,000 per month. Here is how to check coverage and book installation.",
+    category: "Community news",
     date: "Jun 25, 2026",
-    minutes: 9,
+    minutes: 5,
   },
   {
-    title: "How we migrated the ledger with zero downtime",
-    body: "Moving eleven production databases without dropping a payment: staging dry runs, replication checks and a controlled blue-green cutover that nobody noticed.",
-    category: "Engineering & design",
+    title: "A simple guide to internet installation day",
+    body: "What to expect when our technician visits: the router setup, cabling, connecting your devices and the quick checks we do before we leave.",
+    category: "Internet basics",
     date: "Jun 06, 2026",
-    minutes: 12,
+    minutes: 6,
   },
   {
-    title: "TrioPay is now live for Kenyan businesses",
-    body: "After a year in private beta with a few dozen merchants, collections and payouts are open to every registered business in Kenya.",
+    title: "ICOLINK Technologies is connecting communities across Kenya",
+    body: "We install fast, reliable and affordable internet and CCTV for homes, businesses and communities in Nyahururu, Maralal, Ol Kalou and Ma4.",
     category: "Company news",
     date: "May 21, 2026",
     minutes: 3,
   },
   {
-    title: "Reading your settlement report without a spreadsheet",
-    body: "Every line in a settlement batch, what it means, and how to tie it back to the transactions that produced it.",
-    category: "Operations & finance",
+    title: "Keeping your CCTV cameras working through the rainy season",
+    body: "Rain, dust and power cuts can affect cameras outdoors. Simple checks that help keep your CCTV system recording when you need it most.",
+    category: "CCTV & security",
     date: "May 02, 2026",
     minutes: 5,
   },
@@ -157,10 +157,10 @@ function Hero() {
     <section style={{ background: fxBlueGradient }}>
       <div className="page-container">
         <div className="mx-auto max-w-[950px] py-[105px] text-center lg:py-[111px]">
-          <h1 className={cn(fxPageH1, "text-white")}>The TrioPay blog</h1>
+          <h1 className={cn(fxPageH1, "text-white")}>The ICOLINK blog</h1>
           <p className="mx-auto mt-[20px] max-w-[640px] fs-18 leading-[1.4] text-white">
-            Product news, engineering write-ups and lessons on running an online business in Kenya.
-            Pick a topic to see our latest posts side by side.
+            Connectivity tips, local internet news and CCTV advice for homes, businesses and
+            communities in Kenya. Pick a topic to see our latest posts side by side.
           </p>
         </div>
       </div>
@@ -343,7 +343,7 @@ function BlogPage() {
             <div className="text-center lg:text-left">
               <p className="fs-24 lh-30">Get new posts in your inbox</p>
               <p className={cn(fxCopyDark, "mt-[10px]")}>
-                One email when we publish, and nothing else.
+                One email when we publish internet and CCTV tips, and nothing else.
               </p>
             </div>
             <SubscribeForm dark className="w-full lg:max-w-[460px]" />

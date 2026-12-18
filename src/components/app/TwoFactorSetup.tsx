@@ -135,7 +135,7 @@ export function TwoFactorSetup({
   const downloadCodes = () => {
     const blob = new Blob(
       [
-        "TrioPay recovery codes\n",
+        "ICOLINK recovery codes\n",
         `Account: ${user?.email ?? ""}\n`,
         `Generated: ${new Date().toISOString().slice(0, 10)}\n\n`,
         "Each code works once. Keep them somewhere safe and offline.\n\n",
@@ -147,7 +147,7 @@ export function TwoFactorSetup({
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "triopay-recovery-codes.txt";
+    a.download = "ICOLINK-recovery-codes.txt";
     document.body.appendChild(a);
     a.click();
     a.remove();

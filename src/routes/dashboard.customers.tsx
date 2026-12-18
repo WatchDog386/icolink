@@ -18,12 +18,12 @@ import { copyText, downloadCsv, toast } from "@/lib/actions";
 export const Route = createFileRoute("/dashboard/customers")({
   head: () => ({
     meta: [
-      { title: "Customers — TrioPay" },
+      { title: "Customers — ICOLINK" },
       {
         name: "description",
         content: "Everyone who has paid your business, with their payments and subscriptions.",
       },
-      { property: "og:title", content: "Customers — TrioPay" },
+      { property: "og:title", content: "Customers — ICOLINK" },
       {
         property: "og:description",
         content: "Customer records with lifetime spend and payment history.",

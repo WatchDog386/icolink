@@ -18,7 +18,7 @@ import { liveApi, type LiveDispute } from "@/lib/live-api";
 import { shortDate } from "@/lib/format";
 
 export const Route = createFileRoute("/v2/disputes")({
-  head: () => ({ meta: [{ title: "Disputes — TrioPay" }] }),
+  head: () => ({ meta: [{ title: "Disputes — ICOLINK" }] }),
   component: DisputesPage,
 });
 

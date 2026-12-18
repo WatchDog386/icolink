@@ -8,63 +8,56 @@ type FooterCol = { title: string; titleTo?: string; links: FooterLink[] };
 
 const cols: FooterCol[] = [
   {
-    title: "Why TrioPay",
-    titleTo: "/why",
+    title: "ICOLINK",
+    titleTo: "/about",
     links: [
-      { label: "Why choose TrioPay", to: "/why" },
-      { label: "Success rates", to: "/why" },
-      { label: "For entrepreneurs", to: "/customers" },
-      { label: "For corporates", to: "/customers" },
+      { label: "About ICOLINK", to: "/about" },
+      { label: "Projects", to: "/customers" },
+      { label: "Contact us", to: "/contact" },
     ],
   },
   {
-    title: "Pricing",
+    title: "Internet packages",
     titleTo: "/pricing",
     links: [
-      { label: "Kenya", to: "/pricing" },
-      { label: "M-Pesa", to: "/pricing" },
-      { label: "Airtel Money", to: "/pricing" },
-      { label: "Cards", to: "/pricing" },
+      { label: "Nyahururu", to: "/pricing" },
+      { label: "Maralal", to: "/pricing" },
+      { label: "Ol Kalou", to: "/pricing" },
+      { label: "Ma4", to: "/pricing" },
     ],
   },
   {
-    title: "Developers",
-    titleTo: "/developers",
+    title: "Services",
+    titleTo: "/customers",
     links: [
-      { label: "Overview", to: "/developers" },
-      { label: "Documentation", to: "/docs" },
-      { label: "Integration", to: "/integration" },
-      { label: "API status", to: "/status" },
-      { label: "Changelog", to: "/changelog" },
+      { label: "Home internet", to: "/customers" },
+      { label: "Business internet", to: "/customers" },
+      { label: "Internet installation", to: "/customers" },
+      { label: "CCTV installation", to: "/customers" },
     ],
   },
   {
     title: "Support",
     links: [
-      { label: "Help desk", to: "/help" },
+      { label: "Check availability", to: "/contact" },
       { label: "Contact us", to: "/contact" },
-      { label: "Why was I debited?", to: "/help" },
-      { label: "Compliance", to: "/compliance" },
+      { label: "WhatsApp ICOLINK", to: "/contact" },
     ],
   },
   {
-    title: "Company",
+    title: "Connect",
     links: [
-      { label: "About", to: "/about" },
-      { label: "Careers", to: "/careers" },
-      { label: "Media kit", to: "/media-kit" },
-      { label: "Privacy Policy", to: "/privacy" },
-      { label: "Terms of Service", to: "/terms" },
-      { label: "AML Policy", to: "/aml" },
-      { label: "Data Processing Agreement", to: "/data-processing" },
+      { label: "Call 0703 126 213", to: "/contact" },
+      { label: "Email ICOLINK", to: "/contact" },
+      { label: "Website", to: "/contact" },
     ],
   },
 ];
 
 const steps = [
-  { n: "1", title: "Apply", body: "for a free account" },
-  { n: "2", title: "Integrate", body: "in an afternoon" },
-  { n: "3", title: "Get paid", body: "on every rail" },
+  { n: "1", title: "Check", body: "your service area" },
+  { n: "2", title: "Choose", body: "an internet package" },
+  { n: "3", title: "Connect", body: "with our team" },
 ];
 
 /** The homepage's numbered account strip: three steps beside "Open your
@@ -89,12 +82,12 @@ function OpenAccountBand() {
       <div className="lg:text-right">
         {/* Sized to stay on one line beside the three numbered steps. */}
         <p className="whitespace-nowrap fs-24 font-light leading-[1.2] text-white sm:fs-30 lg:fs-34">
-          Open your account today
+          Connect with ICOLINK
         </p>
         <div className="mt-[16px] flex flex-wrap gap-[12px] lg:justify-end">
-          <ActionPill to="/register">Create a free account</ActionPill>
+          <ActionPill to="/pricing">View internet packages</ActionPill>
           <OutlinePill to="/contact" tone="white">
-            Contact sales
+            Contact our team
           </OutlinePill>
         </div>
       </div>
@@ -124,18 +117,18 @@ export function SiteFooter({ openAccount = false }: { openAccount?: boolean }) {
             <span className="flex items-center gap-2.5">
               <LogoMark />
               <span className="fs-26 font-normal leading-[1.2] tracking-tight">
-                <span className="text-white">Trio</span>
-                <span className="text-brand-soft">Pay</span>
+                <span className="text-white">ICO</span>
+                <span className="text-brand-soft">LINK</span>
               </span>
             </span>
             <p className="mt-5 max-w-[230px] fs-15 lh-24 text-white/55">
-              Modern payments for Kenya. The Pavilion, Lower Kabete Road, Westlands, Nairobi.
+              Fast, reliable and affordable internet for homes, businesses and communities.
             </p>
             <a
-              href="mailto:hello@triopay.io"
+              href="mailto:icolinktechnologies@gmail.com"
               className="mt-5 inline-block fs-15 text-brand-soft hover:underline"
             >
-              hello@triopay.io
+              icolinktechnologies@gmail.com
             </a>
           </div>
           {cols.map((c) => (
@@ -166,23 +159,23 @@ export function SiteFooter({ openAccount = false }: { openAccount?: boolean }) {
           ))}
         </div>
         <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-7 fs-15 text-white/45">
-          <p>© 2026 TrioPay Technologies Ltd · Nairobi, Kenya</p>
+          <p>© 2026 ICOLINK Technologies Limited</p>
           <nav className="flex flex-wrap gap-6">
-            <Link to="/dashboard" className="transition-colors hover:text-white">
-              Dashboard
+            <Link to="/" className="transition-colors hover:text-white">
+              Home
             </Link>
-            <Link to="/login" preload={false} className="transition-colors hover:text-white">
-              Sign in
+            <Link to="/pricing" className="transition-colors hover:text-white">
+              Packages
             </Link>
-            <Link to="/docs" className="transition-colors hover:text-white">
-              Docs
+            <Link to="/customers" className="transition-colors hover:text-white">
+              Services
             </Link>
             <Link
-              to="/status"
+              to="/contact"
               className="inline-flex items-center gap-2 transition-colors hover:text-white"
             >
               <span className="size-1.5 rounded-full bg-brand-soft" />
-              All systems live
+              Contact ICOLINK
             </Link>
           </nav>
         </div>

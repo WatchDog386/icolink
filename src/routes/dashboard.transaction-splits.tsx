@@ -22,12 +22,12 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/dashboard/transaction-splits")({
   head: () => ({
     meta: [
-      { title: "Transaction Splits — TrioPay" },
+      { title: "Transaction Splits — ICOLINK" },
       {
         name: "description",
         content: "Split each payment between your account and your subaccounts automatically.",
       },
-      { property: "og:title", content: "Transaction Splits — TrioPay" },
+      { property: "og:title", content: "Transaction Splits — ICOLINK" },
       {
         property: "og:description",
         content: "Share payments with branches, suppliers and partners as they come in.",

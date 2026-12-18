@@ -20,7 +20,7 @@ import { copyText } from "@/lib/actions";
 import { shortDate } from "@/lib/format";
 
 export const Route = createFileRoute("/v2/payment-pages")({
-  head: () => ({ meta: [{ title: "Payment pages — TrioPay" }] }),
+  head: () => ({ meta: [{ title: "Payment pages — ICOLINK" }] }),
   component: PaymentPagesPage,
 });
 

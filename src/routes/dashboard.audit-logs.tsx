@@ -12,12 +12,12 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/dashboard/audit-logs")({
   head: () => ({
     meta: [
-      { title: "Audit Logs — TrioPay" },
+      { title: "Audit Logs — ICOLINK" },
       {
         name: "description",
         content: "Every action your team takes on the dashboard: who did what, and when.",
       },
-      { property: "og:title", content: "Audit Logs — TrioPay" },
+      { property: "og:title", content: "Audit Logs — ICOLINK" },
       { property: "og:description", content: "A record of every change on your account." },
     ],
   }),

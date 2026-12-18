@@ -4,13 +4,13 @@ import { AuthButton, AuthLayout, TextField } from "@/components/app/AuthLayout";
 export const Route = createFileRoute("/forgot-password")({
   head: () => ({
     meta: [
-      { title: "Reset your password — TrioPay" },
+      { title: "Reset your password — ICOLINK" },
       {
         name: "description",
         content:
-          "Request a secure, expiring password reset link for your TrioPay merchant account.",
+          "Request a secure, expiring password reset link for your ICOLINK merchant account.",
       },
-      { property: "og:title", content: "Reset your password — TrioPay" },
+      { property: "og:title", content: "Reset your password — ICOLINK" },
       { property: "og:description", content: "Request a secure password reset link." },
       { name: "robots", content: "noindex" },
     ],

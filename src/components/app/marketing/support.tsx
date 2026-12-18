@@ -113,8 +113,8 @@ export function HowCanWeHelp() {
             <div className="lg:flex-1 lg:pr-[30px]">
               <h2 className={cn(fxPageH2, "text-fx-navy")}>How can we help?</h2>
               <p className={cn(fxCopy, "mt-[20px]")}>
-                Looking to speak to someone? Get in touch with our Nairobi support team, who will be
-                happy to answer any question about your account or your integration.
+                Looking to speak to someone? Get in touch with our support team, who will be happy
+                to answer any question about internet packages, coverage, installation or CCTV.
               </p>
               <ArrowLink to="/contact" className="mt-[24px]">
                 Contact us

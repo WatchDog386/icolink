@@ -25,47 +25,26 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_marketing/developers")({
   head: () => ({
     meta: [
-      { title: "Developers — TrioPay" },
+      { title: "Help & Support — ICOLINK" },
       {
         name: "description",
         content:
-          "Versioned REST API, sandbox keys, signed webhooks and idempotency-first design. Merchant-scoped data, no cross-tenant access, ever.",
+          "Technical setup, troubleshooting and local support for ICOLINK internet and CCTV in Nyahururu, Maralal, Ol Kalou and Ma4. Call 0703 126 213.",
       },
     ],
   }),
-  component: DevelopersPage,
+  component: HelpPage,
 });
-
-/*
- * Laid out after forex.com's "Why us" page, component for component:
- *
- *   navy hero, photo behind the copy
- *   grey band — centred title over ticked 24px bullets, two columns from xl
- *   "five reasons", each a two-column callout (copy left, media right) whose
- *   copy is led by a 75px numeral:
- *     1  white — beside a code sample
- *     2  grey  — beside navy "boxed" bars, label left and 40px figure right
- *     3  navy  — beside white boxed bars, with a 12px footnote
- *     4  a #0954b5 panel straddling the navy and the white, beside the logo
- *     5  white — beside a photo, then three-up icon teasers and an FAQ link
- */
 
 const unsplash = (id: string) =>
   `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1400&q=72`;
 
 const HERO_IMG = unsplash("1498050108023-c5249f4df085");
 
-const REQUEST = `curl https://api.triopay.io/api/v1/payments \\
-  -H "Authorization: Bearer $TRIOPAY_SECRET" \\
-  -H "Idempotency-Key: ORDER-12345" \\
-  -d '{
-    "amount": 500000,
-    "currency": "KES",
-    "reference": "ORDER-12345",
-    "payment_method": "mpesa"
-  }'`;
-
-/* ───────────────────────────────────────────────────────────────── hero */
+const SETUP_SNIPPET = `Wi-Fi network: ICOLINK-Home
+Router admin: http://192.168.1.1
+Support: 0703 126 213
+Email: icolinktechnologies@gmail.com`;
 
 function Hero() {
   return (
@@ -85,54 +64,48 @@ function Hero() {
       />
       <div className="page-container relative">
         <div className="max-w-[600px] py-[101px] lg:py-[141px]">
-          <h1 className={cn(fxPageH1, "text-white")}>See why developers build on TrioPay</h1>
+          <h1 className={cn(fxPageH1, "text-white")}>Support that keeps you connected</h1>
           <p className={cn(fxCopyDark, "mt-[20px]")}>
-            As a payments platform offering one API for every rail, a sandbox that behaves like
-            production, transparent pricing and more, we&apos;re here to support you every step of
-            the way.
+            Fast, reliable and affordable internet and CCTV installation for homes, businesses and
+            communities across Nyahururu, Maralal, Ol Kalou and Ma4 — with a local team ready to
+            help every step of the way.
           </p>
           <div className="mt-[28px] flex flex-wrap gap-[10px]">
-            <ActionPill to="/register">Get sandbox keys</ActionPill>
+            <ActionPill to="/contact">Talk to support</ActionPill>
             <OutlinePill to="/docs" tone="white">
-              Read the docs
+              Read the guide
             </OutlinePill>
           </div>
         </div>
       </div>
       <img
         src={HERO_IMG}
-        alt="A laptop showing code"
+        alt="A laptop on a desk ready to help with setup"
         className="block aspect-[3/2] w-full object-cover lg:hidden"
       />
     </section>
   );
 }
 
-/* ─────────────────────── safe by design: ticked 24px bullets, on grey */
-
 const guarantees = [
   [
-    "Merchant-scoped data — no cross-tenant access, ever",
-    "Every mutating endpoint takes an Idempotency-Key, so a retry never charges twice",
-    "HMAC-signed webhooks you verify with a constant-time comparison",
+    "Local technicians who know Nyahururu, Maralal, Ol Kalou and Ma4",
+    "Clear monthly internet packages from KSh 1,500 with no hidden extras",
+    "Professional installation for homes, shops, offices and communities",
   ],
   [
-    "Sandbox keys that never move real money",
-    "The same response envelope on every call, with a request_id you can quote to support",
-    "An OpenAPI spec for generating a client in any language",
+    "CCTV cameras planned, mounted and connected around your premises",
+    "Practical router and Wi-Fi setup help after installation",
+    "Friendly support by phone 0703 126 213 or email icolinktechnologies@gmail.com",
   ],
 ];
 
-/**
- * The reference's bulleted list: a 24px tick in its own column and the line
- * beside it set as a 24/30 medium bullet title, 36px apart.
- */
 function Guarantees() {
   return (
     <section className="bg-fx-bg">
       <div className="page-container py-[60px] lg:py-[90px]">
         <h2 className={cn(fxPageH2, "text-center text-fx-navy")}>
-          Your integration is safe by design
+          Help built around your connection
         </h2>
         <div className="mx-auto mt-[35px] grid max-w-[1140px] gap-x-[60px] xl:grid-cols-2">
           {guarantees.map((col, i) => (
@@ -155,15 +128,8 @@ function Guarantees() {
   );
 }
 
-/* ─────────────────────────────────── the five reasons, numbered callouts */
-
 type Tone = "white" | "grey" | "navy" | "blue";
 
-/**
- * The reference's numbered two-column callout: copy left, media right (copy
- * first on phones), the copy led by a numeral in a 75px column. Every numeral
- * is the same light grey, on white, grey, navy and blue alike.
- */
 function NumberedCallout({
   n,
   tone,
@@ -209,11 +175,6 @@ function NumberedCallout({
   );
 }
 
-/**
- * The reference's boxed tiles: full-width bars stacked 10px apart, the label
- * left and a 40px figure right. Navy bars with white type on a light surface;
- * white bars with navy type on navy.
- */
 function BoxedBars({
   bars,
   onNavy = false,
@@ -242,133 +203,135 @@ function BoxedBars({
 const supportTeasers: { icon: LucideIcon; title: string; body: string }[] = [
   {
     icon: Wrench,
-    title: "Receive help reviewing your integration",
-    body: "An integration engineer checks your build against the pre-launch checklist before you swap to live keys.",
+    title: "Installation & site checks",
+    body: "Our technicians plan cable routes, mount routers and cameras, and test signal strength before leaving your home or business.",
   },
   {
     icon: PlayCircle,
-    title: "Get walkthroughs and tutorials",
-    body: "Short videos on webhooks, idempotency and going live, from the people who answer your tickets.",
+    title: "Getting started help",
+    body: "Step-by-step guidance for router login, Wi-Fi names, passwords, DNS settings and connecting your CCTV system.",
   },
   {
     icon: UserRound,
-    title: "A named engineer at scale",
-    body: "Processing above KES 1M a month? You get a named engineer who knows your integration.",
+    title: "Business support",
+    body: "Shops, offices and institutions get practical advice on bandwidth, network layout and camera coverage.",
   },
   {
     icon: BellRing,
-    title: "Always be in the loop",
-    body: "We email you about breaking changes 90 days ahead, and every release lands in the changelog.",
+    title: "Stay in the loop",
+    body: "We keep you informed about planned maintenance and package updates by phone or email.",
   },
 ];
 
 function FiveReasons() {
   return (
     <>
-      {/* 1 — white, beside a code sample */}
       <section className="bg-white">
         <div className="page-container py-[60px] lg:py-[90px]">
           <h2 className={cn(fxPageH2, "text-center text-fx-navy")}>
-            Five reasons to build on TrioPay
+            Five reasons to choose ICOLINK
           </h2>
           <div className="mt-[50px]">
             <NumberedCallout
               n={1}
               tone="white"
-              title="A powerful API and tools"
-              cta={{ to: "/docs", label: "Read the quickstart" }}
+              title="Fast internet and clear packages"
+              cta={{ to: "/pricing", label: "See internet packages" }}
               media={
-                <WindowFrame label="POST /api/v1/payments">
+                <WindowFrame label="Your connection at a glance">
                   <pre className="overflow-x-auto p-6 font-mono fs-13 leading-relaxed text-gray-200">
-                    {REQUEST}
+                    {SETUP_SNIPPET}
                   </pre>
                   <div className="flex items-center justify-between border-t border-white/[0.07] px-6 py-3.5">
-                    <span className="font-mono text-xs text-white/40">201 Created · 284ms</span>
+                    <span className="font-mono text-xs text-white/40">
+                      Nyahururu · Maralal · Ol Kalou · Ma4
+                    </span>
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-brand/15 px-2.5 py-1 text-xs font-bold text-brand-soft">
-                      <span className="size-1.5 rounded-full bg-brand-soft" /> Sandbox
+                      <span className="size-1.5 rounded-full bg-brand-soft" /> Online
                     </span>
                   </div>
                 </WindowFrame>
               }
             >
               <p>
-                One API for M-Pesa, Airtel Money, cards and bank transfer, with typed SDKs for Node,
-                PHP and Python and an OpenAPI spec for everything else.
+                Home and business packages from 8 Mbps to 35 Mbps, with monthly prices starting at
+                KSh 1,500 in Nyahururu, Ol Kalou and Ma4 and from KSh 2,000 in Maralal.
               </p>
               <p>
-                And when you start in the sandbox, an STK push simulator lets you take a full M-Pesa
-                payment without touching a real phone.
+                Every package includes installation guidance and help from technicians who live and
+                work in the areas we serve.
               </p>
             </NumberedCallout>
           </div>
         </div>
       </section>
 
-      {/* 2 — grey, beside navy boxed bars */}
       <section className="bg-fx-bg">
         <div className="page-container py-[50px] lg:py-[70px]">
           <NumberedCallout
             n={2}
             tone="grey"
-            title="Straightforward pricing"
-            cta={{ to: "/pricing", label: "Our pricing explained" }}
+            title="Straightforward monthly pricing"
+            cta={{ to: "/pricing", label: "Our packages explained" }}
             media={
               <BoxedBars
                 bars={[
-                  { label: "M-Pesa, per successful payment", value: "1.5%" },
-                  { label: "Airtel Money, per successful payment", value: "1.5%" },
-                  { label: "Local cards, per successful payment", value: "2.9%" },
-                  { label: "M-Pesa and Airtel Money fees capped at", value: "KES 300" },
+                  { label: "8 Mbps package from (KSh)", value: "1,500" },
+                  { label: "20 Mbps package (KSh)", value: "2,500" },
+                  { label: "30 Mbps package (KSh)", value: "3,500" },
+                  { label: "35 Mbps Maralal package (KSh)", value: "4,000" },
                 ]}
               />
             }
           >
             <p>
-              We pride ourselves on one flat rate per rail and pricing that&apos;s fully
-              transparent: no setup fee, no monthly minimum, and nothing at all on a failed payment.
-              With us, you&apos;ll always know what a payment costs.
+              One clear monthly price per package, with no setup fee surprises. Choose the speed
+              that fits your household, shop or office — from 8 Mbps for everyday browsing to 35
+              Mbps for busy premises.
+            </p>
+            <p>
+              Prices are listed per month for Nyahururu, Ol Kalou and Ma4, and separately for
+              Maralal, so you always know what to budget.
             </p>
           </NumberedCallout>
         </div>
       </section>
 
-      {/* 3 — navy, beside white boxed bars */}
       <section className="bg-fx-navy">
         <div className="page-container pb-[150px] pt-[60px] lg:pb-[200px] lg:pt-[90px]">
           <NumberedCallout
             n={3}
             tone="navy"
-            title="Built for things going wrong"
-            cta={{ to: "/status", label: "Our uptime and incidents" }}
+            title="Built for Kenyan conditions"
+            cta={{ to: "/contact", label: "Talk to our team" }}
             media={
               <BoxedBars
                 onNavy
                 bars={[
-                  { label: "M-Pesa STK prompts completing*", value: "92%" },
-                  { label: "Mutating endpoints taking an Idempotency-Key", value: "100%" },
-                  { label: "Webhook deliveries replayable from the dashboard", value: "100%" },
+                  { label: "Service areas covered", value: "4" },
+                  { label: "Internet packages available", value: "10" },
+                  { label: "Installation and CCTV support", value: "Local" },
                 ]}
               />
             }
           >
             <p>
-              Networks drop, phones time out and customers double-tap. The API is built around those
-              facts rather than the happy path, so a retry returns the original payment, never a
-              second charge.
+              Power interruptions, long distances and busy weather are part of everyday life. We
+              help you place equipment sensibly, keep cables tidy and get back online quickly when
+              something goes wrong.
             </p>
             <p>
-              What&apos;s more, signed webhooks are retried with exponential backoff until your
-              server says it has them, so a slow afternoon never costs you an event.
+              Our local team is close enough to visit your site when needed, whether it is a slow
+              connection, a router reset or a camera that needs repositioning.
             </p>
           </NumberedCallout>
           <p className="mt-[30px] fs-12 lh-18 text-white">
-            *Rolling 30-day M-Pesa STK success rate across all TrioPay merchants. Many factors can
-            affect whether a prompt completes, including the customer&apos;s network and handset.
+            ICOLINK Technologies Limited serves Nyahururu, Maralal, Ol Kalou and Ma4. Call 0703 126
+            213 to confirm coverage at your exact location.
           </p>
         </div>
       </section>
 
-      {/* 4 — a blue panel straddling the navy above and the white below */}
       <div className="relative">
         <div className="absolute inset-x-0 top-0 h-1/2 bg-fx-navy" aria-hidden />
         <div className="page-container relative -mt-[100px] lg:-mt-[140px]">
@@ -376,39 +339,36 @@ function FiveReasons() {
             <NumberedCallout
               n={4}
               tone="blue"
-              title="Secure, compliant and accountable"
-              cta={{ to: "/compliance", label: "Security and compliance" }}
+              title="CCTV cameras and peace of mind"
+              cta={{ to: "/contact", label: "Book CCTV installation" }}
               media={
                 <div className="flex items-center justify-center gap-[18px] py-[20px]">
                   <LogoMark className="h-[96px] brightness-0 invert lg:h-[130px]" />
                   <span className="fs-44 font-normal leading-none text-white lg:fs-60">
-                    TrioPay
+                    ICOLINK
                   </span>
                 </div>
               }
             >
               <p>
-                When you take payments, you should have peace of mind that the money is safe. Every
-                shilling sits in segregated settlement accounts with licensed Kenyan banks, separate
-                from TrioPay&apos;s own funds.
+                Professional CCTV installation for homes, shops, offices and communities, with
+                camera positions planned around your compound and your internet connection.
               </p>
               <p>
-                Our compliance program is built around the Central Bank of Kenya&apos;s guidelines
-                for payment service providers, and every change to your data is written to an audit
-                log.
+                We mount and configure the cameras, connect them to your ICOLINK network and show
+                you how to view live footage and recordings on your phone.
               </p>
             </NumberedCallout>
           </div>
         </div>
       </div>
 
-      {/* 5 — white, beside a photo, then the support teasers */}
       <section className="bg-white">
         <div className="page-container pb-[60px] pt-[70px] lg:pb-[90px] lg:pt-[90px]">
           <NumberedCallout
             n={5}
             tone="white"
-            title="Dedicated support"
+            title="Dedicated local support"
             cta={{ to: "/contact", label: "Get in touch with us" }}
             media={
               <img
@@ -420,9 +380,9 @@ function FiveReasons() {
             }
           >
             <p>
-              Our Nairobi team knows Daraja error codes and settlement timings, and is on hand to
-              help with your integration — replying inside one business day, and faster for anything
-              blocking payments.
+              Our team knows the local areas, the packages available in each town and the practical
+              details of setting up internet and CCTV. Call 0703 126 213 or email
+              icolinktechnologies@gmail.com and we will help you get connected.
             </p>
           </NumberedCallout>
 
@@ -444,7 +404,7 @@ function FiveReasons() {
   );
 }
 
-function DevelopersPage() {
+function HelpPage() {
   return (
     <>
       <Hero />

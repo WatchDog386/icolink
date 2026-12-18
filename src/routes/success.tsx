@@ -4,12 +4,12 @@ import { useEffect } from "react";
 export const Route = createFileRoute("/success")({
   head: () => ({
     meta: [
-      { title: "Welcome — TrioPay" },
-      { name: "description", content: "Your TrioPay account is ready." },
-      { property: "og:title", content: "Welcome — TrioPay" },
+      { title: "Welcome — ICOLINK" },
+      { name: "description", content: "Your ICOLINK account is ready." },
+      { property: "og:title", content: "Welcome — ICOLINK" },
       {
         property: "og:description",
-        content: "Your TrioPay account is ready. Continue to your dashboard.",
+        content: "Your ICOLINK account is ready. Continue to your dashboard.",
       },
     ],
   }),

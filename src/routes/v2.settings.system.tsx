@@ -5,7 +5,7 @@ import { toast } from "@/lib/actions";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/v2/settings/system")({
-  head: () => ({ meta: [{ title: "System — Settings — TrioPay" }] }),
+  head: () => ({ meta: [{ title: "System — Settings — ICOLINK" }] }),
   component: SystemSettings,
 });
 

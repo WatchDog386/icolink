@@ -19,16 +19,16 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_marketing/help")({
   head: () => ({
     meta: [
-      { title: "Quick help — TrioPay" },
+      { title: "Quick help — ICOLINK" },
       {
         name: "description",
         content:
-          "Get quick answers about payments, payouts, webhooks and billing on TrioPay, or ask our support team.",
+          "Get quick answers about ICOLINK internet packages, coverage, installation, Wi-Fi and CCTV, or ask our support team.",
       },
-      { property: "og:title", content: "Quick help — TrioPay" },
+      { property: "og:title", content: "Quick help — ICOLINK" },
       {
         property: "og:description",
-        content: "Answers to the questions merchants and customers ask us most.",
+        content: "Answers to the internet and CCTV questions our customers ask us most.",
       },
     ],
   }),
@@ -65,14 +65,14 @@ const startLinks = [
 
 /** Chips in the navy band; each fills the search box. All of them match an answer. */
 const popularTerms = [
-  "M-Pesa",
-  "Refund",
-  "Payout",
-  "Fees",
-  "Webhook",
-  "Sandbox",
-  "Password",
-  "Going live",
+  "Packages",
+  "Maralal",
+  "CCTV",
+  "Installation",
+  "Wi-Fi",
+  "Coverage",
+  "Support",
+  "Router",
 ];
 
 /* ───────────────────────────────────────────────────────────────── hero */
@@ -85,8 +85,8 @@ function Hero() {
         <div className="mx-auto max-w-[950px] pb-[185px] pt-[105px] text-center lg:pb-[200px] lg:pt-[120px]">
           <h1 className={cn(fxPageH1, "text-white")}>Help and support centre</h1>
           <p className="mx-auto mt-[20px] max-w-[640px] fs-18 leading-[1.4] text-white">
-            The answers you need, when you need them. Get help with payments, payouts, your account
-            and the API.
+            The answers you need, when you need them. Get help with internet packages, coverage,
+            installation, Wi-Fi and CCTV.
           </p>
         </div>
       </div>
@@ -246,13 +246,13 @@ function PopularTerms({ onPick }: { onPick: (term: string) => void }) {
             </div>
           </div>
           <div>
-            <p className="fs-20 lh-26 text-white">Charged by TrioPay?</p>
+            <p className="fs-20 lh-26 text-white">New to ICOLINK?</p>
             <p className={cn(fxCopyDark, "mt-[10px]")}>
-              If your bank statement or M-Pesa message reads TrioPay, look up the business behind
-              the charge and how to reach them.
+              Not sure which internet package or CCTV setup fits your home or business? Compare
+              speeds and monthly prices, or talk to our team about coverage in your area.
             </p>
-            <ArrowLink to="/lookup" tone="white" className="mt-[16px]">
-              Why was I debited?
+            <ArrowLink to="/pricing" tone="white" className="mt-[16px]">
+              See internet packages
             </ArrowLink>
           </div>
         </div>
@@ -309,7 +309,7 @@ function HelpPage() {
           <SearchCard query={query} setQuery={setQuery} inputRef={inputRef} />
           <div className="mt-[50px] grid gap-[40px] lg:mt-[70px] lg:grid-cols-2 lg:gap-[60px]">
             <ArrowedLinkList title="Frequently asked questions" links={faqLinks} />
-            <ArrowedLinkList title="Getting started with TrioPay" links={startLinks} />
+            <ArrowedLinkList title="Getting started with ICOLINK" links={startLinks} />
           </div>
         </div>
       </section>

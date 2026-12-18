@@ -18,12 +18,12 @@ import { CheckCircle2, Clock, Plus, TimerOff, XCircle } from "lucide-react";
 export const Route = createFileRoute("/dashboard/payments")({
   head: () => ({
     meta: [
-      { title: "Payments — TrioPay" },
+      { title: "Payments — ICOLINK" },
       {
         name: "description",
         content: "Create, verify and inspect payments across M-Pesa, Airtel Money and card rails.",
       },
-      { property: "og:title", content: "Payments — TrioPay" },
+      { property: "og:title", content: "Payments — ICOLINK" },
       { property: "og:description", content: "Create, verify and inspect payments in one place." },
     ],
   }),

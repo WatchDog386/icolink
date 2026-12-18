@@ -9,14 +9,14 @@ import { toast } from "@/lib/actions";
 export const Route = createFileRoute("/login")({
   head: () => ({
     meta: [
-      { title: "Sign in — TrioPay" },
+      { title: "Sign in — ICOLINK" },
       {
         name: "description",
         content:
-          "Sign in to your TrioPay merchant dashboard to manage payments, payouts and API keys.",
+          "Sign in to your ICOLINK merchant dashboard to manage payments, payouts and API keys.",
       },
-      { property: "og:title", content: "Sign in — TrioPay" },
-      { property: "og:description", content: "Sign in to your TrioPay merchant dashboard." },
+      { property: "og:title", content: "Sign in — ICOLINK" },
+      { property: "og:description", content: "Sign in to your ICOLINK merchant dashboard." },
     ],
   }),
   component: Login,

@@ -6,8 +6,11 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_marketing/changelog")({
   head: () => ({
     meta: [
-      { title: "Changelog — TrioPay" },
-      { name: "description", content: "What shipped on TrioPay, and when." },
+      { title: "Changelog — ICOLINK" },
+      {
+        name: "description",
+        content: "What's new at ICOLINK — internet, installation and CCTV updates.",
+      },
     ],
   }),
   component: ChangelogPage,
@@ -17,67 +20,67 @@ const entries = [
   {
     date: "September 2026",
     tag: "New",
-    title: "Payment links and storefronts",
-    body: "Sell without writing code: generate a shareable payment link, or spin up a lightweight storefront for a single product or a full catalogue.",
+    title: "CCTV installation for homes and businesses",
+    body: "We now install CCTV systems alongside our internet service, with a site visit to agree the right cameras and placement for your property.",
     bullets: [
-      "Shareable links with expiry and usage caps",
-      "Hosted storefronts with your branding",
-      "Inventory tracking on catalogue items",
+      "Home and business CCTV installation",
+      "Site visit to plan camera placement",
+      "Support for the systems we install",
     ],
   },
   {
     date: "July 2026",
     tag: "Improved",
-    title: "Webhook replay from the dashboard",
-    body: "Every webhook delivery attempt is now logged with its response code, and any delivery can be replayed with one click.",
+    title: "Faster installation scheduling",
+    body: "New requests now reach our field team faster, with clearer confirmation of the visit window and a call ahead of the appointment.",
     bullets: [
-      "Full delivery log per endpoint",
-      "One-click replay of any event",
-      "Automatic disable after repeated failures",
+      "Earlier confirmation of visit windows",
+      "A call before the team arrives",
+      "Rescheduling by phone or WhatsApp",
     ],
   },
   {
     date: "May 2026",
     tag: "New",
-    title: "Multi-currency wallets and FX",
-    body: "Hold balances in KES, USD, EUR, GBP and more, with mid-market FX rates for conversions between them.",
+    title: "More internet packages",
+    body: "We expanded the monthly packages offered across our service areas, from 8 Mbps up to 35 Mbps depending on where you are.",
     bullets: [
-      "Seven settlement currencies",
-      "Mid-market rates with transparent margin",
-      "Hold and convert on your schedule",
+      "Options from 8 Mbps to 35 Mbps",
+      "Packages listed by service area",
+      "Clear monthly pricing",
     ],
   },
   {
     date: "March 2026",
     tag: "New",
-    title: "Subscriptions and billing plans",
-    body: "Recurring billing on M-Pesa, Airtel Money and cards, with dunning and automatic retries on failed renewals.",
+    title: "Now serving Ma4",
+    body: "Ma4 joined Nyahururu, Maralal and Ol Kalou as one of the areas we serve, bringing home and business internet to more customers.",
     bullets: [
-      "Fixed and usage-based plans",
-      "Smart dunning on failed renewals",
-      "Customer-facing billing portal",
+      "Coverage checks for Ma4 addresses",
+      "Home and business packages",
+      "Installation by our field team",
     ],
   },
   {
     date: "January 2026",
     tag: "Improved",
-    title: "Idempotency-Key enforced everywhere",
-    body: "Requests without an Idempotency-Key are now rejected on all write endpoints, closing the last gap for accidental double charges.",
+    title: "Stronger network monitoring",
+    body: "Better monitoring helps us spot faults and capacity problems sooner, so we can act before they affect your connection.",
     bullets: [
-      "Required on every mutating endpoint",
-      "24-hour key retention window",
-      "Clear 400 response when omitted",
+      "Earlier fault detection",
+      "Clearer status updates",
+      "Faster dispatch to the field team",
     ],
   },
   {
     date: "November 2025",
     tag: "New",
-    title: "Disputes and chargeback tooling",
-    body: "Respond to card disputes, upload evidence, and track outcomes directly from the dashboard.",
+    title: "Customer support by phone and WhatsApp",
+    body: "You can now reach our team on 0703 126 213 by phone or WhatsApp for help with packages, availability and faults.",
     bullets: [
-      "Evidence upload with deadline tracking",
-      "Automatic dispute webhooks",
-      "Win-rate reporting",
+      "Support on 0703 126 213",
+      "WhatsApp enquiries welcome",
+      "Monday to Friday, 8:00–18:00 EAT",
     ],
   },
 ];
@@ -93,9 +96,9 @@ function ChangelogPage() {
     <>
       <PageHero
         eyebrow="Changelog"
-        title="What shipped, and"
-        highlight="when"
-        description="A running log of new features and improvements across the TrioPay platform. Breaking changes are announced 90 days ahead by email."
+        title="What's new at"
+        highlight="ICOLINK"
+        description="A running log of new packages, service areas and improvements across ICOLINK internet and CCTV."
       />
 
       <Section tone="mist">
@@ -137,10 +140,10 @@ function ChangelogPage() {
       </Section>
 
       <CtaBand
-        title="Build on the latest"
-        lead="Sandbox always runs the current release, so you can try new features before they hit your integration."
-        primary={{ to: "/register", label: "Create a free account" }}
-        secondary={{ to: "/docs", label: "Read the docs" }}
+        title="Ready to get connected?"
+        lead="Check availability in your area and see the internet and CCTV services we offer."
+        primary={{ to: "/contact", label: "Check availability" }}
+        secondary={{ to: "/pricing", label: "See packages" }}
       />
     </>
   );

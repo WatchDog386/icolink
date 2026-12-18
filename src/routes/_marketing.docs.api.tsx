@@ -16,184 +16,114 @@ import {
 export const Route = createFileRoute("/_marketing/docs/api")({
   head: () => ({
     meta: [
-      { title: "API Reference — TrioPay" },
+      { title: "Connection & Router Setup Guide — ICOLINK" },
       {
         name: "description",
         content:
-          "Learn how to integrate the TrioPay API: base URL, environments and keys, the response envelope, cursor pagination, errors and webhooks.",
+          "Set up your ICOLINK internet connection: router login, Wi-Fi name and password, DNS settings, installation checklist and troubleshooting tips.",
       },
     ],
   }),
-  component: ApiReference,
+  component: SetupGuidePage,
 });
 
-/* Endpoint groups follow backend/routes/api.php — every entry below is a
-   route the v1 API actually serves. */
 const nav: DocsNavGroup[] = [
   {
     group: "Getting started",
     items: [
       { label: "Introduction", href: "#introduction" },
-      { label: "API basics", href: "#api-basics" },
-      { label: "Authentication", href: "#authentication" },
-      { label: "Idempotency", href: "#idempotency" },
-      { label: "Requests and responses", href: "#requests-and-responses" },
-      { label: "Pagination", href: "#pagination" },
-      { label: "Rate limits", href: "#rate-limits" },
-      { label: "Errors", href: "#errors" },
-      { label: "Webhooks", href: "#webhooks" },
+      { label: "What you need", href: "#what-you-need" },
+      { label: "Router login", href: "#router-login" },
+      { label: "Wi-Fi settings", href: "#wifi-settings" },
+      { label: "DNS settings", href: "#dns-settings" },
+      { label: "Checking your connection", href: "#connection-check" },
     ],
   },
   {
-    group: "Payments",
+    group: "Connection types",
     items: [
-      { label: "Create payment", href: "#endpoints" },
-      { label: "List payments", href: "#endpoints" },
-      { label: "Fetch payment", href: "#endpoints" },
-      { label: "Verify payment", href: "#endpoints" },
-      { label: "Create payment link", href: "#endpoints" },
-      { label: "List payment links", href: "#endpoints" },
+      { label: "Home internet", href: "#home-connection" },
+      { label: "Business internet", href: "#business-connection" },
+      { label: "CCTV network", href: "#cctv-network" },
     ],
   },
   {
-    group: "Customers",
+    group: "Installation",
     items: [
-      { label: "Create customer", href: "#endpoints" },
-      { label: "List customers", href: "#endpoints" },
-      { label: "Fetch customer", href: "#endpoints" },
+      { label: "Installation checklist", href: "#installation" },
+      { label: "Router placement", href: "#router-placement" },
+      { label: "CCTV camera setup", href: "#cctv-setup" },
     ],
   },
   {
-    group: "Payouts",
+    group: "Troubleshooting",
     items: [
-      { label: "Create payout", href: "#endpoints" },
-      { label: "List payouts", href: "#endpoints" },
-      { label: "Fetch payout", href: "#endpoints" },
-      { label: "List settlements", href: "#endpoints" },
-      { label: "Create subaccount", href: "#endpoints" },
+      { label: "No internet", href: "#troubleshooting" },
+      { label: "Slow Wi-Fi", href: "#troubleshooting" },
+      { label: "Frequent disconnects", href: "#troubleshooting" },
+      { label: "CCTV offline", href: "#troubleshooting" },
     ],
   },
   {
-    group: "Billing",
+    group: "Reference",
     items: [
-      { label: "Create plan", href: "#endpoints" },
-      { label: "Create subscription", href: "#endpoints" },
-      { label: "List subscribers", href: "#endpoints" },
-      { label: "Create product", href: "#endpoints" },
-      { label: "Create storefront", href: "#endpoints" },
+      { label: "Service guide", href: "/docs" },
+      { label: "Contact support", href: "/contact" },
     ],
   },
-  {
-    group: "Disputes & refunds",
-    items: [
-      { label: "Create refund", href: "#endpoints" },
-      { label: "List refunds", href: "#endpoints" },
-      { label: "Create dispute", href: "#endpoints" },
-      { label: "List disputes", href: "#endpoints" },
-    ],
-  },
-  {
-    group: "Developer",
-    items: [
-      { label: "List API keys", href: "#endpoints" },
-      { label: "Rotate API key", href: "#endpoints" },
-      { label: "Webhook endpoints", href: "#endpoints" },
-      { label: "Webhook deliveries", href: "#endpoints" },
-      { label: "Replay a delivery", href: "#endpoints" },
-      { label: "List terminals", href: "#endpoints" },
-    ],
-  },
-  {
-    group: "Account",
-    items: [
-      { label: "Compliance profile", href: "#endpoints" },
-      { label: "Create report", href: "#endpoints" },
-      { label: "Download report", href: "#endpoints" },
-    ],
-  },
-  { group: "Reference", items: [{ label: "See documentation", href: "/docs" }] },
 ];
 
-const authSamples: Record<string, string> = {
-  curl: `curl https://api.triopay.io/api/v1/payments \\
-  -H "Authorization: Bearer sk_test_a1b2c3d4e5f6"`,
-  node: `import { TrioPay } from "@triopay/node";
-
-const triopay = new TrioPay(process.env.TRIOPAY_SECRET);`,
-  php: `$triopay = new TrioPay\\Client(getenv('TRIOPAY_SECRET'));`,
-  python: `from triopay import TrioPay
-
-triopay = TrioPay(os.environ["TRIOPAY_SECRET"])`,
+const setupSamples: Record<string, string> = {
+  router: `Router admin page: http://192.168.1.1
+Admin username: admin
+Admin password: see the sticker under your router`,
+  wifi: `Network name (SSID): ICOLINK-Home
+Security: WPA2 or WPA3
+Password: a strong passphrase you can remember
+Bands: 2.4 GHz for range, 5 GHz for speed`,
+  dns: `Primary DNS: 1.1.1.1
+Secondary DNS: 8.8.8.8
+Save, then reconnect each device to the Wi-Fi`,
+  cctv: `Camera connection: ICOLINK Wi-Fi or LAN port
+Recording: continuous or motion-triggered
+Remote viewing: add each camera in the mobile app`,
 };
 
-const envelopeSample: Record<string, string> = {
-  json: `{
-  "status": true,
-  "message": "Payment initialized.",
-  "data": {
-    "id": "pay_10482",
-    "reference": "ORDER-12345",
-    "provider_reference": "ws_CO_2609",
-    "customer": "wanjiru@dukafresh.co.ke",
-    "amount": 250000,
-    "fee_amount": 3750,
-    "net_amount": 246250,
-    "currency": "KES",
-    "provider": "mpesa",
-    "status": "PENDING",
-    "checkout_url": "https://pay.triopay.io/ORDER-12345",
-    "created_at": "2026-09-22T08:14:07.000Z"
-  }
-}`,
-};
-
-const httpMethods: [string, string][] = [
-  ["POST", "Creates a new resource on the server."],
-  ["GET", "Retrieves a representation of a resource."],
-  ["PATCH", "Updates part of an existing resource."],
-  ["DELETE", "Deletes a specified resource."],
-];
-
-const envelopeKeys: [string, string, string][] = [
+const statusLights: [string, string][] = [
+  ["Power", "The router is receiving power. Check the adapter and wall socket if it is off."],
   [
-    "status",
-    "Boolean",
-    "Whether the request succeeded. Use it together with the HTTP status code to decide the result of a call.",
+    "Internet / WAN",
+    "The router has a connection from ICOLINK. If it stays off, check the cable and restart the router.",
   ],
   [
-    "message",
-    "String",
-    "A summary of the response. On an error this carries a description of what went wrong.",
+    "Wi-Fi",
+    "The wireless network is broadcasting. It should blink or stay steady during normal use.",
+  ],
+  ["LAN", "A device or camera is connected by cable. Check the Ethernet cable if it is off."],
+];
+
+const troubleshooting: [string, string][] = [
+  [
+    "No internet on any device",
+    "Check the router lights, confirm cables are firmly seated, then switch the router off for 30 seconds and back on. If it still fails, call 0703 126 213.",
   ],
   [
-    "data",
-    "Object or Array",
-    "The result of your request — an object for a single resource, an array when you asked for a list.",
+    "Wi-Fi is slow or drops in some rooms",
+    "Move the router to an open, central position away from thick walls and metal cabinets. Use 5 GHz near the router and 2.4 GHz for longer range.",
+  ],
+  [
+    "A device cannot find the Wi-Fi",
+    "Confirm you are selecting your own network name, forget the network on the device and reconnect with the correct password.",
+  ],
+  [
+    "CCTV cameras are offline",
+    "Check camera power, confirm the cameras are connected to your ICOLINK network and restart the recorder or router. Then reopen the viewing app.",
+  ],
+  [
+    "Connection works but pages load slowly",
+    "Test on a device close to the router. If several people or cameras share the link, consider a higher-speed package from your area's list.",
   ],
 ];
-
-/* Recovered verbatim from the previous revision of this page so the documented
-   contract does not drift. */
-const errorCodes: [string, string, string][] = [
-  ["400", "invalid_request", "A required field is missing or malformed."],
-  ["401", "unauthorized", "The API key is missing, revoked or from the wrong mode."],
-  ["402", "payment_failed", "The provider declined the charge. The reason is in data.reason."],
-  ["409", "idempotency_conflict", "The key was reused with a different request body."],
-  ["422", "unprocessable", "The request is valid but the payment cannot move to that state."],
-  ["429", "rate_limited", "Too many requests. Back off using the Retry-After header."],
-];
-
-const events: [string, string][] = [
-  ["payment.success", "The charge cleared and funds are queued for settlement."],
-  ["payment.failed", "The charge was declined or the customer abandoned the prompt."],
-  ["refund.success", "A refund completed and money is on its way back."],
-  ["payout.success", "A payout to your bank or till has been confirmed."],
-  ["settlement.created", "A settlement batch is ready, itemised per transaction."],
-  ["dispute.opened", "A cardholder raised a chargeback. Evidence is due in 7 days."],
-];
-
-/* The site's striped table: grey hairlines, a heavier rule under the header
-   and every other row tinted, as on the Guides and Status pages. */
 
 function Th({ children }: { children: ReactNode }) {
   return (
@@ -231,144 +161,88 @@ function Table({ head, children }: { head: string[]; children: ReactNode }) {
   );
 }
 
-function ApiReference() {
+function SetupGuidePage() {
   return (
-    <DocsPane sidebar={<DocsSidebar groups={nav} label="API reference" />}>
+    <DocsPane sidebar={<DocsSidebar groups={nav} label="Setup guide" />}>
       <section id="introduction" className="scroll-mt-40">
-        <h1 className={cn(fxPageH1, "text-fx-navy")}>Introduction</h1>
+        <h1 className={cn(fxPageH1, "text-fx-navy")}>Connection &amp; router setup guide</h1>
         <p className={cn(fxCopy, "mt-[20px] max-w-2xl")}>
-          Learn how to integrate the TrioPay API into your apps.
+          Practical settings and checklists to help you connect your router, configure Wi-Fi and
+          DNS, place cameras and keep your ICOLINK internet running smoothly.
         </p>
       </section>
 
-      <DocsSection id="api-basics" title="API basics">
+      <DocsSection id="what-you-need" title="What you need">
         <Callout title="Before you begin!">
-          <Link to="/register" className="font-medium text-fx-blue hover:underline">
-            Create a free TrioPay account
-          </Link>{" "}
-          to test against. We issue sandbox keys you can use for every call below.
+          Have your router, power adapter and Ethernet cable to hand. If anything is unclear, call{" "}
+          <Mono>0703 126 213</Mono>, email <Mono>icolinktechnologies@gmail.com</Mono> or use the{" "}
+          <Link to="/contact" className="font-medium text-fx-blue hover:underline">
+            contact page
+          </Link>
+          .
         </Callout>
 
         <p>
-          The TrioPay API lets you programmatically collect payments, send payouts and run the other
-          operations you can perform from your dashboard. It is a versioned, RESTful, JSON-based API
-          that uses standard HTTP methods and requires authentication on most requests.
-        </p>
-        <p>All requests must be made over HTTPS. Unencrypted HTTP requests are not supported.</p>
-
-        <SubHeading id="base-url">Base URL</SubHeading>
-        <p>
-          Every request goes to <Mono>https://api.triopay.io/api/v1</Mono>. The same host serves
-          both modes — your API key decides which one you are talking to.
-        </p>
-
-        <SubHeading id="environments">Environments and API keys</SubHeading>
-        <p>
-          Keys come in pairs per mode: <Mono>pk_test</Mono> / <Mono>sk_test</Mono> for sandbox, and{" "}
-          <Mono>pk_live</Mono> / <Mono>sk_live</Mono> for production. Secret keys are server-side
-          only. Switching to production is a key swap — sandbox mirrors production behaviour,
-          including the failure modes, so nothing else in your code changes.
-        </p>
-
-        <SubHeading id="http-methods">HTTP methods</SubHeading>
-        <p>The API follows standard HTTP semantics.</p>
-        <Table head={["Method", "Description"]}>
-          {httpMethods.map(([m, d]) => (
-            <tr key={m}>
-              <Td>
-                <Mono>{m}</Mono>
-              </Td>
-              <Td>
-                <span>{d}</span>
-              </Td>
-            </tr>
-          ))}
-        </Table>
-      </DocsSection>
-
-      <DocsSection id="authentication" title="Authentication">
-        <p>
-          Every request carries a bearer token: <Mono>Authorization: Bearer YOUR_SECRET_KEY</Mono>.
-          Never ship a secret key to a browser or a mobile binary — rotate one from the dashboard
-          the moment it leaks.
-        </p>
-        <CodePanel samples={authSamples} />
-      </DocsSection>
-
-      <DocsSection id="idempotency" title="Idempotency">
-        <p>
-          Writes take an <Mono>Idempotency-Key</Mono> header, and on <Mono>POST /payments</Mono> it
-          is required — a request without one is rejected with <Mono>422</Mono>. Send the same key
-          twice and you get the original resource back rather than a second charge. Keys are
-          honoured for 24 hours.
+          After installation our technicians hand over an active connection and a router that is
+          ready to use. You can personalise the Wi-Fi name, password and DNS settings below from any
+          phone, tablet or computer.
         </p>
         <p>
-          Derive the key from something stable, like your order reference. Reusing a key with a
-          different body is a conflict, not a replay, and returns{" "}
-          <Mono>409 idempotency_conflict</Mono>.
+          Settings are stored in the router, so you only need to change them once. Keep your new
+          Wi-Fi password somewhere safe for family members, staff or guests.
         </p>
       </DocsSection>
 
-      <DocsSection id="requests-and-responses" title="Requests and responses">
+      <DocsSection id="router-login" title="Router login">
         <p>
-          Request and response bodies are both JSON, and the content type of every response is{" "}
-          <Mono>application/json</Mono>. Successes and failures share one envelope:
+          Connect a device to the router by Wi-Fi or cable, then open a browser and go to{" "}
+          <Mono>http://192.168.1.1</Mono>. Log in with the admin username and password printed on
+          the sticker underneath the router.
         </p>
-        <CodePanel samples={envelopeSample} />
-        <Table head={["Key", "Type", "Description"]}>
-          {envelopeKeys.map(([k, t, d]) => (
-            <tr key={k}>
-              <Td>
-                <Mono>{k}</Mono>
-              </Td>
-              <Td>
-                <span className="text-black/60">{t}</span>
-              </Td>
-              <Td>
-                <span>{d}</span>
-              </Td>
-            </tr>
-          ))}
-        </Table>
+        <CodePanel samples={setupSamples} />
         <p>
-          Amounts are always integers in the currency&rsquo;s minor unit — the <Mono>250000</Mono>{" "}
-          above is KES 2,500.00. That keeps float rounding out of money maths.
+          If <Mono>192.168.1.1</Mono> does not load, check the gateway address on your phone&apos;s
+          Wi-Fi details. The login page appears once you are on the router&apos;s own network.
         </p>
       </DocsSection>
 
-      <DocsSection id="pagination" title="Pagination">
+      <DocsSection id="wifi-settings" title="Wi-Fi settings">
         <p>
-          List endpoints are cursor-paged. Follow <Mono>next_cursor</Mono> until it comes back{" "}
-          <Mono>null</Mono>. Offsets are not supported, because rows shift under you as payments
-          settle.
+          Open the wireless settings in the router menu. Give your network a name you recognise,
+          such as <Mono>ICOLINK-Home</Mono> or <Mono>ICOLINK-Shop</Mono>, and set a strong password
+          using WPA2 or WPA3 security.
+        </p>
+        <p>
+          Where your router offers two bands, use the 2.4 GHz network for rooms far from the router
+          and the 5 GHz network for nearby devices that need faster speeds. Save the changes and
+          reconnect your devices.
         </p>
       </DocsSection>
 
-      <DocsSection id="rate-limits" title="Rate limits">
+      <DocsSection id="dns-settings" title="DNS settings">
         <p>
-          Production is limited to 600 requests per minute per API key. Sandbox is unthrottled. When
-          you exceed the limit you get <Mono>429 rate_limited</Mono> with a <Mono>Retry-After</Mono>{" "}
-          header in seconds.
+          DNS helps your devices find websites. Your connection works automatically with the default
+          settings from ICOLINK. If you prefer, you can enter a public resolver such as{" "}
+          <Mono>1.1.1.1</Mono> as primary and <Mono>8.8.8.8</Mono> as secondary.
         </p>
         <p>
-          Polling payment status? Prefer webhooks. If you must poll, back off to once every five
-          seconds after the first minute.
+          Apply the change to the router so every phone, computer and camera on the network uses it.
+          If something stops loading afterwards, switch DNS back to automatic and restart the
+          router.
         </p>
       </DocsSection>
 
-      <DocsSection id="errors" title="Errors">
+      <DocsSection id="connection-check" title="Checking your connection">
         <p>
-          Failures use the same envelope as successes, with <Mono>status: false</Mono> and a
-          machine-readable code alongside the human-readable message.
+          Use the router indicator lights for a quick health check. A normal working connection
+          usually shows steady power and Internet lights, with Wi-Fi or LAN lights active as devices
+          connect.
         </p>
-        <Table head={["HTTP", "Code", "Meaning"]}>
-          {errorCodes.map(([http, code, meaning]) => (
-            <tr key={code}>
+        <Table head={["Indicator", "What it means"]}>
+          {statusLights.map(([name, meaning]) => (
+            <tr key={name}>
               <Td>
-                <Mono>{http}</Mono>
-              </Td>
-              <Td>
-                <Mono>{code}</Mono>
+                <span className="font-medium text-fx-navy">{name}</span>
               </Td>
               <Td>
                 <span>{meaning}</span>
@@ -378,43 +252,118 @@ function ApiReference() {
         </Table>
       </DocsSection>
 
-      <DocsSection id="webhooks" title="Webhooks">
+      <DocsSection id="home-connection" title="Home internet">
         <p>
-          Payloads are signed with HMAC-SHA256 over the raw body and carry{" "}
-          <Mono>X-TrioPay-Signature</Mono>. Verify with a constant-time comparison before you trust
-          anything in the body.
+          A home connection shares internet across phones, TVs, laptops and smart devices. For a
+          small household, 8 Mbps to 12 Mbps handles browsing, social media and streaming. Larger
+          families or homes with many devices will be more comfortable on 20 Mbps and above.
         </p>
-        <Table head={["Event", "Fires when"]}>
-          {events.map(([name, when]) => (
-            <tr key={name}>
+        <p>
+          See the monthly packages for Nyahururu, Ol Kalou, Ma4 and Maralal in the{" "}
+          <Link to="/docs" className="font-medium text-fx-blue hover:underline">
+            service guide
+          </Link>
+          .
+        </p>
+      </DocsSection>
+
+      <DocsSection id="business-connection" title="Business internet">
+        <p>
+          Shops, offices and institutions rely on internet for tills, records, communication and
+          CCTV viewing. Plan for peak busy hours and keep the router in a ventilated, central
+          position where staff can reach it if a restart is needed.
+        </p>
+        <p>
+          We can advise on network layout, extra cabling and camera coverage for your premises —
+          call <Mono>0703 126 213</Mono> to discuss your site.
+        </p>
+      </DocsSection>
+
+      <DocsSection id="cctv-network" title="CCTV network">
+        <p>
+          Security cameras work best on a stable connection with good Wi-Fi coverage at each camera
+          position. Place cameras where they have a clear view and a reliable signal, and keep the
+          recording device powered and ventilated.
+        </p>
+        <p>
+          Use the same checklist below whether we installed your cameras or you are adding another
+          camera to an existing ICOLINK connection.
+        </p>
+      </DocsSection>
+
+      <DocsSection id="installation" title="Installation checklist">
+        <p>
+          Use this list on installation day and whenever you move equipment to a new room or office.
+        </p>
+        <ol className="ml-5 list-decimal space-y-[10px] marker:font-medium marker:text-fx-navy">
+          <li>Confirm the router is powered and the Internet light is on.</li>
+          <li>Connect your phone or computer and test browsing in several rooms.</li>
+          <li>
+            Change the Wi-Fi name and password, then save the details for your household or team.
+          </li>
+          <li>Connect CCTV cameras and confirm live viewing and recording work.</li>
+          <li>
+            Note our support number <Mono>0703 126 213</Mono> for any future help.
+          </li>
+        </ol>
+      </DocsSection>
+
+      <DocsSection id="router-placement" title="Router placement">
+        <p>
+          Routers send signals weakest through concrete walls, metal roofs and water tanks. Place
+          yours high up, in an open central area, away from microwaves and thick furniture.
+        </p>
+        <p>
+          If a room at the far end of the house or shop has weak signal, tell us when booking
+          installation so we can plan cabling or recommend a suitable package and layout.
+        </p>
+      </DocsSection>
+
+      <DocsSection id="cctv-setup" title="CCTV camera setup">
+        <p>
+          Our technicians mount cameras, run cables, configure recording and connect the system to
+          your network. For remote viewing, install the camera manufacturer&apos;s mobile app and
+          add each camera using the details saved during installation.
+        </p>
+        <p>
+          Check recordings regularly and make sure the recorder has enough storage for the period
+          you want to keep. Call <Mono>0703 126 213</Mono> if a camera goes offline or needs
+          repositioning.
+        </p>
+      </DocsSection>
+
+      <DocsSection id="troubleshooting" title="Troubleshooting">
+        <p>
+          Most connection issues clear with a simple check and a restart. Work through the matching
+          row below before calling support.
+        </p>
+        <Table head={["Problem", "What to try"]}>
+          {troubleshooting.map(([problem, fix]) => (
+            <tr key={problem}>
               <Td>
-                <Mono>{name}</Mono>
+                <span className="font-medium text-fx-navy">{problem}</span>
               </Td>
               <Td>
-                <span>{when}</span>
+                <span>{fix}</span>
               </Td>
             </tr>
           ))}
         </Table>
-        <p>
-          Return a 2xx within 15 seconds. Anything else is retried with exponential backoff at 1, 5,
-          15 and 60 minutes, and every attempt is replayable from the dashboard.
-        </p>
       </DocsSection>
 
       <DocsSection
-        id="endpoints"
-        title="API endpoints"
-        lead="Endpoints are grouped by resource in the sidebar. Each one documents its parameters, an example request and the response shape."
+        id="support"
+        title="Need a hand?"
+        lead="Our team supports homes, businesses and communities across Nyahururu, Maralal, Ol Kalou and Ma4."
       >
         <div className="rounded-[10px] bg-fx-bg p-[30px]">
-          <p className={cn(fxCardTitle, "text-fx-navy")}>Start with a payment</p>
+          <p className={cn(fxCardTitle, "text-fx-navy")}>Talk to ICOLINK support</p>
           <p className={cn(fxCopy, "mt-[8px]")}>
-            The quickest way in is the walkthrough on the Docs tab, which creates a payment and
-            follows it through to the webhook.
+            Call 0703 126 213, email icolinktechnologies@gmail.com or send us a message and we will
+            help with your connection, package or CCTV system.
           </p>
           <ArrowLink to="/docs" className="mt-[18px]">
-            Read the guide
+            Read the service guide
           </ArrowLink>
         </div>
       </DocsSection>

@@ -36,12 +36,12 @@ export const Route = createFileRoute("/dashboard/compliance")({
       : {},
   head: () => ({
     meta: [
-      { title: "Compliance — TrioPay" },
+      { title: "Compliance — ICOLINK" },
       {
         name: "description",
         content: "Tell us about your business so we can activate live payments and payouts.",
       },
-      { property: "og:title", content: "Compliance — TrioPay" },
+      { property: "og:title", content: "Compliance — ICOLINK" },
       {
         property: "og:description",
         content:
@@ -359,7 +359,7 @@ function ComplianceForm() {
                 {step.id === "agreement" ? (
                   <p className="text-[14px] leading-[21px] text-dash-text sm:col-span-2">
                     Please read and accept each agreement. They form part of your merchant contract
-                    with TrioPay, signed by the person named below on the business&apos;s behalf.
+                    with ICOLINK, signed by the person named below on the business&apos;s behalf.
                   </p>
                 ) : null}
                 {visibleFields(step, answers).map((f) => (

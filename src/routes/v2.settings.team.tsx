@@ -19,7 +19,7 @@ import { toast } from "@/lib/actions";
 import { shortDate } from "@/lib/format";
 
 export const Route = createFileRoute("/v2/settings/team")({
-  head: () => ({ meta: [{ title: "Team — Settings — TrioPay" }] }),
+  head: () => ({ meta: [{ title: "Team — Settings — ICOLINK" }] }),
   component: TeamSettings,
 });
 
@@ -125,7 +125,7 @@ function TeamSettings() {
             "",
             `Requested by ${user?.name ?? ""} <${user?.email ?? ""}>`,
           ].join("\n");
-          window.location.href = `mailto:hello@triopay.io?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+          window.location.href = `mailto:hello@ICOLINK.io?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
           toast.success(
             "Your email app is open with the request. Send it and we'll take it from there.",
           );

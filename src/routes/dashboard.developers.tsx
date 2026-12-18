@@ -19,13 +19,13 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/dashboard/developers")({
   head: () => ({
     meta: [
-      { title: "API Keys & Sandbox — TrioPay" },
+      { title: "API Keys & Sandbox — ICOLINK" },
       {
         name: "description",
         content:
           "Create, rotate and revoke test and live API keys. Secret keys are hashed and shown only once.",
       },
-      { property: "og:title", content: "API Keys & Sandbox — TrioPay" },
+      { property: "og:title", content: "API Keys & Sandbox — ICOLINK" },
       {
         property: "og:description",
         content: "Manage test and live API keys for the payments API.",
@@ -69,7 +69,7 @@ const columns: Column<ApiKey>[] = [
   { key: "status", header: "Status", cell: (r) => <StatusText status={r.status} /> },
 ];
 
-const snippet = `curl https://api.triopay.io/api/v1/payments \\
+const snippet = `curl https://api.ICOLINK.io/api/v1/payments \\
   -H "Authorization: Bearer sk_test_••••" \\
   -H "Idempotency-Key: 3f1c9a7e-ORDER-12345" \\
   -H "Content-Type: application/json" \\

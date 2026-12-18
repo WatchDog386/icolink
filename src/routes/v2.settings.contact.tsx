@@ -6,7 +6,7 @@ import { toast } from "@/lib/actions";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/v2/settings/contact")({
-  head: () => ({ meta: [{ title: "Contact — Settings — TrioPay" }] }),
+  head: () => ({ meta: [{ title: "Contact — Settings — ICOLINK" }] }),
   component: ContactSettings,
 });
 

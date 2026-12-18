@@ -55,7 +55,7 @@ export interface LiveRefund {
   status: string;
   /** Why the refund couldn't be sent; its money went back to the balance. */
   failure_reason?: string | null;
-  /** Sent by a TrioPay operator by hand (no automatic rail for it). */
+  /** Sent by a ICOLINK operator by hand (no automatic rail for it). */
   awaiting_operator?: boolean;
   livemode?: boolean;
   completed_at?: string | null;

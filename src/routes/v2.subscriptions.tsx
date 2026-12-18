@@ -16,7 +16,7 @@ import { liveApi, type LiveSubscription } from "@/lib/live-api";
 import { shortDate } from "@/lib/format";
 
 export const Route = createFileRoute("/v2/subscriptions")({
-  head: () => ({ meta: [{ title: "Subscriptions — TrioPay" }] }),
+  head: () => ({ meta: [{ title: "Subscriptions — ICOLINK" }] }),
   component: SubscriptionsPage,
 });
 

@@ -19,12 +19,12 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/dashboard/products")({
   head: () => ({
     meta: [
-      { title: "Products — TrioPay" },
+      { title: "Products — ICOLINK" },
       {
         name: "description",
         content: "The goods you sell through payment pages and storefronts, with stock levels.",
       },
-      { property: "og:title", content: "Products — TrioPay" },
+      { property: "og:title", content: "Products — ICOLINK" },
       { property: "og:description", content: "Manage products, prices and stock." },
     ],
   }),

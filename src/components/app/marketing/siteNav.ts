@@ -24,11 +24,11 @@ import {
  * export only components.
  */
 
-/** Placeholder profile URLs — swap for TrioPay's real accounts. */
+/** Company contact links used by the utility strip. */
 export const socialLinks: { label: string; href: string; icon: typeof Facebook }[] = [
-  { label: "Facebook", href: "https://www.facebook.com/triopay", icon: Facebook },
-  { label: "X", href: "https://x.com/triopay", icon: Twitter },
-  { label: "LinkedIn", href: "https://www.linkedin.com/company/triopay", icon: Linkedin },
+  { label: "Facebook", href: "https://icolinktechnologiesltd.co.ke", icon: Facebook },
+  { label: "X", href: "https://icolinktechnologiesltd.co.ke", icon: Twitter },
+  { label: "LinkedIn", href: "https://icolinktechnologiesltd.co.ke", icon: Linkedin },
 ];
 
 export type MenuEntry = {
@@ -41,16 +41,15 @@ export type MenuEntry = {
 export const whyMenu: (MenuEntry & { params?: Record<string, string> })[] = [
   {
     icon: Rocket,
-    title: "Why choose TrioPay",
-    body: "Over 2,000 Kenyan businesses trust us. Here's why.",
-    to: "/why",
+    title: "About ICOLINK",
+    body: "Learn about our internet and connectivity services.",
+    to: "/about",
   },
   {
     icon: Play,
-    title: "Live demo",
-    body: "See checkout and the dashboard in action.",
-    to: "/pay/$reference",
-    params: { reference: "ORDER-12345" },
+    title: "Our services",
+    body: "Home internet, business internet, installation and CCTV.",
+    to: "/customers",
   },
 ];
 
@@ -58,83 +57,83 @@ export const whyMenu: (MenuEntry & { params?: Record<string, string> })[] = [
  * `hash` targets the section ids rendered by _marketing.customers.tsx.
  */
 export const growthStages: { icon: typeof Store; label: string; to: string; hash: string }[] = [
-  { icon: Store, label: "For entrepreneurs", to: "/customers", hash: "entrepreneurs" },
-  { icon: Rocket, label: "For startups", to: "/customers", hash: "startups" },
-  { icon: Building2, label: "For corporates", to: "/customers", hash: "corporates" },
-  { icon: Globe, label: "For global brands", to: "/customers", hash: "global" },
+  { icon: Store, label: "Home internet", to: "/customers", hash: "entrepreneurs" },
+  { icon: Rocket, label: "Business internet", to: "/customers", hash: "startups" },
+  { icon: Building2, label: "Internet installation", to: "/customers", hash: "corporates" },
+  { icon: Globe, label: "CCTV installation", to: "/customers", hash: "global" },
 ];
 
 export const learnMenu: MenuEntry[] = [
   {
     icon: BookOpen,
-    title: "Blog",
-    body: "Updates and announcements from the team.",
-    to: "/blog",
+    title: "Internet packages",
+    body: "Explore monthly plans by service area.",
+    to: "/pricing",
   },
   {
     icon: GraduationCap,
-    title: "Guides",
-    body: "Big ideas in payments, in plain English.",
-    to: "/guides",
+    title: "Projects",
+    body: "See ICOLINK installation and connectivity work.",
+    to: "/",
   },
   {
     icon: Play,
-    title: "Video tutorials",
-    body: "Quick walkthroughs of every feature.",
-    to: "/video-tutorials",
+    title: "Service areas",
+    body: "Check package options for your area.",
+    to: "/pricing",
   },
   {
     icon: Newspaper,
-    title: "Decode Fintech",
-    body: "Our weekly African fintech newsletter.",
-    to: "/decode-fintech",
+    title: "Contact ICOLINK",
+    body: "Ask about availability, installation and packages.",
+    to: "/contact",
   },
 ];
 
 export const developerMenu: MenuEntry[] = [
   {
     icon: Compass,
-    title: "Overview",
-    body: "What the API does and how it is put together.",
-    to: "/developers",
+    title: "Home internet",
+    body: "Internet packages for households and everyday use.",
+    to: "/customers",
   },
   {
     icon: BookOpen,
-    title: "Documentation",
-    body: "Quickstart, core concepts and the API reference.",
-    to: "/docs",
+    title: "Business internet",
+    body: "Connectivity for businesses that rely on internet access.",
+    to: "/customers",
   },
   {
     icon: Blocks,
-    title: "Integration",
-    body: "Checkout, popup, plugins and official SDKs.",
-    to: "/integration",
+    title: "Internet installation",
+    body: "Contact ICOLINK to ask about installation availability.",
+    to: "/contact",
   },
   {
     icon: Activity,
-    title: "Status page",
-    body: "Live uptime and incident history.",
-    to: "/status",
+    title: "CCTV installation",
+    body: "CCTV installation solutions for homes and businesses.",
+    to: "/customers",
   },
 ];
 
 export const supportMenu: MenuEntry[] = [
   {
     icon: LifeBuoy,
-    title: "Quick help",
-    body: "Answers to the questions we are asked most.",
-    to: "/help",
+    title: "Internet packages",
+    body: "See the monthly plans listed for each service area.",
+    to: "/pricing",
   },
   {
     icon: Headset,
-    title: "Contact us",
-    body: "Support, sales, press or fraud — pick a team.",
+    title: "Contact ICOLINK",
+    body: "Call, email or message us about our services.",
     to: "/contact",
   },
   {
     icon: SearchCheck,
-    title: "Why was I debited?",
-    body: "Find the business behind a charge on your statement.",
-    to: "/lookup",
+    title: "Check availability",
+    body: "Ask whether ICOLINK service is available in your area.",
+    to: "/contact",
   },
 ];

@@ -1,54 +1,36 @@
 import { Link } from "@tanstack/react-router";
-import { Facebook, Linkedin, Twitter } from "lucide-react";
-
-/** Placeholder profile URLs — swap for TrioPay's real accounts. */
-const socialLinks: { label: string; href: string; icon: typeof Facebook }[] = [
-  { label: "Facebook", href: "https://www.facebook.com/triopay", icon: Facebook },
-  { label: "X", href: "https://x.com/triopay", icon: Twitter },
-  { label: "LinkedIn", href: "https://www.linkedin.com/company/triopay", icon: Linkedin },
-];
+import { Lock, MessageCircle } from "lucide-react";
 
 /**
- * Utility strip above the header: social links, then Login and Sign Up.
- *
- * Navy strip, as on forex.com, so the brand colour caps the page above the
- * white header. The band runs the full width; its content keeps the header
- * row's 1680px column and gutter, and from sm up sits a further 3cm in so it
- * ends over the "Create free account" button rather than the country picker.
- * Text is 13px, forex.com's utility strip size.
+ * Utility strip above the header, after hostpinnacle.co.ke: navy #0C293A,
+ * Outfit, with the white/green rectangle actions on the right.
  */
 export function TopBanner() {
   return (
-    <div className="bg-fx-navy text-[13px] leading-[20px] text-white">
-      <div className="mx-auto flex max-w-[1680px] items-center justify-end gap-3 px-[16px] py-2 lg:px-[48px]">
-        <div className="flex items-center gap-3 sm:mr-[3cm]">
-          <div className="flex items-center gap-1">
-            {socialLinks.map((s) => (
-              <a
-                key={s.label}
-                href={s.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`TrioPay on ${s.label}`}
-                className="grid size-8 place-items-center rounded-full text-white/75 transition-colors hover:bg-white/10 hover:text-white"
-              >
-                <s.icon className="size-[15px]" />
-              </a>
-            ))}
-          </div>
-          <span className="h-4 w-px bg-white/25" aria-hidden="true" />
+    <div className="hp-type bg-[#082b57] text-white">
+      <div className="mx-auto flex max-w-[1920px] items-center justify-between gap-x-4 px-4 py-2.5 sm:px-6 lg:px-[95px]">
+        <p className="text-[13px] leading-[20px] text-white/90">High speed internet solutions</p>
+        <div className="hidden items-center gap-6 sm:flex lg:gap-8">
           <Link
-            to="/login"
-            preload={false}
-            className="font-medium text-white/90 transition-colors hover:text-white"
+            to="/pricing"
+            className="hidden items-center gap-2 text-[13px] leading-[20px] text-white/90 transition-colors hover:text-white lg:inline-flex"
           >
-            Login
+            <span className="size-[9px] shrink-0 rounded-full bg-hp-green" aria-hidden />
+            View Internet Packages
           </Link>
           <Link
-            to="/register"
-            className="font-medium text-white/90 transition-colors hover:text-white"
+            to="/contact"
+            className="inline-flex items-center gap-2 bg-white px-[25px] py-[6px] text-[13px] uppercase leading-[1.4] text-hp-navy transition-colors hover:bg-hp-green hover:text-white"
           >
-            Sign Up
+            <MessageCircle className="size-[14px]" aria-hidden />
+            Contact Support
+          </Link>
+          <Link
+            to="/login"
+            className="inline-flex items-center gap-2 bg-hp-green px-[25px] py-[6px] text-[13px] uppercase leading-[1.4] text-white transition-colors hover:bg-white hover:text-[#242424]"
+          >
+            <Lock className="size-[14px]" aria-hidden />
+            Client Login
           </Link>
         </div>
       </div>

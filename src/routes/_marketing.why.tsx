@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { RefreshCw, Zap } from "lucide-react";
+import { MapPin, Zap } from "lucide-react";
 import type { ReactNode } from "react";
 import { fxPad, fxPageH1, fxPageH2, ActionPill, OutlinePill } from "@/components/app/marketing/fx";
 import { cn } from "@/lib/utils";
@@ -7,11 +7,11 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_marketing/why")({
   head: () => ({
     meta: [
-      { title: "Why TrioPay — How your payments and your money move" },
+      { title: "Why ICOLINK — Internet and CCTV for Kenya" },
       {
         name: "description",
         content:
-          "See exactly how TrioPay routes your M-Pesa, Airtel Money and card payments, what we charge, how we pay you out and how we keep your funds safe.",
+          "Fast, reliable and affordable internet and CCTV installation for homes, businesses and communities in Nyahururu, Maralal, Ol Kalou and Ma4.",
       },
     ],
   }),
@@ -19,11 +19,10 @@ export const Route = createFileRoute("/_marketing/why")({
 });
 
 /*
- * Laid out after forex.com's "Financial transparency" page: a navy hero with
- * a photo behind the copy, then alternating pale-grey
+ * A navy hero with a photo behind the copy, then alternating pale-grey
  * and white bands of two-column callouts, one navy band, and a navy close.
  *
- * Type follows that page's scale (fxPageH1/H2/H3 in fx.tsx) with 16/22 body.
+ * Type follows the site's page scale (fxPageH1/H2/H3 in fx.tsx) with 16/22 body.
  */
 const h1Cls = fxPageH1;
 const h2Cls = fxPageH2;
@@ -57,16 +56,15 @@ function Hero() {
 
       <div className="page-container relative">
         <div className="max-w-[600px] py-[110px] lg:py-[150px]">
-          <h1 className={cn(h1Cls, "text-white")}>We&apos;re open about how your money moves</h1>
+          <h1 className={cn(h1Cls, "text-white")}>Internet and CCTV you can rely on</h1>
           <p className={cn(bodyCls, "mt-[20px] text-white")}>
-            We always aim to be as clear as possible. On this page you can see exactly how TrioPay
-            routes your payments, what we charge, and what happens to your funds between checkout
-            and your bank.
+            ICOLINK Technologies Limited provides fast, reliable and affordable internet and CCTV
+            installation for homes, businesses and communities in Kenya.
           </p>
           <div className="mt-[24px] flex flex-wrap gap-[10px]">
-            <ActionPill to="/register">Create a free account</ActionPill>
-            <OutlinePill to="/pay/ORDER-12345" tone="white">
-              Try the live demo
+            <ActionPill to="/contact">Request installation</ActionPill>
+            <OutlinePill to="/pricing" tone="white">
+              View packages
             </OutlinePill>
           </div>
         </div>
@@ -75,7 +73,7 @@ function Hero() {
       {/* Below lg the photo sits under the copy instead of behind it. */}
       <img
         src={HERO_IMG}
-        alt="An analytics dashboard of payment figures on a tablet"
+        alt="A family using the internet at home"
         className="block aspect-[3/2] w-full object-cover lg:hidden"
       />
     </section>
@@ -158,57 +156,56 @@ function Photo({ id, alt }: { id: string; alt: string }) {
   );
 }
 
-/* ──────────────────────────────────────────── 1. success rates, boxed beside cards */
+/* ──────────────────────────────────────────── 1. coverage and speeds */
 
-const rails = [
-  { label: "M-Pesa STK", value: "92%" },
-  { label: "Airtel Money", value: "78%" },
-  { label: "Cards", value: "71%" },
+const coverage = [
+  { label: "Service areas", value: "4" },
+  { label: "Mbps options", value: "8–35" },
+  { label: "Monthly plans", value: "5" },
 ];
 
-const successTeasers = [
+const coverageTeasers = [
   {
     icon: Zap,
-    title: "Fast prompts, consistent routing",
-    body: "We've automated every step between checkout and confirmation, so STK prompts reach your customer's phone in seconds, on the healthiest provider route.",
+    title: "Speeds for every need",
+    body: "Choose from 8 Mbps up to 35 Mbps depending on your area, for streaming, learning, working and business.",
   },
   {
-    icon: RefreshCw,
-    title: "Retries that recover failed payments",
-    body: "When a prompt times out or a provider drops the request, we try again on a safe route — with an idempotency key, so no customer is ever charged twice.",
+    icon: MapPin,
+    title: "Local support",
+    body: "Our team is based in the communities we serve, ready to help with installation, packages and connection questions.",
   },
 ];
 
-function SuccessRates() {
+function Coverage() {
   return (
     <section className="bg-fx-bg">
       <div className={cn("page-container", fxPad)}>
         <div className="grid gap-[50px] rounded-[10px] bg-white p-[24px] sm:p-[40px] lg:grid-cols-[1.3fr_1fr_1fr] lg:gap-[30px] lg:p-[50px]">
           <div>
-            <h2 className={cn(h2Cls, "text-fx-navy")}>Consistently high success rates</h2>
+            <h2 className={cn(h2Cls, "text-fx-navy")}>Coverage that fits your area</h2>
             <p className={cn(bodyCls, "mt-[20px] text-fx-navy")}>
-              We route every payment to the rail most likely to complete it at that moment, so more
-              of your customers finish paying on the first try.
+              Packages are tailored to each service area, so you get speeds and pricing that match
+              where you live or work.
             </p>
             <dl className="mt-[28px] grid grid-cols-3 gap-[16px] border-t border-fx-line pt-[20px]">
-              {rails.map((r) => (
+              {coverage.map((r) => (
                 <div key={r.label} className="flex flex-col-reverse">
                   <dt className="fs-13 lh-20 text-fx-navy/70">{r.label}</dt>
-                  <dd className="numeric fs-30 font-light lh-40 text-fx-navy">{r.value}*</dd>
+                  <dd className="numeric fs-30 font-light lh-40 text-fx-navy">{r.value}</dd>
                 </div>
               ))}
             </dl>
-            <ActionPill to="/status" className="mt-[28px]">
-              View live status
+            <ActionPill to="/pricing" className="mt-[28px]">
+              See internet packages
             </ActionPill>
             <p className="mt-[24px] fs-13 lh-20 text-fx-navy/70">
-              *Success rate is the share of payment prompts that complete, as a rolling 30-day
-              average across all TrioPay merchants. It does not count payments a customer cancels
-              before approving.
+              Speeds and prices vary by service area. Contact us to confirm what is available for
+              your location.
             </p>
           </div>
 
-          {successTeasers.map((t) => (
+          {coverageTeasers.map((t) => (
             <article
               key={t.title}
               className="flex flex-col rounded-[10px] border border-fx-line p-[30px]"
@@ -226,51 +223,45 @@ function SuccessRates() {
   );
 }
 
-/* ─────────────────────────────────────── 2. routing and payouts, two callouts */
+/* ─────────────────────────────────────── 2. service areas and installation */
 
-function RoutingAndPayouts() {
+function ServiceAndInstallation() {
   return (
     <section className="bg-white">
       <div className="page-container py-[44px] lg:py-[30px]">
         <Callout
           reverse
-          title="Where we route your payments"
-          media={<Photo id="1556742049-0cfed4f6a45d" alt="A customer paying at a shop counter" />}
-          cta={{ to: "/how-it-works", label: "Read how it works" }}
+          title="Where we provide service"
+          media={<Photo id="1556742049-0cfed4f6a45d" alt="A home connected to the internet" />}
+          cta={{ to: "/contact", label: "Check availability" }}
         >
           <p>
-            M-Pesa, Airtel Money and cards don&apos;t share one pipe. We keep direct connections to
-            Safaricom&apos;s Daraja API, Airtel Money and licensed card acquirers, and send each
-            payment down the rail most likely to succeed.
+            ICOLINK serves Nyahururu, Maralal, Ol Kalou and Ma4, with internet for homes and
+            businesses and CCTV installation for both.
           </p>
           <p>
-            We also watch provider performance continuously, moving traffic away from a route the
-            moment its success rate slips.
+            Packages differ by area. Nyahururu, Ol Kalou and Ma4 offer speeds from 8 Mbps to 30
+            Mbps, while Maralal offers speeds from 12 Mbps to 35 Mbps.
           </p>
+          <p>Contact us and we will confirm what is available where you are.</p>
         </Callout>
 
         <Callout
           textFirstOnMobile
-          title="How we pay you out"
+          title="Installation and support"
           media={<Photo id="1512941937669-90a1b58e7e9c" alt="A phone on a desk" />}
+          cta={{ to: "/contact", label: "Arrange installation" }}
         >
-          <p>
-            Whether you run a market stall or a nationwide chain, we have several ways to get your
-            money to you. They include:
-          </p>
+          <p>Whether you need internet at home, at work or CCTV for your property, we can help:</p>
           <ul>
-            <li>Next-business-day settlement to your bank account</li>
-            <li>Instant payouts to M-Pesa, Paybill and Till numbers</li>
-            <li>Pesalink transfers to any Kenyan bank</li>
-            <li>The payouts API for automated disbursements</li>
+            <li>Home internet installation</li>
+            <li>Business internet setup</li>
+            <li>CCTV installation for homes and businesses</li>
+            <li>Customer support by phone, email and WhatsApp</li>
           </ul>
           <p>
-            Every settlement batch is itemised to the shilling, and the report matches your bank
-            statement line for line.
-          </p>
-          <p>
-            We aim to settle every business day. On a bank holiday or during a provider outage,
-            settlement can move to the next working day — and we tell you before it does.
+            Tell us your location and what you need. We will help you choose a package and arrange
+            installation.
           </p>
         </Callout>
       </div>
@@ -278,23 +269,23 @@ function RoutingAndPayouts() {
   );
 }
 
-/* ─────────────────────────────────────────────── 3. provider uptime, navy band */
+/* ─────────────────────────────────────────────── 3. reliable connectivity */
 
-function ProviderUptime() {
+function ReliableConnectivity() {
   return (
     <section className="bg-fx-navy">
       <div className={cn("page-container", fxPad)}>
         <div className="grid gap-[40px] md:grid-cols-2 md:items-center md:gap-[30px]">
           <div>
-            <h2 className={cn(h2Cls, "text-white")}>How provider uptime affects your payments</h2>
+            <h2 className={cn(h2Cls, "text-white")}>Reliable connectivity, close to home</h2>
             <div className={cn(bodyCls, "mt-[16px] space-y-[16px] text-white")}>
               <p>
-                Safaricom, Airtel and the card networks each have busy hours and the occasional
-                outage. Most of the time you will never notice, because we route around them.
+                A stable connection matters for work, school and entertainment. We help keep yours
+                running so you can stay connected to what matters.
               </p>
               <p>
-                When every route to a provider is down, we pass that on honestly: your checkout
-                offers the rails that are working, rather than a prompt that will never arrive.
+                When something needs attention, our local team is a call, email or WhatsApp message
+                away.
               </p>
             </div>
           </div>
@@ -315,10 +306,12 @@ function ProviderUptime() {
                 aria-hidden
               />
             </div>
-            <h3 className="mt-[30px] fs-24 font-normal lh-30 text-white">Smart routing</h3>
+            <h3 className="mt-[30px] fs-24 font-normal lh-30 text-white">
+              Support when you need it
+            </h3>
             <p className="mt-[10px] fs-14 lh-20 text-white">
-              When one provider slows down, payments shift to the healthiest route automatically —
-              and move back once it recovers.
+              Reach our team by phone, email or WhatsApp for help with your connection, package or
+              installation.
             </p>
           </article>
         </div>
@@ -331,12 +324,12 @@ function ProviderUptime() {
 
 const advantages = [
   {
-    title: "We process your payments quickly and accurately",
-    body: "Automated routing, retries and reconciliation mean fewer failed checkouts, and a ledger that agrees with your bank at the end of every day.",
+    title: "Internet built for everyday life",
+    body: "Home and business packages for streaming, learning, working and staying in touch, with speeds from 8 Mbps to 35 Mbps depending on your area.",
   },
   {
-    title: "We stand behind every payment",
-    body: "If a payment posts incorrectly because of us, we fix it. Every shilling is a balanced double-entry in an immutable ledger, so there is always a trail to follow.",
+    title: "CCTV installation for peace of mind",
+    body: "We install CCTV for homes and businesses, so you can keep an eye on what matters. Contact us to discuss what your property needs.",
   },
 ];
 
@@ -344,7 +337,7 @@ function Advantage() {
   return (
     <section className="bg-fx-bg">
       <div className={cn("page-container", fxPad)}>
-        <h2 className={cn(h2Cls, "text-fx-navy lg:text-center")}>The TrioPay advantage</h2>
+        <h2 className={cn(h2Cls, "text-fx-navy lg:text-center")}>The ICOLINK advantage</h2>
         <div className="mt-[25px] grid gap-[50px] lg:mt-[50px] lg:grid-cols-2 lg:gap-[30px]">
           {advantages.map((a) => (
             <div key={a.title}>
@@ -356,46 +349,45 @@ function Advantage() {
           ))}
         </div>
         <div className="mt-[50px] text-center">
-          <ActionPill to="/register">Create a free account</ActionPill>
+          <ActionPill to="/contact">Talk to ICOLINK</ActionPill>
         </div>
       </div>
     </section>
   );
 }
 
-/* ─────────────────────────────── 5. fees compared, then how funds are held */
+/* ───────────────────────────────────── 5. pricing, then CCTV services */
 
-function FeesAndFunds() {
+function PricingAndCctv() {
   return (
     <section className="bg-white">
       <div className={cn("page-container", fxPad)}>
-        <SectionTitle title="How our fees compare">
+        <SectionTitle title="Simple monthly pricing">
           <p>
-            We&apos;re a Kenyan company connected directly to every major payment rail, so there is
-            no middleman taking a second cut. That lets us charge one flat rate per rail: 1.5% on
-            M-Pesa and Airtel Money, and 2.9% on local cards.
+            ICOLINK charges a straightforward monthly price for internet, listed by service area. In
+            Nyahururu, Ol Kalou and Ma4, packages run from KSh 1,500 to KSh 3,500 per month. In
+            Maralal, they run from KSh 2,000 to KSh 4,000 per month.
           </p>
           <p>
-            Pricing across the market changes often, so we review ours regularly to make sure you
-            are getting good value.
+            The price depends on the speed you choose and the area you are in. Contact us to confirm
+            the package that fits your location.
           </p>
         </SectionTitle>
 
         <div className="mt-[20px] lg:mt-[30px]">
           <Callout
             reverse
-            title="Securing your funds is our priority"
-            media={<Photo id="1604594849809-dfedbc827105" alt="Coins stacked on a surface" />}
-            cta={{ to: "/compliance", label: "Read why you can trust us" }}
+            title="CCTV for homes and businesses"
+            media={<Photo id="1604594849809-dfedbc827105" alt="A security camera on a building" />}
+            cta={{ to: "/contact", label: "Ask about CCTV" }}
           >
             <p>
-              All merchant money is held in segregated settlement accounts with licensed Kenyan
-              banks, separate from TrioPay&apos;s own funds. We never use your balance to run our
-              business.
+              Alongside internet, ICOLINK installs CCTV for homes and businesses. It is a simple way
+              to keep an eye on your property and the people and things that matter to you.
             </p>
             <p>
-              Every movement is written to an audit trail, and our compliance program is built
-              around the Central Bank of Kenya&apos;s guidelines for payment service providers.
+              Tell us about your property and what you want to cover, and we will discuss the
+              installation with you.
             </p>
           </Callout>
         </div>
@@ -404,66 +396,64 @@ function FeesAndFunds() {
   );
 }
 
-/* ──────────────────────────────── 6. how TrioPay makes money, with the sum */
+/* ──────────────────────────────── 6. how packages work, with an example */
 
 /**
- * Stands in for the reference's spread diagram: one M-Pesa sale split into
- * the fee and what is settled to the merchant, at the pricing page's rate.
+ * Stands in for the reference's spread diagram: one example package with its
+ * monthly price and the service areas it covers.
  */
-function FeeBreakdown() {
+function PackageExample() {
   return (
     <div className="rounded-[10px] bg-white p-[24px] ring-1 ring-fx-line sm:p-[40px]">
       <p className="fs-13 font-medium uppercase tracking-[0.03em] text-fx-navy/70">
-        One M-Pesa sale
+        Example package
       </p>
-      <p className="numeric mt-[8px] fs-40 font-light lh-50 text-fx-navy">KES 2,500.00</p>
-
-      {/* 98.5 / 1.5 split. The fee sliver keeps a minimum width so it shows. */}
-      <div className="mt-[24px] flex h-[14px] overflow-hidden rounded-full" aria-hidden>
-        <span className="h-full bg-fx-green" style={{ width: "98.5%" }} />
-        <span className="h-full min-w-[6px] flex-1 bg-fx-navy" />
-      </div>
+      <p className="numeric mt-[8px] fs-40 font-light lh-50 text-fx-navy">20 Mbps</p>
+      <p className={cn(bodyCls, "mt-[4px] text-fx-navy/70")}>KSh 2,500 per month</p>
 
       <dl className={cn(bodyCls, "mt-[24px] divide-y divide-fx-line text-fx-navy")}>
         <div className="flex items-baseline justify-between gap-4 pb-[14px]">
           <dt className="flex items-center gap-[10px]">
             <span className="size-[10px] rounded-full bg-fx-navy" aria-hidden />
-            TrioPay fee · 1.5%
+            Nyahururu · Ol Kalou · Ma4
           </dt>
-          <dd className="numeric">− KES 37.50</dd>
+          <dd className="numeric font-medium">KSh 2,500</dd>
         </div>
         <div className="flex items-baseline justify-between gap-4 pt-[14px]">
           <dt className="flex items-center gap-[10px]">
             <span className="size-[10px] rounded-full bg-fx-green" aria-hidden />
-            Settled to you, next business day
+            Maralal
           </dt>
-          <dd className="numeric font-medium text-fx-green">KES 2,462.50</dd>
+          <dd className="numeric font-medium text-fx-green">KSh 3,000</dd>
         </div>
       </dl>
     </div>
   );
 }
 
-function HowWeMakeMoney() {
+function PackagesWork() {
   return (
     <section className="bg-fx-bg">
       <div className={cn("page-container", fxPad)}>
-        <SectionTitle title="How does TrioPay make money?">
+        <SectionTitle title="How our packages work">
           <p>
-            TrioPay is paid through a fee on each successful payment. There is no setup fee, no
-            monthly minimum, and nothing at all on a payment that fails.
+            Every package is a simple monthly price. Choose the speed that suits you and your area,
+            and contact us to arrange installation.
           </p>
         </SectionTitle>
 
         <div className="mt-[20px] lg:mt-[30px]">
-          <Callout media={<FeeBreakdown />} cta={{ to: "/pricing", label: "See our pricing" }}>
+          <Callout
+            media={<PackageExample />}
+            cta={{ to: "/pricing", label: "See internet packages" }}
+          >
             <p>
-              If a customer pays KES 2,500 by M-Pesa, our 1.5% fee comes to KES 37.50, so KES
-              2,462.50 is settled to your account the next business day.
+              For example, a 20 Mbps package is KSh 2,500 per month in Nyahururu, Ol Kalou and Ma4,
+              and KSh 3,000 per month in Maralal.
             </p>
             <p>
-              Fees on M-Pesa and Airtel Money are capped at KES 300 per payment, however large the
-              sale.
+              Speeds range from 8 Mbps to 35 Mbps depending on your area. Tell us what you need and
+              we will help you choose.
             </p>
           </Callout>
         </div>
@@ -472,30 +462,31 @@ function HowWeMakeMoney() {
   );
 }
 
-/* ───────────────────────────────────────────── 7. managing risk, one callout */
+/* ───────────────────────────────────────────── 7. support, one callout */
 
-function ManagingRisk() {
+function Support() {
   return (
     <section className="bg-white">
       <div className="page-container py-[44px] lg:py-[30px]">
         <Callout
           reverse
-          title="Managing risk on every payment"
+          title="Support that keeps you connected"
           media={
-            <Photo id="1454165804606-c3d57bc86b40" alt="A team reviewing figures at a table" />
+            <Photo id="1454165804606-c3d57bc86b40" alt="A team helping a customer at a table" />
           }
+          cta={{ to: "/help", label: "Visit the help centre" }}
         >
           <p>
-            As we make our money from fees, we don&apos;t profit when a payment fails or a dispute
-            goes against you. Our incentive is the same as yours: payments that complete.
+            Our local team is here when you need help with your connection, package or installation.
+            We aim to make getting and staying online as easy as possible.
           </p>
           <p>
-            Fraud checks score every card payment before it is authorised, and velocity limits catch
-            unusual patterns on mobile money.
+            Reach us by phone on 0703 126 213, by email at icolinktechnologies@gmail.com, or on
+            WhatsApp at ICOLINK.
           </p>
           <p>
-            Internal risk limits keep each merchant&apos;s exposure contained, so an issue with one
-            business never puts another&apos;s money at risk.
+            Whether you are setting up a new connection or need a hand with an existing one, we are
+            happy to help.
           </p>
         </Callout>
       </div>
@@ -509,12 +500,12 @@ function Close() {
   return (
     <section className="bg-fx-navy">
       <div className="page-container flex flex-col gap-[24px] py-[40px] sm:flex-row sm:items-center sm:justify-between">
-        <p className="fs-24 font-light lh-30 text-white">It&apos;s your business. Get paid.</p>
+        <p className="fs-24 font-light lh-30 text-white">It&apos;s your connection. Get started.</p>
         <div className="flex flex-wrap gap-[10px]">
-          <OutlinePill to="/login" tone="white">
-            Log in
+          <OutlinePill to="/pricing" tone="white">
+            View packages
           </OutlinePill>
-          <ActionPill to="/register">Create a free account</ActionPill>
+          <ActionPill to="/contact">Contact ICOLINK</ActionPill>
         </div>
       </div>
     </section>
@@ -525,13 +516,13 @@ function WhyPage() {
   return (
     <>
       <Hero />
-      <SuccessRates />
-      <RoutingAndPayouts />
-      <ProviderUptime />
+      <Coverage />
+      <ServiceAndInstallation />
+      <ReliableConnectivity />
       <Advantage />
-      <FeesAndFunds />
-      <HowWeMakeMoney />
-      <ManagingRisk />
+      <PricingAndCctv />
+      <PackagesWork />
+      <Support />
       <Close />
     </>
   );

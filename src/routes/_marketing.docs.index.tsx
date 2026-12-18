@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Blocks, CreditCard, Send, ShieldCheck } from "lucide-react";
+import { Blocks, Router, ShieldCheck, Wifi } from "lucide-react";
 import { ArrowLink, fxCardTitle, fxCopy, fxPageH1, Triangle } from "@/components/app/marketing/fx";
 import { cn } from "@/lib/utils";
 import {
@@ -15,223 +15,158 @@ import {
 export const Route = createFileRoute("/_marketing/docs/")({
   head: () => ({
     meta: [
-      { title: "TrioPay Documentation" },
+      { title: "ICOLINK Service Guide" },
       {
         name: "description",
         content:
-          "Learn how to build payment experiences with the TrioPay API — accept M-Pesa, Airtel Money and cards, send payouts and reconcile settlements.",
+          "Help documentation for ICOLINK internet and CCTV: coverage in Nyahururu, Maralal, Ol Kalou and Ma4, monthly packages, installation, router setup and support.",
       },
     ],
   }),
   component: DocsHome,
 });
 
-/* Groups mirror the resources the v1 API actually exposes (see
-   backend/routes/api.php) rather than the reference site's product list. */
 const nav: DocsNavGroup[] = [
   { group: "Home", items: [{ label: "Overview", href: "#overview" }] },
   {
-    group: "Payments",
+    group: "Packages",
     items: [
-      { label: "Accept a payment", href: "#accept-a-payment" },
-      { label: "Verify a payment", href: "#accept-a-payment" },
-      { label: "Payment links", href: "#quick-start" },
-      { label: "Refunds", href: "#quick-start" },
-      { label: "Disputes", href: "#quick-start" },
-      { label: "Test payments", href: "#accept-a-payment" },
+      { label: "Coverage & service areas", href: "#packages" },
+      { label: "Nyahururu, Ol Kalou & Ma4 plans", href: "#packages" },
+      { label: "Maralal plans", href: "#packages" },
+      { label: "Choosing a speed", href: "#packages" },
     ],
   },
   {
-    group: "Payouts",
+    group: "Getting connected",
     items: [
-      { label: "Send a payout", href: "#make-a-payout" },
-      { label: "Settlements", href: "#make-a-payout" },
-      { label: "Subaccounts", href: "#make-a-payout" },
+      { label: "Installation journey", href: "#installation" },
+      { label: "Router & Wi-Fi setup", href: "#router-setup" },
+      { label: "CCTV installation", href: "#cctv" },
     ],
   },
   {
-    group: "Billing",
+    group: "Support",
     items: [
-      { label: "Plans", href: "#quick-start" },
-      { label: "Subscriptions", href: "#quick-start" },
-      { label: "Subscribers", href: "#quick-start" },
-      { label: "Products", href: "#quick-start" },
-    ],
-  },
-  {
-    group: "Developer tools",
-    items: [
-      { label: "API keys", href: "/docs/api#authentication" },
-      { label: "Webhook endpoints", href: "/docs/api#webhooks" },
-      { label: "Webhook deliveries", href: "/docs/api#webhooks" },
-      { label: "Terminals", href: "#quick-start" },
+      { label: "Billing & package questions", href: "#billing-support" },
+      { label: "Troubleshooting basics", href: "#router-setup" },
+      { label: "Contact support", href: "/contact" },
     ],
   },
   {
     group: "Guides",
     items: [
-      { label: "Accept payments on React", href: "#demos" },
-      { label: "Accept payments on Vue", href: "#demos" },
-      { label: "Checkout in a WebView", href: "#demos" },
-      { label: "Going live checklist", href: "#demos" },
+      { label: "Home internet", href: "#guides" },
+      { label: "Business internet", href: "#guides" },
+      { label: "CCTV installation", href: "#guides" },
+      { label: "Community connectivity", href: "#guides" },
     ],
   },
   {
     group: "Reference",
     items: [
-      { label: "API reference", href: "/docs/api" },
-      { label: "Changelog", href: "/changelog" },
-      { label: "API status", href: "/status" },
+      { label: "Service guide", href: "/docs" },
+      { label: "Connection & router setup", href: "/docs/api" },
+      { label: "Service status", href: "/status" },
     ],
   },
 ];
 
 const quickStart = [
   {
-    icon: CreditCard,
-    title: "Accept payments",
-    body: "Collect from M-Pesa, Airtel Money, cards and bank transfer on one checkout.",
-    href: "#accept-a-payment",
+    icon: Wifi,
+    title: "Choose a package",
+    body: "Compare home and business plans from 8 Mbps to 35 Mbps, with monthly prices starting at KSh 1,500.",
+    href: "#packages",
   },
   {
-    icon: Send,
-    title: "Send money",
-    body: "Pay out to M-Pesa numbers and Kenyan bank accounts, then reconcile settlements.",
-    href: "#make-a-payout",
+    icon: Router,
+    title: "Set up your router",
+    body: "Connect your router, name your Wi-Fi network and apply reliable DNS settings in minutes.",
+    href: "#router-setup",
   },
   {
     icon: ShieldCheck,
-    title: "Stay reconciled",
-    body: "Signed webhooks, an immutable ledger and replayable deliveries on every event.",
-    href: "/docs/api#webhooks",
+    title: "Book installation",
+    body: "Professional internet and CCTV installation for homes, businesses and communities.",
+    href: "#installation",
   },
   {
     icon: Blocks,
-    title: "Other ways to use TrioPay",
-    body: "Explore plugins and platforms for taking payments without touching the API.",
-    href: "/integration",
+    title: "Help & support",
+    body: "Questions about your package, slow Wi-Fi or cameras? Call 0703 126 213 or send us a message.",
+    href: "/contact",
   },
 ];
 
-const paymentSamples: Record<string, string> = {
-  curl: `curl https://api.triopay.io/api/v1/payments \\
-  -H "Authorization: Bearer $TRIOPAY_SECRET" \\
-  -H "Content-Type: application/json" \\
-  -H "Idempotency-Key: ORDER-12345" \\
-  -d '{
-    "amount": 250000,
-    "currency": "KES",
-    "provider": "mpesa",
-    "customer": "wanjiru@dukafresh.co.ke"
-  }'`,
-  node: `const payment = await triopay.payments.create(
-  {
-    amount: 250_000, // KES 2,500.00 in minor units
-    currency: "KES",
-    provider: "mpesa",
-    customer: "wanjiru@dukafresh.co.ke",
-  },
-  { idempotencyKey: "ORDER-12345" },
-);
-
-// Send the customer here to approve the STK prompt.
-console.log(payment.data.checkout_url);`,
-  php: `$payment = $triopay->payments->create([
-  'amount'   => 250000,
-  'currency' => 'KES',
-  'provider' => 'mpesa',
-  'customer' => 'wanjiru@dukafresh.co.ke',
-], ['idempotency_key' => 'ORDER-12345']);
-
-echo $payment->data->checkout_url;`,
-  python: `payment = triopay.payments.create(
-    amount=250_000,
-    currency="KES",
-    provider="mpesa",
-    customer="wanjiru@dukafresh.co.ke",
-    idempotency_key="ORDER-12345",
-)
-
-print(payment["data"]["checkout_url"])`,
+const routerSamples: Record<string, string> = {
+  wifi: `Network name (SSID): ICOLINK-Home
+Security: WPA2 or WPA3
+Password: choose a strong passphrase
+Bands: 2.4 GHz for range, 5 GHz for speed`,
+  router: `Router admin page: http://192.168.1.1
+Admin username: admin
+Admin password: see the sticker under your router`,
+  dns: `Primary DNS: 1.1.1.1
+Secondary DNS: 8.8.8.8
+Then save and reconnect your devices`,
+  cctv: `Camera Wi-Fi: connect cameras to your ICOLINK network
+Recording: set continuous or motion recording
+Remote viewing: add cameras to the mobile app`,
 };
 
-const payoutSamples: Record<string, string> = {
-  curl: `curl https://api.triopay.io/api/v1/payouts \\
-  -H "Authorization: Bearer $TRIOPAY_SECRET" \\
-  -H "Content-Type: application/json" \\
-  -H "Idempotency-Key: PAYOUT-8891" \\
-  -d '{
-    "amount": 1500000,
-    "currency": "KES",
-    "provider": "mpesa",
-    "destination": "254712345678"
-  }'`,
-  node: `const payout = await triopay.payouts.create(
+const homePackages: [string, string][] = [
+  ["8 Mbps", "KSh 1,500"],
+  ["12 Mbps", "KSh 2,000"],
+  ["20 Mbps", "KSh 2,500"],
+  ["25 Mbps", "KSh 3,000"],
+  ["30 Mbps", "KSh 3,500"],
+];
+
+const maralalPackages: [string, string][] = [
+  ["12 Mbps", "KSh 2,000"],
+  ["15 Mbps", "KSh 2,500"],
+  ["20 Mbps", "KSh 3,000"],
+  ["25 Mbps", "KSh 3,500"],
+  ["35 Mbps", "KSh 4,000"],
+];
+
+const guides: { title: string; detail: string; tags: string[]; place: string }[] = [
   {
-    amount: 1_500_000, // KES 15,000.00
-    currency: "KES",
-    provider: "mpesa",
-    destination: "254712345678",
-  },
-  { idempotencyKey: "PAYOUT-8891" },
-);
-
-console.log(payout.data.status);`,
-  php: `$payout = $triopay->payouts->create([
-  'amount'      => 1500000,
-  'currency'    => 'KES',
-  'provider'    => 'mpesa',
-  'destination' => '254712345678',
-], ['idempotency_key' => 'PAYOUT-8891']);
-
-echo $payout->data->status;`,
-  python: `payout = triopay.payouts.create(
-    amount=1_500_000,
-    currency="KES",
-    provider="mpesa",
-    destination="254712345678",
-    idempotency_key="PAYOUT-8891",
-)
-
-print(payout["data"]["status"])`,
-};
-
-const demos: { title: string; repo: string; apis: string[]; stack: string }[] = [
-  {
-    title: "Duka storefront",
-    repo: "triopay/sample-duka-store",
-    apis: ["Payments", "Webhooks"],
-    stack: "React",
+    title: "Home internet",
+    detail: "Reliable browsing, streaming, remote work and schoolwork for the whole family.",
+    tags: ["Home internet", "Router setup"],
+    place: "Homes",
   },
   {
-    title: "Matatu ticketing",
-    repo: "triopay/sample-matatu-tickets",
-    apis: ["Payment links", "Webhooks"],
-    stack: "Vue",
+    title: "Business internet",
+    detail: "Keep tills, back-office systems, staff devices and CCTV cameras connected.",
+    tags: ["Business internet", "CCTV"],
+    place: "Businesses",
   },
   {
-    title: "Invoice payments",
-    repo: "triopay/sample-invoicing",
-    apis: ["Customers", "Payment links"],
-    stack: "Node",
+    title: "CCTV installation",
+    detail: "Indoor and outdoor camera setups with recording and viewing on your phone.",
+    tags: ["CCTV installation", "Support"],
+    place: "Homes & shops",
   },
   {
-    title: "Bulk payouts",
-    repo: "triopay/sample-payouts",
-    apis: ["Payouts", "Settlements"],
-    stack: "Python",
+    title: "Community connectivity",
+    detail: "Shared internet access and Wi-Fi setup for communities and local institutions.",
+    tags: ["Installation", "Support"],
+    place: "Communities",
   },
 ];
 
 function DocsHome() {
   return (
-    <DocsPane sidebar={<DocsSidebar groups={nav} label="Documentation" />}>
+    <DocsPane sidebar={<DocsSidebar groups={nav} label="Service guide" />}>
       <section id="overview" className="scroll-mt-40">
-        <h1 className={cn(fxPageH1, "text-fx-navy")}>TrioPay Documentation</h1>
+        <h1 className={cn(fxPageH1, "text-fx-navy")}>ICOLINK service guide</h1>
         <p className={cn(fxCopy, "mt-[20px] max-w-2xl")}>
-          Welcome to the TrioPay developer documentation, where you will learn how to build payment
-          experiences for Kenya with one API — M-Pesa, Airtel Money, cards and bank transfer behind
-          a single integration.
+          Welcome to the ICOLINK Technologies Limited service guide. Here you will find help with
+          coverage, monthly internet packages, installation, router setup, CCTV cameras and support
+          for homes, businesses and communities in Kenya.
         </p>
       </section>
 
@@ -265,82 +200,145 @@ function DocsHome() {
       </DocsSection>
 
       <DocsSection
-        id="accept-a-payment"
-        title="Accept a payment"
-        lead="Here is how to use the TrioPay API to accept a payment."
+        id="packages"
+        title="Coverage & packages"
+        lead="ICOLINK serves homes, businesses and communities in Nyahururu, Maralal, Ol Kalou and Ma4."
       >
-        <Callout title="Before you begin!">
-          Authenticate every call with your secret key. Create a free account to get sandbox{" "}
-          <Mono>sk_test</Mono> keys — they never move real money, and sandbox mirrors production
-          behaviour including the failure modes.
-        </Callout>
+        <p>
+          All packages are billed monthly and include installation guidance. Choose a speed that
+          matches how many people and devices share your connection.
+        </p>
 
-        <ol className="ml-5 list-decimal space-y-[10px] marker:font-medium marker:text-fx-navy">
-          <li>
-            Create the payment with the amount in minor units. <Mono>Idempotency-Key</Mono> is
-            required — a request without one is rejected with <Mono>422</Mono>.
-          </li>
-          <li>
-            Send the customer to the <Mono>checkout_url</Mono> in the response.
-          </li>
-          <li>
-            Listen for the signed webhook, then confirm with{" "}
-            <Mono>GET /payments/{"{id}"}/verify</Mono> before you fulfil.
-          </li>
-        </ol>
+        <h3 className={cn(fxCardTitle, "text-fx-navy")}>Nyahururu, Ol Kalou &amp; Ma4</h3>
+        <ul className="max-w-md divide-y divide-fx-line rounded-[10px] border border-fx-line">
+          {homePackages.map(([speed, price]) => (
+            <li key={speed} className="flex items-center justify-between px-[18px] py-[10px]">
+              <span className="font-medium text-fx-navy">{speed}</span>
+              <span>
+                {price} <span className="text-black/60">per month</span>
+              </span>
+            </li>
+          ))}
+        </ul>
 
-        <CodePanel
-          method="post"
-          endpoint="api.triopay.io/api/v1/payments"
-          samples={paymentSamples}
-        />
+        <h3 className={cn(fxCardTitle, "text-fx-navy")}>Maralal</h3>
+        <ul className="max-w-md divide-y divide-fx-line rounded-[10px] border border-fx-line">
+          {maralalPackages.map(([speed, price]) => (
+            <li key={speed} className="flex items-center justify-between px-[18px] py-[10px]">
+              <span className="font-medium text-fx-navy">{speed}</span>
+              <span>
+                {price} <span className="text-black/60">per month</span>
+              </span>
+            </li>
+          ))}
+        </ul>
 
         <p>
-          The payment stays <Mono>PENDING</Mono> until the customer approves the STK prompt. Never
-          fulfil on the redirect alone — treat the webhook as the source of truth.
+          Not sure which package fits? Call <Mono>0703 126 213</Mono> or email{" "}
+          <Mono>icolinktechnologies@gmail.com</Mono> and we will recommend the right speed for your
+          home, shop, office or community.
         </p>
       </DocsSection>
 
       <DocsSection
-        id="make-a-payout"
-        title="Make a payout"
-        lead="Here is how quickly you can send money with TrioPay."
+        id="installation"
+        title="Installation journey"
+        lead="Here is how ICOLINK gets your internet connection up and running."
       >
         <Callout title="Before you begin!">
-          Payouts draw on your settled balance. In sandbox the balance is topped up automatically so
-          you can run the whole flow end to end.
+          Contact us to confirm coverage at your exact location. Our team will arrange a site visit
+          and advise on the best package and equipment placement.
         </Callout>
 
         <ol className="ml-5 list-decimal space-y-[10px] marker:font-medium marker:text-fx-navy">
-          <li>Create the payout against an M-Pesa number or bank account.</li>
+          <li>Share your location and confirm it is within Nyahururu, Maralal, Ol Kalou or Ma4.</li>
+          <li>Choose a monthly package and agree an installation day with our technicians.</li>
           <li>
-            Watch for <Mono>payout.success</Mono> to confirm it landed.
+            We run the cabling, mount the router and test your connection with you before leaving.
           </li>
           <li>
-            Reconcile against <Mono>settlement.created</Mono>, which itemises the batch per
-            transaction.
+            Add CCTV cameras or extra coverage at the same visit if your site needs them — see{" "}
+            <a href="#cctv" className="font-medium text-fx-blue hover:underline">
+              CCTV installation
+            </a>
+            .
           </li>
         </ol>
-
-        <CodePanel method="post" endpoint="api.triopay.io/api/v1/payouts" samples={payoutSamples} />
       </DocsSection>
 
       <DocsSection
-        id="demos"
-        title="Explore demos"
-        lead="Small projects that show the TrioPay API doing real work. Start with the most popular ones below."
+        id="router-setup"
+        title="Router & Wi-Fi setup"
+        lead="Basic settings to get your devices online after installation."
       >
-        {/* Outlined like the reference's bordered teasers. */}
+        <p>
+          Open the router admin page from a phone or computer connected to the router. The default
+          address is usually <Mono>192.168.1.1</Mono>, and the admin login is printed on the sticker
+          underneath the router.
+        </p>
+        <CodePanel samples={routerSamples} />
+        <p>
+          Keep the router in an open, central spot away from thick walls and metal cabinets. If a
+          room has weak signal, connect to the 2.4 GHz network there and use 5 GHz when you are
+          closer to the router. Still having trouble? See the connection and router setup guide.
+        </p>
+      </DocsSection>
+
+      <DocsSection
+        id="cctv"
+        title="CCTV installation"
+        lead="Keep an eye on your home, shop or business with cameras connected to your ICOLINK internet."
+      >
+        <ol className="ml-5 list-decimal space-y-[10px] marker:font-medium marker:text-fx-navy">
+          <li>
+            Tell us what you want to monitor — entrances, walkways, stock rooms or the compound.
+          </li>
+          <li>We plan camera positions, cable routes and recording storage with you.</li>
+          <li>
+            Our technicians mount and configure the cameras, then connect them to your network.
+          </li>
+          <li>
+            We show you how to view live footage and recordings on your phone before we finish.
+          </li>
+        </ol>
+      </DocsSection>
+
+      <DocsSection
+        id="billing-support"
+        title="Billing & package questions"
+        lead="Straightforward monthly pricing and local help when you need it."
+      >
+        <p>
+          Every internet package is charged per month as listed above. If your package needs
+          changing, for example upgrading from 8 Mbps to 20 Mbps or adding cameras, contact our team
+          and we will explain the options.
+        </p>
+        <p>
+          For any question about your monthly package, installation or a fault, call{" "}
+          <Mono>0703 126 213</Mono>, email <Mono>icolinktechnologies@gmail.com</Mono> or use the{" "}
+          <Link to="/contact" className="font-medium text-fx-blue hover:underline">
+            contact page
+          </Link>
+          .
+        </p>
+      </DocsSection>
+
+      <DocsSection
+        id="guides"
+        title="Service guides"
+        lead="Small guides showing how ICOLINK internet and CCTV support real homes and businesses."
+      >
         <div className="grid gap-[20px] sm:grid-cols-2">
-          {demos.map((d) => (
+          {guides.map((d) => (
             <div key={d.title} className="rounded-[10px] border border-fx-navy p-[30px]">
               <p className={cn(fxCardTitle, "text-fx-navy")}>{d.title}</p>
-              <p className="mt-[4px] font-mono fs-13 text-black/60">{d.repo}</p>
+              <p className="mt-[4px] fs-13 text-black/60">{d.place}</p>
+              <p className={cn(fxCopy, "mt-[12px]")}>{d.detail}</p>
               <p className="mt-[18px] fs-12 font-semibold uppercase tracking-[0.04em] text-black/60">
-                APIs used
+                What&apos;s involved
               </p>
               <div className="mt-[8px] flex flex-wrap gap-[6px]">
-                {d.apis.map((a) => (
+                {d.tags.map((a) => (
                   <span
                     key={a}
                     className="rounded-full border border-fx-line px-[10px] py-[3px] fs-12 text-fx-navy"
@@ -348,31 +346,28 @@ function DocsHome() {
                     {a}
                   </span>
                 ))}
-                <span className="rounded-full bg-fx-navy px-[10px] py-[3px] fs-12 font-medium text-white">
-                  {d.stack}
-                </span>
               </div>
             </div>
           ))}
         </div>
 
-        <div className="mt-[24px] grid gap-[20px] sm:grid-cols-2">
+        <div className="grid gap-[20px] sm:grid-cols-2">
           <div className="rounded-[10px] bg-fx-bg p-[30px]">
             <p className={cn(fxCardTitle, "text-fx-navy")}>Need something else?</p>
             <p className={cn(fxCopy, "mt-[8px]")}>
               If you have a question or need general help, our team is one message away.
             </p>
             <ArrowLink to="/contact" className="mt-[18px]">
-              Visit support
+              Contact support
             </ArrowLink>
           </div>
           <div className="rounded-[10px] bg-fx-bg p-[30px]">
-            <p className={cn(fxCardTitle, "text-fx-navy")}>Read the API reference</p>
+            <p className={cn(fxCardTitle, "text-fx-navy")}>Read the setup guide</p>
             <p className={cn(fxCopy, "mt-[8px]")}>
-              Every endpoint, parameter and response shape, grouped by resource.
+              Step-by-step router, Wi-Fi, DNS and CCTV network settings for your connection.
             </p>
             <ArrowLink to="/docs/api" className="mt-[18px]">
-              API reference
+              Connection &amp; router setup
             </ArrowLink>
           </div>
         </div>

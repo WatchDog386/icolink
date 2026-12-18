@@ -5,7 +5,7 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * TrioPay Gateway — Paystack dashboard design system.
+ * ICOLINK Gateway — Paystack dashboard design system.
  * Canvas #F5F6FA, white cards, navy ink (#011B33), Paystack green (#00B87A),
  * hairline #E4E9F0 borders, 8px radius, Graphik/Inter type.
  * Never hardcode colors in components — use these tokens.
@@ -75,8 +75,8 @@
 
   /* "Create account" in the homepage hero and the site header: the same
      green as every main action (fx-green, primary). */
-  --color-cta: #1fc341;
-  --color-cta-hover: #1aab39;
+  --color-cta: #fe710d;
+  --color-cta-hover: #c55d13;
 
   /* Dark surfaces. `ink` is the marketing/auth navy, `ink-nav` the dashboard
      rail, `ink-raised`/`ink-hover` its two interactive tints, `ink-line` the
@@ -95,8 +95,8 @@
   --color-dash-row: #eef1f0;
   --color-dash-canvas: #f8fafa;
   --color-dash-rail: #f3f6f5;
-  --color-dash-action: #1fc341;
-  --color-dash-action-hover: #1aab39;
+  --color-dash-action: #fe710d;
+  --color-dash-action-hover: #c55d13;
   --color-dash-green: #2c8286;
   --color-dash-green-hover: #1b6d71;
   --color-dash-green-soft: #e4f0ef;
@@ -146,7 +146,7 @@
 
   /* Homepage hero and site header. A warm paper canvas instead of a navy
      slab, and one colour per payment rail, taken from the logo's own
-     green, red and blue so the three streams read as TrioPay's "trio". */
+     green, red and blue so the three streams read as ICOLINK's "trio". */
   --color-paper: #f6f4ee;
   --color-paper-line: #e6e1d4;
   --color-rail-mpesa: #00b87a;
@@ -181,8 +181,8 @@
      off-white page, green for the main action and teal for links and icons. */
   --color-fx-navy: #092a36;
   --color-fx-bg: #eef1f0;
-  --color-fx-green: #1fc341;
-  --color-fx-green-hover: #1aab39;
+  --color-fx-green: #fe710d;
+  --color-fx-green-hover: #c55d13;
   --color-fx-blue: #2c8286;
   --color-fx-sky: #7cc4c6;
   --color-fx-line: #dde5e4;
@@ -195,7 +195,7 @@
   --color-brand-ink: #1b6d71;
   --color-brand-soft: #7cc4c6;
   --color-brand-blue: #2c8286;
-  --color-ink: #092a36;
+  --color-ink: #082b57;
   --color-ink-nav: #082631;
   --color-ink-raised: #1d464f;
   --color-ink-hover: #132f38;
@@ -207,7 +207,11 @@
   --color-edb-charcoal: #092a36;
   --color-edb-navy: #132f38;
   --color-edb-slate: #1d464f;
-  --color-edb-gold: #1fc341;
+  --color-edb-gold: #fe710d;
+
+  /* Navbar, after hostpinnacle.co.ke: deep navy and lime green action. */
+  --color-hp-navy: #0c293a;
+  --color-hp-green: #fe710d;
 }
 
 /*
@@ -238,8 +242,8 @@
   --popover: #ffffff;
   --popover-foreground: #132f38;
 
-  /* One green for every primary action */
-  --primary: #1fc341;
+  /* One orange for every primary action */
+  --primary: #fe710d;
   --primary-foreground: #ffffff;
 
   --secondary: #eef1f0;
@@ -636,6 +640,16 @@
   font-family: var(--font-sans);
 }
 
+/* Outfit, after hostpinnacle.co.ke, for the marketing navbar and utility
+   strip. Declared after .marketing-type so it wins inside the header. */
+.hp-type {
+  --font-sans: "Outfit", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--font-sans);
+}
+.hp-type .font-sans {
+  font-family: var(--font-sans);
+}
+
 /* The hero keeps the type it had before the site moved to Poppins: Plus
    Jakarta Sans for the headline, Inter for everything else. Declared after
    .marketing-type so it wins inside the hero. */
@@ -816,6 +830,18 @@
   animation: map-card-in 0.18s ease-out both;
 }
 
+/* The link lines between hero map nodes: dashes drift along the line so the
+   mesh reads as live traffic between cities. */
+@keyframes map-link-flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+.map-link {
+  animation: map-link-flow 1.6s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .map-pin-in {
     animation: none;
@@ -824,6 +850,9 @@
     display: none;
   }
   .map-card-in {
+    animation: none;
+  }
+  .map-link {
     animation: none;
   }
 }

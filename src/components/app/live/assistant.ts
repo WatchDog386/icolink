@@ -6,7 +6,7 @@ import { channelName, money } from "@/components/app/live/ui";
  *
  * Rule-based, not a language model: each question is matched to a topic,
  * and the answer is written from the business's own insights for the chosen
- * window plus TrioPay's guidance for that topic. That keeps every figure it
+ * window plus ICOLINK's guidance for that topic. That keeps every figure it
  * quotes true. Replies use a small Markdown subset — paragraphs, "- " bullets,
  * **bold** and [links](/v2/…) — which the chat renders.
  */
@@ -191,7 +191,7 @@ Make sure [Settings → Contact](/v2/settings/contact) has the right dispute ema
   {
     title: "Sending transfers",
     match: /transfer|send money|recipient|pay (a |my )?(supplier|vendor|staff)/i,
-    answer: () => `Transfers send money from your TrioPay balance to someone else.
+    answer: () => `Transfers send money from your ICOLINK balance to someone else.
 
 - Save the people you pay in [Recipients](/v2/transfer-recipients) — an M-Pesa number or a bank account.
 - Send money from [Transfers](/v2/transfers/single).
@@ -215,7 +215,7 @@ Create a plan first, then share its payment page or subscribe customers through 
 
 - Add each partner as a [subaccount](/v2/subaccounts).
 - Group them into a [transaction split](/v2/transaction-splits) with a percentage or flat share for each.
-- Pass the split code when you initialise a payment, and TrioPay divides it on settlement.`,
+- Pass the split code when you initialise a payment, and ICOLINK divides it on settlement.`,
   },
   {
     title: "Integrating with the API",
@@ -287,7 +287,7 @@ export function reply(question: string, ctx: AssistantContext): Reply {
 - Transfers, subscriptions and split payments
 - API keys, webhooks, team access and security
 
-For anything else, email **hello@triopay.io** and the team will help.`,
+For anything else, email **hello@ICOLINK.io** and the team will help.`,
   };
 }
 

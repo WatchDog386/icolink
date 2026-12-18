@@ -8,57 +8,93 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_marketing/lookup")({
   head: () => ({
     meta: [
-      { title: "Why was I debited by TrioPay?" },
+      { title: "Check Coverage & Packages — ICOLINK" },
       {
         name: "description",
         content:
-          "See which business charged you when your M-Pesa, Airtel Money or card statement reads TrioPay.",
+          "See internet packages and request installation in Nyahururu, Maralal, Ol Kalou and Ma4 from ICOLINK Technologies Limited.",
       },
-      { property: "og:title", content: "Why was I debited by TrioPay?" },
+      { property: "og:title", content: "Check coverage and packages — ICOLINK" },
       {
         property: "og:description",
-        content: "Find the business behind a TrioPay charge on your statement.",
+        content:
+          "Find monthly internet packages for your area and request internet or CCTV installation.",
       },
     ],
   }),
-  component: LookupPage,
+  component: CoverageLookupPage,
 });
 
-/** What we need to trace a charge, per channel. */
-const CHANNELS = {
-  mpesa: { label: "M-Pesa", field: "M-Pesa confirmation code", placeholder: "e.g. SIG4K7PQ2L" },
-  airtel: {
-    label: "Airtel Money",
-    field: "Airtel Money transaction ID",
-    placeholder: "e.g. PP2609.1543.A12345",
+const AREAS = {
+  nyahururu: {
+    label: "Nyahururu",
+    packages: [
+      "8 Mbps — KSh 1,500/month",
+      "12 Mbps — KSh 2,000/month",
+      "20 Mbps — KSh 2,500/month",
+      "25 Mbps — KSh 3,000/month",
+      "30 Mbps — KSh 3,500/month",
+    ],
   },
-  card: { label: "Card", field: "Last 4 digits of the card", placeholder: "e.g. 4081" },
-  bank: { label: "Bank transfer", field: "Bank reference", placeholder: "e.g. FT26091234567" },
+  olkalou: {
+    label: "Ol Kalou",
+    packages: [
+      "8 Mbps — KSh 1,500/month",
+      "12 Mbps — KSh 2,000/month",
+      "20 Mbps — KSh 2,500/month",
+      "25 Mbps — KSh 3,000/month",
+      "30 Mbps — KSh 3,500/month",
+    ],
+  },
+  ma4: {
+    label: "Ma4",
+    packages: [
+      "8 Mbps — KSh 1,500/month",
+      "12 Mbps — KSh 2,000/month",
+      "20 Mbps — KSh 2,500/month",
+      "25 Mbps — KSh 3,000/month",
+      "30 Mbps — KSh 3,500/month",
+    ],
+  },
+  maralal: {
+    label: "Maralal",
+    packages: [
+      "12 Mbps — KSh 2,000/month",
+      "15 Mbps — KSh 2,500/month",
+      "20 Mbps — KSh 3,000/month",
+      "25 Mbps — KSh 3,500/month",
+      "35 Mbps — KSh 4,000/month",
+    ],
+  },
 } as const;
 
-type Channel = keyof typeof CHANNELS;
+type Area = keyof typeof AREAS;
 
 const fieldCls =
   "mt-2 h-12 w-full rounded-xl bg-mist px-4 text-sm text-gray-900 outline-none ring-1 ring-gray-900/[0.06] transition-shadow placeholder:text-gray-400 focus:bg-white focus:ring-2 focus:ring-brand";
 
-function LookupPage() {
-  const [channel, setChannel] = useState<Channel | "">("");
+function CoverageLookupPage() {
+  const [area, setArea] = useState<Area | "">("");
   const [reference, setReference] = useState("");
-  const [amount, setAmount] = useState("");
+  const [phone, setPhone] = useState("");
   const [date, setDate] = useState("");
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
 
-  const spec = channel ? CHANNELS[channel] : null;
+  const spec = area ? AREAS[area] : null;
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!channel) {
-      toast.error("Choose the channel you were debited on");
+    if (!area) {
+      toast.error("Choose the area where you need service");
       return;
     }
     if (reference.trim().length < 4) {
-      toast.error(`Enter your ${spec!.field.toLowerCase()}`);
+      toast.error("Enter your location or nearest landmark");
+      return;
+    }
+    if (phone.trim().length < 9) {
+      toast.error("Enter a phone number we can reach you on");
       return;
     }
     if (!/\S+@\S+\.\S+/.test(email.trim())) {
@@ -71,101 +107,118 @@ function LookupPage() {
   return (
     <section className="bg-[#eaf6fc]">
       <div className="page-container flex flex-col items-center py-16 lg:py-24">
-        <Link to="/" aria-label="TrioPay home" className="flex items-center gap-2.5">
+        <Link to="/" aria-label="ICOLINK home" className="flex items-center gap-2.5">
           <LogoMark className="h-8" />
-          <span className="display-tight text-2xl text-ink">TrioPay</span>
+          <span className="display-tight text-2xl text-ink">ICOLINK</span>
         </Link>
 
         <div className="mt-10 w-full max-w-[540px] rounded-2xl bg-white p-8 shadow-soft sm:p-10">
-          {sent ? (
+          {sent && spec ? (
             <>
               <h1 className={cn(fxH2, "text-fx-navy")}>We&apos;re on it</h1>
               <p className="mt-4 fs-15 leading-relaxed text-fx-navy">
-                Thanks — we have what we need to trace that charge. Our support team will email{" "}
-                <span className="font-bold text-gray-900">{email.trim()}</span> within one business
-                day with the name of the business that charged you and what the payment was for.
+                Thanks — we have your request for {spec.label}. Our team will email{" "}
+                <span className="font-bold text-gray-900">{email.trim()}</span> to confirm coverage
+                and arrange installation.
               </p>
-              <p className="mt-4 fs-15 leading-relaxed text-fx-navy">
-                If the charge was not yours, say so in your reply and we will raise it with the
-                business and their bank straight away.
-              </p>
+              <div className="mt-4 rounded-xl bg-mist p-4">
+                <p className="text-sm font-bold text-gray-900">Packages in {spec.label}</p>
+                <ul className="mt-2 space-y-1 text-sm text-fx-navy">
+                  {spec.packages.map((p) => (
+                    <li key={p}>{p}</li>
+                  ))}
+                </ul>
+              </div>
               <div className="mt-8 flex flex-wrap gap-3">
                 <button
                   onClick={() => {
                     setSent(false);
                     setReference("");
-                    setAmount("");
+                    setPhone("");
                     setDate("");
                   }}
                   className="h-12 rounded-xl bg-brand px-6 text-sm font-bold text-white transition-colors hover:bg-brand-hover"
                 >
-                  Look up another charge
+                  Check another area
                 </button>
                 <Link
-                  to="/help"
+                  to="/docs"
                   className="grid h-12 place-items-center rounded-xl px-6 text-sm font-bold text-gray-700 ring-1 ring-gray-900/10 transition-colors hover:bg-gray-50"
                 >
-                  Visit quick help
+                  Read the setup guide
                 </Link>
               </div>
             </>
           ) : (
             <>
-              <h1 className={cn(fxH2, "text-fx-navy")}>Why was I debited?</h1>
+              <h1 className={cn(fxH2, "text-fx-navy")}>Check coverage &amp; packages</h1>
               <p className="mt-4 fs-15 leading-relaxed text-fx-navy">
-                TrioPay processes payments for businesses across Kenya. When your M-Pesa message,
-                Airtel Money alert or card statement reads{" "}
-                <span className="font-bold text-gray-900">TrioPay</span>, the money went to a
-                business that uses us to collect payments. Fill in the form below and we will tell
-                you which one.
+                ICOLINK Technologies Limited provides internet and CCTV installation for homes,
+                businesses and communities in Nyahururu, Maralal, Ol Kalou and Ma4. Choose your area
+                to see monthly packages and request installation.
               </p>
 
               <form onSubmit={submit} className="mt-8">
                 <label className="block">
                   <span className="text-sm font-bold text-gray-900">
-                    Channel <span className="text-red-500">*</span>
+                    Your area <span className="text-red-500">*</span>
                   </span>
                   <select
-                    value={channel}
-                    onChange={(e) => setChannel(e.target.value as Channel | "")}
+                    value={area}
+                    onChange={(e) => setArea(e.target.value as Area | "")}
                     className={cn(fieldCls, "appearance-none")}
                   >
-                    <option value="">Select a channel</option>
-                    {(Object.keys(CHANNELS) as Channel[]).map((c) => (
+                    <option value="">Select an area</option>
+                    {(Object.keys(AREAS) as Area[]).map((c) => (
                       <option key={c} value={c}>
-                        {CHANNELS[c].label}
+                        {AREAS[c].label}
                       </option>
                     ))}
                   </select>
                 </label>
 
                 {spec ? (
-                  <label className="mt-5 block">
-                    <span className="text-sm font-bold text-gray-900">
-                      {spec.field} <span className="text-red-500">*</span>
-                    </span>
-                    <input
-                      value={reference}
-                      onChange={(e) => setReference(e.target.value)}
-                      placeholder={spec.placeholder}
-                      className={fieldCls}
-                    />
-                  </label>
+                  <div className="mt-4 rounded-xl bg-mist p-4">
+                    <p className="text-sm font-bold text-gray-900">
+                      Monthly packages in {spec.label}
+                    </p>
+                    <ul className="mt-2 grid gap-1 text-sm text-fx-navy sm:grid-cols-2">
+                      {spec.packages.map((p) => (
+                        <li key={p}>{p}</li>
+                      ))}
+                    </ul>
+                  </div>
                 ) : null}
+
+                <label className="mt-5 block">
+                  <span className="text-sm font-bold text-gray-900">
+                    Location or nearest landmark <span className="text-red-500">*</span>
+                  </span>
+                  <input
+                    value={reference}
+                    onChange={(e) => setReference(e.target.value)}
+                    placeholder="e.g. near Nyahururu town"
+                    className={fieldCls}
+                  />
+                </label>
 
                 <div className="mt-5 grid gap-5 sm:grid-cols-2">
                   <label className="block">
-                    <span className="text-sm font-bold text-gray-900">Amount (KES)</span>
+                    <span className="text-sm font-bold text-gray-900">
+                      Phone number <span className="text-red-500">*</span>
+                    </span>
                     <input
-                      value={amount}
-                      onChange={(e) => setAmount(e.target.value)}
-                      inputMode="decimal"
-                      placeholder="2,500"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      inputMode="tel"
+                      placeholder="07xx xxx xxx"
                       className={fieldCls}
                     />
                   </label>
                   <label className="block">
-                    <span className="text-sm font-bold text-gray-900">Date of the charge</span>
+                    <span className="text-sm font-bold text-gray-900">
+                      Preferred installation date
+                    </span>
                     <input
                       type="date"
                       value={date}
@@ -192,7 +245,7 @@ function LookupPage() {
                   type="submit"
                   className="mt-7 h-12 w-full rounded-xl bg-brand text-sm font-bold text-white transition-colors hover:bg-brand-hover"
                 >
-                  Find my transaction
+                  Request installation
                 </button>
               </form>
             </>
@@ -200,15 +253,15 @@ function LookupPage() {
         </div>
 
         <p className="mt-6 max-w-[540px] text-center text-sm leading-relaxed text-fx-navy/70">
-          Looking for something else? Try{" "}
-          <Link to="/help" className="font-bold text-brand-ink hover:underline">
-            quick help
+          Looking for something else? Try our{" "}
+          <Link to="/docs" className="font-bold text-brand-ink hover:underline">
+            service guide
           </Link>{" "}
           or{" "}
           <Link to="/contact" className="font-bold text-brand-ink hover:underline">
             contact us
           </Link>
-          .
+          . You can also call 0703 126 213.
         </p>
       </div>
     </section>

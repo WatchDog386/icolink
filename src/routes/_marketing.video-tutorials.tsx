@@ -24,11 +24,11 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_marketing/video-tutorials")({
   head: () => ({
     meta: [
-      { title: "Video tutorials — TrioPay" },
+      { title: "Video tutorials — ICOLINK" },
       {
         name: "description",
         content:
-          "Short video walkthroughs of TrioPay — signup to first payment, webhooks, payouts, settlements and the dashboard.",
+          "Short video walkthroughs of ICOLINK internet and CCTV — installation, Wi-Fi setup, router checks and customer support.",
       },
     ],
   }),
@@ -39,10 +39,10 @@ export const Route = createFileRoute("/_marketing/video-tutorials")({
  * Laid out after forex.com's "Webinars" page: a navy hero, then the sessions
  * grouped under centred titles (here by chapter),
  * and a grey "meet our team" band whose row of round avatars picks the member
- * shown in full beneath it (here the teams behind TrioPay, not named people).
+ * shown in full beneath it (here the teams behind ICOLINK, not named people).
  */
 
-const CHAPTERS = ["Getting started", "Developers", "Dashboard", "Operations"] as const;
+const CHAPTERS = ["Getting connected", "Wi-Fi setup", "CCTV", "Support"] as const;
 type Chapter = (typeof CHAPTERS)[number];
 
 type Video = { title: string; body: string; length: string; chapter: Chapter; img: string };
@@ -52,68 +52,68 @@ const unsplash = (id: string) =>
 
 const videos: Video[] = [
   {
-    title: "TrioPay in 5 minutes: signup to first payment",
-    body: "Create an account, grab your sandbox keys and take a test payment end to end without writing a line of production code.",
+    title: "ICOLINK internet in 5 minutes: choosing a package and booking installation",
+    body: "Compare the packages available in your area, choose a speed that fits your home or business, and get in touch to confirm coverage and book a visit.",
     length: "5:12",
-    chapter: "Getting started",
+    chapter: "Getting connected",
     img: unsplash("1559526324-4b87b5e36e44"),
   },
   {
-    title: "Taking your first M-Pesa payment",
-    body: "Initialize a payment, send the customer to checkout, and watch the STK prompt resolve in the dashboard in real time.",
+    title: "What happens on internet installation day",
+    body: "Follow our technician through a typical installation: router setup, cabling, connecting your devices and the checks we complete before leaving.",
     length: "7:24",
-    chapter: "Getting started",
+    chapter: "Getting connected",
     img: unsplash("1512941937669-90a1b58e7e9c"),
   },
   {
-    title: "Building a webhook handler with signature verification",
-    body: "Verify the HMAC signature with a constant-time comparison, return a 2xx fast, and process asynchronously so a slow job never costs you a retry.",
+    title: "How to position your router for better Wi-Fi",
+    body: "Where to place your router, what to keep it away from, and how a small change of position can improve coverage in other rooms.",
     length: "8:47",
-    chapter: "Developers",
+    chapter: "Wi-Fi setup",
     img: unsplash("1498050108023-c5249f4df085"),
   },
   {
-    title: "Idempotency keys in practice",
-    body: "Why a timeout is not a failure, and how one header turns a nervous retry into a safe no-op.",
+    title: "Changing your Wi-Fi name and password",
+    body: "A step-by-step walkthrough of updating your Wi-Fi name and password and reconnecting your phones, laptops and TVs.",
     length: "6:31",
-    chapter: "Developers",
+    chapter: "Wi-Fi setup",
     img: unsplash("1522202176988-66273c2fd55f"),
   },
   {
-    title: "Reading the dashboard: payments, payouts, settlements",
-    body: "A tour of the three screens your finance team will live in, and how the numbers on each one relate.",
+    title: "Setting up your CCTV cameras and mobile viewing",
+    body: "How our team installs your cameras and helps you view live footage and recordings on your phone or monitor.",
     length: "6:03",
-    chapter: "Dashboard",
+    chapter: "CCTV",
     img: unsplash("1551288049-bebda4e38f71"),
   },
   {
-    title: "Sending payouts to wallets, Paybills and banks",
-    body: "Single and bulk payouts from the dashboard and the API, including the flat banded fees and what to expect on settlement day.",
+    title: "Checking camera coverage around your home or business",
+    body: "A practical look at entrances, walkways and blind spots, and how to plan camera positions before installation day.",
     length: "9:15",
-    chapter: "Dashboard",
+    chapter: "CCTV",
     img: unsplash("1604594849809-dfedbc827105"),
   },
   {
-    title: "Handling refunds and disputes",
-    body: "Issue a refund, respond to a chargeback, and assemble the evidence pack that actually wins a dispute.",
+    title: "Restarting your router and reporting a fault",
+    body: "Simple checks to try when your connection drops, including restarting your router, and the details to share when you contact support.",
     length: "7:58",
-    chapter: "Operations",
+    chapter: "Support",
     img: unsplash("1554224155-6726b3ff858f"),
   },
   {
-    title: "Going live: the pre-launch checklist",
-    body: "Everything to check before you swap test keys for live ones, walked through screen by screen.",
+    title: "Getting in touch with ICOLINK support",
+    body: "How to reach our team by phone, email, WhatsApp or the contact form, and what to expect when you report a problem.",
     length: "10:22",
-    chapter: "Operations",
+    chapter: "Support",
     img: unsplash("1454165804606-c3d57bc86b40"),
   },
 ];
 
 const chapterLead: Record<Chapter, string> = {
-  "Getting started": "From a new account to your first test payment.",
-  Developers: "Webhooks, retries and the patterns that keep your integration safe.",
-  Dashboard: "The screens your finance and operations teams use every day.",
-  Operations: "Refunds, disputes and everything to check before going live.",
+  "Getting connected": "From choosing a package to your first day online.",
+  "Wi-Fi setup": "Router placement, passwords and getting better coverage at home.",
+  CCTV: "Planning camera positions and viewing your cameras from your phone.",
+  Support: "Simple checks, fault reporting and reaching our team.",
 };
 
 const totalMinutes = videos.reduce((sum, v) => {
@@ -145,9 +145,8 @@ function Hero() {
         <div className="max-w-[600px] py-[110px] lg:py-[141px]">
           <h1 className={cn(fxPageH1, "text-white")}>Video tutorials</h1>
           <p className={cn(fxCopyDark, "mt-[20px]")}>
-            Join our team for short walkthroughs of how TrioPay works, from your first test payment
-            to going live. Learn the dashboard, build a safe integration, and handle refunds and
-            disputes with confidence.
+            Join our team for short walkthroughs of ICOLINK internet and CCTV, from choosing a
+            package and installation day to Wi-Fi setup, camera viewing and reaching support.
           </p>
           <p className="mt-[20px] inline-flex items-center gap-[8px] fs-14 text-white/80">
             <ListVideo className="size-4" aria-hidden /> {videos.length} videos ·{" "}
@@ -157,7 +156,7 @@ function Hero() {
       </div>
       <img
         src={HERO_IMG}
-        alt="Colleagues working together at a laptop"
+        alt="A technician helping set up a connection at a laptop"
         className="block aspect-[3/2] w-full object-cover lg:hidden"
       />
     </section>
@@ -258,60 +257,60 @@ type Team = {
 
 const teams: Team[] = [
   {
-    id: "integration",
-    name: "Integration engineers",
-    role: "Your technical partner from sandbox to go-live",
+    id: "installation",
+    name: "Installation team",
+    role: "Your connection partner from site visit to first day online",
     icon: Code2,
-    expertise: "Daraja, webhooks, idempotency and the TrioPay SDKs",
+    expertise: "Router setup, cabling and internet installation",
     experience: [
-      "Review your integration against the pre-launch checklist before you swap to live keys",
-      "A named engineer for businesses processing above KES 1M a month",
-      "The people who build the tutorials in the Developers chapter",
+      "Sets up your router and cabling and confirms your connection is working before leaving",
+      "Helps connect your phones, laptops and TVs to your new Wi-Fi",
+      "Presents the Getting connected and Wi-Fi setup tutorials",
     ],
-    to: "/docs",
-    link: "Read the docs",
+    to: "/contact",
+    link: "Book an installation",
   },
   {
     id: "support",
     name: "Support desk",
-    role: "Answers for every merchant, in Nairobi",
+    role: "Answers for every customer, wherever you are",
     icon: Headset,
-    expertise: "Failed prompts, Daraja error codes and settlement timings",
+    expertise: "Slow Wi-Fi, dropped connections and router checks",
     experience: [
-      "Replies inside one business day, and faster for anything blocking payments",
-      "Knows the difference between a timeout and a failure, and which to retry",
-      "Hosts the Getting started and Dashboard walkthroughs",
+      "Guides you through simple checks before arranging a technician visit",
+      "Explains your package speed and helps you choose a suitable upgrade",
+      "Hosts the Support walkthroughs",
     ],
     to: "/contact",
     link: "Contact support",
   },
   {
-    id: "settlements",
-    name: "Settlements and finance",
-    role: "Where your money goes after checkout",
+    id: "cctv",
+    name: "CCTV team",
+    role: "Helping you see what matters",
     icon: Calculator,
-    expertise: "T+1 settlement, reconciliation and payout reports",
+    expertise: "Camera placement, installation and mobile viewing",
     experience: [
-      "Explains every line of a settlement batch and how it ties back to its transactions",
-      "Helps finance teams match TrioPay reports to their bank statements",
-      "Owns the payouts and settlements tutorials",
+      "Plans camera positions for homes, businesses and community sites",
+      "Installs your cameras and helps you view footage on your phone",
+      "Owns the CCTV tutorials",
     ],
-    to: "/how-it-works",
-    link: "How settlement works",
+    to: "/help",
+    link: "CCTV help",
   },
   {
-    id: "risk",
-    name: "Risk and compliance",
-    role: "Keeping every payment on the right side of the rules",
+    id: "coverage",
+    name: "Coverage and packages",
+    role: "Helping you choose the right speed and monthly price",
     icon: ShieldCheck,
-    expertise: "Business verification, disputes and CBK guidelines",
+    expertise: "Service areas, speeds and monthly packages",
     experience: [
-      "Verifies new businesses and the documents behind them",
-      "Guides you through chargebacks and the evidence that wins them",
-      "Presents the refunds and disputes session",
+      "Confirms whether ICOLINK serves your street or building",
+      "Explains the packages available in Nyahururu, Maralal, Ol Kalou and Ma4",
+      "Helps homes and businesses pick the speed that fits",
     ],
-    to: "/compliance",
-    link: "Security and compliance",
+    to: "/pricing",
+    link: "Compare packages",
   },
 ];
 
@@ -343,7 +342,7 @@ function MeetTheTeam() {
           <h2 className={cn(fxPageH2, "text-fx-navy")}>Meet the teams behind the tutorials</h2>
           <p className={cn(fxCopy, "mt-[16px]")}>
             The people who present these videos are the same people who answer when you get in
-            touch, and they spend their week inside the problems the videos cover.
+            touch, and they spend their week installing and supporting ICOLINK internet and CCTV.
           </p>
         </div>
 
@@ -447,11 +446,11 @@ function VideoTutorials() {
           <div>
             <p className="fs-24 lh-30 text-fx-navy">Watched enough?</p>
             <p className={cn(fxCopy, "mt-[8px]")}>
-              Take a test payment in the sandbox in the next thirty minutes.
+              Talk to our team about internet or CCTV installation at your home or business.
             </p>
           </div>
-          <ActionPill to="/register" className="shrink-0">
-            Start free in sandbox
+          <ActionPill to="/contact" className="shrink-0">
+            Get in touch
           </ActionPill>
         </div>
       </section>

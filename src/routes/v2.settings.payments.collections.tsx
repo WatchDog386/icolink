@@ -5,7 +5,7 @@ import { toast } from "@/lib/actions";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/v2/settings/payments/collections")({
-  head: () => ({ meta: [{ title: "Payments — Settings — TrioPay" }] }),
+  head: () => ({ meta: [{ title: "Payments — Settings — ICOLINK" }] }),
   component: CollectionSettings,
 });
 
@@ -81,7 +81,7 @@ function CollectionSettings() {
         />
       </SettingsBlock>
 
-      <SettingsBlock title="Transaction fees" description="Who pays TrioPay's fee on each payment.">
+      <SettingsBlock title="Transaction fees" description="Who pays ICOLINK's fee on each payment.">
         <div
           role="radiogroup"
           aria-label="Who pays fees"

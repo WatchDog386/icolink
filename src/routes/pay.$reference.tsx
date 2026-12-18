@@ -19,13 +19,13 @@ import { formatMoney } from "@/lib/mock";
 export const Route = createFileRoute("/pay/$reference")({
   head: () => ({
     meta: [
-      { title: "Secure Checkout — TrioPay" },
+      { title: "Secure Checkout — ICOLINK" },
       {
         name: "description",
         content:
           "Pay securely with M-Pesa, Airtel Money or card. Hosted checkout — no card data touches the merchant.",
       },
-      { property: "og:title", content: "Secure Checkout — TrioPay" },
+      { property: "og:title", content: "Secure Checkout — ICOLINK" },
       { property: "og:description", content: "Pay securely with M-Pesa, Airtel Money or card." },
       { name: "robots", content: "noindex" },
     ],
@@ -336,7 +336,7 @@ function SecureFooter() {
         <ShieldCheck className="size-3.5" /> PCI-DSS Level 1
       </span>
       <span>
-        Powered by <span className="font-medium text-ink">TrioPay</span>
+        Powered by <span className="font-medium text-ink">ICOLINK</span>
       </span>
     </div>
   );

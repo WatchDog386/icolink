@@ -17,12 +17,12 @@ import { copyText, toast } from "@/lib/actions";
 export const Route = createFileRoute("/dashboard/storefronts")({
   head: () => ({
     meta: [
-      { title: "Storefronts — TrioPay" },
+      { title: "Storefronts — ICOLINK" },
       {
         name: "description",
         content: "Sell several products from one shareable shop page, with orders and delivery.",
       },
-      { property: "og:title", content: "Storefronts — TrioPay" },
+      { property: "og:title", content: "Storefronts — ICOLINK" },
       { property: "og:description", content: "Sell multiple products on a single page." },
     ],
   }),

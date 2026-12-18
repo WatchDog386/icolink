@@ -31,12 +31,12 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/dashboard/invoices")({
   head: () => ({
     meta: [
-      { title: "Invoices — TrioPay" },
+      { title: "Invoices — ICOLINK" },
       {
         name: "description",
         content: "Bill customers by email with professional or simple invoices they pay online.",
       },
-      { property: "og:title", content: "Invoices — TrioPay" },
+      { property: "og:title", content: "Invoices — ICOLINK" },
       {
         property: "og:description",
         content: "Request payments with invoices — no website needed.",

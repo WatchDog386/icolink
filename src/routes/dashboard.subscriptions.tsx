@@ -35,12 +35,12 @@ export const Route = createFileRoute("/dashboard/subscriptions")({
     isStatus(search["status"]) ? { status: search["status"] } : {},
   head: () => ({
     meta: [
-      { title: "Subscriptions — TrioPay" },
+      { title: "Subscriptions — ICOLINK" },
       {
         name: "description",
         content: "Every recurring subscription to your plans, and whether its last charge worked.",
       },
-      { property: "og:title", content: "Subscriptions — TrioPay" },
+      { property: "og:title", content: "Subscriptions — ICOLINK" },
       { property: "og:description", content: "Track and manage recurring subscriptions." },
     ],
   }),

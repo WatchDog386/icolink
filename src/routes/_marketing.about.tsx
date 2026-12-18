@@ -15,10 +15,11 @@ import {
 export const Route = createFileRoute("/_marketing/about")({
   head: () => ({
     meta: [
-      { title: "About — TrioPay" },
+      { title: "About ICOLINK Technologies Limited" },
       {
         name: "description",
-        content: "TrioPay is building the payments infrastructure Kenyan businesses actually need.",
+        content:
+          "ICOLINK Technologies Limited provides internet solutions for homes, businesses and communities.",
       },
     ],
   }),
@@ -28,41 +29,41 @@ export const Route = createFileRoute("/_marketing/about")({
 const values = [
   {
     icon: Scale,
-    title: "Correct beats clever",
-    body: "In payments, a clever abstraction that loses a shilling is worse than boring code that never does. We optimise for provable correctness.",
+    title: "Reliable connectivity",
+    body: "ICOLINK provides internet solutions for homes, businesses and communities, with reliable connectivity at the centre.",
   },
   {
     icon: Compass,
-    title: "Built for here",
-    body: "Kenya isn't a localisation checkbox. M-Pesa is the primary rail, not an afterthought bolted onto a card processor.",
+    title: "Affordable options",
+    body: "Internet packages are listed by service area so customers can explore the plans available to them.",
   },
   {
     icon: Wrench,
-    title: "Own the hard part",
-    body: "Retries, reconciliation, settlement batching, dispute handling — we take those on so our merchants never have to build them twice.",
+    title: "Support when you need it",
+    body: "Contact our team about internet packages, service availability, installation or CCTV services.",
   },
 ];
 
 const milestones = [
   {
-    year: "2023",
-    title: "Founded in Nairobi",
-    body: "Started by engineers who'd shipped M-Pesa integrations at three different companies and were tired of rebuilding the same reconciliation logic every time.",
+    year: "01",
+    title: "Home internet",
+    body: "Internet packages for households, entertainment, learning and everyday online activities.",
   },
   {
-    year: "2024",
-    title: "First 100 merchants",
-    body: "Launched M-Pesa and card acceptance behind one API, with a sandbox that behaves like production from day one.",
+    year: "02",
+    title: "Business internet",
+    body: "Connectivity solutions for businesses that depend on reliable internet access.",
   },
   {
-    year: "2025",
-    title: "Airtel Money and payouts",
-    body: "Added Airtel Money, B2C payouts, and the double-entry ledger that now backs every balance on the platform.",
+    year: "03",
+    title: "Internet installation",
+    body: "Contact ICOLINK to ask about installation and service availability in your area.",
   },
   {
-    year: "2026",
-    title: "2,400+ businesses live",
-    body: "Multi-currency wallets, subscriptions, payment links and storefronts shipped — now processing KES 48B a year.",
+    year: "04",
+    title: "CCTV installation",
+    body: "CCTV installation solutions for homes and businesses.",
   },
 ];
 
@@ -70,14 +71,14 @@ function AboutPage() {
   return (
     <>
       <PageHero
-        eyebrow="About TrioPay"
-        title="Payments infrastructure Kenyan businesses"
-        highlight="actually need"
-        description="We started TrioPay because getting paid in Kenya meant stitching together three providers, a spreadsheet, and a lot of hope. So we built the thing we wished existed."
+        eyebrow="About ICOLINK"
+        title="Internet for homes, businesses and"
+        highlight="communities"
+        description="ICOLINK Technologies Limited provides fast, reliable and affordable internet solutions, with customer support for everyday connectivity."
       >
         <div className="mt-10 flex flex-wrap gap-3">
-          <PrimaryLink to="/careers">View open roles</PrimaryLink>
-          <SecondaryLink to="/contact">Get in touch</SecondaryLink>
+          <PrimaryLink to="/pricing">View internet packages</PrimaryLink>
+          <SecondaryLink to="/contact">Contact ICOLINK</SecondaryLink>
         </div>
       </PageHero>
 
@@ -85,23 +86,23 @@ function AboutPage() {
         <div className="grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:items-center">
           <SectionHeading
             dark
-            eyebrow="Our mission"
-            title="Make getting paid as easy as taking cash"
-            lead="With a ledger businesses can audit, settlement they can predict, and support that answers the phone."
+            eyebrow="Our focus"
+            title="Connecting homes, businesses and communities"
+            lead="Reliable internet, affordable packages and customer support for everyday connectivity."
           />
           <div className="grid gap-10 sm:grid-cols-3">
-            <Stat dark value="2023" label="founded in Nairobi" />
-            <Stat dark value="2,400+" label="businesses served" />
-            <Stat dark value="KES 48B" label="processed yearly" />
+            <Stat dark value="5" label="internet and support services" />
+            <Stat dark value="4" label="listed service areas" />
+            <Stat dark value="8–35" label="Mbps package options" />
           </div>
         </div>
       </Section>
 
       <Section tone="mist">
         <SectionHeading
-          eyebrow="How we work"
-          title="Three things we believe"
-          lead="Small team, deep on payments. These beliefs decide what we build and what we refuse to."
+          eyebrow="Our services"
+          title="Connectivity for everyday needs"
+          lead="Explore home internet, business internet, installation, customer support and CCTV installation."
         />
         <div className="mt-14 grid gap-5 sm:grid-cols-3">
           {values.map((v) => (
@@ -115,7 +116,7 @@ function AboutPage() {
       </Section>
 
       <Section>
-        <SectionHeading eyebrow="Timeline" title="How we got here" />
+        <SectionHeading eyebrow="Services" title="Ways ICOLINK can help" />
         <ol className="mt-14 space-y-10">
           {milestones.map((m, i) => (
             <li key={m.year} className="relative grid gap-5 sm:grid-cols-[130px_1fr] sm:gap-10">
@@ -139,11 +140,11 @@ function AboutPage() {
       </Section>
 
       <CtaBand
-        title="Want to build this with us?"
-        lead="We're hiring across engineering, compliance and support."
-        primary={{ to: "/careers", label: "View open roles" }}
-        secondary={{ to: "/customers", label: "Read customer stories" }}
-        note="careers@triopay.io"
+        title="Looking for internet in your area?"
+        lead="Ask about service availability, monthly packages and installation."
+        primary={{ to: "/pricing", label: "View internet packages" }}
+        secondary={{ to: "/contact", label: "Contact our team" }}
+        note="0703 126 213"
       />
     </>
   );

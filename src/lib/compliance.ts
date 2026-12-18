@@ -532,7 +532,7 @@ export const complianceSteps: ComplianceStep[] = [
   {
     id: "contact",
     label: "Contact",
-    detail: "How customers and TrioPay reach you",
+    detail: "How customers and ICOLINK reach you",
     kind: "fields",
     fields: [
       {
@@ -1183,7 +1183,7 @@ export const DOCUMENTS: Record<string, DocumentInfo> = {
   board_resolution: {
     label: "Board resolution",
     description:
-      "Signed and stamped, agreeing to open a TrioPay account and listing the members of the board.",
+      "Signed and stamped, agreeing to open a ICOLINK account and listing the members of the board.",
   },
   partnership_deed: {
     label: "Partnership deed",

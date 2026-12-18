@@ -14,7 +14,7 @@ import {
 import { liveApi, type LiveAuditLog } from "@/lib/live-api";
 
 export const Route = createFileRoute("/v2/audit-logs")({
-  head: () => ({ meta: [{ title: "Audit logs — TrioPay" }] }),
+  head: () => ({ meta: [{ title: "Audit logs — ICOLINK" }] }),
   component: AuditLogsPage,
 });
 

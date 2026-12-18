@@ -231,12 +231,140 @@ export const POINTERS: PointerDef[] = [
     country: "China",
     currency: "CNY",
   },
+  {
+    id: "casablanca",
+    x: 690,
+    y: 282,
+    region: "africa",
+    delay: 1.5,
+    city: "Casablanca",
+    country: "Morocco",
+    currency: "MAD",
+  },
+  {
+    id: "dakar",
+    x: 630,
+    y: 330,
+    region: "africa",
+    delay: 1.7,
+    city: "Dakar",
+    country: "Senegal",
+    currency: "XOF",
+  },
+  {
+    id: "accra",
+    x: 655,
+    y: 398,
+    region: "africa",
+    delay: 1.9,
+    city: "Accra",
+    country: "Ghana",
+    currency: "GHS",
+  },
+  {
+    id: "kinshasa",
+    x: 752,
+    y: 445,
+    region: "africa",
+    delay: 2.1,
+    city: "Kinshasa",
+    country: "DR Congo",
+    currency: "CDF",
+  },
+  {
+    id: "addis-ababa",
+    x: 874,
+    y: 338,
+    region: "africa",
+    delay: 2.3,
+    city: "Addis Ababa",
+    country: "Ethiopia",
+    currency: "ETB",
+  },
+  {
+    id: "dar-es-salaam",
+    x: 862,
+    y: 428,
+    region: "africa",
+    delay: 2.5,
+    city: "Dar es Salaam",
+    country: "Tanzania",
+    currency: "TZS",
+  },
+  {
+    id: "johannesburg",
+    x: 802,
+    y: 512,
+    region: "africa",
+    delay: 2.7,
+    city: "Johannesburg",
+    country: "South Africa",
+    currency: "ZAR",
+  },
+  {
+    id: "dubai",
+    x: 915,
+    y: 282,
+    region: "europe",
+    delay: 2.9,
+    city: "Dubai",
+    country: "United Arab Emirates",
+    currency: "AED",
+  },
+  {
+    id: "bangkok",
+    x: 1135,
+    y: 340,
+    region: "europe",
+    delay: 3.1,
+    city: "Bangkok",
+    country: "Thailand",
+    currency: "THB",
+  },
 ];
 
 /** One ripple, in seconds. Visible pins ping PING_STEP apart, so the pulse
  * travels from city to city instead of every pin flashing at once. */
 const PING_PERIOD = 4;
 const PING_STEP = 0.5;
+
+/** The network mesh: which city nodes are linked to which. Links only draw
+ * when both ends are visible in the current region. */
+const LINKS: [string, string][] = [
+  ["canada", "united-states"],
+  ["united-states", "brazil"],
+  ["brazil", "nigeria"],
+  ["nigeria", "kenya"],
+  ["nigeria", "uk"],
+  ["kenya", "egypt"],
+  ["kenya", "south-africa"],
+  ["egypt", "uk"],
+  ["egypt", "india"],
+  ["kenya", "india"],
+  ["uk", "norway"],
+  ["uk", "india"],
+  ["india", "china"],
+  ["casablanca", "dakar"],
+  ["casablanca", "egypt"],
+  ["dakar", "accra"],
+  ["dakar", "nigeria"],
+  ["accra", "nigeria"],
+  ["accra", "kinshasa"],
+  ["kinshasa", "kenya"],
+  ["kinshasa", "johannesburg"],
+  ["johannesburg", "south-africa"],
+  ["addis-ababa", "kenya"],
+  ["addis-ababa", "egypt"],
+  ["addis-ababa", "dubai"],
+  ["dar-es-salaam", "kenya"],
+  ["dar-es-salaam", "addis-ababa"],
+  ["dubai", "egypt"],
+  ["dubai", "india"],
+  ["dubai", "china"],
+  ["dubai", "bangkok"],
+  ["bangkok", "india"],
+  ["bangkok", "china"],
+];
 
 function Badge({
   p,
@@ -257,7 +385,7 @@ function Badge({
       cy={p.y}
       r={19}
       fill="none"
-      stroke="var(--color-brand-soft)"
+      stroke="var(--color-fx-orange)"
       strokeWidth={2}
       style={{
         transformOrigin: origin,
@@ -291,14 +419,7 @@ function Badge({
       {active ? ring(pingDelay) : null}
       {active && p.dark ? ring(pingDelay + PING_PERIOD / 2) : null}
       <circle cx={p.x} cy={p.y} r={19} fill="var(--color-ink)" stroke="#ffffff" strokeWidth={2} />
-      <image
-        href="/logo.png"
-        x={p.x - 14}
-        y={p.y - 14}
-        width={28}
-        height={28}
-        preserveAspectRatio="xMidYMid meet"
-      />
+      <circle cx={p.x} cy={p.y} r={p.dark ? 6 : 5} fill="var(--color-fx-orange)" />
       {p.dark ? (
         <g>
           <rect
@@ -383,7 +504,8 @@ export function PaystackHeroMap({ region }: { region: HeroRegion }) {
   // Norway, India, China) so other continents carry the same Nairobi badge.
   const visible = (p: PointerDef) =>
     p.region === region ||
-    (region === "africa" && ["brazil", "uk", "norway", "india", "china"].includes(p.id));
+    (region === "africa" &&
+      ["brazil", "uk", "norway", "india", "china", "dubai", "bangkok"].includes(p.id));
   // Pings begin after the last pin has dropped in, then take turns in list order.
   const shown = POINTERS.filter(visible);
   const settled = Math.max(...shown.map((p) => p.delay)) + 0.7;
@@ -396,7 +518,7 @@ export function PaystackHeroMap({ region }: { region: HeroRegion }) {
       className="absolute top-0 h-full w-auto max-w-none transition-all ease-in-out"
       style={{ left: PAN[region], transitionDuration: "2000ms" }}
       role="img"
-      aria-label="Where TrioPay moves money"
+      aria-label="Where ICOLINK moves money"
     >
       {/* Off the Americas view, mask most of the Americas (and Greenland /
           Iceland) away so no dotted coastline sits beside or behind the hero
@@ -430,6 +552,30 @@ export function PaystackHeroMap({ region }: { region: HeroRegion }) {
         }}
       />
       <g className="pointer-events-none" dangerouslySetInnerHTML={{ __html: MAP_DEFS }} />
+      {/* Interconnection mesh between the visible city nodes, drawn under the
+          badges so every line starts and ends at a node's rim. */}
+      <g className="pointer-events-none">
+        {LINKS.map(([a, b]) => {
+          const from = shown.find((p) => p.id === a);
+          const to = shown.find((p) => p.id === b);
+          if (!from || !to) return null;
+          return (
+            <line
+              key={`${a}-${b}`}
+              x1={from.x}
+              y1={from.y}
+              x2={to.x}
+              y2={to.y}
+              stroke="var(--color-fx-orange)"
+              strokeOpacity={0.45}
+              strokeWidth={1.8}
+              strokeLinecap="round"
+              strokeDasharray="5 7"
+              className="map-link"
+            />
+          );
+        })}
+      </g>
       {POINTERS.map((p) => (
         <Badge
           key={p.id}

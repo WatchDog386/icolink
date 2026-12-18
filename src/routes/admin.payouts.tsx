@@ -440,7 +440,7 @@ function ReviewDialog({
             checked={decision === "reject"}
             onSelect={() => setDecision("reject")}
             title="Reject it"
-            detail="Mark the payment failed. Return the customer's money outside TrioPay."
+            detail="Mark the payment failed. Return the customer's money outside ICOLINK."
           />
         </div>
         <label className="block">

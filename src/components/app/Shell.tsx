@@ -728,12 +728,12 @@ function SupportButton() {
               </span>
             </button>
             <a
-              href="mailto:hello@triopay.io"
+              href="mailto:hello@ICOLINK.io"
               className="block px-[16px] py-[10px] transition-colors hover:bg-[#f5f5f5]"
             >
               <span className="block text-[14px] font-medium text-dash-text">Email support</span>
               <span className="block text-[13px] text-dash-muted">
-                hello@triopay.io · replies in ~2 h
+                hello@ICOLINK.io · replies in ~2 h
               </span>
             </a>
             <Link

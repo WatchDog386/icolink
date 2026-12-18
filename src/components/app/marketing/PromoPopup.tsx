@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ActionPill, OutlinePill } from "@/components/app/marketing/fx";
 import { cn } from "@/lib/utils";
 
-const DISMISSED_KEY = "triopay:promo-dismissed";
+const DISMISSED_KEY = "icolink:contact-prompt-dismissed";
 /** How long a dismissal keeps the advert away. */
 const SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;
 /** How long a visitor stays on one page before the advert opens. */
@@ -86,34 +86,34 @@ export function PromoPopup() {
           </DialogPrimitive.Close>
 
           <img
-            src="/triopay-laptop.webp"
-            alt=""
-            width={854}
-            height={532}
+            src="/gettoknowicolink.jpg.jpeg"
+            alt="ICOLINK technicians working on a network connection"
+            width={1204}
+            height={1024}
             className="mx-auto h-auto w-[200px] sm:w-[260px]"
           />
           <DialogPrimitive.Title className="mx-auto mt-4 max-w-[580px] text-balance fs-26 font-semibold lh-34 sm:fs-34 sm:lh-42">
-            Every way Kenya pays, at your fingertips.
+            Looking for internet service in your area?
           </DialogPrimitive.Title>
           <DialogPrimitive.Description className="mt-3 fs-15 lh-22">
-            Choose the TrioPay account for you.
+            Ask ICOLINK about packages, installation and service availability.
           </DialogPrimitive.Description>
 
           <div className="mt-6 grid gap-4 sm:grid-cols-2 sm:gap-6">
             <Offer
-              title="Open a live business account."
-              body="Accept M-Pesa, Airtel Money and cards with transparent pricing and T+1 settlement."
+              title="Explore internet packages."
+              body="Choose a service area to see the listed monthly internet plans."
             >
-              <ActionPill to="/register" onClick={dismiss}>
-                Open an account
+              <ActionPill to="/pricing" onClick={dismiss}>
+                View packages
               </ActionPill>
             </Offer>
             <Offer
-              title="Try the free sandbox."
-              body="Test drive the API risk-free, with sandbox keys, an STK push simulator and no card required."
+              title="Contact our team."
+              body="Ask ICOLINK about internet installation, CCTV or service availability."
             >
-              <OutlinePill to="/developers" onClick={dismiss}>
-                Explore the sandbox
+              <OutlinePill to="/contact" onClick={dismiss}>
+                Contact ICOLINK
               </OutlinePill>
             </Offer>
           </div>

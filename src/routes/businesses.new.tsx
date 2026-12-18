@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/businesses/new")({
   head: () => ({
-    meta: [{ title: "Add a new business — TrioPay" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Add a new business — ICOLINK" }, { name: "robots", content: "noindex" }],
   }),
   component: NewBusinessPage,
 });
@@ -91,9 +91,9 @@ function NewBusinessForm() {
   return (
     <div className="min-h-screen bg-dash-canvas font-sans text-dash-text">
       <header className="flex h-[66px] items-center justify-between border-b border-dash-line bg-white px-[16px] sm:px-[30px]">
-        <Link to="/" className="flex items-center gap-[8px]" aria-label="TrioPay home">
+        <Link to="/" className="flex items-center gap-[8px]" aria-label="ICOLINK home">
           <LogoMark className="h-[36px]" />
-          <span className="text-[20px] font-medium text-dash-text">TrioPay</span>
+          <span className="text-[20px] font-medium text-dash-text">ICOLINK</span>
         </Link>
         <Link
           to="/dashboard"

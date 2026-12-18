@@ -5,7 +5,7 @@ import { sectionTitleCls, Tile, useLiveQuery } from "@/components/app/live/ui";
 import { liveApi } from "@/lib/live-api";
 
 export const Route = createFileRoute("/v2/settings/roles")({
-  head: () => ({ meta: [{ title: "Roles — Settings — TrioPay" }] }),
+  head: () => ({ meta: [{ title: "Roles — Settings — ICOLINK" }] }),
   component: RolesSettings,
 });
 

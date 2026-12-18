@@ -14,11 +14,11 @@ import {
 export const Route = createFileRoute("/_marketing/compliance")({
   head: () => ({
     meta: [
-      { title: "Compliance — TrioPay" },
+      { title: "Service standards & compliance — ICOLINK" },
       {
         name: "description",
         content:
-          "How TrioPay protects customer funds, secures data, and operates within the CBK's payment service provider guidelines.",
+          "How ICOLINK protects customer data, installs reliable connections and serves homes, businesses and communities in Kenya.",
       },
     ],
   }),
@@ -28,52 +28,52 @@ export const Route = createFileRoute("/_marketing/compliance")({
 const pillars = [
   {
     icon: ShieldCheck,
-    title: "Segregated customer funds",
-    body: "Merchant balances sit in ring-fenced settlement accounts, entirely separate from TrioPay's operating capital. Funds owed to merchants are never used to fund company operations.",
+    title: "Reliable connectivity",
+    body: "We plan capacity and monitor our network so that homes and businesses stay connected, and we respond quickly when a fault appears.",
   },
   {
     icon: Lock,
     title: "Data protection",
-    body: "TLS 1.2+ in transit, AES-256 at rest, and card data that never touches our application servers — it's tokenised at the acquirer instead.",
+    body: "TLS 1.2+ in transit, AES-256 at rest, private storage for installation documents, and access limited to the staff who need it.",
   },
   {
     icon: Users,
-    title: "Know Your Customer",
-    body: "Every merchant completes business verification — registration documents, director ID, proof of address — before moving to live payments.",
+    title: "Fair, clear pricing",
+    body: "Monthly package prices are listed by service area, with no hidden extras. Any installation or equipment charge is explained before work begins.",
   },
   {
     icon: FileCheck,
-    title: "Auditability",
-    body: "Every state change writes an immutable audit entry attributable to a user or API key: payments, refunds, settings, key rotation.",
+    title: "Installation quality",
+    body: "Our field technicians install, test and confirm every connection before activation, and explain the equipment and how to get support.",
   },
   {
     icon: Fingerprint,
     title: "Access control",
-    body: "Role-based permissions per team member, scoped API keys, and merchant-isolated data with no cross-tenant read path.",
+    body: "Role-based permissions for our team, secure account access, and customer records kept separate with no cross-account read path.",
   },
   {
     icon: Siren,
-    title: "Fraud monitoring",
-    body: "Velocity spikes, device anomalies and blocklist matches are scored before funds move. Flagged transactions are held for manual review.",
+    title: "Fault monitoring",
+    body: "We watch for network and equipment problems so we can act early, and we keep customers informed about significant disruptions.",
   },
 ];
 
 const prose = [
   {
-    title: "Regulatory framework",
-    body: "TrioPay operates around the Central Bank of Kenya's payment service provider framework and the Data Protection Act, 2019. Merchant onboarding, transaction monitoring and record retention are all designed against those requirements.",
+    title: "Service standards",
+    body: "ICOLINK designs its internet and CCTV services around the needs of homes, businesses and communities in Nyahururu, Maralal, Ol Kalou and Ma4. We confirm coverage before installation and aim to respond to support requests within one business day.",
   },
   {
-    title: "Card data handling",
-    body: "Card transactions route through PCI DSS-compliant acquiring partners. TrioPay never stores full card numbers, and hosted checkout fields are served directly from the acquirer's tokenisation domain so raw card data bypasses our infrastructure entirely.",
+    title: "Data protection",
+    body: "We handle personal data under the Data Protection Act, 2019. Installation documents, contact details and site information are kept in private storage and used only to provide and support your service.",
   },
   {
-    title: "Record retention",
-    body: "Transaction and KYC records are retained for a minimum of seven years to meet financial record-keeping obligations, then disposed of under a documented schedule.",
+    title: "Equipment and installation",
+    body: "We install and test the equipment needed to deliver your service. We explain any site requirements, equipment and access needs before work begins, and we help you understand how to keep your connection secure.",
   },
   {
     title: "Incident response",
-    body: "Security incidents follow a documented response plan: contain, assess, notify. Affected merchants are notified directly, and material incidents are published to the status page with a post-incident write-up.",
+    body: "Network and security incidents follow a documented response plan: contain, assess, notify. Affected customers are told directly, and material incidents are shared with a clear explanation of what happened and what we did.",
   },
 ];
 
@@ -82,13 +82,13 @@ function CompliancePage() {
     <>
       <PageHero
         dark
-        eyebrow="Security & compliance"
-        title="Built to hold"
-        highlight="real money"
-        description="Payments infrastructure carries a higher bar than most software. Here's how TrioPay meets it."
+        eyebrow="Service & security"
+        title="Built to keep you"
+        highlight="connected"
+        description="Reliable internet and CCTV carry a high standard. Here's how ICOLINK meets it."
       >
         <div className="mt-10 flex flex-wrap gap-3">
-          <PrimaryLink to="/contact">Request documentation</PrimaryLink>
+          <PrimaryLink to="/contact">Talk to our team</PrimaryLink>
           <SecondaryLink to="/privacy" dark>
             Read the privacy policy
           </SecondaryLink>
@@ -97,9 +97,9 @@ function CompliancePage() {
 
       <Section tone="mist">
         <SectionHeading
-          eyebrow="Controls"
-          title="Six controls that never bend"
-          lead="These aren't roadmap items. Each one is enforced in the platform today, and audited internally each quarter."
+          eyebrow="Commitments"
+          title="Six commitments that never bend"
+          lead="These aren't roadmap items. Each one is part of how we serve homes, businesses and communities today."
         />
         <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {pillars.map((p) => (
@@ -117,8 +117,8 @@ function CompliancePage() {
           <div className="lg:sticky lg:top-28">
             <SectionHeading
               eyebrow="Detail"
-              title="Regulatory posture"
-              lead="The long-form version, for the security questionnaire in your inbox."
+              title="How we work"
+              lead="The long-form version, for anyone who wants to know what to expect."
             />
           </div>
           <div className="space-y-10">
@@ -133,11 +133,11 @@ function CompliancePage() {
       </Section>
 
       <CtaBand
-        title="Have a security question?"
-        lead="Report a vulnerability or request our latest compliance documentation."
-        primary={{ to: "/contact", label: "Contact security team" }}
+        title="Have a question about our service?"
+        lead="Ask about coverage, installation or how we protect your data."
+        primary={{ to: "/contact", label: "Contact ICOLINK" }}
         secondary={{ to: "/terms", label: "Read the terms" }}
-        note="security@triopay.io"
+        note="icolinktechnologies@gmail.com"
       />
     </>
   );

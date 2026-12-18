@@ -26,7 +26,7 @@ import { toast } from "@/lib/actions";
 import { shortDate } from "@/lib/format";
 
 export const Route = createFileRoute("/v2/transfer-recipients")({
-  head: () => ({ meta: [{ title: "Transfer recipients — TrioPay" }] }),
+  head: () => ({ meta: [{ title: "Transfer recipients — ICOLINK" }] }),
   component: RecipientsPage,
 });
 

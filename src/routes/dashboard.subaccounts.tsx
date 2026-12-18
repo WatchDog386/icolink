@@ -17,12 +17,12 @@ import { toast } from "@/lib/actions";
 export const Route = createFileRoute("/dashboard/subaccounts")({
   head: () => ({
     meta: [
-      { title: "Subaccounts — TrioPay" },
+      { title: "Subaccounts — ICOLINK" },
       {
         name: "description",
         content: "Branches, suppliers and partners that receive a share of your payments.",
       },
-      { property: "og:title", content: "Subaccounts — TrioPay" },
+      { property: "og:title", content: "Subaccounts — ICOLINK" },
       { property: "og:description", content: "Manage the accounts your payments are split with." },
     ],
   }),

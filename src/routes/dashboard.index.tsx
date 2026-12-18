@@ -14,13 +14,13 @@ import { formatMoney } from "@/lib/mock";
 export const Route = createFileRoute("/dashboard/")({
   head: () => ({
     meta: [
-      { title: "Home — TrioPay Dashboard" },
+      { title: "Home — ICOLINK Dashboard" },
       {
         name: "description",
         content:
           "Revenue, success rate, payment issues and your next payout across M-Pesa, Airtel Money and cards.",
       },
-      { property: "og:title", content: "Home — TrioPay Dashboard" },
+      { property: "og:title", content: "Home — ICOLINK Dashboard" },
       {
         property: "og:description",
         content: "Unified dashboard for M-Pesa, Airtel Money and card payments in Kenya.",

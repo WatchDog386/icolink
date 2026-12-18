@@ -16,7 +16,7 @@ import { dateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/v2/balance/history")({
-  head: () => ({ meta: [{ title: "Balance history — TrioPay" }] }),
+  head: () => ({ meta: [{ title: "Balance history — ICOLINK" }] }),
   component: BalanceHistoryPage,
 });
 

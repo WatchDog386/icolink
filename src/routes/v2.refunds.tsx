@@ -23,7 +23,7 @@ import { toast } from "@/lib/actions";
 import { shortDate } from "@/lib/format";
 
 export const Route = createFileRoute("/v2/refunds")({
-  head: () => ({ meta: [{ title: "Refunds — TrioPay" }] }),
+  head: () => ({ meta: [{ title: "Refunds — ICOLINK" }] }),
   component: RefundsPage,
 });
 
@@ -121,7 +121,7 @@ function RefundsPage() {
       >
         {selected?.status === "processing" && selected.awaiting_operator ? (
           <p className="rounded-[8px] bg-lv-soft px-[12px] py-[10px] text-[13px] text-lv-body">
-            This channel has no automatic refunds yet, so the TrioPay team sends it by hand during
+            This channel has no automatic refunds yet, so the ICOLINK team sends it by hand during
             business hours. The money has left your balance.
           </p>
         ) : selected?.status === "failed" ? (

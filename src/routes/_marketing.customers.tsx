@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Check, ChevronLeft, ChevronRight, Headset, Smartphone, Wallet, Zap } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Headset, Smartphone, Wifi, Zap } from "lucide-react";
 import type { ReactNode } from "react";
 import { useRef } from "react";
 import {
@@ -16,11 +16,11 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_marketing/customers")({
   head: () => ({
     meta: [
-      { title: "Customers — TrioPay for every business" },
+      { title: "Internet Services | ICOLINK Technologies Limited" },
       {
         name: "description",
         content:
-          "From market stalls to nationwide chains, see how entrepreneurs, startups, corporates and global brands get paid with TrioPay.",
+          "Explore ICOLINK home internet, business internet, installation, customer support and CCTV installation services.",
       },
     ],
   }),
@@ -70,9 +70,9 @@ function Hero() {
     <section style={{ background: BLUE_GRADIENT }}>
       <div className="page-container">
         <div className="mx-auto max-w-[950px] pb-[130px] pt-[110px] text-center lg:pb-[161px] lg:pt-[121px]">
-          <h1 className={cn(fxPageH1, "text-white")}>TrioPay for every business</h1>
+          <h1 className={cn(fxPageH1, "text-white")}>Internet services for homes and businesses</h1>
           <p className="mx-auto mt-[20px] max-w-[640px] fs-18 leading-[1.4] text-white">
-            One payments platform. Four ways to grow — trusted by 2,400+ businesses across Kenya.
+            Home internet, business internet, installation and CCTV services from ICOLINK.
           </p>
         </div>
       </div>
@@ -83,9 +83,9 @@ function Hero() {
 /* ─────────────────────────────────────────────── numbered steps, navy band */
 
 const steps = [
-  { title: "Sign up", body: "for a free account" },
-  { title: "Verify", body: "your business, once" },
-  { title: "Get paid", body: "by M-Pesa, Airtel Money and cards" },
+  { title: "Choose", body: "your service area" },
+  { title: "Explore", body: "monthly internet plans" },
+  { title: "Connect", body: "with the ICOLINK team" },
 ];
 
 /**
@@ -209,49 +209,48 @@ function GrowthStages() {
         <div className="rounded-[10px] bg-fx-bg px-[20px] shadow-[0_0_10px_0_rgb(0_0_0/0.14)] sm:px-[40px] lg:px-[60px]">
           <Promo
             id="entrepreneurs"
-            title="For entrepreneurs"
-            lead="Ideal if you sell through a shop, a stall or WhatsApp. Start taking payments the same day, with no code and no monthly fee."
+            title="Home internet"
+            lead="Internet packages for households, entertainment, learning and everyday online activities."
             bullets={[
-              "Payment links you can share in a chat in ten seconds",
-              "M-Pesa and Airtel Money at 1.5%, capped at KES 300",
-              "Money in your account the next business day",
+              "Monthly plans listed by service area",
+              "Options from 8 Mbps to 35 Mbps across listed areas",
+              "Contact ICOLINK to confirm availability at your address",
             ]}
-            primary={{ to: "/register", label: "Create a free account" }}
-            secondary={{ to: "/pay/ORDER-12345", label: "Try the live demo" }}
-            more={{ to: "/pricing", label: "Read more on pricing" }}
-            img="https://i.pinimg.com/1200x/e2/bf/1d/e2bf1dde12c7a5550bdd494327caf8b1.jpg"
-            alt="Fresh produce on a grocery shelf"
+            primary={{ to: "/pricing", label: "View internet packages" }}
+            secondary={{ to: "/contact", label: "Ask about availability" }}
+            more={{ to: "/pricing", label: "See service areas and prices" }}
+            img="/icolinkimage.jpg.jpeg"
+            alt="ICOLINK team member helping a customer with internet services"
           />
           <Promo
             id="startups"
             imageLeft
-            title="For startups"
-            lead="Built for teams shipping a product: one API for every rail, and a sandbox that behaves like production."
+            title="Business internet"
+            lead="Connectivity solutions for businesses that depend on reliable internet access."
             bullets={[
-              "Typed SDKs for Node, PHP and Python",
-              "An STK simulator, so you never test on a real phone",
-              "Subscriptions with retries and dunning out of the box",
+              "Internet service for business needs",
+              "Contact our team to ask about local availability",
+              "Installation enquiries handled by ICOLINK support",
             ]}
-            primary={{ to: "/register", label: "Get sandbox keys" }}
-            more={{ to: "/docs", label: "Read more in the docs" }}
-            footnote="*Sandbox access is free and needs no card. Live keys are issued once your business is verified."
-            img={unsplash("1498050108023-c5249f4df085")}
-            alt="A laptop showing code"
+            primary={{ to: "/contact", label: "Contact ICOLINK" }}
+            more={{ to: "/pricing", label: "Explore internet packages" }}
+            img="/project1.jpg.jpeg"
+            alt="ICOLINK technicians working on a connectivity project"
           />
           <Promo
             id="corporates"
-            title="For corporates"
-            lead="Collections and payouts at volume, with settlement your finance team can reconcile to the shilling."
+            title="Internet installation"
+            lead="Contact ICOLINK to ask about installation and service availability in your area."
             bullets={[
-              "Itemised T+1 settlement that matches your bank statement",
-              "Bulk payouts to wallets, Paybills, Tills and banks",
-              "A named integration engineer above KES 1M a month",
+              "Ask about service availability at your location",
+              "Get in touch with our team about installation",
+              "Discuss the right package for your needs",
             ]}
-            primary={{ to: "/contact", label: "Talk to sales" }}
-            secondary={{ to: "/pricing", label: "See pricing" }}
-            more={{ to: "/compliance", label: "Read more on compliance" }}
-            img={unsplash("1454165804606-c3d57bc86b40")}
-            alt="A team reviewing figures at a table"
+            primary={{ to: "/contact", label: "Ask about installation" }}
+            secondary={{ to: "/pricing", label: "See packages" }}
+            more={{ to: "/contact", label: "Contact our team" }}
+            img="/project3.jpg.jpeg"
+            alt="ICOLINK technicians installing network equipment"
           />
         </div>
       </div>
@@ -264,17 +263,17 @@ function GrowthStages() {
 const moreOptions = [
   {
     id: "global",
-    title: "For global brands",
-    body: "Take M-Pesa, Airtel Money and cards from Kenyan customers through one integration, with international cards and settlement to your bank.",
-    to: "/pricing",
-    label: "See international pricing",
+    title: "CCTV installation",
+    body: "CCTV installation solutions for homes and businesses.",
+    to: "/contact",
+    label: "Ask about CCTV installation",
   },
   {
     id: "marketplaces",
-    title: "Marketplaces and platforms",
-    body: "Split each payment between your sellers and your platform automatically, with subaccounts and itemised settlement for each.",
+    title: "Customer support",
+    body: "Get in touch with ICOLINK about packages, availability and services.",
     to: "/contact",
-    label: "Talk to sales",
+    label: "Contact ICOLINK",
   },
 ];
 
@@ -284,9 +283,9 @@ function MoreOptions() {
       <div className={cn("page-container", fxPad)}>
         <div className="grid gap-[40px] rounded-[10px] bg-white p-[24px] sm:p-[40px] lg:grid-cols-[1.2fr_1fr_1fr] lg:gap-[30px] lg:p-[50px]">
           <div>
-            <h2 className={cn(fxPageH2, "text-fx-navy")}>More ways to use TrioPay</h2>
+            <h2 className={cn(fxPageH2, "text-fx-navy")}>More ways ICOLINK can help</h2>
             <p className={cn(copy, "mt-[20px]")}>
-              For businesses whose needs go beyond a single checkout.
+              Explore internet, installation, CCTV and customer support services.
             </p>
           </div>
           {moreOptions.map((o) => (
@@ -311,49 +310,48 @@ function MoreOptions() {
   );
 }
 
-/* ──────────────────────────────────────────── why TrioPay, the navy band */
+/* ──────────────────────────────────────────── why ICOLINK, the navy band */
 
 const whyTeasers = [
   {
     icon: Zap,
-    title: "Payments that go through",
-    body: "Smart routing and retries keep more than 92%* of M-Pesa prompts completing.",
-    to: "/status",
-    label: "Success rates",
+    title: "Reliable connectivity",
+    body: "ICOLINK provides internet solutions for homes, businesses and communities.",
+    to: "/about",
+    label: "About ICOLINK",
   },
   {
-    icon: Wallet,
-    title: "Money you can account for",
-    body: "A double-entry ledger behind every shilling, and a settlement report that matches your bank.",
-    to: "/how-it-works",
-    label: "How settlement works",
+    icon: Wifi,
+    title: "Packages by area",
+    body: "Browse the monthly internet plans listed for each service area.",
+    to: "/pricing",
+    label: "See internet packages",
   },
   {
     icon: Smartphone,
-    title: "Built for Kenyan rails",
-    body: "M-Pesa, Airtel Money, Pesalink and cards, with payouts to wallets, Paybills, Tills and banks.",
+    title: "Services for everyday needs",
+    body: "Home internet, business internet, installation and CCTV installation.",
     to: "/pricing",
-    label: "Payment methods",
+    label: "Explore our services",
   },
   {
     icon: Headset,
     title: "Support that answers",
-    body: "A Nairobi team that knows Daraja error codes, and replies inside one business day.",
+    body: "Contact our team for help with packages, availability and services.",
     to: "/contact",
     label: "Contact support",
   },
 ];
 
-function WhyTrioPay() {
+function WhyICOLINK() {
   return (
     <section className="bg-fx-navy">
       <div className={cn("page-container", fxPad)}>
         <div className="mx-auto max-w-[760px] text-center">
-          <h2 className={cn(fxPageH2, "text-white")}>Why TrioPay?</h2>
+          <h2 className={cn(fxPageH2, "text-white")}>Why ICOLINK?</h2>
           <p className={cn(copyDark, "mt-[20px]")}>
-            Our mission is to make getting paid as easy as taking cash. Whether your customers pay
-            on their phone, on your website or at your counter, every payment lands in one dashboard
-            and one ledger.
+            ICOLINK connects homes, businesses and communities with reliable internet, affordable
+            packages and customer support.
           </p>
         </div>
 
@@ -375,18 +373,18 @@ function WhyTrioPay() {
         <div className="mt-[60px] flex flex-col-reverse gap-[30px] rounded-[10px] border border-white/40 p-[24px] sm:p-[40px] lg:flex-row-reverse lg:items-center">
           <div className="lg:flex-1">
             <img
-              src={unsplash("1522202176988-66273c2fd55f")}
-              alt="Colleagues working together at a laptop"
+              src="/gettoknowicolink.jpg.jpeg"
+              alt="ICOLINK technicians working on a network connection"
               loading="lazy"
               className="aspect-[3/2] w-full rounded-[10px] object-cover"
             />
           </div>
           <div className="lg:flex-1 lg:pr-[30px]">
-            <h2 className={cn(fxPageH2, "text-white")}>Who we are</h2>
+            <h2 className={cn(fxPageH2, "text-white")}>ICOLINK Technologies Limited</h2>
             <p className={cn(copyDark, "mt-[20px]")}>
-              TrioPay is a Nairobi team of engineers, finance people and support staff. Since 2023
-              we&apos;ve helped more than 2,400 businesses take M-Pesa, Airtel Money and cards — KES
-              48B a year — through one integration and one ledger.
+              We provide internet solutions designed to help homes, businesses and communities stay
+              connected. Our focus is reliable connectivity, affordable packages and customer
+              support.
             </p>
             <ArrowLink to="/about" tone="white" className="mt-[24px]">
               About us
@@ -395,43 +393,47 @@ function WhyTrioPay() {
         </div>
 
         <p className="mt-[30px] fs-13 lh-20 text-white/70">
-          *Rolling 30-day M-Pesa STK success rate across all TrioPay merchants.
+          Contact ICOLINK to confirm service availability in your area.
         </p>
       </div>
     </section>
   );
 }
 
-/* ─────────────────────────────── how customers can pay: centred image cards */
+/* ─────────────────────────────── the services we offer: centred image cards */
 
 const methods = [
   {
-    label: "M-Pesa",
-    body: "STK push, Paybill and Till — the way most of Kenya pays.",
-    link: "M-Pesa pricing",
-    img: "https://i.pinimg.com/736x/ff/99/6c/ff996c7c0ad94c9bd93002b69dcd5ff0.jpg",
-    alt: "Mobile payments in Kenya",
+    label: "Home internet",
+    body: "Monthly packages for households, entertainment, learning and everyday browsing.",
+    link: "See home packages",
+    to: "/pricing",
+    img: "/icolinkimage.jpg.jpeg",
+    alt: "ICOLINK team member helping a customer",
   },
   {
-    label: "Airtel Money",
-    body: "A payment prompt straight to your customer's Airtel line.",
-    link: "Airtel Money pricing",
-    img: unsplash("1512941937669-90a1b58e7e9c"),
-    alt: "A phone on a desk",
+    label: "Business internet",
+    body: "Reliable connectivity for businesses that depend on being online.",
+    link: "Ask about business internet",
+    to: "/contact",
+    img: "/project1.jpg.jpeg",
+    alt: "ICOLINK technicians working on a connectivity project",
   },
   {
-    label: "Cards",
-    body: "Visa and Mastercard, from Kenya and around the world.",
-    link: "Card pricing",
-    img: unsplash("1556742049-0cfed4f6a45d"),
-    alt: "A customer paying at a shop counter",
+    label: "CCTV installation",
+    body: "Camera systems installed for homes and businesses by our field team.",
+    link: "Ask about CCTV installation",
+    to: "/contact",
+    img: "/project3.jpg.jpeg",
+    alt: "ICOLINK technicians installing equipment",
   },
   {
-    label: "Bank transfer",
-    body: "Pesalink transfers from any Kenyan bank, matched automatically.",
-    link: "Bank transfer pricing",
-    img: unsplash("1554224155-6726b3ff858f"),
-    alt: "Paperwork and a calculator on a desk",
+    label: "Customer support",
+    body: "Help with packages, availability, faults and the services we install.",
+    link: "Contact support",
+    to: "/contact",
+    img: "/gettoknowicolink.jpg.jpeg",
+    alt: "ICOLINK team at work",
   },
 ];
 
@@ -440,10 +442,10 @@ function WaysToPay() {
     <section className="bg-white">
       <div className="page-container pb-[110px] pt-[60px] lg:pb-[130px] lg:pt-[80px]">
         <div className="mx-auto max-w-[760px] text-center">
-          <h2 className={cn(fxPageH2, "text-fx-navy")}>How can your customers pay?</h2>
+          <h2 className={cn(fxPageH2, "text-fx-navy")}>What we can set up for you</h2>
           <p className={cn(copy, "mt-[16px]")}>
-            Whether they carry M-Pesa, an Airtel line or a card, your customers pay the way they
-            prefer, and it all settles to one account.
+            From home internet to CCTV installation, ICOLINK covers the services homes and
+            businesses ask us for.
           </p>
         </div>
         <div className="mt-[40px] grid gap-[20px] sm:grid-cols-2 lg:grid-cols-4">
@@ -461,7 +463,7 @@ function WaysToPay() {
               <div className="flex flex-1 flex-col p-[24px]">
                 <h3 className={cn(cardTitle, "text-fx-navy")}>{m.label}</h3>
                 <p className={cn(copy, "mt-[8px] flex-1")}>{m.body}</p>
-                <ArrowLink to="/pricing" className="mt-[20px]">
+                <ArrowLink to={m.to} className="mt-[20px]">
                   {m.link}
                 </ArrowLink>
               </div>
@@ -491,13 +493,13 @@ function GetStarted() {
           <div>
             <h2 className="fs-24 font-normal lh-30">It&apos;s easy to get started</h2>
             <p className={cn(copyDark, "mt-[10px]")}>
-              It&apos;s quick and easy to open your account with us.
+              Tell us where you are and we&apos;ll confirm availability.
               <br />
-              Apply online in minutes with our simple, secure form.
+              We&apos;ll recommend a package and arrange installation.
             </p>
           </div>
-          <ActionPill to="/register" className="shrink-0">
-            Create a free account
+          <ActionPill to="/contact" className="shrink-0">
+            Check availability
           </ActionPill>
         </div>
       </div>
@@ -510,21 +512,21 @@ function GetStarted() {
 /** From the video tutorials page, with a still that fits each subject. */
 const tutorials = [
   {
-    title: "TrioPay in 5 minutes: signup to first payment",
+    title: "Getting connected: from enquiry to installation",
     length: "5:12",
     chapter: "Getting started",
     img: unsplash("1559526324-4b87b5e36e44"),
   },
   {
-    title: "Taking your first M-Pesa payment",
+    title: "Setting up your home Wi-Fi",
     length: "7:24",
-    chapter: "Getting started",
+    chapter: "Installation",
     img: unsplash("1512941937669-90a1b58e7e9c"),
   },
   {
-    title: "Reading the dashboard: payments, payouts, settlements",
+    title: "Caring for your CCTV system",
     length: "6:03",
-    chapter: "Dashboard",
+    chapter: "CCTV",
     img: unsplash("1551288049-bebda4e38f71"),
   },
 ];
@@ -535,9 +537,9 @@ function Tutorials() {
     <section className="bg-fx-bg">
       <div className="page-container pb-[60px] pt-[60px] lg:pb-[80px] lg:pt-[80px]">
         <div className="mx-auto max-w-[760px] text-center">
-          <h2 className={cn(fxPageH2, "text-fx-navy")}>TrioPay dashboard tutorials</h2>
+          <h2 className={cn(fxPageH2, "text-fx-navy")}>ICOLINK service guides</h2>
           <p className={cn(copy, "mt-[16px]")}>
-            Find out how TrioPay works with these short and informative video guides.
+            Short guides to getting connected and looking after your service.
           </p>
         </div>
         <div className="mt-[40px] grid gap-[30px] md:grid-cols-3">
@@ -583,45 +585,45 @@ function Tutorials() {
 const quotes = [
   {
     quote:
-      "M-Pesa failures dropped from 11% to under 3% in a month. The retry logic and status polling just work, so we stopped writing our own.",
+      "The team checked our area, installed the connection and had us online quickly. The signal has been steady ever since.",
     person: "Grace Wanjiru",
-    company: "Founder, Duka Fresh",
+    company: "Homeowner, Nyahururu",
   },
   {
     quote:
-      "I sell through WhatsApp. A payment link takes ten seconds to make and the money is in my till the next morning.",
+      "We rely on the internet all day for orders. Since ICOLINK installed our business connection, the team has been quick to help whenever we call.",
     person: "Amina Hassan",
     company: "Owner, Kaskazi Foods",
   },
   {
     quote:
-      "We integrated in an afternoon. The sandbox STK simulator meant we never touched a real phone until go-live.",
+      "Installation was clean and the technicians explained everything. Our CCTV system has given us real peace of mind.",
     person: "Faith Achieng",
-    company: "CTO, Nuru Health",
+    company: "Manager, Nuru Health",
   },
   {
     quote:
-      "Subscriptions on M-Pesa were the blocker for our whole model. Dunning and retries came out of the box.",
+      "Our learners need reliable internet for lessons. The connection has held up well, and support answers when we need them.",
     person: "Wanjiku Njoroge",
-    company: "Co-founder, Somo Learning",
+    company: "Director, Somo Learning",
   },
   {
     quote:
-      "Reconciliation used to take two analysts a full day. Now finance exports the settlement file and they are done before the standup.",
+      "We moved to ICOLINK and the difference is noticeable. Availability checks and installation were straightforward.",
     person: "Brian Otieno",
-    company: "CFO, Safiri Travel",
+    company: "Operations, Safiri Travel",
   },
   {
     quote:
-      "Payouts to our 400 riders used to take three days through the bank. Now it is same-day, every day, and the ledger proves it.",
+      "The CCTV cameras were installed neatly and the team showed us how to review footage. We feel safer.",
     person: "Kevin Mutiso",
-    company: "Ops Lead, Boda Rides",
+    company: "Operations, Boda Rides",
   },
   {
     quote:
-      "We collect in Nairobi, hold dollars, and pay suppliers in London. One account replaced three banking relationships.",
+      "From the first call to the installation, everything was clear. The package fits our budget and the connection is reliable.",
     person: "Daniel Kimani",
-    company: "Finance Director, Jenga Homes",
+    company: "Homeowner, Ol Kalou",
   },
 ];
 
@@ -650,8 +652,8 @@ function Testimonials() {
             <div className="max-w-[640px]">
               <h2 className={cn(fxPageH2, "text-fx-navy")}>What our customers say</h2>
               <p className={cn(copy, "mt-[20px]")}>
-                Don&apos;t just take our word for it. Here&apos;s what the businesses running on
-                TrioPay tell us.
+                Don&apos;t just take our word for it. Here&apos;s what homes and businesses running
+                on ICOLINK tell us.
               </p>
             </div>
             <div className="flex shrink-0 gap-[8px]">
@@ -699,16 +701,16 @@ function Testimonials() {
   );
 }
 
-/* ──────────────────────── lower fees as you grow: titled bullets, image left */
+/* ──────────────────────── support as you grow: titled bullets, image left */
 
 const scaleBenefits: { title: string; body: ReactNode }[] = [
   {
-    title: "Volume pricing",
-    body: "Custom per-rail rates based on your monthly volume, reviewed as you grow.",
+    title: "Packages by area",
+    body: "Choose from the monthly internet packages listed for your service area.",
   },
   {
-    title: "A named account manager",
-    body: "One-to-one help from someone who knows your integration and your numbers.",
+    title: "A named support contact",
+    body: "One-to-one help from someone who knows your connection and your area.",
   },
   {
     title: "Priority support",
@@ -727,16 +729,16 @@ function ScalePromo() {
         <div className="flex flex-col items-center gap-[40px] lg:flex-row">
           <div className="w-full max-w-[450px] lg:w-1/2 lg:max-w-none lg:pr-[50px]">
             <img
-              src={unsplash("1604594849809-dfedbc827105")}
-              alt="Coins stacked on a surface"
+              src="/project1.jpg.jpeg"
+              alt="ICOLINK technicians working on a connection"
               loading="lazy"
               className="aspect-[4/3] w-full rounded-[10px] object-cover"
             />
           </div>
           <div className="w-full max-w-[450px] lg:w-1/2 lg:max-w-none">
-            <h2 className={cn(fxPageH2, "text-fx-navy")}>Lower your fees as you grow</h2>
+            <h2 className={cn(fxPageH2, "text-fx-navy")}>Support that grows with you</h2>
             <p className={cn(copy, "mt-[20px]")}>
-              Volume pricing and a dedicated team for businesses processing at scale.
+              Packages for homes and businesses, with a team that knows your area.
             </p>
             <ul className="mt-[30px] space-y-[28px]">
               {scaleBenefits.map((b) => (
@@ -752,7 +754,7 @@ function ScalePromo() {
               ))}
             </ul>
             <ArrowLink to="/contact" className="mt-[30px]">
-              Talk to sales
+              Talk to our team
             </ArrowLink>
           </div>
         </div>
@@ -772,19 +774,21 @@ function Close() {
           <div className="lg:flex-1">
             <img
               src={unsplash("1551288049-bebda4e38f71")}
-              alt="An analytics dashboard of payment figures on a tablet"
+              alt="A network operations dashboard on a tablet"
               loading="lazy"
               className="aspect-[3/2] w-full rounded-[10px] object-cover"
             />
           </div>
           <div className="lg:flex-1 lg:pr-[30px]">
-            <h2 className={cn(fxPageH2, "text-white")}>Low fees mean nothing if payments fail</h2>
+            <h2 className={cn(fxPageH2, "text-white")}>
+              A connection is only as good as its uptime
+            </h2>
             <p className={cn(copyDark, "mt-[20px]")}>
-              We work hard to get every payment through, and for transparency we publish our success
-              rates and uptime. Can your provider say that?
+              We work hard to keep every connection running, and we keep customers informed when
+              something goes wrong. Ask us about the service in your area.
             </p>
             <ArrowLink to="/status" tone="white" className="mt-[24px]">
-              View our stats
+              View service status
             </ArrowLink>
           </div>
         </div>
@@ -800,7 +804,7 @@ function CustomersPage() {
       <Steps />
       <GrowthStages />
       <MoreOptions />
-      <WhyTrioPay />
+      <WhyICOLINK />
       <WaysToPay />
       <GetStarted />
       <Tutorials />

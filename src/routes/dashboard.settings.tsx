@@ -35,12 +35,12 @@ export const Route = createFileRoute("/dashboard/settings")({
       : {},
   head: () => ({
     meta: [
-      { title: "Settings — TrioPay" },
+      { title: "Settings — ICOLINK" },
       {
         name: "description",
         content: "Your profile, business contacts, payout accounts, preferences and team.",
       },
-      { property: "og:title", content: "Settings — TrioPay" },
+      { property: "og:title", content: "Settings — ICOLINK" },
       { property: "og:description", content: "Profile, payout, preference and team settings." },
     ],
   }),
@@ -390,7 +390,7 @@ function Settings() {
           <h2 className="text-center text-[20px] text-dash-muted">Contact</h2>
           <p className="mx-auto mt-[10px] max-w-[560px] text-center text-[14px] leading-[21px] text-dash-text">
             As soon as a dispute (chargeback or fraud claim) is raised for a transaction or more
-            support is needed from your team, TrioPay will notify you at the email addresses you
+            support is needed from your team, ICOLINK will notify you at the email addresses you
             specify below.
           </p>
           <div className="mx-auto mt-[20px] max-w-[760px]">
@@ -696,7 +696,7 @@ function Settings() {
             <button
               onClick={() =>
                 toast.info(
-                  "To close this business, email hello@triopay.io from the owner's address",
+                  "To close this business, email hello@ICOLINK.io from the owner's address",
                 )
               }
               className="text-dash-red hover:underline"
@@ -795,7 +795,7 @@ function Settings() {
             "",
             `Requested by ${user?.name ?? ""} <${user?.email ?? ""}>`,
           ].join("\n");
-          window.location.href = `mailto:hello@triopay.io?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+          window.location.href = `mailto:hello@ICOLINK.io?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
           toast.success(
             "Your email app is open with the request. Send it and we'll take it from there.",
           );

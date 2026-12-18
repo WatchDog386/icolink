@@ -20,7 +20,7 @@ import { liveApi, type LivePlan } from "@/lib/live-api";
 import { toast } from "@/lib/actions";
 
 export const Route = createFileRoute("/v2/plans")({
-  head: () => ({ meta: [{ title: "Plans — TrioPay" }] }),
+  head: () => ({ meta: [{ title: "Plans — ICOLINK" }] }),
   component: PlansPage,
 });
 

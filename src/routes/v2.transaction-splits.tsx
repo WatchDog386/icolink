@@ -31,7 +31,7 @@ import { shortDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/v2/transaction-splits")({
-  head: () => ({ meta: [{ title: "Transaction splits — TrioPay" }] }),
+  head: () => ({ meta: [{ title: "Transaction splits — ICOLINK" }] }),
   component: SplitsPage,
 });
 
@@ -96,7 +96,7 @@ function SplitsPage() {
               </LiveButton>
             }
           >
-            Pass a split code when you start a payment and TrioPay divides it on settlement.
+            Pass a split code when you start a payment and ICOLINK divides it on settlement.
           </EmptyNote>
         }
       />

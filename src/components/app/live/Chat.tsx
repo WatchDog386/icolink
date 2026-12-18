@@ -137,9 +137,9 @@ const plain = (text: string) =>
 
 /* -------------------------------------------------------------- avatar */
 
-const ASSISTANT_NAME = "TrioPay Assistant";
+const ASSISTANT_NAME = "ICOLINK Assistant";
 
-/** The TrioPay mark in a white disc: the assistant's face in the chat. */
+/** The ICOLINK mark in a white disc: the assistant's face in the chat. */
 function AssistantAvatar({ size = 28 }: { size?: number }) {
   return (
     <span
@@ -511,7 +511,7 @@ export function ChatPanel({ ctx, className }: { ctx: AssistantContext; className
           </div>
         </form>
         <p className="mt-[8px] text-center text-[13px] text-dash-muted">
-          Answers come from your account data and TrioPay&apos;s guides. Double-check important
+          Answers come from your account data and ICOLINK&apos;s guides. Double-check important
           info.
         </p>
       </div>
