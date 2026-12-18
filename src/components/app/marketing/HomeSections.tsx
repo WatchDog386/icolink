@@ -1458,14 +1458,14 @@ export function TailoredContent() {
         </div>
 
         <div className="mt-[28px] overflow-hidden rounded-[8px] border border-fx-line bg-white shadow-[0_2px_18px_rgb(1_27_51/0.06)]">
-          <div className="custom-scrollbar grid grid-flow-col overflow-x-auto">
+          <div className="custom-scrollbar grid auto-cols-[minmax(170px,1fr)] grid-flow-col overflow-x-auto">
             {items.map((t, i) => (
               <button
                 key={t.tab}
                 onClick={() => setTab(i)}
                 aria-pressed={i === tab}
                 className={cn(
-                  "flex min-w-[170px] flex-col items-center gap-[8px] px-[18px] py-[18px] fs-15 transition-colors",
+                  "flex min-w-0 flex-col items-center gap-[8px] px-[18px] py-[18px] fs-15 transition-colors",
                   i === tab
                     ? "bg-white text-fx-navy"
                     : "bg-[linear-gradient(90deg,var(--color-hero-deep)_0%,var(--color-hero)_100%)] text-white/90 hover:text-white",
@@ -1477,7 +1477,7 @@ export function TailoredContent() {
             ))}
           </div>
 
-          <div className="grid items-center gap-[26px] p-[24px] sm:p-[34px] lg:grid-cols-2">
+          <div className="grid min-h-[500px] items-center gap-[26px] p-[24px] sm:p-[34px] lg:min-h-[360px] lg:grid-cols-2">
             <div>
               <h3 className={cn(fxH3, "text-fx-navy")}>{item.title}</h3>
               <p className={cn(fxBody, "mt-[12px] text-fx-navy")}>{item.body}</p>
