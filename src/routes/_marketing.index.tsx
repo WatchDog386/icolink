@@ -57,10 +57,7 @@ function Hero() {
   return (
     <section className="hero-type relative overflow-hidden bg-[#082b57]">
       <div className="pointer-events-none absolute inset-0 overflow-x-hidden lg:overflow-x-visible" aria-hidden>
-        <div className="hero-map-container absolute inset-x-[-30%] top-[-20%] h-[66%] overflow-hidden rounded-[50%] sm:inset-x-[-20%] lg:inset-x-auto lg:left-[44%] lg:top-20 lg:h-[calc(100%-5rem)] lg:w-[56%] lg:rounded-full">
-          <PaystackHeroMap region={region} />
-        </div>
-        <div className="hero-map-mobile-center lg:hidden absolute inset-0 flex items-center justify-center">
+        <div className="hero-map-container absolute inset-x-[-30%] top-[17%] h-[66%] overflow-hidden rounded-[50%] sm:inset-x-[-20%] lg:inset-x-auto lg:left-[44%] lg:top-20 lg:h-[calc(100%-5rem)] lg:w-[56%] lg:rounded-full">
           <PaystackHeroMap region={region} />
         </div>
         {/* Fades the map into the copy below it on small screens. From lg the

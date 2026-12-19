@@ -1,14 +1,6 @@
 ﻿import { Link } from "@tanstack/react-router";
-import {
-  ArrowRight,
-  Check,
-  MapPin,
-  ShieldCheck,
-  Wifi,
-  X,
-  Zap,
-} from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { ArrowRight, Check, MapPin, ShieldCheck, Wifi, Zap } from "lucide-react";
+import { useState } from "react";
 import { fxBody, fxH2, fxPad } from "@/components/app/marketing/fx";
 import { cn } from "@/lib/utils";
 
@@ -79,245 +71,102 @@ const PLAN_FEATURES: Record<number, { included: string[]; excluded: string[] }> 
   },
 };
 
-/* ─── Hexagonal Button ─── */
-function HexButton({
-  children,
-  variant = "teal",
-  className,
-}: {
-  children: ReactNode;
-  variant?: "teal" | "orange" | "white";
-  className?: string;
-}) {
-  const colorMap = {
-    teal: "bg-[#0b5fb0] text-white hover:bg-[#084a8a]",
-    orange: "bg-[#f97316] text-white hover:bg-[#ea580c]",
-    white: "bg-white text-[#071426] hover:bg-slate-100",
-  };
+/* ─── Card palette (matches the reference design) ─── */
+type Accent = "yellow" | "teal" | "orange";
 
-  return (
-    <Link
-      to="/contact"
-      className={cn(
-        "group relative inline-flex h-10 items-center justify-center gap-1.5 px-6 fs-13 font-bold uppercase tracking-wider transition-all duration-200",
-        colorMap[variant],
-        className,
-      )}
-      style={{
-        clipPath: "polygon(10% 0%, 90% 0%, 100% 50%, 90% 100%, 10% 100%, 0% 50%)",
-      }}
-    >
-      {children}
-      <ArrowRight
-        size={12}
-        className="transition-transform duration-200 group-hover:translate-x-1"
-        aria-hidden
-      />
-    </Link>
-  );
-}
+const ACCENTS: Record<Accent, { header: string; button: string; ink: string }> = {
+  yellow: { header: "#f5c451", button: "#f5c451", ink: "#4a4a4a" },
+  teal: { header: "#46c8c2", button: "#46c8c2", ink: "#3f4a4a" },
+  orange: { header: "#f08a4b", button: "#f08a4b", ink: "#4a4038" },
+};
 
-/* ─── Diagonal Stripe Pattern ─── */
-function StripePattern({ color }: { color: "teal" | "orange" }) {
-  const bgColor = color === "teal" ? "#0b5fb0" : "#f97316";
-  return (
-    <svg
-      className="pointer-events-none absolute inset-0 h-full w-full opacity-10"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <defs>
-        <pattern
-          id={`stripes-${color}`}
-          width="8"
-          height="8"
-          patternUnits="userSpaceOnUse"
-          patternTransform="rotate(45)"
-        >
-          <line
-            x1="0"
-            y1="0"
-            x2="0"
-            y2="8"
-            stroke={bgColor}
-            strokeWidth="2"
-          />
-        </pattern>
-      </defs>
-      <rect width="100%" height="100%" fill={`url(#stripes-${color})`} />
-    </svg>
-  );
-}
+const ACCENT_ORDER: Accent[] = ["yellow", "teal", "orange", "teal", "yellow"];
 
 /* ─── Single Pricing Card ─── */
-function PricingCard({
-  plan,
-  location,
-  variant,
-  index,
-  isRaised,
-}: {
-  plan: Plan;
-  location: Location;
-  variant: "teal" | "white" | "orange";
-  index: number;
-  isRaised?: boolean;
-}) {
+function PricingCard({ plan, accent, index }: { plan: Plan; accent: Accent; index: number }) {
   const tier = PLAN_TIERS[plan.speed] ?? { label: "Fiber", idealFor: "High-speed" };
   const features = PLAN_FEATURES[plan.speed] ?? {
     included: ["Unlimited data", "Local support"],
     excluded: [],
   };
-
-  const isDark = variant !== "white";
-  const ribbonColor =
-    variant === "teal"
-      ? "bg-[#084a8a]"
-      : variant === "orange"
-        ? "bg-[#ea580c]"
-        : "bg-[#f97316]";
-
-  const cardBg =
-    variant === "teal"
-      ? "bg-[#0b5fb0]"
-      : variant === "orange"
-        ? "bg-[#f97316]"
-        : "bg-white";
-
-  const textColor = isDark ? "text-white" : "text-[#071426]";
-  const mutedColor = isDark ? "text-white/70" : "text-slate-500";
-  const subMuted = isDark ? "text-white/50" : "text-slate-400";
-  const dividerColor = isDark ? "bg-white/20" : "bg-slate-200";
-
-  const btnVariant =
-    variant === "teal" ? "orange" : variant === "orange" ? "white" : "teal";
+  const a = ACCENTS[accent];
 
   return (
     <article
       style={{ animationDelay: `${index * 80}ms` }}
-      className="group relative z-10 flex h-full flex-col"
+      className="group relative flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-[0_10px_30px_rgba(7,20,38,0.10)] transition-transform duration-300 hover:-translate-y-1"
     >
-        {/* Ribbon fold top */}
-        <div className="relative">
-          <div
-            className={cn(
-              "relative mx-auto w-[85%] rounded-t-lg px-3 pt-3 pb-2.5 text-center",
-              ribbonColor,
-            )}
-          >
-            <p className="fs-13 font-bold uppercase tracking-[0.12em] text-white/80">
-              {tier.idealFor}
-            </p>
-            <h3 className="mt-0.5 fs-13 font-extrabold uppercase tracking-wide text-white">
-              {tier.label}
-            </h3>
-          </div>
-        {/* Fold shadow */}
+      {/* Coloured header with diagonal cut and white slash accent */}
+      <div className="relative min-h-[188px]">
         <div
-          className="absolute -bottom-2 left-1/2 h-4 w-[85%] -translate-x-1/2"
+          aria-hidden
+          className="absolute inset-0"
           style={{
-            background:
-              "linear-gradient(to bottom, rgba(0,0,0,0.15), transparent)",
+            backgroundColor: a.header,
+            clipPath: "polygon(0 0, 100% 0, 100% 64%, 0 100%)",
           }}
-        />
-      </div>
-
-      {/* Main card body */}
-      <div
-        className={cn(
-          "relative flex flex-1 flex-col overflow-hidden rounded-b-2xl px-4 pt-5 pb-6 shadow-lg",
-          cardBg,
-          isRaised && "shadow-2xl",
-          variant === "teal" && "shadow-[0_12px_40px_rgba(11,95,176,0.3)]",
-          variant === "orange" && "shadow-[0_12px_40px_rgba(249,115,22,0.3)]",
-          variant === "white" && "shadow-[0_12px_40px_rgba(7,20,38,0.12)]",
-        )}
-      >
-        {/* Diagonal stripe overlay for dark cards */}
-        {isDark && <StripePattern color={variant === "teal" ? "teal" : "orange"} />}
-
-        {/* Speed Display */}
-        <div className="relative z-10 mt-1 text-center">
-          <div className="flex items-baseline justify-center gap-1">
-            <span
-              className={cn(
-                "text-3xl font-black leading-none tracking-tight",
-                textColor,
-              )}
-            >
-              {plan.speed}
-            </span>
-            <span className="fs-13 font-bold uppercase tracking-wide text-white/70">
-              Mbps
-            </span>
-          </div>
+        >
+          <div
+            className="absolute bg-white/95"
+            style={{
+              top: 24,
+              right: "-12%",
+              width: "66%",
+              height: 18,
+              transform: "rotate(-16deg)",
+            }}
+          />
         </div>
 
-        {/* Divider */}
-        <div className={cn("relative z-10 my-4 h-px", dividerColor)} />
-
-        {/* Features List */}
-        <ul className="relative z-10 mb-5 flex-1 space-y-2">
-          {features.included.map((feature, i) => (
-            <li key={`inc-${i}`} className="flex items-center gap-2">
+        <div className="relative z-10 flex items-start justify-between gap-3 px-5 pt-5">
+          <div>
+            <p
+              className="fs-13 font-extrabold uppercase tracking-[0.08em]"
+              style={{ color: a.ink }}
+            >
+              {tier.label}
+            </p>
+            <div className="mt-1.5 flex items-baseline gap-1">
+              <span className="fs-15 font-bold" style={{ color: a.ink }}>
+                KSh
+              </span>
               <span
-                className={cn(
-                  "grid size-5 shrink-0 place-items-center rounded-full",
-                  variant === "teal"
-                    ? "bg-white text-[#0b5fb0]"
-                    : variant === "orange"
-                      ? "bg-white text-[#f97316]"
-                      : "bg-[#0b5fb0] text-white",
-                )}
+                className="text-[36px] font-black leading-none tracking-tight"
+                style={{ color: a.ink }}
               >
+                {plan.price.toLocaleString("en-KE")}
+              </span>
+              <span className="fs-13 font-semibold" style={{ color: a.ink }}>
+                /month
+              </span>
+            </div>
+          </div>
+          <p className="mt-7 max-w-[92px] text-[11px] leading-snug" style={{ color: a.ink }}>
+            {plan.speed} Mbps &middot; {tier.idealFor}
+          </p>
+        </div>
+      </div>
+
+      {/* Card body */}
+      <div className="flex flex-1 flex-col px-5 pb-5 pt-4">
+        <ul className="mb-5 flex-1 space-y-2.5">
+          {features.included.map((feature, i) => (
+            <li key={`inc-${i}`} className="flex items-center gap-2.5">
+              <span className="grid size-5 shrink-0 place-items-center rounded-full bg-[#5a5a5a] text-white">
                 <Check size={12} strokeWidth={3} aria-hidden />
               </span>
-              <span
-                className={cn("fs-15 font-medium leading-snug", textColor)}
-              >
-                {feature}
-              </span>
-            </li>
-          ))}
-          {features.excluded.map((feature, i) => (
-            <li key={`exc-${i}`} className="flex items-center gap-2">
-              <span
-                className={cn(
-                  "grid size-5 shrink-0 place-items-center rounded-full",
-                  variant === "teal"
-                    ? "bg-white/25 text-white"
-                    : variant === "orange"
-                      ? "bg-white/25 text-white"
-                      : "bg-slate-200 text-slate-500",
-                )}
-              >
-                <X size={11} strokeWidth={3} aria-hidden />
-              </span>
-              <span
-                className={cn("fs-15 leading-snug line-through", subMuted)}
-              >
-                {feature}
-              </span>
+              <span className="fs-15 font-medium leading-snug text-[#4b4b4b]">{feature}</span>
             </li>
           ))}
         </ul>
 
-        {/* Price */}
-        <div className="relative z-10 mb-5 text-center">
-          <div className="flex items-baseline justify-center gap-0.5">
-            <span className="fs-15 font-bold text-white/70">KSh</span>
-            <span className="text-3xl font-black leading-none tracking-tight text-white">
-              {plan.price.toLocaleString("en-KE")}
-            </span>
-          </div>
-          <p className="mt-1 fs-13 font-medium text-white/60">per month</p>
-        </div>
-
-        {/* CTA Button */}
-        <div className="relative z-10 flex justify-center">
-          <HexButton variant={btnVariant}>
-            Buy Now
-          </HexButton>
-        </div>
+        <Link
+          to="/contact"
+          className="flex h-10 w-full items-center justify-center rounded-full fs-15 font-semibold transition hover:brightness-95"
+          style={{ backgroundColor: a.button, color: a.ink }}
+        >
+          Buy now
+        </Link>
       </div>
     </article>
   );
@@ -329,10 +178,7 @@ export function PackagesSection() {
   const plans = PACKAGES[location];
 
   return (
-    <section
-      id="internet-packages"
-      className="relative overflow-hidden bg-[#f4f7fb]"
-    >
+    <section id="internet-packages" className="relative overflow-hidden bg-[#f4f7fb]">
       {/* Subtle ambient background */}
       <div
         aria-hidden
@@ -352,7 +198,8 @@ export function PackagesSection() {
           </h2>
 
           <p className={cn(fxBody, "mt-3 text-slate-600")}>
-            Pick your town below to view unlimited monthly home and business plans with zero data caps.
+            Pick your town below to view unlimited monthly home and business plans with zero data
+            caps.
           </p>
         </div>
 
@@ -391,31 +238,17 @@ export function PackagesSection() {
           </div>
         </div>
 
-        {/* Ribbon Pricing Cards */}
+        {/* Pricing Cards */}
         <div className="mt-14 grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-          {plans.map((plan, index) => {
-            const variantOrder: Array<"teal" | "white" | "orange"> = [
-              "teal",
-              "white",
-              "orange",
-              "white",
-              "teal",
-            ];
-            const variant = variantOrder[index % variantOrder.length] ?? "white";
-            const isRaised = Boolean(plan.popular);
-
-            return (
-              <div key={`${location}-${plan.speed}`} className="h-full w-full">
-                <PricingCard
-                  plan={plan}
-                  location={location}
-                  variant={variant}
-                  index={index}
-                  isRaised={isRaised}
-                />
-              </div>
-            );
-          })}
+          {plans.map((plan, index) => (
+            <div key={`${location}-${plan.speed}`} className="h-full w-full">
+              <PricingCard
+                plan={plan}
+                accent={ACCENT_ORDER[index % ACCENT_ORDER.length] ?? "yellow"}
+                index={index}
+              />
+            </div>
+          ))}
         </div>
 
         {/* View All Plans Link */}

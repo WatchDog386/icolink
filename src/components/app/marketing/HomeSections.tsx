@@ -345,7 +345,7 @@ export function WhyICOLINK() {
             className="@container relative mt-[28px] pb-[24px] [--h:calc(var(--w)*0.9)] [--k1:0.8] [--k2:0.66] [--s1:52cqw] [--s2:84cqw] [--w:68cqw] sm:[--s1:34cqw] sm:[--s2:58cqw] sm:[--w:44cqw] lg:[--s1:26cqw] lg:[--s2:44cqw] lg:[--w:30cqw]"
           >
         <div
-          className="absolute inset-x-0 bottom-0 top-[calc(var(--h)/2+16px)] bg-ink"
+          className="absolute inset-x-0 bottom-[-100vh] top-[calc(var(--h)/2+16px)] bg-ink"
           aria-hidden
         />
 
