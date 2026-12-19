@@ -15,8 +15,8 @@ const MIN_MS = 700;
 const MAX_MS = 4000;
 
 /**
- * The beat between signing in and the dashboard, after the KUCCPS student
- * portal's preloader: a white screen with one thin ring spinning in the
+ * The beat between signing in and the dashboard, after the ICOLINK
+ * preloader: a white screen with one thin ring spinning in the
  * middle, its left and right quarters clear (the "speeding wheel").
  *
  * Meanwhile the destination's code and data are preloaded, and it opens as
@@ -62,14 +62,14 @@ function LoginSuccess() {
   return (
     <main className="fixed inset-0 z-[99999] bg-white" role="status" aria-live="polite">
       <style>{`
-        @keyframes tp-speeding-wheel { to { transform: rotate(360deg); } }
+        @keyframes il-speeding-wheel { to { transform: rotate(360deg); } }
         @media (prefers-reduced-motion: reduce) {
-          .tp-speeding-wheel { animation-duration: 2.4s !important; }
+          .il-speeding-wheel { animation-duration: 2.4s !important; }
         }
       `}</style>
       <span
-        className="tp-speeding-wheel absolute left-[calc(50%-24.5px)] top-[calc(50%-24.5px)] block size-[49px] rounded-full border-[3px] border-brand border-x-transparent"
-        style={{ animation: "tp-speeding-wheel 575ms linear infinite" }}
+        className="il-speeding-wheel absolute left-[calc(50%-24.5px)] top-[calc(50%-24.5px)] block size-[49px] rounded-full border-[3px] border-brand border-x-transparent"
+        style={{ animation: "il-speeding-wheel 575ms linear infinite" }}
         aria-hidden
       />
       <span className="sr-only">Signing you in…</span>
