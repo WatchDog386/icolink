@@ -111,21 +111,26 @@ function Hero() {
       <div className="relative z-10 pb-10 lg:absolute lg:inset-x-0 lg:bottom-0 lg:pb-10">
         <div className="page-container">
           <p
-            className="fs-26 font-normal leading-[1.2] tracking-tight text-white"
+            className="fs-26 max-sm:fs-22 font-normal leading-[1.2] tracking-tight text-white"
             style={{ fontFamily: "'Poppins', sans-serif" }}
           >
             Internet for <span className="text-cta">homes, businesses and communities</span>
           </p>
-          <div className="mt-5 flex flex-wrap items-center gap-x-9 gap-y-4">
+          <div className="mt-5 flex flex-wrap items-center gap-x-9 gap-y-4 max-sm:mt-4 max-sm:flex-nowrap max-sm:justify-between max-sm:gap-x-2">
             {heroStats.map(({ value, label }) => (
-              <div key={label} className="flex items-baseline gap-2 text-white">
+              <div
+                key={label}
+                className="flex items-baseline gap-2 whitespace-nowrap text-white max-sm:gap-1"
+              >
                 <span
-                  className="text-2xl font-semibold"
+                  className="text-2xl font-semibold max-sm:text-lg"
                   style={{ fontFamily: "var(--font-display)" }}
                 >
                   {value}
                 </span>
-                <span className="fs-13 uppercase tracking-wide text-white/65">{label}</span>
+                <span className="fs-13 uppercase tracking-wide text-white/65 max-sm:fs-11 max-sm:tracking-normal">
+                  {label}
+                </span>
               </div>
             ))}
           </div>

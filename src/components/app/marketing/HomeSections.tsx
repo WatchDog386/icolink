@@ -731,14 +731,27 @@ export function WithoutCompromise() {
     { src: "/hero1.png", alt: "Stay connected without compromise" },
     { src: "/availble.png", alt: "ICOLINK service availability" },
     { src: "/hero.png", alt: "ICOLINK internet services" },
-    { src: "/project3.jpg.jpeg", alt: "ICOLINK technicians installing network equipment" },
   ];
-  const [index, setIndex] = useState(0);
+  const [slide, setSlide] = useState({ cur: 0, prev: -1, dir: 1 });
+  const { cur: index, prev, dir } = slide;
   useEffect(() => {
-    const id = setInterval(() => setIndex((i) => (i + 1) % slides.length), 4000);
+    const id = setInterval(
+      () => setSlide((s) => ({ cur: (s.cur + 1) % slides.length, prev: s.cur, dir: 1 })),
+      4000,
+    );
     return () => clearInterval(id);
   }, [slides.length]);
-  const go = (delta: number) => setIndex((i) => (i + delta + slides.length) % slides.length);
+  const go = (delta: number) =>
+    setSlide((s) => ({
+      cur: (s.cur + delta + slides.length) % slides.length,
+      prev: s.cur,
+      dir: delta >= 0 ? 1 : -1,
+    }));
+  const slideStyle = (i: number) => {
+    if (i === index) return { opacity: 1, transform: "translateX(0)" };
+    if (i === prev) return { opacity: 0, transform: "translateX(0)" };
+    return { opacity: 0, transform: `translateX(${dir > 0 ? 64 : -64}px)` };
+  };
   return (
     <section className="bg-white">
       <div className={cn("page-container lg:pr-0", fxPad)}>
@@ -768,17 +781,15 @@ export function WithoutCompromise() {
             className="relative overflow-hidden rounded-[16px] bg-fx-paper"
             aria-roledescription="carousel"
           >
-            <div className="relative aspect-[4/3] w-full">
+            <div className="relative aspect-[16/10] w-full lg:aspect-[4/3]">
               {slides.map((s, i) => (
                 <img
                   key={s.src}
                   src={s.src}
                   alt={s.alt}
                   loading={i === 0 ? "eager" : "lazy"}
-                  className={cn(
-                    "absolute inset-0 size-full object-contain transition-opacity duration-700",
-                    i === index ? "opacity-100" : "opacity-0",
-                  )}
+                  style={slideStyle(i)}
+                  className="absolute inset-0 size-full object-contain transition-[opacity,transform] duration-700 ease-out motion-reduce:transition-none"
                 />
               ))}
             </div>
@@ -803,7 +814,7 @@ export function WithoutCompromise() {
                 <button
                   key={s.src}
                   type="button"
-                  onClick={() => setIndex(i)}
+                  onClick={() => go(i - index)}
                   aria-label={`Go to slide ${i + 1}`}
                   aria-current={i === index}
                   className={cn(

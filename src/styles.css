@@ -893,13 +893,12 @@
   }
 }
 
-/* Hero map: center on mobile so Africa sits in the middle of the viewport.
-   The map's inline `left` (PAN) is designed for desktop where the map sits
-   beside the copy. On mobile the map is centered above the copy, so we override
-   the inline `left` and use transform to center it. */
+/* Hero map: nudge it toward the right edge on mobile so it sits beside the
+   hero copy instead of behind it. The map's inline `left` (PAN) is designed
+   for desktop; on mobile we override it and center the SVG on that point. */
 @media (max-width: 640px) {
   .hero-map-container svg {
-    left: 50% !important;
+    left: 68% !important;
     transform: translateX(-50%) !important;
   }
 }
