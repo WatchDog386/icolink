@@ -99,7 +99,7 @@ function HexButton({
     <Link
       to="/contact"
       className={cn(
-        "group relative inline-flex h-9 items-center justify-center gap-1.5 px-5 fs-11 font-bold uppercase tracking-wider transition-all duration-200",
+        "group relative inline-flex h-10 items-center justify-center gap-1.5 px-6 fs-13 font-bold uppercase tracking-wider transition-all duration-200",
         colorMap[variant],
         className,
       )}
@@ -196,21 +196,21 @@ function PricingCard({
       style={{ animationDelay: `${index * 80}ms` }}
       className="group relative z-10 flex h-full flex-col"
     >
-      {/* Ribbon fold top */}
-      <div className="relative">
-        <div
-          className={cn(
-            "relative mx-auto w-[85%] rounded-t-lg px-3 pt-3 pb-2.5 text-center",
-            ribbonColor,
-          )}
-        >
-          <p className="fs-10 font-bold uppercase tracking-[0.12em] text-white/80">
-            {tier.idealFor}
-          </p>
-          <h3 className="mt-0.5 text-lg font-extrabold uppercase tracking-wide text-white">
-            {tier.label}
-          </h3>
-        </div>
+        {/* Ribbon fold top */}
+        <div className="relative">
+          <div
+            className={cn(
+              "relative mx-auto w-[85%] rounded-t-lg px-3 pt-3 pb-2.5 text-center",
+              ribbonColor,
+            )}
+          >
+            <p className="fs-13 font-bold uppercase tracking-[0.12em] text-white/80">
+              {tier.idealFor}
+            </p>
+            <h3 className="mt-0.5 fs-13 font-extrabold uppercase tracking-wide text-white">
+              {tier.label}
+            </h3>
+          </div>
         {/* Fold shadow */}
         <div
           className="absolute -bottom-2 left-1/2 h-4 w-[85%] -translate-x-1/2"
@@ -246,9 +246,7 @@ function PricingCard({
             >
               {plan.speed}
             </span>
-            <span
-              className={cn("fs-11 font-bold uppercase tracking-wide", mutedColor)}
-            >
+            <span className="fs-13 font-bold uppercase tracking-wide text-white/70">
               Mbps
             </span>
           </div>
@@ -274,7 +272,7 @@ function PricingCard({
                 <Check size={12} strokeWidth={3} aria-hidden />
               </span>
               <span
-                className={cn("fs-12 font-medium leading-snug", textColor)}
+                className={cn("fs-15 font-medium leading-snug", textColor)}
               >
                 {feature}
               </span>
@@ -295,7 +293,7 @@ function PricingCard({
                 <X size={11} strokeWidth={3} aria-hidden />
               </span>
               <span
-                className={cn("fs-12 leading-snug line-through", subMuted)}
+                className={cn("fs-15 leading-snug line-through", subMuted)}
               >
                 {feature}
               </span>
@@ -306,17 +304,12 @@ function PricingCard({
         {/* Price */}
         <div className="relative z-10 mb-5 text-center">
           <div className="flex items-baseline justify-center gap-0.5">
-            <span className={cn("fs-12 font-bold", mutedColor)}>KSh</span>
-            <span
-              className={cn(
-                "text-2xl font-black leading-none tracking-tight",
-                textColor,
-              )}
-            >
+            <span className="fs-15 font-bold text-white/70">KSh</span>
+            <span className="text-3xl font-black leading-none tracking-tight text-white">
               {plan.price.toLocaleString("en-KE")}
             </span>
           </div>
-          <p className={cn("mt-1 fs-11 font-medium", subMuted)}>per month</p>
+          <p className="mt-1 fs-13 font-medium text-white/60">per month</p>
         </div>
 
         {/* CTA Button */}
@@ -437,7 +430,7 @@ export function PackagesSection() {
         </div>
 
         {/* Bottom Trust Strip */}
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs font-medium text-slate-500">
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 fs-13 font-medium text-slate-500">
           <span className="inline-flex items-center gap-2">
             <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#0b5fb0] text-white">
               <ShieldCheck size={16} aria-hidden />
