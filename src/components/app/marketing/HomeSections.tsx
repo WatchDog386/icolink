@@ -397,7 +397,7 @@ export function WhyICOLINK() {
           <div
             role="tablist"
             aria-label="ICOLINK services"
-            className="flex flex-col lg:flex-row -mx-4 mt-[28px] gap-[28px] lg:mx-0 lg:grid lg:grid-cols-5 lg:gap-0 lg:overflow-visible lg:px-0"
+            className="-mx-4 mt-[28px] flex snap-x gap-[28px] overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-5 lg:gap-0 lg:overflow-visible lg:px-0"
             onKeyDown={(e) => {
               if (e.key === "ArrowLeft") select(sel - 1, true);
               else if (e.key === "ArrowRight") select(sel + 1, true);
@@ -420,7 +420,7 @@ export function WhyICOLINK() {
                   aria-controls="rail-panel"
                   tabIndex={on ? 0 : -1}
                   onClick={() => select(i)}
-                  className="group w-full lg:shrink-0 lg:snap-center py-[10px] lg:py-[6px] outline-none text-center"
+                  className="group shrink-0 snap-center py-[6px] outline-none"
                 >
                   <span
                     className={cn(
