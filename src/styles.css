@@ -902,4 +902,12 @@
     left: 50% !important;
     transform: translateX(-50%) !important;
   }
+  .hero-map-mobile-center svg {
+    width: 85vw;
+    max-width: 380px;
+    height: auto;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    opacity: 0.15;
+  }
 }

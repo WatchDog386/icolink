@@ -60,6 +60,9 @@ function Hero() {
         <div className="hero-map-container absolute inset-x-[-30%] top-[-20%] h-[66%] overflow-hidden rounded-[50%] sm:inset-x-[-20%] lg:inset-x-auto lg:left-[44%] lg:top-20 lg:h-[calc(100%-5rem)] lg:w-[56%] lg:rounded-full">
           <PaystackHeroMap region={region} />
         </div>
+        <div className="hero-map-mobile-center lg:hidden absolute inset-0 flex items-center justify-center">
+          <PaystackHeroMap region={region} />
+        </div>
         {/* Fades the map into the copy below it on small screens. From lg the
             map sits beside the copy with its Americas clipped off, so the fade
             is dropped and the copy side stays one solid ink. */}
