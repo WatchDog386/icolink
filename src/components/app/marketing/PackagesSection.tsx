@@ -1,5 +1,5 @@
 ﻿import { Link } from "@tanstack/react-router";
-import { ArrowRight, Check, MapPin, ShieldCheck, Wifi, Zap } from "lucide-react";
+import { ArrowRight, Check, MapPin, Zap } from "lucide-react";
 import { useState } from "react";
 import { fxBody, fxH2, fxPad } from "@/components/app/marketing/fx";
 import { cn } from "@/lib/utils";
@@ -97,7 +97,7 @@ function PricingCard({ plan, accent, index }: { plan: Plan; accent: Accent; inde
       className="group relative flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-[0_10px_30px_rgba(7,20,38,0.10)] transition-transform duration-300 hover:-translate-y-1"
     >
       {/* Coloured header with diagonal cut and white slash accent */}
-      <div className="relative min-h-[188px]">
+      <div className="relative min-h-[110px] sm:min-h-[188px]">
         <div
           aria-hidden
           className="absolute inset-0"
@@ -109,60 +109,65 @@ function PricingCard({ plan, accent, index }: { plan: Plan; accent: Accent; inde
           <div
             className="absolute bg-white/95"
             style={{
-              top: 24,
-              right: "-12%",
-              width: "66%",
-              height: 18,
+              top: 18,
+              right: "-10%",
+              width: "58%",
+              height: 14,
               transform: "rotate(-16deg)",
             }}
           />
         </div>
 
-        <div className="relative z-10 flex items-start justify-between gap-3 px-5 pt-5">
+        <div className="relative z-10 flex flex-col gap-0.5 px-3 pt-2.5 sm:flex-row sm:items-start sm:justify-between sm:gap-3 sm:px-5 sm:pt-5">
           <div>
             <p
-              className="fs-13 font-extrabold uppercase tracking-[0.08em]"
+              className="text-[11px] font-extrabold uppercase tracking-[0.06em] sm:fs-13 sm:tracking-[0.08em]"
               style={{ color: a.ink }}
             >
               {tier.label}
             </p>
-            <div className="mt-1.5 flex items-baseline gap-1">
-              <span className="fs-15 font-bold" style={{ color: a.ink }}>
+            <div className="mt-1 flex items-baseline gap-0.5 whitespace-nowrap sm:mt-1.5 sm:gap-1">
+              <span className="text-[11px] font-bold sm:fs-15" style={{ color: a.ink }}>
                 KSh
               </span>
               <span
-                className="text-[36px] font-black leading-none tracking-tight"
+                className="text-[24px] font-black leading-none tracking-tight sm:text-[36px]"
                 style={{ color: a.ink }}
               >
                 {plan.price.toLocaleString("en-KE")}
               </span>
-              <span className="fs-13 font-semibold" style={{ color: a.ink }}>
+              <span className="text-[10px] font-semibold sm:fs-13" style={{ color: a.ink }}>
                 /month
               </span>
             </div>
           </div>
-          <p className="mt-7 max-w-[92px] text-[11px] leading-snug" style={{ color: a.ink }}>
+          <p
+            className="max-w-none text-[10px] leading-snug sm:mt-7 sm:max-w-[92px] sm:text-[11px]"
+            style={{ color: a.ink }}
+          >
             {plan.speed} Mbps &middot; {tier.idealFor}
           </p>
         </div>
       </div>
 
       {/* Card body */}
-      <div className="flex flex-1 flex-col px-5 pb-5 pt-4">
-        <ul className="mb-5 flex-1 space-y-2.5">
+      <div className="flex flex-1 flex-col px-3 pb-3 pt-2 sm:px-5 sm:pb-5 sm:pt-4">
+        <ul className="mb-3 flex-1 space-y-1.5 sm:mb-5 sm:space-y-2.5">
           {features.included.map((feature, i) => (
-            <li key={`inc-${i}`} className="flex items-center gap-2.5">
-              <span className="grid size-5 shrink-0 place-items-center rounded-full bg-[#5a5a5a] text-white">
-                <Check size={12} strokeWidth={3} aria-hidden />
+            <li key={`inc-${i}`} className="flex items-center gap-2 sm:gap-2.5">
+              <span className="grid size-4 shrink-0 place-items-center rounded-full bg-[#5a5a5a] text-white sm:size-5">
+                <Check size={10} strokeWidth={3} aria-hidden />
               </span>
-              <span className="fs-15 font-medium leading-snug text-[#4b4b4b]">{feature}</span>
+              <span className="text-[11px] font-medium leading-snug text-[#4b4b4b] sm:fs-15">
+                {feature}
+              </span>
             </li>
           ))}
         </ul>
 
         <Link
           to="/contact"
-          className="flex h-10 w-full items-center justify-center rounded-full fs-15 font-semibold transition hover:brightness-95"
+          className="flex h-8 w-full items-center justify-center rounded-full text-[12px] font-semibold transition hover:brightness-95 sm:h-10 sm:fs-15"
           style={{ backgroundColor: a.button, color: a.ink }}
         >
           Buy now
@@ -239,16 +244,26 @@ export function PackagesSection() {
         </div>
 
         {/* Pricing Cards */}
-        <div className="mt-14 grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-          {plans.map((plan, index) => (
-            <div key={`${location}-${plan.speed}`} className="h-full w-full">
-              <PricingCard
-                plan={plan}
-                accent={ACCENT_ORDER[index % ACCENT_ORDER.length] ?? "yellow"}
-                index={index}
-              />
-            </div>
-          ))}
+        <div className="mt-12 grid grid-cols-2 gap-3 sm:mt-14 sm:gap-5 md:grid-cols-3 lg:grid-cols-5">
+          {plans.map((plan, index) => {
+            const isLastOdd = index === plans.length - 1 && plans.length % 2 === 1;
+            return (
+              <div
+                key={`${location}-${plan.speed}`}
+                className={cn(
+                  "h-full w-full",
+                  isLastOdd &&
+                    "col-span-2 mx-auto w-[calc(50%-0.375rem)] sm:w-[calc(50%-0.625rem)] md:col-span-1 md:w-full",
+                )}
+              >
+                <PricingCard
+                  plan={plan}
+                  accent={ACCENT_ORDER[index % ACCENT_ORDER.length] ?? "yellow"}
+                  index={index}
+                />
+              </div>
+            );
+          })}
         </div>
 
         {/* View All Plans Link */}
@@ -260,28 +275,6 @@ export function PackagesSection() {
             View all {plans.length} available plans
             <ArrowRight size={14} aria-hidden />
           </Link>
-        </div>
-
-        {/* Bottom Trust Strip */}
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 fs-13 font-medium text-slate-500">
-          <span className="inline-flex items-center gap-2">
-            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#0b5fb0] text-white">
-              <ShieldCheck size={16} aria-hidden />
-            </span>
-            No hidden charges
-          </span>
-          <span className="inline-flex items-center gap-2">
-            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#0b5fb0] text-white">
-              <Wifi size={16} aria-hidden />
-            </span>
-            Truly unlimited data
-          </span>
-          <span className="inline-flex items-center gap-2">
-            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#0b5fb0] text-white">
-              <Zap size={16} aria-hidden />
-            </span>
-            Fast local installation & 24/7 support
-          </span>
         </div>
       </div>
     </section>

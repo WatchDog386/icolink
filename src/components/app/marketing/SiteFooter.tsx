@@ -44,14 +44,6 @@ const cols: FooterCol[] = [
       { label: "WhatsApp ICOLINK", to: "/contact" },
     ],
   },
-  {
-    title: "Connect",
-    links: [
-      { label: "Call 0703 126 213", to: "/contact" },
-      { label: "Email ICOLINK", to: "/contact" },
-      { label: "Website", to: "/contact" },
-    ],
-  },
 ];
 
 const steps = [
@@ -84,9 +76,18 @@ function OpenAccountBand() {
         <p className="whitespace-nowrap fs-24 font-light leading-[1.2] text-white sm:fs-30 lg:fs-34">
           Connect with ICOLINK
         </p>
-        <div className="mt-[16px] flex flex-wrap gap-[12px] lg:justify-end">
-          <ActionPill to="/pricing">View internet packages</ActionPill>
-          <OutlinePill to="/contact" tone="white">
+        <div className="mt-[16px] flex flex-nowrap items-center gap-2 sm:flex-wrap sm:gap-[12px] lg:justify-end">
+          <ActionPill
+            to="/pricing"
+            className="h-9 gap-1 whitespace-nowrap px-3 sm:h-[44px] sm:gap-[8px] sm:px-[24px]"
+          >
+            View internet packages
+          </ActionPill>
+          <OutlinePill
+            to="/contact"
+            tone="white"
+            className="h-9 whitespace-nowrap px-3 sm:h-[44px] sm:px-[24px]"
+          >
             Contact our team
           </OutlinePill>
         </div>
@@ -110,9 +111,9 @@ export function SiteFooter({ openAccount = false }: { openAccount?: boolean }) {
           <OpenAccountBand />
         </div>
       ) : null}
-      <div className="relative page-container py-16">
-        <div className="grid gap-12 md:grid-cols-[1.2fr_repeat(5,1fr)]">
-          <div>
+      <div className="relative page-container py-10 md:py-16">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-[1.2fr_repeat(4,1fr)] md:gap-12">
+          <div className="col-span-2 md:col-span-1">
             {/* Wordmark set like the header's: Poppins regular, tracking tight. */}
             <span className="flex items-center gap-2.5">
               <LogoMark />
@@ -143,7 +144,7 @@ export function SiteFooter({ openAccount = false }: { openAccount?: boolean }) {
               ) : (
                 <p className="fs-13 uppercase tracking-[0.12em] text-white">{c.title}</p>
               )}
-              <ul className="mt-4 space-y-3">
+              <ul className="mt-3 space-y-2 md:mt-4 md:space-y-3">
                 {c.links.map((l) => (
                   <li key={l.label}>
                     <Link
@@ -158,7 +159,7 @@ export function SiteFooter({ openAccount = false }: { openAccount?: boolean }) {
             </div>
           ))}
         </div>
-        <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-7 fs-15 text-white/45">
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 fs-15 text-white/45 md:mt-14 md:pt-7">
           <p>© 2026 ICOLINK Technologies Limited</p>
           <nav className="flex flex-wrap gap-6">
             <Link to="/" className="transition-colors hover:text-white">

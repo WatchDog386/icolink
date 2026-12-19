@@ -294,14 +294,23 @@ export function WhyICOLINK() {
 
   const wrapRef = useRef<HTMLDivElement>(null);
 
+  /* Below lg there is no tall scroll wrapper: the shelf slides on by itself,
+     holding while hovered, focused, off screen or reduced motion is asked. */
+  useEffect(() => {
+    if (paused || window.matchMedia("(min-width: 1024px)").matches) return;
+    const id = setTimeout(() => setShelf((s) => moveTo(s, s.sel + 1)), 5000);
+    return () => clearTimeout(id);
+  }, [sel, paused]);
+
   /* Vertical scroll through the tall wrapper walks the rail selection from
      the first service to the last; once finished, the page scrolls on. */
   useEffect(() => {
     let raf = 0;
+    const isDesktop = () => window.matchMedia("(min-width: 1024px)").matches;
     const update = () => {
       raf = 0;
       const wrap = wrapRef.current;
-      if (!wrap) return;
+      if (!wrap || !isDesktop()) return;
       const rect = wrap.getBoundingClientRect();
       const total = wrap.offsetHeight - window.innerHeight;
       const p = total > 0 ? Math.min(1, Math.max(0, -rect.top / total)) : 0;
@@ -309,7 +318,8 @@ export function WhyICOLINK() {
       setShelf((s) => (s.sel === next ? s : moveTo(s, next)));
     };
     const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
+      if (!isDesktop() || raf) return;
+      raf = requestAnimationFrame(update);
     };
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -325,9 +335,12 @@ export function WhyICOLINK() {
     <section className="relative overflow-x-clip bg-fx-bg text-fx-navy">
       <div
         ref={wrapRef}
-        style={{ height: `calc(100vh + ${(rails.length - 1) * 80}vh)` }}
+        style={
+          { "--scroll-height": `calc(100vh + ${(rails.length - 1) * 80}vh)` } as React.CSSProperties
+        }
+        className="lg:h-(--scroll-height)"
       >
-        <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden">
+        <div className="relative flex flex-col justify-center overflow-hidden py-[48px] lg:sticky lg:top-0 lg:h-screen lg:py-0">
           <div className="page-container text-center">
             <p className="fs-13 font-medium uppercase tracking-[0.22em] text-fx-blue">Our services</p>
             <h2 className={cn(fxH2, "mx-auto mt-[14px] max-w-[760px] text-fx-navy")}>
@@ -397,7 +410,7 @@ export function WhyICOLINK() {
           <div
             role="tablist"
             aria-label="ICOLINK services"
-            className="-mx-4 mt-[28px] flex snap-x gap-[28px] overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-5 lg:gap-0 lg:overflow-visible lg:px-0"
+            className="-mx-4 mt-[28px] flex flex-wrap items-center justify-center gap-x-5 gap-y-1 px-4 lg:mx-0 lg:grid lg:grid-cols-5 lg:gap-0 lg:px-0"
             onKeyDown={(e) => {
               if (e.key === "ArrowLeft") select(sel - 1, true);
               else if (e.key === "ArrowRight") select(sel + 1, true);
@@ -420,7 +433,7 @@ export function WhyICOLINK() {
                   aria-controls="rail-panel"
                   tabIndex={on ? 0 : -1}
                   onClick={() => select(i)}
-                  className="group shrink-0 snap-center py-[6px] outline-none"
+                  className="group py-[6px] text-center outline-none"
                 >
                   <span
                     className={cn(
@@ -492,33 +505,49 @@ export function PricingFeature() {
 
       <div className={cn("page-container relative", fxPad)}>
         <div className="max-w-[560px]">
-          <h2 className={cn(fxH2, "text-white")}>Internet packages for your area</h2>
-          <h3 className={cn(fxH3, "mt-[24px] font-medium text-white")}>
+          <h2 className={cn(fxH2, "max-md:fs-24 max-md:lh-32 text-white")}>
+            Internet packages for your area
+          </h2>
+          <h3
+            className={cn(
+              fxH3,
+              "mt-[24px] max-md:mt-[16px] max-md:fs-20 max-md:lh-26 font-medium text-white",
+            )}
+          >
             Monthly plans to keep you connected
           </h3>
-          <p className={cn(fxBody, "mt-[16px] text-white/85")}>
+          <p className={cn(fxBody, "mt-[16px] max-md:mt-[10px] max-md:fs-14 max-md:lh-20 text-white/85")}>
             Internet plans are available in Nyahururu, Maralal, Ol Kalou and Ma4. Package speed and
             price depend on the service area.
           </p>
-          <p className={cn(fxBody, "mt-[14px] text-white/85")}>
+          <p className={cn(fxBody, "mt-[14px] max-md:mt-[10px] max-md:fs-14 max-md:lh-20 text-white/85")}>
             Listed packages range from 8 Mbps to 35 Mbps and KSh 1,500 to KSh 4,000 per month.
             Contact ICOLINK to confirm coverage at your address.
           </p>
-          <div className="mt-[28px] flex flex-wrap gap-[12px]">
-            <ActionPill to="/pricing">View internet packages</ActionPill>
-            <OutlinePill to="/pricing" tone="white">
+          <div className="mt-[28px] max-md:mt-[20px] flex flex-wrap gap-[12px] max-sm:flex-nowrap max-sm:gap-[8px]">
+            <ActionPill
+              to="/pricing"
+              className="whitespace-nowrap max-sm:h-9 max-sm:gap-[4px] max-sm:px-3 max-sm:fs-11"
+            >
+              View internet packages
+            </ActionPill>
+            <OutlinePill
+              to="/pricing"
+              tone="white"
+              className="whitespace-nowrap max-sm:h-9 max-sm:px-3 max-sm:fs-11"
+            >
               Compare areas
             </OutlinePill>
           </div>
-          <p className="mt-[34px] fs-13 italic text-white/70">
+          <p className="mt-[34px] max-md:mt-[24px] fs-13 max-md:fs-12 italic text-white/70">
             Packages begin at KSh 1,500 per month in Nyahururu, Ol Kalou and Ma4.
           </p>
         </div>
 
         {/* Phones and tablets get the figure under the copy instead of beside it. */}
-        <p className="mt-[36px] text-white lg:hidden">
-          <span className="block fs-22 font-light">KSh per month from</span>
-          <span className="numeric block fs-86 font-normal leading-none">1,500</span>
+        <p className="mt-[36px] max-md:mt-[24px] text-white lg:hidden">
+          <span className="block fs-22 max-md:fs-16 font-light">KSh per month from</span>
+          <span className="numeric block fs-86 max-md:fs-56 font-normal leading-none">1,500</span>
         </p>
       </div>
     </section>
@@ -2180,6 +2209,84 @@ const promises = [
   },
 ];
 
+function Promises() {
+  const [index, setIndex] = useState(0);
+  const hold = useSlideshowHold();
+  const swipe = useRef({ x: 0 });
+  const count = promises.length;
+
+  useEffect(() => {
+    if (hold.paused) return;
+    const id = setTimeout(() => setIndex((i) => (i + 1) % count), 5000);
+    return () => clearTimeout(id);
+  }, [index, hold.paused, count]);
+
+  const go = (step: number) => setIndex((i) => (i + step + count) % count);
+
+  return (
+    <div aria-roledescription="carousel" aria-label="ICOLINK promises">
+      <div
+        {...hold.bind}
+        className="touch-pan-y overflow-hidden"
+        aria-live={hold.paused ? "polite" : "off"}
+        onPointerDown={(e) => {
+          swipe.current = { x: e.clientX };
+        }}
+        onPointerUp={(e) => {
+          const dx = e.clientX - swipe.current.x;
+          if (Math.abs(dx) < 40) return;
+          go(dx < 0 ? 1 : -1);
+        }}
+      >
+        <div
+          className="flex transition-transform duration-[700ms] ease-in-out motion-reduce:transition-none"
+          style={{ transform: `translate3d(-${index * 100}%,0,0)` }}
+        >
+          {promises.map((p, i) => {
+            const active = i === index;
+            return (
+              <div
+                key={p.title}
+                role="group"
+                aria-roledescription="slide"
+                aria-label={`${i + 1} of ${count}: ${p.title}`}
+                aria-hidden={active ? undefined : true}
+                style={{ transform: active ? "scale(1)" : "scale(0.86)" }}
+                className={cn(
+                  "flex w-full shrink-0 flex-col items-center justify-center px-[10px] transition-[transform,opacity] duration-700 ease-in-out motion-reduce:transition-none",
+                  active ? "opacity-100" : "opacity-0",
+                )}
+              >
+                <p.icon size={56} strokeWidth={1.5} className="text-fx-green" aria-hidden />
+                <h3 className={cn(fxH3, "mt-[24px] text-center text-fx-navy")}>{p.title}</h3>
+                <p className={cn(fxBody, "mt-[14px] max-w-[360px] text-center text-fx-navy/80")}>
+                  {p.body}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="mt-[18px] flex items-center justify-center gap-[8px]">
+        {promises.map((p, i) => (
+          <button
+            key={p.title}
+            type="button"
+            onClick={() => setIndex(i)}
+            aria-label={`Show ${p.title}`}
+            aria-current={i === index ? "true" : undefined}
+            className={cn(
+              "h-[8px] rounded-full transition-all duration-300",
+              i === index ? "w-[22px] bg-fx-green" : "w-[8px] bg-fx-navy/25 hover:bg-fx-navy/45",
+            )}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function NewsletterBand() {
   const [email, setEmail] = useState("");
 
@@ -2198,8 +2305,11 @@ export function NewsletterBand() {
 
   return (
     <section className="bg-fx-bg">
-      <div className="page-container pt-[90px]">
-        <div className="grid gap-[40px] text-center md:grid-cols-3 md:gap-[30px]">
+      <div className="page-container pt-[48px] md:pt-[90px]">
+        <div className="md:hidden">
+          <Promises />
+        </div>
+        <div className="hidden gap-[40px] text-center md:grid md:grid-cols-3 md:gap-[30px]">
           {promises.map((p) => (
             <div key={p.title} className="flex flex-col items-center px-[10px]">
               <p.icon size={56} strokeWidth={1.5} className="text-fx-green" aria-hidden />
@@ -2210,7 +2320,7 @@ export function NewsletterBand() {
         </div>
       </div>
 
-      <div className="mt-[95px] bg-[#ececf4]">
+      <div className="mt-[48px] bg-[#ececf4] md:mt-[95px]">
         <div className="page-container flex flex-col gap-[20px] py-[30px] lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-center gap-[24px]">
             <Mail size={56} strokeWidth={1.5} className="shrink-0 text-fx-green" aria-hidden />
