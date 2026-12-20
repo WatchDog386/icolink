@@ -1,12 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
-import {
-  AuthButton,
-  AuthLayout,
-  FieldNote,
-  GoogleBlock,
-  TextField,
-} from "@/components/app/AuthLayout";
+import { AuthButton, AuthLayout, FieldNote, TextField } from "@/components/app/AuthLayout";
 import { authInput, authLabel } from "@/components/app/authStyles";
 import { ApiError, authApi } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -20,39 +14,30 @@ export const Route = createFileRoute("/register")({
       {
         name: "description",
         content:
-          "Create a free ICOLINK sandbox account and start testing M-Pesa, Airtel Money and card payments.",
+          "Create an ICOLINK account to manage your internet, installation and CCTV services.",
       },
       { property: "og:title", content: "Create your account — ICOLINK" },
       {
         property: "og:description",
-        content: "Free sandbox account for M-Pesa, Airtel Money and card payments.",
+        content: "Create an ICOLINK account for internet, installation and CCTV services.",
       },
     ],
   }),
   component: Register,
 });
 
-const COUNTRIES = [
-  ["KE", "Kenya"],
-  ["UG", "Uganda"],
-  ["TZ", "Tanzania"],
-  ["RW", "Rwanda"],
-  ["NG", "Nigeria"],
-  ["GH", "Ghana"],
-  ["ZA", "South Africa"],
-  ["CI", "Côte d'Ivoire"],
-] as const;
+const LOCATIONS = ["Nyahururu", "Maralal", "Ol Kalou", "Ma4"] as const;
 
 const BUSINESS_TYPES = [
   {
     id: "starter",
-    title: "Starter Business",
-    body: "I'm testing my ideas with real customers, and preparing to register my company",
+    title: "Home",
+    body: "I'm looking for internet, installation or CCTV for my home",
   },
   {
     id: "registered",
-    title: "Registered Business",
-    body: "My business has the approval, documentation, and licences required to operate legally",
+    title: "Business",
+    body: "I need reliable internet, installation or CCTV for my business",
   },
 ] as const;
 
@@ -101,7 +86,7 @@ function Register() {
   const [businessName, setBusinessName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [country, setCountry] = useState("KE");
+  const [location, setLocation] = useState<(typeof LOCATIONS)[number]>("Nyahururu");
   const [businessType, setBusinessType] = useState<"starter" | "registered">("starter");
   const [isDeveloper, setIsDeveloper] = useState<boolean | null>(null);
   const [password, setPassword] = useState("");
@@ -120,10 +105,6 @@ function Register() {
     }
     if (!lastName.trim()) {
       next["last_name"] = "Enter your last name.";
-    }
-    // The business is named for itself, never after the person signing up.
-    if (!businessName.trim()) {
-      next["trading_name"] = "Enter your business name.";
     }
     // The API enforces 12 characters; say so before a round trip.
     if (password.length < 12) {
@@ -149,10 +130,11 @@ function Register() {
       const result = await authApi.register({
         first_name: firstName.trim(),
         last_name: lastName.trim(),
-        trading_name: businessName.trim(),
+        trading_name:
+          businessName.trim() || `${firstName.trim()} ${lastName.trim()}`.trim() || email.trim(),
         email: email.trim(),
         password,
-        country,
+        country: "KE",
         phone: normalizedPhone,
         business_type: businessType,
         // Null is rejected above, so this fallback never fires.
@@ -180,8 +162,8 @@ function Register() {
 
   return (
     <AuthLayout
-      title="Sign up"
-      subtitle="Start testing M-Pesa, Airtel Money and card payments in sandbox."
+      title="Create your account"
+      subtitle="Get connected with ICOLINK internet, installation and CCTV services."
       wide
       footer={
         <>
@@ -221,11 +203,10 @@ function Register() {
           />
           <div className="col-span-2 lg:col-span-1">
             <TextField
-              label="Business name"
+              label="Business name (optional)"
               name="trading_name"
               autoComplete="organization"
-              required
-              placeholder="Duka Fresh"
+              placeholder="Wanjiru Organics"
               value={businessName}
               onChange={(e) => setBusinessName(e.target.value)}
               {...(errors["trading_name"] ? { error: errors["trading_name"] } : {})}
@@ -240,7 +221,7 @@ function Register() {
             name="email"
             autoComplete="email"
             required
-            placeholder="you@business.co.ke"
+            placeholder="you@yourbusiness.co.ke"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             {...(errors["email"] ? { error: errors["email"] } : {})}
@@ -257,25 +238,25 @@ function Register() {
             {...(errors["phone"] ? { error: errors["phone"] } : {})}
           />
           <div>
-            <label htmlFor="register-country" className={authLabel}>
-              Country
+            <label htmlFor="register-location" className={authLabel}>
+              Location
             </label>
             {/* Options get dark text because the open list is drawn by
                 the OS on a light background. */}
             <select
-              id="register-country"
-              name="country"
-              value={country}
-              onChange={(e) => setCountry(e.target.value)}
-              className={cn(authInput(errors["country"]), "mt-1 [&>option]:text-gray-900")}
+              id="register-location"
+              name="location"
+              value={location}
+              onChange={(e) => setLocation(e.target.value as (typeof LOCATIONS)[number])}
+              className={cn(authInput(errors["location"]), "mt-1 [&>option]:text-gray-900")}
             >
-              {COUNTRIES.map(([code, name]) => (
-                <option key={code} value={code}>
-                  {name}
+              {LOCATIONS.map((area) => (
+                <option key={area} value={area}>
+                  {area}
                 </option>
               ))}
             </select>
-            <FieldNote error={errors["country"]} />
+            <FieldNote error={errors["location"]} />
           </div>
         </div>
 
@@ -289,14 +270,14 @@ function Register() {
             placeholder="••••••••••••"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            hint="Minimum 12 characters. Hashed with bcrypt on the server."
+            hint="Use at least 12 characters."
             {...(errors["password"] ? { error: errors["password"] } : {})}
           />
 
           <div>
-            <span className={authLabel} id="register-developer">
-              Are you a software developer?
-            </span>
+          <span className={authLabel} id="register-developer">
+            Do you need developer or API access?
+          </span>
             <div
               role="radiogroup"
               aria-labelledby="register-developer"
@@ -322,7 +303,7 @@ function Register() {
 
         <div>
           <span className={authLabel} id="register-business-type">
-            What type of business do you own?
+            What best describes you?
           </span>
           <div
             role="radiogroup"
@@ -355,12 +336,6 @@ function Register() {
           {busy ? "Creating account…" : "Create account"}
         </AuthButton>
       </form>
-
-      <GoogleBlock
-        onClick={() =>
-          toast.info("Google sign-up is coming soon. For now, sign up with your email.")
-        }
-      />
     </AuthLayout>
   );
 }

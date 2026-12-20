@@ -1,10 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { AuthButton, AuthLayout, GoogleBlock, TextField } from "@/components/app/AuthLayout";
+import { AuthButton, AuthLayout, TextField } from "@/components/app/AuthLayout";
 import { OtpInput } from "@/components/app/OtpInput";
 import { ApiError, authApi, type BusinessChoice } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { toast } from "@/lib/actions";
 
 export const Route = createFileRoute("/login")({
   head: () => ({
@@ -359,14 +358,6 @@ function Login() {
           </AuthButton>
         </div>
       </form>
-
-      {/* Phones sign in with email only, so Google hides below `md`. */}
-      <GoogleBlock
-        className="max-md:hidden"
-        onClick={() =>
-          toast.info("Google sign-in is coming soon. For now, continue with your email.")
-        }
-      />
     </AuthLayout>
   );
 }

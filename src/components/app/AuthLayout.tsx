@@ -38,7 +38,7 @@ export function AuthLayout({
   subtitle,
   children,
   footer,
-  headline = ["Payments for", "Businesses"],
+  headline = ["Internet for", "Businesses"],
   wide = false,
 }: {
   title: string;
@@ -81,7 +81,7 @@ export function AuthLayout({
           >
             <LogoMark className="h-10" />
             <span className="text-[24px] font-normal leading-none tracking-tight text-white">
-              Trio<span className="text-brand-soft">Pay</span>
+              ICO<span className="text-brand-soft">LINK</span>
             </span>
           </Link>
 
@@ -93,9 +93,6 @@ export function AuthLayout({
             <span className="block text-[14.5cqw]">{headline[1]}</span>
           </p>
 
-          <p className="absolute inset-x-0 bottom-[26px] text-center text-[11px] font-medium uppercase tracking-[0.24em] text-white/80">
-            M-Pesa · Airtel Money · Cards
-          </p>
         </aside>
 
         {/* ── Form panel ──────────────────────────────────────────────── */}
@@ -117,7 +114,7 @@ export function AuthLayout({
             >
               <LogoMark className="h-8" />
               <span className="text-[20px] font-normal leading-none tracking-tight text-white">
-                Trio<span className="text-brand-soft">Pay</span>
+                ICO<span className="text-brand-soft">LINK</span>
               </span>
             </Link>
           ) : null}

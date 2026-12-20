@@ -36,17 +36,19 @@ class AuthController extends Controller
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:12'],
             'country' => ['required', 'string', 'size:2'],
-            // The business's own name: never derived from the person's.
-            'trading_name' => ['required', 'string', 'max:255'],
+            'trading_name' => ['nullable', 'string', 'max:255'],
             'phone' => ['nullable', 'string', 'max:20'],
             'business_type' => ['nullable', 'string', Rule::in(['starter', 'registered'])],
             'is_developer' => ['nullable', 'boolean'],
         ]);
 
         return DB::transaction(function () use ($data): JsonResponse {
+            $tradingName = trim((string) ($data['trading_name'] ?? ''))
+                ?: trim("{$data['first_name']} {$data['last_name']}");
+
             $merchant = Merchant::create([
                 'public_id' => 'mch_'.Str::lower(Str::random(6)),
-                'trading_name' => trim($data['trading_name']),
+                'trading_name' => $tradingName,
                 'email' => $data['email'],
                 'phone' => $data['phone'] ?? null,
                 'country' => strtoupper($data['country']),
@@ -56,7 +58,7 @@ class AuthController extends Controller
             // Start the compliance application with what sign-up already asked.
             $merchant->complianceProfile()->create([
                 'country' => strtoupper($data['country']),
-                'trading_name' => trim($data['trading_name']),
+                'trading_name' => $tradingName,
                 'business_type' => $data['business_type'] ?? null,
                 'contact_name' => "{$data['first_name']} {$data['last_name']}",
                 'contact_email' => $data['email'],
