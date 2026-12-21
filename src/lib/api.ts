@@ -440,6 +440,152 @@ export type AdminPortfolioPayload = Partial<
   >
 >;
 
+export interface AdminInternetPackage {
+  id: string;
+  location: string;
+  name: string;
+  speed_mbps: number;
+  price: number;
+  ideal_for: string | null;
+  features: string[];
+  excluded_features: string[];
+  popular: boolean;
+  sort_order: number;
+  status: string;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+export type AdminInternetPackagePayload = Partial<
+  Pick<
+    AdminInternetPackage,
+    | "location"
+    | "name"
+    | "speed_mbps"
+    | "price"
+    | "ideal_for"
+    | "features"
+    | "excluded_features"
+    | "popular"
+    | "sort_order"
+    | "status"
+  >
+>;
+
+export interface AdminClientAccount {
+  id: string;
+  account_number: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  location: string | null;
+  address: string | null;
+  package_name: string | null;
+  plan_speed: string | null;
+  plan_price: number;
+  status: string;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+export interface AdminServiceRequest {
+  id: string;
+  source: string;
+  name: string;
+  phone: string;
+  email: string | null;
+  location: string | null;
+  address: string | null;
+  reason: string | null;
+  topic: string | null;
+  message: string | null;
+  package: {
+    id: string;
+    name: string;
+    speed_mbps: number;
+    price: number;
+  } | null;
+  package_name: string | null;
+  plan_speed: string | null;
+  plan_price: number;
+  status: string;
+  admin_notes: string | null;
+  client_account: AdminClientAccount | null;
+  contacted_at: string | null;
+  closed_at: string | null;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+export interface PublicBlogPost {
+  id: string;
+  title: string;
+  slug: string;
+  category: string;
+  excerpt: string | null;
+  content: string;
+  image_url: string | null;
+  published_at: string | null;
+  author_name: string | null;
+}
+
+export interface PublicPortfolioItem {
+  id: string;
+  title: string;
+  slug: string;
+  category: string;
+  description: string;
+  image_url: string | null;
+  uploaded_at: string | null;
+}
+
+export interface PublicInternetPackage {
+  id: string;
+  location: string;
+  name: string;
+  speed_mbps: number;
+  price: number;
+  ideal_for: string | null;
+  features: string[];
+  excluded_features: string[];
+  popular: boolean;
+  sort_order: number;
+}
+
+export interface PublicPackagesResponse {
+  data: {
+    locations: string[];
+    packages: Record<string, PublicInternetPackage[]>;
+  };
+}
+
+export interface PublicServiceRequestPayload {
+  source: "contact_form" | "package_request";
+  name: string;
+  phone: string;
+  email?: string | null;
+  location?: string | null;
+  address?: string | null;
+  reason?: string | null;
+  topic?: string | null;
+  message?: string | null;
+  package_id?: string | null;
+  package_name?: string | null;
+  plan_speed?: string | null;
+  plan_price?: number | null;
+}
+
+export interface PublicServiceRequestResult {
+  data: {
+    id: string;
+    status: string;
+    created_at: string | null;
+    wa_url: string;
+    whatsapp_number: string;
+    message_text: string;
+  };
+}
+
 export interface AdminMerchant {
   id: string;
   trading_name: string;
@@ -819,6 +965,91 @@ export const adminApi = {
     }),
   deletePortfolioItem: (id: string) =>
     apiFetch<null>(`/v1/admin/portfolio-items/${id}`, { method: "DELETE" }),
+
+  uploadImage: (file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return apiFetch<{ data: { url: string; path: string } }>("/v1/admin/uploads/image", {
+      method: "POST",
+      body: form,
+    });
+  },
+
+  packages: (
+    params: {
+      search?: string;
+      status?: string;
+      location?: string;
+      page?: number;
+      per_page?: number;
+    } = {},
+  ) => apiFetch<AdminPage<AdminInternetPackage>>(`/v1/admin/packages${qs(params)}`),
+  package: (id: string) => apiFetch<{ data: AdminInternetPackage }>(`/v1/admin/packages/${id}`),
+  createPackage: (body: AdminInternetPackagePayload) =>
+    apiFetch<{ data: AdminInternetPackage }>("/v1/admin/packages", { method: "POST", body }),
+  updatePackage: (id: string, body: AdminInternetPackagePayload) =>
+    apiFetch<{ data: AdminInternetPackage }>(`/v1/admin/packages/${id}`, {
+      method: "PATCH",
+      body,
+    }),
+  deletePackage: (id: string) =>
+    apiFetch<null>(`/v1/admin/packages/${id}`, { method: "DELETE" }),
+
+  serviceRequests: (
+    params: {
+      search?: string;
+      status?: string;
+      source?: string;
+      page?: number;
+      per_page?: number;
+    } = {},
+  ) => apiFetch<AdminPage<AdminServiceRequest>>(`/v1/admin/service-requests${qs(params)}`),
+  serviceRequest: (id: string) =>
+    apiFetch<{ data: AdminServiceRequest }>(`/v1/admin/service-requests/${id}`),
+  updateServiceRequest: (
+    id: string,
+    body: { status?: string; admin_notes?: string | null },
+  ) =>
+    apiFetch<{ data: AdminServiceRequest }>(`/v1/admin/service-requests/${id}`, {
+      method: "PATCH",
+      body,
+    }),
+  createClientAccount: (id: string) =>
+    apiFetch<{ data: AdminClientAccount; request: AdminServiceRequest }>(
+      `/v1/admin/service-requests/${id}/account`,
+      { method: "POST" },
+    ),
+  createInvoiceFromRequest: (id: string, body: AdminInvoicePayload & { send?: boolean }) =>
+    apiFetch<{ data: AdminInvoice; delivery: { email_sent: boolean; message: string }; request: AdminServiceRequest }>(
+      `/v1/admin/service-requests/${id}/invoice`,
+      { method: "POST", body },
+    ),
+  createReceiptFromRequest: (id: string, body: AdminReceiptPayload & { send?: boolean }) =>
+    apiFetch<{ data: AdminReceipt; delivery: { email_sent: boolean; message: string }; request: AdminServiceRequest }>(
+      `/v1/admin/service-requests/${id}/receipt`,
+      { method: "POST", body },
+    ),
+};
+
+export const publicApi = {
+  blogPosts: (
+    params: { search?: string; category?: string; page?: number; per_page?: number } = {},
+  ) => apiFetch<AdminPage<PublicBlogPost>>(`/v1/public/blog-posts${qs(params)}`, { auth: false }),
+  blogPost: (slug: string) =>
+    apiFetch<{ data: PublicBlogPost }>(`/v1/public/blog-posts/${encodeURIComponent(slug)}`, {
+      auth: false,
+    }),
+  portfolio: (
+    params: { search?: string; category?: string; page?: number; per_page?: number } = {},
+  ) =>
+    apiFetch<AdminPage<PublicPortfolioItem>>(`/v1/public/portfolio${qs(params)}`, { auth: false }),
+  packages: () => apiFetch<PublicPackagesResponse>("/v1/public/packages", { auth: false }),
+  submitServiceRequest: (body: PublicServiceRequestPayload) =>
+    apiFetch<PublicServiceRequestResult>("/v1/public/service-requests", {
+      method: "POST",
+      auth: false,
+      body,
+    }),
 };
 
 export const authApi = {

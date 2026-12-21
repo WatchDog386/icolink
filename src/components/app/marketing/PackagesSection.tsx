@@ -1,78 +1,21 @@
 ﻿import { Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { ArrowRight, Check, MapPin, MessageCircle, X, Zap } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { fxBody, fxH2, fxPad } from "@/components/app/marketing/fx";
+import { ApiError, publicApi } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
-/** The WhatsApp line shown on the contact page (0703 126 213) in international form. */
-const WHATSAPP_NUMBER = "254703126213";
-
-const LOCATIONS = ["Nyahururu", "Maralal", "Ol Kalou", "Ma4"] as const;
-type Location = (typeof LOCATIONS)[number];
-
-type Plan = { speed: number; price: number; popular?: boolean };
-
-const STANDARD_PLANS: Plan[] = [
-  { speed: 8, price: 1500 },
-  { speed: 12, price: 2000 },
-  { speed: 20, price: 2500, popular: true },
-  { speed: 25, price: 3000 },
-  { speed: 30, price: 3500 },
-];
-
-const PACKAGES: Record<Location, Plan[]> = {
-  Nyahururu: STANDARD_PLANS,
-  Maralal: [
-    { speed: 12, price: 2000 },
-    { speed: 15, price: 2500 },
-    { speed: 20, price: 3000, popular: true },
-    { speed: 25, price: 3500 },
-    { speed: 35, price: 4000 },
-  ],
-  "Ol Kalou": STANDARD_PLANS,
-  Ma4: STANDARD_PLANS,
-};
-
-const PLAN_TIERS: Record<number, { label: string; idealFor: string }> = {
-  8: { label: "Basic", idealFor: "Light browsing" },
-  12: { label: "Essential", idealFor: "Everyday home" },
-  15: { label: "Home Plus", idealFor: "Streaming & WFH" },
-  20: { label: "Standard", idealFor: "Best value" },
-  25: { label: "Family Pro", idealFor: "Heavy streaming" },
-  30: { label: "Ultra", idealFor: "Small offices" },
-  35: { label: "Premium", idealFor: "Power teams" },
-};
-
-const PLAN_FEATURES: Record<number, { included: string[]; excluded: string[] }> = {
-  8: {
-    included: ["Email & social media", "SD video streaming"],
-    excluded: ["4K streaming", "Gaming", "Work from home"],
-  },
-  12: {
-    included: ["HD video streaming", "Video calls", "Smart home ready"],
-    excluded: ["4K streaming", "Competitive gaming"],
-  },
-  15: {
-    included: ["Full HD streaming", "Gaming & video calls", "Work from home ready"],
-    excluded: ["4K multi-stream", "Business grade"],
-  },
-  20: {
-    included: ["Full HD streaming", "Online gaming", "Work from home ready", "Up to 8 devices"],
-    excluded: ["4K multi-stream"],
-  },
-  25: {
-    included: ["4K streaming", "Competitive gaming", "Large household", "Up to 12 devices"],
-    excluded: ["Business grade"],
-  },
-  30: {
-    included: ["4K multi-stream", "Team collaboration", "Small business ready", "Up to 15 devices"],
-    excluded: [],
-  },
-  35: {
-    included: ["4K multi-stream", "Team collaboration", "Business grade", "Up to 20 devices"],
-    excluded: [],
-  },
+type Plan = {
+  id: string;
+  name: string;
+  speed: number;
+  price: number;
+  idealFor: string;
+  features: string[];
+  excludedFeatures: string[];
+  popular: boolean;
 };
 
 /* ─── Card palette (matches the reference design) ─── */
@@ -98,11 +41,6 @@ function PricingCard({
   index: number;
   onBuy: () => void;
 }) {
-  const tier = PLAN_TIERS[plan.speed] ?? { label: "Fiber", idealFor: "High-speed" };
-  const features = PLAN_FEATURES[plan.speed] ?? {
-    included: ["Unlimited data", "Local support"],
-    excluded: [],
-  };
   const a = ACCENTS[accent];
 
   return (
@@ -138,7 +76,7 @@ function PricingCard({
               className="text-[11px] font-extrabold uppercase tracking-[0.06em] sm:fs-13 sm:tracking-[0.08em]"
               style={{ color: a.ink }}
             >
-              {tier.label}
+              {plan.name}
             </p>
             <div className="mt-1 flex items-baseline gap-0.5 whitespace-nowrap sm:mt-1.5 sm:gap-1">
               <span className="text-[11px] font-bold sm:fs-15" style={{ color: a.ink }}>
@@ -159,7 +97,7 @@ function PricingCard({
             className="max-w-none text-[10px] leading-snug sm:mt-7 sm:max-w-[92px] sm:text-[11px]"
             style={{ color: a.ink }}
           >
-            {plan.speed} Mbps &middot; {tier.idealFor}
+            {plan.speed} Mbps &middot; {plan.idealFor}
           </p>
         </div>
       </div>
@@ -167,12 +105,22 @@ function PricingCard({
       {/* Card body */}
       <div className="flex flex-1 flex-col px-3 pb-3 pt-2 sm:px-5 sm:pb-5 sm:pt-4">
         <ul className="mb-3 flex-1 space-y-1.5 sm:mb-5 sm:space-y-2.5">
-          {features.included.map((feature, i) => (
+          {plan.features.map((feature, i) => (
             <li key={`inc-${i}`} className="flex items-center gap-2 sm:gap-2.5">
               <span className="grid size-4 shrink-0 place-items-center rounded-full bg-[#5a5a5a] text-white sm:size-5">
                 <Check size={10} strokeWidth={3} aria-hidden />
               </span>
               <span className="text-[11px] font-medium leading-snug text-[#4b4b4b] sm:fs-15">
+                {feature}
+              </span>
+            </li>
+          ))}
+          {plan.excludedFeatures.map((feature, i) => (
+            <li key={`exc-${i}`} className="flex items-center gap-2 opacity-50 sm:gap-2.5">
+              <span className="grid size-4 shrink-0 place-items-center rounded-full bg-[#c9ced4] text-white sm:size-5">
+                <X size={10} strokeWidth={3} aria-hidden />
+              </span>
+              <span className="text-[11px] font-medium leading-snug text-[#6b7280] line-through sm:fs-15">
                 {feature}
               </span>
             </li>
@@ -192,7 +140,7 @@ function PricingCard({
   );
 }
 
-/* ─── Package request form, sent to ICOLINK on WhatsApp ─── */
+/* ─── Package request form, saved then sent to ICOLINK on WhatsApp ─── */
 const fieldClass =
   "mt-1.5 h-12 w-full rounded-[10px] border border-[#d7e0eb] bg-white px-3.5 fs-15 text-[#071426] outline-none transition-colors placeholder:text-slate-400 focus:border-[#0b5fb0] focus:ring-4 focus:ring-[#0b5fb0]/10";
 const labelClass = "block fs-13 font-semibold text-[#071426]";
@@ -202,48 +150,55 @@ function PackageRequestDialog({
   plan,
   onClose,
 }: {
-  location: Location;
+  location: string;
   plan: Plan;
   onClose: () => void;
 }) {
-  const tier = PLAN_TIERS[plan.speed] ?? { label: "Fiber", idealFor: "High-speed" };
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [waUrl, setWaUrl] = useState("");
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (sending) return;
+    setError(null);
+    setSending(true);
     const data = new FormData(event.currentTarget);
     const value = (key: string) => String(data.get(key) ?? "").trim();
-    const name = value("name");
-    const phone = value("phone");
-    const email = value("email");
-    const address = value("address");
-    const notes = value("notes");
 
-    const lines = [
-      "Hello ICOLINK, I would like to request this internet package.",
-      "",
-      `Package: ${tier.label} — ${plan.speed} Mbps`,
-      `Price: KSh ${plan.price.toLocaleString("en-KE")} per month`,
-      `Location: ${location}`,
-      `Name: ${name}`,
-      `Phone: ${phone}`,
-    ];
-    if (email) lines.push(`Email: ${email}`);
-    lines.push(`Installation address: ${address}`);
-    if (notes) lines.push(`Notes: ${notes}`);
+    try {
+      const res = await publicApi.submitServiceRequest({
+        source: "package_request",
+        name: value("name"),
+        phone: value("phone"),
+        email: value("email") || null,
+        location,
+        address: value("address"),
+        message: value("notes") || null,
+        package_id: plan.id,
+        package_name: plan.name,
+        plan_speed: `${plan.speed} Mbps`,
+        plan_price: Math.round(plan.price * 100),
+      });
+      const url = res.data.wa_url;
+      setWaUrl(url);
+      setSent(true);
 
-    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
-    setWaUrl(url);
-    setSent(true);
-
-    const link = document.createElement("a");
-    link.href = url;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
+      const link = document.createElement("a");
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } catch (err) {
+      setError(
+        err instanceof ApiError ? err.message : "Could not send your request. Please try again.",
+      );
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -283,7 +238,7 @@ function PackageRequestDialog({
                 {location}
               </p>
               <p className="mt-0.5 fs-18 font-semibold text-[#071426]">
-                {tier.label} &middot; {plan.speed} Mbps
+                {plan.name} &middot; {plan.speed} Mbps
               </p>
             </div>
             <p className="shrink-0 text-right fs-18 font-bold text-[#071426]">
@@ -299,8 +254,8 @@ function PackageRequestDialog({
               </span>
               <h3 className="mt-3 fs-20 font-semibold text-[#071426]">Almost done</h3>
               <p className="mx-auto mt-1.5 max-w-[360px] fs-14 lh-20 text-slate-600">
-                WhatsApp should now be open with your request ready to send. If it didn&apos;t open
-                automatically, tap the button below.
+                Your request has been received. WhatsApp should now be open with your request ready
+                to send. If it didn&apos;t open automatically, tap the button below.
               </p>
               <a
                 href={waUrl}
@@ -377,6 +332,12 @@ function PackageRequestDialog({
                 />
               </label>
 
+              {error ? (
+                <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 fs-13 text-red-700" role="alert">
+                  {error}
+                </p>
+              ) : null}
+
               <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:items-center">
                 <button
                   type="button"
@@ -387,14 +348,16 @@ function PackageRequestDialog({
                 </button>
                 <button
                   type="submit"
-                  className="inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#128C7E] px-5 fs-14 font-semibold text-white transition-colors hover:bg-[#0f766b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b5fb0] focus-visible:ring-offset-2"
+                  disabled={sending}
+                  className="inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#128C7E] px-5 fs-14 font-semibold text-white transition-colors hover:bg-[#0f766b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b5fb0] focus-visible:ring-offset-2 disabled:opacity-60"
                 >
                   <MessageCircle size={16} aria-hidden />
-                  Send via WhatsApp
+                  {sending ? "Sending…" : "Send via WhatsApp"}
                 </button>
               </div>
               <p className="mt-3 fs-12 lh-16 text-slate-500">
-                Your details are only used to prepare this WhatsApp message to ICOLINK.
+                Your details are saved so the ICOLINK team can follow up, and used to prepare this
+                WhatsApp message.
               </p>
             </form>
           )}
@@ -406,9 +369,27 @@ function PackageRequestDialog({
 
 /* ─── Main Section ─── */
 export function PackagesSection() {
-  const [location, setLocation] = useState<Location>("Nyahururu");
-  const [request, setRequest] = useState<{ location: Location; plan: Plan } | null>(null);
-  const plans = PACKAGES[location];
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["public", "packages"],
+    queryFn: () => publicApi.packages(),
+    staleTime: 5 * 60_000,
+  });
+
+  const locations = data?.data.locations ?? [];
+  const grouped = data?.data.packages ?? {};
+  const [selected, setSelected] = useState<string | null>(null);
+  const location = selected && locations.includes(selected) ? selected : (locations[0] ?? "");
+  const plans: Plan[] = (grouped[location] ?? []).map((pkg) => ({
+    id: pkg.id,
+    name: pkg.name,
+    speed: pkg.speed_mbps,
+    price: Math.round(pkg.price / 100),
+    idealFor: pkg.ideal_for ?? "High-speed",
+    features: pkg.features,
+    excludedFeatures: pkg.excluded_features,
+    popular: pkg.popular,
+  }));
+  const [request, setRequest] = useState<{ location: string; plan: Plan } | null>(null);
 
   return (
     <section id="internet-packages" className="relative overflow-hidden bg-[#f4f7fb]">
@@ -437,63 +418,92 @@ export function PackagesSection() {
         </div>
 
         {/* Location Selector */}
-        <div className="mt-8 flex flex-col items-center gap-3">
-          <div className="inline-flex items-center gap-1.5 fs-13 font-medium text-slate-500">
-            <MapPin size={15} className="text-[#0b5fb0]" aria-hidden />
-            <span>Showing coverage for</span>
-            <strong className="font-semibold text-[#071426]">{location}</strong>
-          </div>
+        {locations.length > 0 ? (
+          <div className="mt-8 flex flex-col items-center gap-3">
+            <div className="inline-flex items-center gap-1.5 fs-13 font-medium text-slate-500">
+              <MapPin size={15} className="text-[#0b5fb0]" aria-hidden />
+              <span>Showing coverage for</span>
+              <strong className="font-semibold text-[#071426]">{location}</strong>
+            </div>
 
+            <div
+              role="group"
+              aria-label="Select location"
+              className="inline-flex flex-wrap justify-center gap-1.5 rounded-2xl border border-slate-200/90 bg-white/90 p-1.5 shadow-[0_6px_24px_rgba(7,20,38,0.06)] backdrop-blur-md sm:rounded-full"
+            >
+              {locations.map((loc) => {
+                const active = location === loc;
+                return (
+                  <button
+                    key={loc}
+                    type="button"
+                    onClick={() => setSelected(loc)}
+                    aria-pressed={active}
+                    className={cn(
+                      "h-[38px] cursor-pointer rounded-full px-5 fs-13 font-semibold transition-all duration-200",
+                      active
+                        ? "bg-[#071426] text-white shadow-[0_4px_12px_rgba(7,20,38,0.22)]"
+                        : "text-slate-600 hover:bg-slate-100 hover:text-[#071426]",
+                    )}
+                  >
+                    {loc}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ) : null}
+
+        {/* Pricing Cards */}
+        {isLoading ? (
           <div
-            role="group"
-            aria-label="Select location"
-            className="inline-flex flex-wrap justify-center gap-1.5 rounded-2xl border border-slate-200/90 bg-white/90 p-1.5 shadow-[0_6px_24px_rgba(7,20,38,0.06)] backdrop-blur-md sm:rounded-full"
+            className="mt-12 grid grid-cols-2 gap-3 sm:mt-14 sm:gap-5 md:grid-cols-3 lg:grid-cols-5"
+            aria-label="Loading packages"
           >
-            {LOCATIONS.map((loc) => {
-              const active = location === loc;
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className="h-[360px] animate-pulse rounded-2xl bg-white/70" />
+            ))}
+          </div>
+        ) : error ? (
+          <div className="mt-12 rounded-2xl bg-white p-8 text-center shadow-sm">
+            <p className="fs-16 font-semibold text-[#071426]">Could not load packages</p>
+            <p className="mt-2 fs-14 text-slate-600">
+              Check your connection and refresh, or contact us on WhatsApp for current pricing.
+            </p>
+          </div>
+        ) : plans.length === 0 ? (
+          <div className="mt-12 rounded-2xl bg-white p-8 text-center shadow-sm">
+            <p className="fs-16 font-semibold text-[#071426]">
+              No packages listed for {location || "this area"} yet
+            </p>
+            <Link to="/contact" className="mt-2 inline-block fs-14 font-semibold text-[#0b5fb0]">
+              Ask us about availability
+            </Link>
+          </div>
+        ) : (
+          <div className="mt-12 grid grid-cols-2 gap-3 sm:mt-14 sm:gap-5 md:grid-cols-3 lg:grid-cols-5">
+            {plans.map((plan, index) => {
+              const isLastOdd = index === plans.length - 1 && plans.length % 2 === 1;
               return (
-                <button
-                  key={loc}
-                  type="button"
-                  onClick={() => setLocation(loc)}
-                  aria-pressed={active}
+                <div
+                  key={plan.id}
                   className={cn(
-                    "h-[38px] cursor-pointer rounded-full px-5 fs-13 font-semibold transition-all duration-200",
-                    active
-                      ? "bg-[#071426] text-white shadow-[0_4px_12px_rgba(7,20,38,0.22)]"
-                      : "text-slate-600 hover:bg-slate-100 hover:text-[#071426]",
+                    "h-full w-full",
+                    isLastOdd &&
+                      "col-span-2 mx-auto w-[calc(50%-0.375rem)] sm:w-[calc(50%-0.625rem)] md:col-span-1 md:w-full",
                   )}
                 >
-                  {loc}
-                </button>
+                  <PricingCard
+                    plan={plan}
+                    accent={ACCENT_ORDER[index % ACCENT_ORDER.length] ?? "yellow"}
+                    index={index}
+                    onBuy={() => setRequest({ location, plan })}
+                  />
+                </div>
               );
             })}
           </div>
-        </div>
-
-        {/* Pricing Cards */}
-        <div className="mt-12 grid grid-cols-2 gap-3 sm:mt-14 sm:gap-5 md:grid-cols-3 lg:grid-cols-5">
-          {plans.map((plan, index) => {
-            const isLastOdd = index === plans.length - 1 && plans.length % 2 === 1;
-            return (
-              <div
-                key={`${location}-${plan.speed}`}
-                className={cn(
-                  "h-full w-full",
-                  isLastOdd &&
-                    "col-span-2 mx-auto w-[calc(50%-0.375rem)] sm:w-[calc(50%-0.625rem)] md:col-span-1 md:w-full",
-                )}
-              >
-                <PricingCard
-                  plan={plan}
-                  accent={ACCENT_ORDER[index % ACCENT_ORDER.length] ?? "yellow"}
-                  index={index}
-                  onBuy={() => setRequest({ location, plan })}
-                />
-              </div>
-            );
-          })}
-        </div>
+        )}
 
         {/* View All Plans Link */}
         <div className="mt-10 text-center">
@@ -509,7 +519,7 @@ export function PackagesSection() {
 
       {request ? (
         <PackageRequestDialog
-          key={`${request.location}-${request.plan.speed}`}
+          key={`${request.location}-${request.plan.id}`}
           location={request.location}
           plan={request.plan}
           onClose={() => setRequest(null)}

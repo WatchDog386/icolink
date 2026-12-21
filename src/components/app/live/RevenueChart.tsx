@@ -5,16 +5,16 @@ import { money } from "@/components/app/live/ui";
 /*
  * Revenue breakdown: successful revenue per day (or week, or month, for long
  * windows), stacked by channel. Channel colours are fixed per channel, never
- * by rank, so M-Pesa is always blue whatever the filter. The palette is the
+ * by rank, so M-Pesa is always green whatever the filter. The palette is the
  * first three validated categorical slots; the legend under the chart names
  * every colour and prints its total, so no series is identified by colour
  * alone.
  */
 
 const SERIES = [
-  { key: "mpesa", label: "M-Pesa", color: "#3b82f6" },
+  { key: "mpesa", label: "M-Pesa", color: "#00b87a" },
   { key: "airtel", label: "Airtel Money", color: "#eb6834" },
-  { key: "card", label: "Card", color: "#2563eb" },
+  { key: "card", label: "Card", color: "#2c8286" },
   { key: "other", label: "Other", color: "#8b9099" },
 ] as const;
 

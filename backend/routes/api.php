@@ -4,12 +4,15 @@ use App\Http\Controllers\Api\V1\Admin\AuditController as AdminAuditController;
 use App\Http\Controllers\Api\V1\Admin\BlogPostController as AdminBlogPostController;
 use App\Http\Controllers\Api\V1\Admin\DisbursementController as AdminDisbursementController;
 use App\Http\Controllers\Api\V1\Admin\HealthController as AdminHealthController;
+use App\Http\Controllers\Api\V1\Admin\InternetPackageController as AdminInternetPackageController;
 use App\Http\Controllers\Api\V1\Admin\InvoiceController as AdminInvoiceController;
 use App\Http\Controllers\Api\V1\Admin\MerchantController as AdminMerchantController;
 use App\Http\Controllers\Api\V1\Admin\OverviewController as AdminOverviewController;
 use App\Http\Controllers\Api\V1\Admin\PaymentController as AdminPaymentController;
 use App\Http\Controllers\Api\V1\Admin\PortfolioController as AdminPortfolioController;
 use App\Http\Controllers\Api\V1\Admin\ReceiptController as AdminReceiptController;
+use App\Http\Controllers\Api\V1\Admin\ServiceRequestController as AdminServiceRequestController;
+use App\Http\Controllers\Api\V1\Admin\UploadController as AdminUploadController;
 use App\Http\Controllers\Api\V1\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Api\V1\ApiKeyController;
 use App\Http\Controllers\Api\V1\AuditLogController;
@@ -30,6 +33,7 @@ use App\Http\Controllers\Api\V1\PayoutAccountController;
 use App\Http\Controllers\Api\V1\PayoutController;
 use App\Http\Controllers\Api\V1\PlanController;
 use App\Http\Controllers\Api\V1\ProductController;
+use App\Http\Controllers\Api\V1\PublicSiteController;
 use App\Http\Controllers\Api\V1\RefundController;
 use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\SettingsController;
@@ -69,6 +73,16 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/links/{id}/pay', [CheckoutController::class, 'payLink']);
         });
     });
+
+    // Public website content and enquiry forms: no login.
+    Route::middleware('throttle:checkout')->prefix('public')->group(function (): void {
+        Route::get('/blog-posts', [PublicSiteController::class, 'blogPosts']);
+        Route::get('/blog-posts/{slug}', [PublicSiteController::class, 'blogPost']);
+        Route::get('/portfolio', [PublicSiteController::class, 'portfolioItems']);
+        Route::get('/packages', [PublicSiteController::class, 'packages']);
+    });
+    Route::post('/public/service-requests', [PublicSiteController::class, 'storeRequest'])
+        ->middleware('throttle:checkout-attempts');
 
     Route::middleware('throttle:callbacks')->group(function (): void {
         Route::post('/callbacks/daraja', [CallbackController::class, 'daraja']);
@@ -148,6 +162,23 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/portfolio-items/{publicId}', [AdminPortfolioController::class, 'show']);
         Route::match(['put', 'patch'], '/portfolio-items/{publicId}', [AdminPortfolioController::class, 'update']);
         Route::delete('/portfolio-items/{publicId}', [AdminPortfolioController::class, 'destroy']);
+
+        Route::post('/uploads/image', [AdminUploadController::class, 'image'])->middleware('throttle:uploads');
+
+        // Operator-managed internet packages.
+        Route::get('/packages', [AdminInternetPackageController::class, 'index']);
+        Route::post('/packages', [AdminInternetPackageController::class, 'store']);
+        Route::get('/packages/{publicId}', [AdminInternetPackageController::class, 'show']);
+        Route::match(['put', 'patch'], '/packages/{publicId}', [AdminInternetPackageController::class, 'update']);
+        Route::delete('/packages/{publicId}', [AdminInternetPackageController::class, 'destroy']);
+
+        // Enquiries and package requests from the website, plus billing conversion.
+        Route::get('/service-requests', [AdminServiceRequestController::class, 'index']);
+        Route::get('/service-requests/{publicId}', [AdminServiceRequestController::class, 'show']);
+        Route::match(['put', 'patch'], '/service-requests/{publicId}', [AdminServiceRequestController::class, 'update']);
+        Route::post('/service-requests/{publicId}/account', [AdminServiceRequestController::class, 'storeAccount']);
+        Route::post('/service-requests/{publicId}/invoice', [AdminServiceRequestController::class, 'storeInvoice']);
+        Route::post('/service-requests/{publicId}/receipt', [AdminServiceRequestController::class, 'storeReceipt']);
     });
 
     // Dashboard-only endpoints.

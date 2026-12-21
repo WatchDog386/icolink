@@ -96,10 +96,10 @@
   --color-dash-rail: #f3f6fc;
   --color-dash-action: #fe710d;
   --color-dash-action-hover: #c55d13;
-  --color-dash-green: #2563eb;
-  --color-dash-green-hover: #1d4ed8;
-  --color-dash-green-soft: #dbeafe;
-  --color-dash-blue: #2563eb;
+  --color-dash-green: #2c8286;
+  --color-dash-green-hover: #1b6d71;
+  --color-dash-green-soft: #e4f0ef;
+  --color-dash-blue: #2c8286;
   --color-dash-red: #f05050;
   --color-dash-amber: #e8a33d;
   /* Sidebars use the site's deep navy (#082b57). */
@@ -112,7 +112,7 @@
 
   /* Live dashboard (/v2), shown once a business is approved: a light rail
      on a pale off-white canvas, white rounded panels, navy type and one
-     blue for the active state. `lv-blue` is that role, not a colour. */
+     green for the active state. `lv-blue` is that role, not a colour. */
   --color-lv-canvas: #f3f6fc;
   --color-lv-line: #e1e8f2;
   --color-lv-soft: #edf1f9;
@@ -120,11 +120,11 @@
   --color-lv-body: #334155;
   --color-lv-muted: #64748b;
   --color-lv-faint: #94a3b8;
-  --color-lv-blue: #2563eb;
-  --color-lv-blue-hover: #1d4ed8;
-  --color-lv-blue-soft: #dbeafe;
-  --color-lv-green: #2563eb;
-  --color-lv-green-soft: #dbeafe;
+  --color-lv-blue: #2c8286;
+  --color-lv-blue-hover: #1b6d71;
+  --color-lv-blue-soft: #e4f0ef;
+  --color-lv-green: #12825f;
+  --color-lv-green-soft: #e6f5ee;
   --color-lv-red: #cc3b35;
   --color-lv-red-soft: #fdeceb;
   --color-lv-amber: #a86400;

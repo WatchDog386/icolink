@@ -36,7 +36,7 @@ class AuthController extends Controller
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:12'],
             'country' => ['required', 'string', 'size:2'],
-            'trading_name' => ['nullable', 'string', 'max:255'],
+            'trading_name' => ['required', 'string', 'max:255'],
             'phone' => ['nullable', 'string', 'max:20'],
             'business_type' => ['nullable', 'string', Rule::in(['starter', 'registered'])],
             'is_developer' => ['nullable', 'boolean'],
