@@ -67,7 +67,7 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  /* Brand palette: blue (#2563eb) for links, active states and icons, orange
+  /* Brand palette: dark blue (#16437e) for links, active states and icons, orange
      (#fe710d) for every main action, and a deep navy ink (#0b2239) for dark
      surfaces, on soft off-white. Every one of these is a real Tailwind
      utility: bg-brand, text-brand-ink, border-ink-line, bg-mist … Use them
@@ -96,42 +96,42 @@
   --color-dash-rail: #f3f6fc;
   --color-dash-action: #fe710d;
   --color-dash-action-hover: #c55d13;
-  --color-dash-green: #2563eb;
-  --color-dash-green-hover: #1d4ed8;
-  --color-dash-green-soft: #dbeafe;
-  --color-dash-blue: #2563eb;
+  --color-dash-green: #16437e;
+  --color-dash-green-hover: #0f3363;
+  --color-dash-green-soft: #e7effa;
+  --color-dash-blue: #16437e;
   --color-dash-red: #f05050;
   --color-dash-amber: #e8a33d;
   /* The dashboard's top bar: the site's deep navy. */
-  --color-dash-nav: #0b2239;
-  --color-dash-nav-raised: #1d3a52;
-  --color-dash-nav-text: #e6efff;
-  --color-dash-nav-label: #8fa3bd;
-  --color-dash-nav-active: #93c5fd;
-  --color-dash-support: #132a3f;
+  --color-dash-nav: #082b57;
+  --color-dash-nav-raised: #123a6b;
+  --color-dash-nav-text: #eaf2ff;
+  --color-dash-nav-label: #9db4d4;
+  --color-dash-nav-active: #bfdbfe;
+  --color-dash-support: #0b2340;
 
   /* Live dashboard (/v2), shown once a business is approved: a light rail
      on a pale off-white canvas, white rounded panels, navy type and one
      blue for the active state. `lv-blue` is that role, not a colour. */
-  --color-lv-canvas: #f3f6fc;
+  --color-lv-canvas: #f4f7fc;
   --color-lv-line: #e1e8f2;
   --color-lv-soft: #edf1f9;
-  --color-lv-text: #0b2239;
+  --color-lv-text: #082b57;
   --color-lv-body: #334155;
   --color-lv-muted: #64748b;
   --color-lv-faint: #94a3b8;
-  --color-lv-blue: #2563eb;
-  --color-lv-blue-hover: #1d4ed8;
-  --color-lv-blue-soft: #dbeafe;
-  --color-lv-green: #2563eb;
-  --color-lv-green-soft: #dbeafe;
+  --color-lv-blue: #16437e;
+  --color-lv-blue-hover: #0f3363;
+  --color-lv-blue-soft: #e7effa;
+  --color-lv-green: #16437e;
+  --color-lv-green-soft: #e7effa;
   --color-lv-red: #cc3b35;
   --color-lv-red-soft: #fdeceb;
   --color-lv-amber: #a86400;
   --color-lv-amber-soft: #fff3de;
   /* The Command Center rail's one accent, behind the page you're on and
      the business initial. */
-  --color-lv-rail-accent: #2563eb;
+  --color-lv-rail-accent: #1b4f95;
 
   /* forex.com's secondary action, used once on the Why page. */
   --color-fx-orange: #fe710d;
@@ -148,7 +148,7 @@
      green, red and blue so the three streams read as ICOLINK's "trio". */
   --color-paper: #f6f4ee;
   --color-paper-line: #e6e1d4;
-  --color-rail-mpesa: #3b82f6;
+  --color-rail-mpesa: #1b4f95;
   --color-rail-airtel: #e5484d;
   --color-rail-card: #3b6ff5;
 
@@ -171,41 +171,41 @@
   /* Hero blue: the gradient under the hero, deep at the copy side and
      lightening toward the photo. The header's Sign up pill and search button
      take it too. */
-  --color-hero-deep: #0b2239;
-  --color-hero: #2563eb;
-  --color-hero-light: #60a5fa;
+  --color-hero-deep: #082b57;
+  --color-hero: #16437e;
+  --color-hero-light: #7aa7dd;
   --color-hero-mist: #eef3fb;
 
   /* Marketing sections: one deep navy ink, an off-white page, orange for
      the main action and blue for links and icons. */
-  --color-fx-navy: #0b2239;
+  --color-fx-navy: #082b57;
   --color-fx-bg: #eef3fb;
   --color-fx-green: #fe710d;
   --color-fx-green-hover: #c55d13;
-  --color-fx-blue: #2563eb;
-  --color-fx-sky: #60a5fa;
+  --color-fx-blue: #16437e;
+  --color-fx-sky: #7aa7dd;
   --color-fx-line: #dbe4f0;
 
   /* Brand, ink, light surfaces and the hero/blade accents. Kept here, not in
      `@theme inline`, so bg-brand, bg-ink and the rest compile to var() and
      a wrapper can re-tint them. Each group is described in `@theme inline` above. */
-  --color-brand: #2563eb;
-  --color-brand-hover: #1d4ed8;
-  --color-brand-ink: #1d4ed8;
-  --color-brand-soft: #60a5fa;
-  --color-brand-blue: #2563eb;
+  --color-brand: #16437e;
+  --color-brand-hover: #0f3363;
+  --color-brand-ink: #0f3363;
+  --color-brand-soft: #6d97cc;
+  --color-brand-blue: #16437e;
   --color-ink: #082b57;
-  --color-ink-nav: #0a1f33;
-  --color-ink-raised: #1d3a52;
-  --color-ink-hover: #132a3f;
-  --color-ink-pop: #0d2133;
-  --color-ink-line: #1d3a52;
-  --color-ink-code: #0a1f33;
+  --color-ink-nav: #082b57;
+  --color-ink-raised: #123a6b;
+  --color-ink-hover: #0f3363;
+  --color-ink-pop: #0b2340;
+  --color-ink-line: #1b4f95;
+  --color-ink-code: #082b57;
   --color-mist: #f7f9fd;
   --color-canvas: #eef3fb;
-  --color-edb-charcoal: #0b2239;
-  --color-edb-navy: #132a3f;
-  --color-edb-slate: #1d3a52;
+  --color-edb-charcoal: #082b57;
+  --color-edb-navy: #082b57;
+  --color-edb-slate: #123a6b;
   --color-edb-gold: #fe710d;
 
   /* Navbar: deep navy and orange action. */
@@ -256,32 +256,32 @@
 
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
-  --success: #2563eb;
+  --success: #16437e;
   --success-foreground: #ffffff;
   --warning: #92400e;
   --warning-foreground: #fef3c7;
-  --info: #2563eb;
+  --info: #16437e;
   --info-foreground: #ffffff;
 
   --border: #e1e8f2;
   --input: #cbd5e1;
-  --ring: rgb(37 99 235 / 0.45);
+  --ring: rgb(22 67 126 / 0.45);
 
-  --chart-1: #2563eb;
-  --chart-2: #60a5fa;
-  --chart-3: #3b82f6;
+  --chart-1: #16437e;
+  --chart-2: #6d97cc;
+  --chart-3: #3f6fa8;
   --chart-4: #dbe4f0;
-  --chart-5: #0b2239;
+  --chart-5: #082b57;
 
   /* Sidebar tokens mirror the reference rail (handled inline in Shell) */
-  --sidebar: #0b2239;
+  --sidebar: #082b57;
   --sidebar-foreground: #a8b6c8;
-  --sidebar-primary: #60a5fa;
-  --sidebar-primary-foreground: #0b2239;
-  --sidebar-accent: #1d3a52;
+  --sidebar-primary: #bfdbfe;
+  --sidebar-primary-foreground: #082b57;
+  --sidebar-accent: #123a6b;
   --sidebar-accent-foreground: #e6efff;
-  --sidebar-border: #1d3a52;
-  --sidebar-ring: #60a5fa;
+  --sidebar-border: #1b4f95;
+  --sidebar-ring: #6d97cc;
 }
 
 .dark {
@@ -312,12 +312,12 @@
   --ring: #60a5fa;
   --sidebar: #0a1f33;
   --sidebar-foreground: #b6c4d6;
-  --sidebar-primary: #60a5fa;
-  --sidebar-primary-foreground: #0b2239;
+  --sidebar-primary: #bfdbfe;
+  --sidebar-primary-foreground: #082b57;
   --sidebar-accent: rgb(96 165 250 / 0.14);
   --sidebar-accent-foreground: #dbeafe;
   --sidebar-border: rgb(255 255 255 / 10%);
-  --sidebar-ring: #60a5fa;
+  --sidebar-ring: #6d97cc;
 }
 
 @layer base {
@@ -398,13 +398,13 @@
   0%,
   100% {
     box-shadow:
-      0 8px 24px rgb(37 99 235 / 0.4),
-      0 0 18px 2px rgb(37 99 235 / 0.35);
+      0 8px 24px rgb(22 67 126 / 0.4),
+      0 0 18px 2px rgb(22 67 126 / 0.35);
   }
   50% {
     box-shadow:
-      0 10px 30px rgb(37 99 235 / 0.6),
-      0 0 36px 9px rgb(37 99 235 / 0.5);
+      0 10px 30px rgb(22 67 126 / 0.6),
+      0 0 36px 9px rgb(22 67 126 / 0.5);
   }
 }
 
@@ -418,8 +418,8 @@
   .glow-brand {
     animation: none;
     box-shadow:
-      0 8px 24px rgb(37 99 235 / 0.45),
-      0 0 24px 4px rgb(37 99 235 / 0.4);
+      0 8px 24px rgb(22 67 126 / 0.45),
+      0 0 24px 4px rgb(22 67 126 / 0.4);
   }
 }
 
@@ -474,8 +474,8 @@
   .glow-brand {
     animation: none;
     box-shadow:
-      0 8px 24px rgb(37 99 235 / 0.45),
-      0 0 24px 4px rgb(37 99 235 / 0.4);
+      0 8px 24px rgb(22 67 126 / 0.45),
+      0 0 24px 4px rgb(22 67 126 / 0.4);
   }
 }
 
@@ -533,12 +533,12 @@
 /* Former gradient headline — now a solid brand color for legibility. */
 @utility text-gradient-brand {
   background: none;
-  color: #2563eb;
+  color: #16437e;
 }
 
 @utility text-gradient-brand-dark {
   background: none;
-  color: #60a5fa;
+  color: #6d97cc;
 }
 
 /* Marketing content column, matched to paystack.com's `l-container--lg`: at

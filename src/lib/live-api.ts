@@ -107,7 +107,7 @@ export interface LiveSettlement {
   net: number;
   currency: string;
   status: string;
-  /** "Equity Bank •••• 5123 (Duka Fresh Ltd)" */
+  /** "Equity Bank •••• 5123 (ICOLINK Technologies Ltd)" */
   destination: string | null;
   /** The bank or M-Pesa reference once it's sent. */
   reference: string | null;

@@ -86,14 +86,14 @@ export const merchantNav: NavGroup[] = [
   {
     items: [
       { to: "/dashboard/compliance", label: "Compliance", icon: ClipboardCheck },
-      { to: "/dashboard", label: "Home", icon: House },
+      { to: "/dashboard", label: "Overview", icon: House },
     ],
   },
   {
-    label: "Payments",
+    label: "Billing",
     items: [
-      { to: "/dashboard/transactions", label: "Transactions", icon: CreditCard },
-      { to: "/dashboard/customers", label: "Customers", icon: Users },
+      { to: "/dashboard/transactions", label: "Bill payments", icon: CreditCard },
+      { to: "/dashboard/customers", label: "Clients", icon: Users },
       { to: "/dashboard/refunds", label: "Refunds", icon: RotateCcw },
       { to: "/dashboard/payouts", label: "Payouts", icon: CircleArrowDown },
       { to: "/dashboard/disputes", label: "Disputes", icon: Flag },
@@ -103,18 +103,18 @@ export const merchantNav: NavGroup[] = [
     ],
   },
   {
-    label: "Recurring",
+    label: "Internet services",
     items: [
       { to: "/dashboard/subscribers", label: "Subscribers", icon: RefreshCw },
-      { to: "/dashboard/plans", label: "Plans", icon: Layers },
+      { to: "/dashboard/plans", label: "Internet plans", icon: Layers },
       { to: "/dashboard/subscriptions", label: "Subscriptions", icon: SquareStack },
     ],
   },
   {
-    label: "Commerce",
+    label: "Shop & billing",
     items: [
       { to: "/dashboard/payment-links", label: "Payment Pages", icon: LayoutTemplate },
-      { to: "/dashboard/products", label: "Products", icon: Package },
+      { to: "/dashboard/products", label: "Equipment & add-ons", icon: Package },
       { to: "/dashboard/storefronts", label: "Storefronts", icon: Store },
       { to: "/dashboard/orders", label: "Orders", icon: ShoppingCart },
       { to: "/dashboard/invoices", label: "Invoices", icon: ReceiptText },
@@ -728,12 +728,12 @@ function SupportButton() {
               </span>
             </button>
             <a
-              href="mailto:hello@ICOLINK.io"
+              href="mailto:icolinktechnologies@gmail.com"
               className="block px-[16px] py-[10px] transition-colors hover:bg-[#f5f5f5]"
             >
               <span className="block text-[14px] font-medium text-dash-text">Email support</span>
               <span className="block text-[13px] text-dash-muted">
-                hello@ICOLINK.io · replies in ~2 h
+                icolinktechnologies@gmail.com · replies within support hours
               </span>
             </a>
             <Link

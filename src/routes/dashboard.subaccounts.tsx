@@ -30,12 +30,12 @@ export const Route = createFileRoute("/dashboard/subaccounts")({
 });
 
 const FIELDS: NewItemField[] = [
-  { id: "name", label: "Business name", placeholder: "Duka Fresh - Kisumu" },
+  { id: "name", label: "Business name", placeholder: "ICOLINK - Maralal" },
   {
     id: "email",
     label: "Email address",
     type: "email",
-    placeholder: "accounts@dukafresh.co.ke",
+    placeholder: "accounts@icolink.co.ke",
     hint: "Where we send this subaccount its settlement notices.",
   },
 ];

@@ -346,7 +346,7 @@ export interface AdminDisbursement {
   merchant: { id: string | null; name: string | null };
   amount: number;
   currency: string;
-  /** Where the money goes, e.g. "Equity Bank 0170298845123 (Duka Fresh Ltd)". */
+  /** Where the money goes, e.g. "Equity Bank 0170298845123 (ICOLINK Technologies Ltd)". */
   destination: string | null;
   note: string | null;
   why: "send_by_hand" | "no_answer";

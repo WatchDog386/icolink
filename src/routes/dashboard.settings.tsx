@@ -696,7 +696,7 @@ function Settings() {
             <button
               onClick={() =>
                 toast.info(
-                  "To close this business, email hello@ICOLINK.io from the owner's address",
+                  "To close this business, email icolinktechnologies@gmail.com from the owner's address",
                 )
               }
               className="text-dash-red hover:underline"
@@ -795,7 +795,7 @@ function Settings() {
             "",
             `Requested by ${user?.name ?? ""} <${user?.email ?? ""}>`,
           ].join("\n");
-          window.location.href = `mailto:hello@ICOLINK.io?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+          window.location.href = `mailto:icolinktechnologies@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
           toast.success(
             "Your email app is open with the request. Send it and we'll take it from there.",
           );

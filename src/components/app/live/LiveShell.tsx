@@ -88,15 +88,15 @@ const MAIN: NavItem[] = [
     label: "Command Center",
     icon: Sparkle,
   },
-  { to: "/v2/transactions", search: { period: "month" }, label: "Transactions", icon: CreditCard },
-  { to: "/v2/customers", label: "Customers", icon: Users },
+  { to: "/v2/transactions", search: { period: "month" }, label: "Bill payments", icon: CreditCard },
+  { to: "/v2/customers", label: "Clients", icon: Users },
   { to: "/v2/refunds", label: "Refunds", icon: Undo2 },
   { to: "/v2/disputes", label: "Disputes", icon: Flag },
   { to: "/v2/payouts", label: "Payouts", icon: CircleArrowDown },
 ];
 
 const PRODUCTS: (NavItem | NavGroup)[] = [
-  { to: "/v2/payment-pages", label: "Payment pages", icon: Store },
+  { to: "/v2/payment-pages", label: "Payment links", icon: Store },
   {
     label: "Transfers",
     icon: Send,
@@ -107,10 +107,10 @@ const PRODUCTS: (NavItem | NavGroup)[] = [
     ],
   },
   {
-    label: "Recurring",
+    label: "Internet plans",
     icon: RefreshCw,
     children: [
-      { to: "/v2/plans", label: "Plans" },
+      { to: "/v2/plans", label: "Internet plans" },
       { to: "/v2/subscribers", label: "Subscribers" },
       { to: "/v2/subscriptions", label: "Subscriptions" },
     ],

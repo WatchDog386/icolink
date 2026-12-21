@@ -134,7 +134,7 @@ function Checkout() {
                   DF
                 </div>
                 <div>
-                  <p className="text-[15px] font-medium text-ink">Duka Fresh Ltd</p>
+                  <p className="text-[15px] font-medium text-ink">ICOLINK Technologies Ltd</p>
                   <p className="numeric text-xs text-gray-400">Order {reference}</p>
                 </div>
                 <p className="numeric ml-auto text-[22px] font-medium text-ink">
@@ -276,7 +276,7 @@ function Checkout() {
                 onClick={() => setMethod("mpesa")}
                 className="mt-3 inline-flex w-full items-center justify-center gap-1.5 text-[13px] font-medium text-gray-400 hover:text-ink"
               >
-                <ArrowLeft className="size-3.5" /> Cancel and return to Duka Fresh Ltd
+                <ArrowLeft className="size-3.5" /> Cancel and return to ICOLINK Technologies Ltd
               </button>
             </div>
 

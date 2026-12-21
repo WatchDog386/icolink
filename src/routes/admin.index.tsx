@@ -85,7 +85,7 @@ function AdminOverviewPage() {
   // The rail carries the standing counts; the main column carries the money.
   const rail = (
     <>
-      <RailSection label="Merchants">
+      <RailSection label="Businesses">
         <RailFigure
           value={String(data.merchants.total)}
           hint={`${data.merchants.active} active · ${data.merchants.suspended} suspended`}
@@ -148,7 +148,7 @@ function AdminOverviewPage() {
   return (
     <AdminPageFrame
       title={title}
-      lead={`Every merchant on the gateway, over the last ${data.window_days} days.`}
+      lead={`Every business on the ICOLINK platform, over the last ${data.window_days} days.`}
       rail={rail}
     >
       <div
@@ -158,23 +158,23 @@ function AdminOverviewPage() {
         <ColorStat
           tone="blue"
           icon={Wallet}
-          label="Processed"
+          label="Bill collections"
           value={`KES ${kes(data.volume)}`}
-          hint="Settled across all merchants"
+          hint="Settled across all businesses"
           link={{ to: "/admin/transactions" }}
         />
         <ColorStat
           tone="green"
           icon={Coins}
-          label="Fees earned"
+          label="Platform fees"
           value={`KES ${kes(data.fees)}`}
-          hint="Your revenue"
+          hint="ICOLINK revenue"
           link={{ to: "/admin/transactions" }}
         />
         <ColorStat
           tone="yellow"
           icon={ArrowLeftRight}
-          label="Transactions"
+          label="Bill payments"
           value={data.transactions.toLocaleString("en-KE")}
           hint={`${data.success_rate}% succeeded`}
           link={{ to: "/admin/transactions" }}
@@ -185,7 +185,7 @@ function AdminOverviewPage() {
         data-admin-tour="volume-chart"
         className="mt-[14px] rounded-[8px] border border-dash-line bg-white p-[20px]"
       >
-        <h2 className="text-[15px] font-semibold text-dash-text">Daily settled volume</h2>
+        <h2 className="text-[15px] font-semibold text-dash-text">Daily settled bill volume</h2>
         <div className="mt-[18px]">
           <VolumeChart series={data.volume_series} />
         </div>
@@ -198,15 +198,15 @@ function AdminOverviewPage() {
         <div className="flex items-center justify-between gap-[12px] border-b border-dash-line px-[20px] py-[16px]">
           <h2 className="flex items-center gap-[8px] text-[15px] font-semibold text-dash-text">
             <Trophy size={16} className="text-dash-amber" aria-hidden />
-            Busiest merchants
+            Busiest businesses
           </h2>
           <span className="numeric rounded-full bg-dash-row px-[10px] py-[3px] text-[12px] font-semibold text-dash-muted">
-            {data.top_merchants.length} merchants
+            {data.top_merchants.length} businesses
           </span>
         </div>
         {data.top_merchants.length === 0 ? (
           <p className="px-[20px] py-[26px] text-[14px] text-dash-muted">
-            No settled payments in this window.
+            No settled bill payments in this window.
           </p>
         ) : (
           <div className="overflow-x-auto">
@@ -214,9 +214,9 @@ function AdminOverviewPage() {
               <thead className="bg-dash-row/50">
                 <tr>
                   <th className={cn(thCls, "w-[52px]")}>#</th>
-                  <th className={thCls}>Merchant</th>
+                  <th className={thCls}>Business</th>
                   <th className={thCls}>Status</th>
-                  <th className={cn(thCls, "text-right")}>Payments</th>
+                  <th className={cn(thCls, "text-right")}>Bill payments</th>
                   <th className={cn(thCls, "text-right")}>Volume</th>
                   <th className={cn(thCls, "text-right")}>Fees</th>
                 </tr>

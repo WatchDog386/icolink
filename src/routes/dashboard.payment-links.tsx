@@ -212,7 +212,7 @@ function PaymentPages() {
         title="New Payment Page"
         description="A fixed-amount page. It goes live as soon as you create it."
         fields={[
-          { id: "title", label: "Page name", placeholder: "Duka Fresh Deliveries" },
+          { id: "title", label: "Page name", placeholder: "ICOLINK Internet" },
           { id: "amount", label: "Amount (KES)", type: "number", placeholder: "1500" },
           { id: "expires", label: "Expires on", type: "date", required: false },
         ]}

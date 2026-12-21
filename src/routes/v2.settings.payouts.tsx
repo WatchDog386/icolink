@@ -228,7 +228,7 @@ function PayoutSettings() {
             label: "Account, phone, Paybill or Till number",
             placeholder: "0123456789012",
           },
-          { id: "name", label: "Account name", placeholder: "Duka Fresh Ltd" },
+          { id: "name", label: "Account name", placeholder: "ICOLINK Technologies Ltd" },
         ]}
         initial={{ kind: "bank" }}
         submitLabel="Add account"

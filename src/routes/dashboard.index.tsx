@@ -14,16 +14,16 @@ import { formatMoney } from "@/lib/mock";
 export const Route = createFileRoute("/dashboard/")({
   head: () => ({
     meta: [
-      { title: "Home — ICOLINK Dashboard" },
+      { title: "ICOLINK Dashboard" },
       {
         name: "description",
         content:
-          "Revenue, success rate, payment issues and your next payout across M-Pesa, Airtel Money and cards.",
+          "Internet bill collections, connection growth, payment issues and your next payout across M-Pesa, Airtel Money and cards.",
       },
-      { property: "og:title", content: "Home — ICOLINK Dashboard" },
+      { property: "og:title", content: "ICOLINK Dashboard" },
       {
         property: "og:description",
-        content: "Unified dashboard for M-Pesa, Airtel Money and card payments in Kenya.",
+        content: "Unified dashboard for ICOLINK internet bill payments in Kenya.",
       },
     ],
   }),
@@ -37,8 +37,8 @@ const PERIODS = [
 type Period = (typeof PERIODS)[number]["value"];
 
 const METRICS = [
-  { value: "revenue", label: "KES Revenue" },
-  { value: "count", label: "Successful payments" },
+  { value: "revenue", label: "KES Bill collections" },
+  { value: "count", label: "Successful bill payments" },
 ] as const;
 type Metric = (typeof METRICS)[number]["value"];
 
@@ -98,8 +98,8 @@ function Home() {
 
   return (
     <Page
-      title="Dashboard"
-      help="How your business has performed over the selected period. Figures are in Kenyan shillings."
+      title="Overview"
+      help="How ICOLINK bill collections have performed over the selected period. Figures are in Kenyan shillings."
       surface="white"
       padded={false}
       filters={
@@ -159,13 +159,13 @@ function Home() {
         </div>
         <div className="mx-auto mt-[24px] max-w-[900px]">
           <BarChart
-            label={`Daily ${metric === "revenue" ? "revenue" : "successful payments"}, ${PERIODS.find((p) => p.value === period)?.label}`}
+            label={`Daily ${metric === "revenue" ? "bill collections" : "successful bill payments"}, ${PERIODS.find((p) => p.value === period)?.label}`}
             data={daily.map((d) => ({
               label: dayMonth(d.day),
               value: metric === "revenue" ? Math.round(d.amount / 100) : d.count,
             }))}
             format={(v) =>
-              metric === "revenue" ? `KES ${v.toLocaleString("en-KE")}` : `${v} payments`
+              metric === "revenue" ? `KES ${v.toLocaleString("en-KE")}` : `${v} bill payments`
             }
           />
         </div>

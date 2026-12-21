@@ -67,7 +67,7 @@ export function BarChart({
         const cx = left + i * slot + slot / 2;
         return (
           <g key={d.label}>
-            <rect x={x} y={y} width={barW} height={Math.max(h, 1)} fill="#2563eb">
+            <rect x={x} y={y} width={barW} height={Math.max(h, 1)} fill="#16437e">
               <title>{`${d.label}: ${format(d.value)}`}</title>
             </rect>
             <text
@@ -107,7 +107,7 @@ export function Donut({ percent, size = 128 }: { percent: number; size?: number 
         cy={size / 2}
         r={r}
         fill="none"
-        stroke="#2563eb"
+        stroke="#16437e"
         strokeWidth={stroke}
         strokeLinecap="round"
         strokeDasharray={`${(clamped / 100) * c} ${c}`}

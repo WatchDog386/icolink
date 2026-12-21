@@ -158,7 +158,7 @@ function Plans() {
         title="New Plan"
         description="Customers on this plan are charged automatically on the interval you choose."
         fields={[
-          { id: "name", label: "Plan name", placeholder: "Weekly Veg Box" },
+          { id: "name", label: "Plan name", placeholder: "Home Fibre 8 Mbps" },
           { id: "amount", label: "Amount (KES)", type: "number", placeholder: "1500" },
           {
             id: "interval",

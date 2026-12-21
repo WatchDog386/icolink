@@ -371,7 +371,8 @@ export function ChatPanel({ ctx, className }: { ctx: AssistantContext; className
               {firstName ? `Hi ${firstName}, how can I help?` : "How can I help?"}
             </p>
             <p className="mt-[6px] max-w-[340px] text-[14px] leading-[20px] text-dash-muted">
-              I answer from {ctx.business}&apos;s live figures for {ctx.period}.
+              I answer from {ctx.business}&apos;s live figures for {ctx.period} and ICOLINK&apos;s
+              service guides.
             </p>
             <div className="mt-[22px] grid w-full max-w-[420px] grid-cols-1 gap-[8px] min-[420px]:grid-cols-2">
               {SUGGESTIONS.map((q, i) => {
@@ -478,7 +479,7 @@ export function ChatPanel({ ctx, className }: { ctx: AssistantContext; className
               }
             }}
             rows={2}
-            placeholder="Ask and learn anything about your business."
+            placeholder="Ask about your business or ICOLINK services."
             aria-label="Ask about your business"
             className="block w-full resize-none bg-transparent text-[15px] leading-[22px] text-dash-text outline-none placeholder:text-dash-faint"
           />
@@ -511,8 +512,8 @@ export function ChatPanel({ ctx, className }: { ctx: AssistantContext; className
           </div>
         </form>
         <p className="mt-[8px] text-center text-[13px] text-dash-muted">
-          Answers come from your account data and ICOLINK&apos;s guides. Double-check important
-          info.
+          Answers come from your account data and ICOLINK&apos;s service guides. Double-check
+          important info.
         </p>
       </div>
     </section>

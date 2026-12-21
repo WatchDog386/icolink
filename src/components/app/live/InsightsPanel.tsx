@@ -104,8 +104,8 @@ export function InsightsHealth({
         {waiting ? (
           placeholder("h-[120px]")
         ) : noAttempts ? (
-          <EmptyNote compact title="No payments">
-            There are no payment attempts in this date range.
+          <EmptyNote compact title="No bill payments">
+            There are no bill payment attempts in this date range.
           </EmptyNote>
         ) : (
           <>
@@ -135,18 +135,18 @@ export function InsightsHealth({
       </Section>
 
       <Section
-        title="Payment issues"
+        title="Bill payment issues"
         className="border-lv-line md:border-r"
         tourTarget="payment-issues"
       >
         {waiting ? (
           placeholder("h-[120px]")
         ) : noAttempts ? (
-          <EmptyNote compact title="No payments">
-            There are no payment attempts in this date range.
+          <EmptyNote compact title="No bill payments">
+            There are no bill payment attempts in this date range.
           </EmptyNote>
         ) : i.payment_issues.length === 0 ? (
-          <EmptyNote compact title="No failed payments">
+          <EmptyNote compact title="No failed bill payments">
             Nothing failed in this date range.
           </EmptyNote>
         ) : (
@@ -178,8 +178,8 @@ export function InsightsHealth({
         {waiting ? (
           placeholder("h-[120px]")
         ) : noAttempts ? (
-          <EmptyNote compact title="No payments">
-            There are no payment attempts in this date range.
+          <EmptyNote compact title="No bill payments">
+            There are no bill payment attempts in this date range.
           </EmptyNote>
         ) : (
           <BigFigure
@@ -283,7 +283,7 @@ export function InsightsPanel({
           <ColorStat
             tone="blue"
             icon={Wallet}
-            label="Revenue"
+            label="Bill collections"
             value={value(money(i?.revenue, currency))}
             link={links.revenue}
           />
@@ -314,7 +314,7 @@ export function InsightsPanel({
           />
         </div>
 
-        <Section title="Revenue breakdown" className="border-b border-lv-line">
+        <Section title="Collections breakdown" className="border-b border-lv-line">
           {waiting ? (
             placeholder("h-[220px]")
           ) : i && i.successful > 0 ? (
@@ -322,8 +322,8 @@ export function InsightsPanel({
               <RevenueChart series={i.revenue_series} days={days} currency={currency} />
             </div>
           ) : (
-            <EmptyNote compact title="No revenue" className="min-h-[220px]">
-              There&apos;s no revenue for this date range. Try another range.
+            <EmptyNote compact title="No collections" className="min-h-[220px]">
+              There are no bill collections for this date range. Try another range.
             </EmptyNote>
           )}
         </Section>

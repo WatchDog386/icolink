@@ -10,14 +10,14 @@ export interface StatLink {
 }
 
 /*
- * Solid stat cards with a darker "More info" footer, in four colours: blue,
- * green, yellow (dark text, as white fails on yellow) and red. The big icon
+ * Solid stat cards with a darker "More info" footer, in four colours: navy,
+ * blue, yellow (dark text, as white fails on yellow) and red. The big icon
  * is the card's own colour, darkened. The merchant dashboard's insights and
  * the operator console's overview both use them.
  */
 const STAT_TONES = {
-  blue: "bg-[#0d6efd] text-white",
-  green: "bg-[#198754] text-white",
+  blue: "bg-dash-blue text-white",
+  green: "bg-[#1b4f95] text-white",
   yellow: "bg-[#ffc107] text-[#1f2d3d]",
   red: "bg-[#dc3545] text-white",
 } as const;

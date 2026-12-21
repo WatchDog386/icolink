@@ -42,6 +42,51 @@ const NO_DATA =
 
 const TOPICS: Topic[] = [
   {
+    title: "ICOLINK internet plans & coverage",
+    match:
+      /\b(plans?|packages?|prices?|pricing|speeds?|mbps|wifi|wi-fi|fibre|fiber|coverage|areas?|located|location|availability|install(ation)?)\b|\binternet\s+(plans?|packages?|prices?|services?|provider)\b/i,
+    answer:
+      () => `ICOLINK Technologies Limited provides home and business internet in **Nyahururu, Ol Kalou, Ma4 and Maralal**.
+
+**Home internet packages**
+- **8 Mbps** — KSh 1,500 per month
+- **12 Mbps** — KSh 2,000 per month
+- **20 Mbps** — KSh 2,500 per month (most popular)
+- **25 Mbps** — KSh 3,000 per month
+- **30 Mbps** — KSh 3,500 per month
+
+**Maralal packages** include 12 Mbps at KSh 2,000 per month and a 15 Mbps option.
+
+We also handle professional installation, WiFi setup, CCTV installation and ongoing support. To confirm availability at your exact location, call or WhatsApp **0703 126 213** or email **icolinktechnologies@gmail.com**.`,
+  },
+  {
+    title: "Paying your internet bill",
+    match:
+      /\b(how (do|can) i pay|pay (my|the|our|an?)? ?(internet|bill|bills)|payment links?|payment pages?|mpesa|m-pesa|airtel money|checkout)\b/i,
+    answer:
+      () => `You can pay an ICOLINK bill through a [payment link](/v2/payment-pages) using **M-Pesa, Airtel Money or card**.
+
+- Choose the payment link for your plan or invoice.
+- Enter your details and the amount, then complete the prompt on your phone.
+- Keep the reference shown after payment; it helps support trace the payment quickly.
+
+If a payment link shows the wrong amount, open [Payment links](/v2/payment-pages) to check its setup or contact support on **0703 126 213**.`,
+  },
+  {
+    title: "ICOLINK support & installation",
+    match:
+      /\b(support|help|fault|down|slow|connection|technician|installation|install|router|cctv|contact|whatsapp|phone)\b/i,
+    answer:
+      () => `For installation, a slow or down connection, router setup or CCTV, contact the ICOLINK support team:
+
+- **Phone / WhatsApp:** 0703 126 213
+- **Email:** icolinktechnologies@gmail.com
+- **Support hours:** Monday to Friday, 8:00–18:00 EAT
+- **Service areas:** Nyahururu, Ol Kalou, Ma4 and Maralal
+
+Share your account name, location and a short description of the issue so the team can assist faster.`,
+  },
+  {
     title: "Issue with transaction payment channels",
     match:
       /channel|payment (method|option)|not (enabled|available|showing|supported)|isn'?t (enabled|available|showing)|can'?t (see|pay with)|option.*(missing|gone)/i,
@@ -259,13 +304,13 @@ export function reply(question: string, ctx: AssistantContext): Reply {
   if (GREETING.test(question) && question.trim().split(/\s+/).length <= 3) {
     return {
       title: "Getting started",
-      text: `Hi! I can answer questions about ${ctx.business} using your live account data.
+      text: `Hi! I can answer questions about ${ctx.business} using your live account data and ICOLINK's internet services.
 
 **Try asking**
-- How much did I make this month?
-- Why are payments failing?
-- When will I get paid?
-- A customer can't see M-Pesa at checkout`,
+- What internet plans does ICOLINK offer?
+- Where does ICOLINK provide coverage?
+- How much did we collect this month?
+- How do I pay my internet bill?`,
     };
   }
 
@@ -280,20 +325,20 @@ export function reply(question: string, ctx: AssistantContext): Reply {
         .slice(0, 48) || "New conversation",
     text: `I'm not sure about that one yet. I can help with:
 
-- Revenue, success rate and failed payments
+- Internet plans, coverage and installation
+- Bill collections, success rate and failed payments
 - Payouts, settlements and your balance
 - Refunds and disputes
 - Payment channels (M-Pesa, Airtel Money, card)
-- Transfers, subscriptions and split payments
-- API keys, webhooks, team access and security
+- Subscriptions, API keys, team access and security
 
-For anything else, email **hello@ICOLINK.io** and the team will help.`,
+For anything else, call or WhatsApp **0703 126 213** or email **icolinktechnologies@gmail.com**.`,
   };
 }
 
 export const SUGGESTIONS = [
-  "How much did I make in this period?",
-  "Why are my payments failing?",
-  "A customer can't see M-Pesa at checkout",
-  "When will I get paid?",
+  "What internet plans does ICOLINK offer?",
+  "Where does ICOLINK provide coverage?",
+  "How much did we collect this period?",
+  "How do I pay my internet bill?",
 ];

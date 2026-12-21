@@ -155,7 +155,7 @@ function Storefronts() {
         onOpenChange={setDialogOpen}
         title="New Storefront"
         description="Storefronts start as drafts."
-        fields={[{ id: "name", label: "Storefront name", placeholder: "Duka Fresh Shop" }]}
+        fields={[{ id: "name", label: "Storefront name", placeholder: "ICOLINK Internet Shop" }]}
         submitLabel="Create Storefront"
         onSubmit={create}
       />

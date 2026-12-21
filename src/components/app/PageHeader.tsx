@@ -432,7 +432,7 @@ export function RailPrompt({ children }: { children: ReactNode }) {
   return <p className="px-[20px] py-[40px] text-center text-[14px] text-dash-muted">{children}</p>;
 }
 
-const AVATAR_TINTS = ["#2563eb", "#1d3a52", "#e8a33d", "#8e6cc9", "#e0645c", "#3b82f6"];
+const AVATAR_TINTS = ["#16437e", "#082b57", "#e8a33d", "#8e6cc9", "#e0645c", "#1b4f95"];
 
 /** Initials in a tinted circle; the tint is stable per name. */
 export function Avatar({ name, size = 44 }: { name: string; size?: number }) {
