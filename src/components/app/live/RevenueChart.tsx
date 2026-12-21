@@ -12,9 +12,9 @@ import { money } from "@/components/app/live/ui";
  */
 
 const SERIES = [
-  { key: "mpesa", label: "M-Pesa", color: "#1b4f95" },
+  { key: "mpesa", label: "M-Pesa", color: "#3b82f6" },
   { key: "airtel", label: "Airtel Money", color: "#eb6834" },
-  { key: "card", label: "Card", color: "#16437e" },
+  { key: "card", label: "Card", color: "#2563eb" },
   { key: "other", label: "Other", color: "#8b9099" },
 ] as const;
 
@@ -168,7 +168,7 @@ export function RevenueChart({
           width={width}
           height={HEIGHT}
           role="img"
-          aria-label={`Bill collections by channel: ${shown
+          aria-label={`Revenue by channel: ${shown
             .map((s) => `${s.label} ${money(totals[s.key], currency)}`)
             .join(", ")}`}
           className="block"

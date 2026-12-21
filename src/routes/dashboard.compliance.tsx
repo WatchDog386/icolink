@@ -90,7 +90,7 @@ function Notice({
         "flex gap-[12px] rounded-[4px] border px-[18px] py-[14px] text-[14px] leading-[21px]",
         tone === "amber" && "border-[#f3d9a8] bg-[#fff8ec] text-[#8a5a00]",
         tone === "red" && "border-[#f5c2c2] bg-[#fff4f4] text-[#b42318]",
-        tone === "green" && "border-[#b9cfe9] bg-dash-green-soft text-dash-green",
+        tone === "green" && "border-[#bfe6cb] bg-dash-green-soft text-[#1d7a3d]",
       )}
     >
       <Icon size={18} strokeWidth={1.8} className="mt-[1px] shrink-0" aria-hidden />

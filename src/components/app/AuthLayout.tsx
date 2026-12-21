@@ -231,7 +231,7 @@ export function AuthButton({
   return (
     <button
       className={cn(
-        "mx-auto flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[linear-gradient(90deg,#16437e_0%,#082b57_100%)] px-10 text-center text-[13px] font-semibold uppercase tracking-[0.18em] text-white shadow-[0_12px_28px_rgb(22_67_126/0.35)] transition-[filter,transform,opacity]",
+        "mx-auto flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[linear-gradient(90deg,#3b82f6_0%,#1d4ed8_100%)] px-10 text-center text-[13px] font-semibold uppercase tracking-[0.18em] text-white shadow-[0_12px_28px_rgb(37_99_235/0.35)] transition-[filter,transform,opacity]",
         "hover:brightness-110 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:brightness-100 sm:w-[280px]",
         className,
       )}
