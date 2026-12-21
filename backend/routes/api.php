@@ -1,11 +1,15 @@
 <?php
 
 use App\Http\Controllers\Api\V1\Admin\AuditController as AdminAuditController;
+use App\Http\Controllers\Api\V1\Admin\BlogPostController as AdminBlogPostController;
 use App\Http\Controllers\Api\V1\Admin\DisbursementController as AdminDisbursementController;
 use App\Http\Controllers\Api\V1\Admin\HealthController as AdminHealthController;
+use App\Http\Controllers\Api\V1\Admin\InvoiceController as AdminInvoiceController;
 use App\Http\Controllers\Api\V1\Admin\MerchantController as AdminMerchantController;
 use App\Http\Controllers\Api\V1\Admin\OverviewController as AdminOverviewController;
 use App\Http\Controllers\Api\V1\Admin\PaymentController as AdminPaymentController;
+use App\Http\Controllers\Api\V1\Admin\PortfolioController as AdminPortfolioController;
+use App\Http\Controllers\Api\V1\Admin\ReceiptController as AdminReceiptController;
 use App\Http\Controllers\Api\V1\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Api\V1\ApiKeyController;
 use App\Http\Controllers\Api\V1\AuditLogController;
@@ -114,6 +118,36 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/disbursements', [AdminDisbursementController::class, 'index']);
         Route::post('/disbursements/{kind}/{id}', [AdminDisbursementController::class, 'complete'])->whereIn('kind', ['transfer', 'refund', 'settlement']);
         Route::post('/payments/{reference}/review', [AdminDisbursementController::class, 'review']);
+
+        // Operator-managed billing documents.
+        Route::get('/invoices', [AdminInvoiceController::class, 'index']);
+        Route::post('/invoices', [AdminInvoiceController::class, 'store']);
+        Route::get('/invoices/{publicId}', [AdminInvoiceController::class, 'show']);
+        Route::match(['put', 'patch'], '/invoices/{publicId}', [AdminInvoiceController::class, 'update']);
+        Route::delete('/invoices/{publicId}', [AdminInvoiceController::class, 'destroy']);
+        Route::post('/invoices/{publicId}/mark-paid', [AdminInvoiceController::class, 'markPaid']);
+        Route::post('/invoices/{publicId}/receipt', [AdminReceiptController::class, 'fromInvoice']);
+
+        Route::get('/receipts', [AdminReceiptController::class, 'index']);
+        Route::post('/receipts', [AdminReceiptController::class, 'store']);
+        Route::get('/receipts/{publicId}', [AdminReceiptController::class, 'show']);
+        Route::match(['put', 'patch'], '/receipts/{publicId}', [AdminReceiptController::class, 'update']);
+        Route::delete('/receipts/{publicId}', [AdminReceiptController::class, 'destroy']);
+        Route::post('/receipts/{publicId}/mark-paid', [AdminReceiptController::class, 'markPaid']);
+        Route::post('/receipts/{publicId}/refund', [AdminReceiptController::class, 'refund']);
+
+        // Operator-managed content.
+        Route::get('/blog-posts', [AdminBlogPostController::class, 'index']);
+        Route::post('/blog-posts', [AdminBlogPostController::class, 'store']);
+        Route::get('/blog-posts/{publicId}', [AdminBlogPostController::class, 'show']);
+        Route::match(['put', 'patch'], '/blog-posts/{publicId}', [AdminBlogPostController::class, 'update']);
+        Route::delete('/blog-posts/{publicId}', [AdminBlogPostController::class, 'destroy']);
+
+        Route::get('/portfolio-items', [AdminPortfolioController::class, 'index']);
+        Route::post('/portfolio-items', [AdminPortfolioController::class, 'store']);
+        Route::get('/portfolio-items/{publicId}', [AdminPortfolioController::class, 'show']);
+        Route::match(['put', 'patch'], '/portfolio-items/{publicId}', [AdminPortfolioController::class, 'update']);
+        Route::delete('/portfolio-items/{publicId}', [AdminPortfolioController::class, 'destroy']);
     });
 
     // Dashboard-only endpoints.

@@ -3,9 +3,13 @@ import {
   Activity,
   ArrowLeftRight,
   Banknote,
+  Briefcase,
   Building2,
+  FileText,
   Gauge,
   LogOut,
+  Newspaper,
+  Receipt,
   ScrollText,
   Settings,
   ShieldCheck,
@@ -63,7 +67,16 @@ const NAV: {
     heading: "Money",
     items: [
       { to: "/admin/transactions", label: "Transactions", icon: ArrowLeftRight, exact: false },
+      { to: "/admin/invoices", label: "Invoices", icon: FileText, exact: false },
+      { to: "/admin/receipts", label: "Receipts", icon: Receipt, exact: false },
       { to: "/admin/payouts", label: "Money out", icon: Banknote, exact: false },
+    ],
+  },
+  {
+    heading: "Content",
+    items: [
+      { to: "/admin/blog", label: "Blog posts", icon: Newspaper, exact: false },
+      { to: "/admin/portfolio", label: "Portfolio", icon: Briefcase, exact: false },
     ],
   },
   {

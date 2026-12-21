@@ -16,6 +16,8 @@ export interface NewItemField {
   options?: { value: string; label: string }[];
   required?: boolean;
   hint?: string;
+  /** Visible lines for a textarea. */
+  rows?: number;
 }
 
 export const fieldCls =
@@ -153,7 +155,7 @@ export function NewItemDialog({
                   value={values[f.id] ?? ""}
                   onChange={(e) => set(f.id, e.target.value)}
                   placeholder={f.placeholder}
-                  rows={3}
+                  rows={f.rows ?? 3}
                   className={`${fieldCls} py-[10px] leading-[20px]`}
                 />
               ) : (

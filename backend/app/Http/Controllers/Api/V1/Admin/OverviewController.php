@@ -3,12 +3,17 @@
 namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\BlogPost;
+use App\Models\Invoice;
 use App\Models\Merchant;
 use App\Models\Payment;
 use App\Models\Payout;
+use App\Models\PortfolioItem;
+use App\Models\Receipt;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -76,6 +81,62 @@ class OverviewController extends Controller
             ->limit(8)
             ->get();
 
+        $invoiceStatusSplit = Invoice::query()
+            ->selectRaw('status, COUNT(*) as count')
+            ->groupBy('status')
+            ->pluck('count', 'status')
+            ->map(fn ($count): int => (int) $count)
+            ->all();
+
+        $receiptStatusSplit = Receipt::query()
+            ->selectRaw('status, COUNT(*) as count')
+            ->groupBy('status')
+            ->pluck('count', 'status')
+            ->map(fn ($count): int => (int) $count)
+            ->all();
+
+        $billingSeries = $this->billingSeries();
+
+        $recentInvoices = Invoice::latest()->limit(5)->get()->map(fn (Invoice $invoice): array => [
+            'id' => $invoice->public_id,
+            'invoice_number' => $invoice->invoice_number,
+            'customer_name' => $invoice->customer_name,
+            'total_amount' => $invoice->total_amount,
+            'balance_due' => $invoice->balance_due,
+            'status' => $invoice->status,
+            'invoice_date' => $invoice->invoice_date?->toDateString(),
+            'due_date' => $invoice->due_date?->toDateString(),
+        ])->all();
+
+        $recentReceipts = Receipt::latest()->limit(5)->get()->map(fn (Receipt $receipt): array => [
+            'id' => $receipt->public_id,
+            'receipt_number' => $receipt->receipt_number,
+            'customer_name' => $receipt->customer_name,
+            'total' => $receipt->total,
+            'amount_paid' => $receipt->amount_paid,
+            'status' => $receipt->status,
+            'payment_date' => $receipt->payment_date?->toDateString(),
+        ])->all();
+
+        $recentBlogPosts = BlogPost::latest()->limit(5)->get()->map(fn (BlogPost $post): array => [
+            'id' => $post->public_id,
+            'title' => $post->title,
+            'slug' => $post->slug,
+            'category' => $post->category,
+            'status' => $post->status,
+            'published_at' => $post->published_at?->toIso8601String(),
+            'image_url' => $post->image_url,
+        ])->all();
+
+        $recentPortfolio = PortfolioItem::latest()->limit(5)->get()->map(fn (PortfolioItem $item): array => [
+            'id' => $item->public_id,
+            'title' => $item->title,
+            'category' => $item->category,
+            'status' => $item->status,
+            'uploaded_at' => $item->uploaded_at?->toIso8601String(),
+            'image_url' => $item->image_url,
+        ])->all();
+
         return [
             'window_days' => $days,
             'volume' => $volume,
@@ -97,6 +158,66 @@ class OverviewController extends Controller
             'volume_series' => $series->toArray(),
             'provider_split' => $providers->all(),
             'top_merchants' => $topMerchants->toArray(),
+            'billing' => [
+                'invoices' => Invoice::count(),
+                'outstanding_invoices' => Invoice::whereNotIn('status', ['paid', 'completed', 'cancelled'])->count(),
+                'outstanding_amount' => (int) Invoice::whereNotIn('status', ['paid', 'completed', 'cancelled'])->sum('balance_due'),
+                'invoiced_total' => (int) Invoice::where('status', '!=', 'cancelled')->sum('total_amount'),
+                'collected_total' => (int) Invoice::sum('amount_paid'),
+                'receipts' => Receipt::count(),
+                'receipts_total' => (int) Receipt::whereNotIn('status', ['draft', 'cancelled'])->sum('amount_paid'),
+            ],
+            'content' => [
+                'blog_posts' => BlogPost::count(),
+                'published_blog_posts' => BlogPost::where('status', 'published')->count(),
+                'portfolio_items' => PortfolioItem::count(),
+                'published_portfolio_items' => PortfolioItem::where('status', 'published')->count(),
+            ],
+            'invoice_status_split' => $invoiceStatusSplit,
+            'receipt_status_split' => $receiptStatusSplit,
+            'billing_series' => $billingSeries,
+            'recent_invoices' => $recentInvoices,
+            'recent_receipts' => $recentReceipts,
+            'recent_blog_posts' => $recentBlogPosts,
+            'recent_portfolio_items' => $recentPortfolio,
         ];
+    }
+
+    /**
+     * Invoiced and collected amounts for the last six months, for the
+     * operator dashboard's bar chart.
+     *
+     * @return list<array{month: string, label: string, invoiced: int, collected: int}>
+     */
+    private function billingSeries(): array
+    {
+        $start = now()->subMonths(5)->startOfMonth();
+        $buckets = [];
+
+        for ($i = 0; $i < 6; $i++) {
+            $month = $start->copy()->addMonths($i);
+            $key = $month->format('Y-m');
+            $buckets[$key] = [
+                'month' => $key,
+                'label' => $month->format('M'),
+                'invoiced' => 0,
+                'collected' => 0,
+            ];
+        }
+
+        $invoices = Invoice::where('status', '!=', 'cancelled')
+            ->where('created_at', '>=', $start)
+            ->get(['created_at', 'total_amount', 'amount_paid']);
+
+        foreach ($invoices as $invoice) {
+            $key = Carbon::parse($invoice->created_at)->format('Y-m');
+            if (! isset($buckets[$key])) {
+                continue;
+            }
+            $buckets[$key]['invoiced'] += (int) $invoice->total_amount;
+            $buckets[$key]['collected'] += (int) $invoice->amount_paid;
+        }
+
+        return array_values($buckets);
     }
 }

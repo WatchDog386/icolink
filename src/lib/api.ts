@@ -205,7 +205,240 @@ export interface AdminOverview {
     fees: number;
     count: number;
   }[];
+  billing: {
+    invoices: number;
+    outstanding_invoices: number;
+    outstanding_amount: number;
+    invoiced_total: number;
+    collected_total: number;
+    receipts: number;
+    receipts_total: number;
+  };
+  content: {
+    blog_posts: number;
+    published_blog_posts: number;
+    portfolio_items: number;
+    published_portfolio_items: number;
+  };
+  invoice_status_split: Record<string, number>;
+  receipt_status_split: Record<string, number>;
+  billing_series: { month: string; label: string; invoiced: number; collected: number }[];
+  recent_invoices: {
+    id: string;
+    invoice_number: string;
+    customer_name: string;
+    total_amount: number;
+    balance_due: number;
+    status: string;
+    invoice_date: string | null;
+    due_date: string | null;
+  }[];
+  recent_receipts: {
+    id: string;
+    receipt_number: string;
+    customer_name: string;
+    total: number;
+    amount_paid: number;
+    status: string;
+    payment_date: string | null;
+  }[];
+  recent_blog_posts: {
+    id: string;
+    title: string;
+    slug: string;
+    category: string;
+    status: string;
+    published_at: string | null;
+    image_url: string | null;
+  }[];
+  recent_portfolio_items: {
+    id: string;
+    title: string;
+    category: string;
+    status: string;
+    uploaded_at: string | null;
+    image_url: string | null;
+  }[];
 }
+
+/** A line item on an invoice or receipt. Amounts are minor units (cents). */
+export interface AdminDocumentItem {
+  description: string;
+  quantity: number;
+  unit_price: number;
+  amount: number;
+}
+
+export interface AdminInvoice {
+  id: string;
+  invoice_number: string;
+  customer_name: string;
+  customer_email: string;
+  customer_phone: string | null;
+  customer_location: string | null;
+  client_account_number: string | null;
+  plan_name: string;
+  plan_price: number;
+  plan_speed: string | null;
+  items: AdminDocumentItem[];
+  features: string[];
+  connection_type: string;
+  invoice_date: string | null;
+  due_date: string | null;
+  status: string;
+  payment_method: string;
+  payment_terms: string;
+  subtotal: number;
+  tax_rate: number;
+  tax_amount: number;
+  discount: number;
+  discount_type: string;
+  total_amount: number;
+  amount_paid: number;
+  balance_due: number;
+  notes: string | null;
+  terms: string | null;
+  paid_at: string | null;
+  payment_history: {
+    amount: number;
+    method: string | null;
+    reference: string | null;
+    date: string;
+  }[];
+  billing_cycle: string;
+  next_billing_date: string | null;
+  sent_to_customer: boolean;
+  last_sent_at: string | null;
+  send_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export type AdminInvoicePayload = Omit<
+  Partial<AdminInvoice>,
+  | "id"
+  | "invoice_number"
+  | "subtotal"
+  | "tax_amount"
+  | "total_amount"
+  | "balance_due"
+  | "paid_at"
+  | "payment_history"
+  | "sent_to_customer"
+  | "last_sent_at"
+  | "send_count"
+  | "created_at"
+  | "updated_at"
+  | "items"
+> & {
+  items?: { description: string; quantity: number; unit_price: number }[];
+};
+
+export interface AdminReceipt {
+  id: string;
+  receipt_number: string;
+  invoice_id: string | null;
+  invoice_number: string | null;
+  customer_name: string;
+  customer_email: string;
+  customer_phone: string | null;
+  customer_location: string | null;
+  items: AdminDocumentItem[];
+  subtotal: number;
+  tax_rate: number;
+  tax_amount: number;
+  discount: number;
+  discount_type: string;
+  total: number;
+  amount_paid: number;
+  balance: number;
+  payment_method: string;
+  payment_date: string | null;
+  receipt_date: string | null;
+  status: string;
+  service_description: string | null;
+  plan_name: string | null;
+  plan_price: number;
+  plan_speed: string | null;
+  notes: string | null;
+  terms: string | null;
+  payment_reference: string | null;
+  transaction_id: string | null;
+  bank_reference: string | null;
+  sent_to_customer: boolean;
+  sent_via_email: boolean;
+  sent_at: string | null;
+  send_count: number;
+  refund_amount: number;
+  refund_reason: string | null;
+  refunded_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export type AdminReceiptPayload = Omit<
+  Partial<AdminReceipt>,
+  | "id"
+  | "receipt_number"
+  | "subtotal"
+  | "tax_amount"
+  | "total"
+  | "balance"
+  | "sent_to_customer"
+  | "sent_via_email"
+  | "sent_at"
+  | "send_count"
+  | "refunded_at"
+  | "created_at"
+  | "updated_at"
+  | "items"
+> & {
+  items?: { description: string; quantity: number; unit_price: number }[];
+};
+
+export interface AdminBlogPost {
+  id: string;
+  title: string;
+  slug: string;
+  category: string;
+  excerpt: string | null;
+  content: string;
+  image_url: string | null;
+  status: string;
+  published_at: string | null;
+  author_name: string | null;
+  author_email: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export type AdminBlogPostPayload = Partial<
+  Pick<
+    AdminBlogPost,
+    "title" | "slug" | "category" | "excerpt" | "content" | "image_url" | "status" | "published_at"
+  >
+>;
+
+export interface AdminPortfolioItem {
+  id: string;
+  title: string;
+  slug: string;
+  category: string;
+  description: string;
+  image_url: string | null;
+  status: string;
+  uploaded_at: string | null;
+  author_name: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export type AdminPortfolioPayload = Partial<
+  Pick<
+    AdminPortfolioItem,
+    "title" | "slug" | "category" | "description" | "image_url" | "status" | "uploaded_at"
+  >
+>;
 
 export interface AdminMerchant {
   id: string;
@@ -507,6 +740,85 @@ export const adminApi = {
       `/v1/admin/payments/${encodeURIComponent(reference)}/review`,
       { method: "POST", body },
     ),
+
+  invoices: (params: { search?: string; status?: string; page?: number; per_page?: number } = {}) =>
+    apiFetch<AdminPage<AdminInvoice>>(`/v1/admin/invoices${qs(params)}`),
+  invoice: (id: string) => apiFetch<{ data: AdminInvoice }>(`/v1/admin/invoices/${id}`),
+  createInvoice: (body: AdminInvoicePayload) =>
+    apiFetch<{ data: AdminInvoice }>("/v1/admin/invoices", { method: "POST", body }),
+  updateInvoice: (id: string, body: AdminInvoicePayload) =>
+    apiFetch<{ data: AdminInvoice }>(`/v1/admin/invoices/${id}`, { method: "PATCH", body }),
+  deleteInvoice: (id: string) => apiFetch<null>(`/v1/admin/invoices/${id}`, { method: "DELETE" }),
+  markInvoicePaid: (
+    id: string,
+    body: { payment_method?: string; payment_reference?: string } = {},
+  ) =>
+    apiFetch<{ data: AdminInvoice }>(`/v1/admin/invoices/${id}/mark-paid`, {
+      method: "POST",
+      body,
+    }),
+  generateReceiptFromInvoice: (id: string) =>
+    apiFetch<{ data: AdminReceipt }>(`/v1/admin/invoices/${id}/receipt`, { method: "POST" }),
+
+  receipts: (params: { search?: string; status?: string; page?: number; per_page?: number } = {}) =>
+    apiFetch<AdminPage<AdminReceipt>>(`/v1/admin/receipts${qs(params)}`),
+  receipt: (id: string) => apiFetch<{ data: AdminReceipt }>(`/v1/admin/receipts/${id}`),
+  createReceipt: (body: AdminReceiptPayload) =>
+    apiFetch<{ data: AdminReceipt }>("/v1/admin/receipts", { method: "POST", body }),
+  updateReceipt: (id: string, body: AdminReceiptPayload) =>
+    apiFetch<{ data: AdminReceipt }>(`/v1/admin/receipts/${id}`, { method: "PATCH", body }),
+  deleteReceipt: (id: string) => apiFetch<null>(`/v1/admin/receipts/${id}`, { method: "DELETE" }),
+  markReceiptPaid: (
+    id: string,
+    body: { payment_method?: string; payment_reference?: string } = {},
+  ) =>
+    apiFetch<{ data: AdminReceipt }>(`/v1/admin/receipts/${id}/mark-paid`, {
+      method: "POST",
+      body,
+    }),
+  refundReceipt: (id: string, body: { refund_amount: number; refund_reason?: string }) =>
+    apiFetch<{ data: AdminReceipt }>(`/v1/admin/receipts/${id}/refund`, {
+      method: "POST",
+      body,
+    }),
+
+  blogPosts: (
+    params: {
+      search?: string;
+      status?: string;
+      category?: string;
+      page?: number;
+      per_page?: number;
+    } = {},
+  ) => apiFetch<AdminPage<AdminBlogPost>>(`/v1/admin/blog-posts${qs(params)}`),
+  blogPost: (id: string) => apiFetch<{ data: AdminBlogPost }>(`/v1/admin/blog-posts/${id}`),
+  createBlogPost: (body: AdminBlogPostPayload) =>
+    apiFetch<{ data: AdminBlogPost }>("/v1/admin/blog-posts", { method: "POST", body }),
+  updateBlogPost: (id: string, body: AdminBlogPostPayload) =>
+    apiFetch<{ data: AdminBlogPost }>(`/v1/admin/blog-posts/${id}`, { method: "PATCH", body }),
+  deleteBlogPost: (id: string) =>
+    apiFetch<null>(`/v1/admin/blog-posts/${id}`, { method: "DELETE" }),
+
+  portfolioItems: (
+    params: {
+      search?: string;
+      status?: string;
+      category?: string;
+      page?: number;
+      per_page?: number;
+    } = {},
+  ) => apiFetch<AdminPage<AdminPortfolioItem>>(`/v1/admin/portfolio-items${qs(params)}`),
+  portfolioItem: (id: string) =>
+    apiFetch<{ data: AdminPortfolioItem }>(`/v1/admin/portfolio-items/${id}`),
+  createPortfolioItem: (body: AdminPortfolioPayload) =>
+    apiFetch<{ data: AdminPortfolioItem }>("/v1/admin/portfolio-items", { method: "POST", body }),
+  updatePortfolioItem: (id: string, body: AdminPortfolioPayload) =>
+    apiFetch<{ data: AdminPortfolioItem }>(`/v1/admin/portfolio-items/${id}`, {
+      method: "PATCH",
+      body,
+    }),
+  deletePortfolioItem: (id: string) =>
+    apiFetch<null>(`/v1/admin/portfolio-items/${id}`, { method: "DELETE" }),
 };
 
 export const authApi = {

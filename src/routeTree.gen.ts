@@ -47,9 +47,13 @@ import { Route as MarketingVideoTutorialsRouteImport } from './routes/_marketing
 import { Route as MarketingWhyRouteImport } from './routes/_marketing.why'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAuditRouteImport } from './routes/admin.audit'
+import { Route as AdminBlogRouteImport } from './routes/admin.blog'
 import { Route as AdminHealthRouteImport } from './routes/admin.health'
+import { Route as AdminInvoicesRouteImport } from './routes/admin.invoices'
 import { Route as AdminPayoutsRouteImport } from './routes/admin.payouts'
+import { Route as AdminPortfolioRouteImport } from './routes/admin.portfolio'
 import { Route as AdminProfileRouteImport } from './routes/admin.profile'
+import { Route as AdminReceiptsRouteImport } from './routes/admin.receipts'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminTransactionsRouteImport } from './routes/admin.transactions'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
@@ -306,9 +310,19 @@ const AdminAuditRoute = AdminAuditRouteImport.update({
   path: '/audit',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminBlogRoute = AdminBlogRouteImport.update({
+  id: '/blog',
+  path: '/blog',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminHealthRoute = AdminHealthRouteImport.update({
   id: '/health',
   path: '/health',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminInvoicesRoute = AdminInvoicesRouteImport.update({
+  id: '/invoices',
+  path: '/invoices',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminPayoutsRoute = AdminPayoutsRouteImport.update({
@@ -316,9 +330,19 @@ const AdminPayoutsRoute = AdminPayoutsRouteImport.update({
   path: '/payouts',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminPortfolioRoute = AdminPortfolioRouteImport.update({
+  id: '/portfolio',
+  path: '/portfolio',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminProfileRoute = AdminProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminReceiptsRoute = AdminReceiptsRouteImport.update({
+  id: '/receipts',
+  path: '/receipts',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminSettingsRoute = AdminSettingsRouteImport.update({
@@ -693,9 +717,13 @@ export interface FileRoutesByFullPath {
   '/video-tutorials': typeof MarketingVideoTutorialsRoute
   '/why': typeof MarketingWhyRoute
   '/admin/audit': typeof AdminAuditRoute
+  '/admin/blog': typeof AdminBlogRoute
   '/admin/health': typeof AdminHealthRoute
+  '/admin/invoices': typeof AdminInvoicesRoute
   '/admin/payouts': typeof AdminPayoutsRoute
+  '/admin/portfolio': typeof AdminPortfolioRoute
   '/admin/profile': typeof AdminProfileRoute
+  '/admin/receipts': typeof AdminReceiptsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/transactions': typeof AdminTransactionsRoute
   '/admin/users': typeof AdminUsersRoute
@@ -796,9 +824,13 @@ export interface FileRoutesByTo {
   '/video-tutorials': typeof MarketingVideoTutorialsRoute
   '/why': typeof MarketingWhyRoute
   '/admin/audit': typeof AdminAuditRoute
+  '/admin/blog': typeof AdminBlogRoute
   '/admin/health': typeof AdminHealthRoute
+  '/admin/invoices': typeof AdminInvoicesRoute
   '/admin/payouts': typeof AdminPayoutsRoute
+  '/admin/portfolio': typeof AdminPortfolioRoute
   '/admin/profile': typeof AdminProfileRoute
+  '/admin/receipts': typeof AdminReceiptsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/transactions': typeof AdminTransactionsRoute
   '/admin/users': typeof AdminUsersRoute
@@ -905,9 +937,13 @@ export interface FileRoutesById {
   '/_marketing/video-tutorials': typeof MarketingVideoTutorialsRoute
   '/_marketing/why': typeof MarketingWhyRoute
   '/admin/audit': typeof AdminAuditRoute
+  '/admin/blog': typeof AdminBlogRoute
   '/admin/health': typeof AdminHealthRoute
+  '/admin/invoices': typeof AdminInvoicesRoute
   '/admin/payouts': typeof AdminPayoutsRoute
+  '/admin/portfolio': typeof AdminPortfolioRoute
   '/admin/profile': typeof AdminProfileRoute
+  '/admin/receipts': typeof AdminReceiptsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/transactions': typeof AdminTransactionsRoute
   '/admin/users': typeof AdminUsersRoute
@@ -1016,9 +1052,13 @@ export interface FileRouteTypes {
     | '/video-tutorials'
     | '/why'
     | '/admin/audit'
+    | '/admin/blog'
     | '/admin/health'
+    | '/admin/invoices'
     | '/admin/payouts'
+    | '/admin/portfolio'
     | '/admin/profile'
+    | '/admin/receipts'
     | '/admin/settings'
     | '/admin/transactions'
     | '/admin/users'
@@ -1119,9 +1159,13 @@ export interface FileRouteTypes {
     | '/video-tutorials'
     | '/why'
     | '/admin/audit'
+    | '/admin/blog'
     | '/admin/health'
+    | '/admin/invoices'
     | '/admin/payouts'
+    | '/admin/portfolio'
     | '/admin/profile'
+    | '/admin/receipts'
     | '/admin/settings'
     | '/admin/transactions'
     | '/admin/users'
@@ -1227,9 +1271,13 @@ export interface FileRouteTypes {
     | '/_marketing/video-tutorials'
     | '/_marketing/why'
     | '/admin/audit'
+    | '/admin/blog'
     | '/admin/health'
+    | '/admin/invoices'
     | '/admin/payouts'
+    | '/admin/portfolio'
     | '/admin/profile'
+    | '/admin/receipts'
     | '/admin/settings'
     | '/admin/transactions'
     | '/admin/users'
@@ -1582,11 +1630,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAuditRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/blog': {
+      id: '/admin/blog'
+      path: '/blog'
+      fullPath: '/admin/blog'
+      preLoaderRoute: typeof AdminBlogRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/health': {
       id: '/admin/health'
       path: '/health'
       fullPath: '/admin/health'
       preLoaderRoute: typeof AdminHealthRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/invoices': {
+      id: '/admin/invoices'
+      path: '/invoices'
+      fullPath: '/admin/invoices'
+      preLoaderRoute: typeof AdminInvoicesRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/payouts': {
@@ -1596,11 +1658,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminPayoutsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/portfolio': {
+      id: '/admin/portfolio'
+      path: '/portfolio'
+      fullPath: '/admin/portfolio'
+      preLoaderRoute: typeof AdminPortfolioRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/profile': {
       id: '/admin/profile'
       path: '/profile'
       fullPath: '/admin/profile'
       preLoaderRoute: typeof AdminProfileRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/receipts': {
+      id: '/admin/receipts'
+      path: '/receipts'
+      fullPath: '/admin/receipts'
+      preLoaderRoute: typeof AdminReceiptsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/settings': {
@@ -2148,9 +2224,13 @@ const MarketingRouteWithChildren = MarketingRoute._addFileChildren(
 
 interface AdminRouteChildren {
   AdminAuditRoute: typeof AdminAuditRoute
+  AdminBlogRoute: typeof AdminBlogRoute
   AdminHealthRoute: typeof AdminHealthRoute
+  AdminInvoicesRoute: typeof AdminInvoicesRoute
   AdminPayoutsRoute: typeof AdminPayoutsRoute
+  AdminPortfolioRoute: typeof AdminPortfolioRoute
   AdminProfileRoute: typeof AdminProfileRoute
+  AdminReceiptsRoute: typeof AdminReceiptsRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminTransactionsRoute: typeof AdminTransactionsRoute
   AdminUsersRoute: typeof AdminUsersRoute
@@ -2161,9 +2241,13 @@ interface AdminRouteChildren {
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminAuditRoute: AdminAuditRoute,
+  AdminBlogRoute: AdminBlogRoute,
   AdminHealthRoute: AdminHealthRoute,
+  AdminInvoicesRoute: AdminInvoicesRoute,
   AdminPayoutsRoute: AdminPayoutsRoute,
+  AdminPortfolioRoute: AdminPortfolioRoute,
   AdminProfileRoute: AdminProfileRoute,
+  AdminReceiptsRoute: AdminReceiptsRoute,
   AdminSettingsRoute: AdminSettingsRoute,
   AdminTransactionsRoute: AdminTransactionsRoute,
   AdminUsersRoute: AdminUsersRoute,
