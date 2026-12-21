@@ -11,7 +11,7 @@ FROM dunglas/frankenphp:1-php8.4
 
 # pdo_pgsql for Postgres (Supabase); pcntl lets queue:work stop cleanly on
 # deploys; opcache for speed; intl, bcmath and zip for Laravel helpers.
-RUN install-php-extensions pdo_pgsql pgsql pcntl opcache intl bcmath zip
+RUN install-php-extensions pdo_pgsql pgsql pdo_sqlite sqlite3 pcntl opcache intl bcmath zip
 
 # The image grants the binary cap_net_bind_service (for ports 80/443 without
 # root). Hosts that forbid file capabilities, Render included, then refuse to

@@ -12,8 +12,21 @@ php artisan config:cache
 php artisan route:cache
 php artisan view:cache
 
+# The default database is a local SQLite file; make sure it exists before
+# migrations run. When DB_CONNECTION points at Postgres/MySQL this is skipped.
+if [ "${DB_CONNECTION:-sqlite}" = "sqlite" ]; then
+  db_path="${DB_DATABASE:-database/database.sqlite}"
+  if [ "$db_path" != ":memory:" ]; then
+    mkdir -p "$(dirname "$db_path")"
+    [ -f "$db_path" ] || touch "$db_path"
+  fi
+fi
+
 # Safe to run on every start: only pending migrations apply.
 php artisan migrate --force
+
+# Idempotent: creates or refreshes the fixed test admin/client accounts.
+php artisan db:seed --class=TestAccountsSeeder --force
 
 # Keep a worker alive: --max-time recycles it hourly so memory stays flat.
 (
