@@ -310,11 +310,11 @@ function Checkout() {
               </div>
               <div className="mt-6 rounded-xl bg-white/[0.07] p-4 text-[12px] leading-relaxed text-white/70">
                 <p className="flex items-center gap-2 font-medium text-white">
-                  <Building2 className="size-4 text-brand-soft" /> Buyer protection
+                  <Building2 className="size-4 text-brand-soft" /> Secure billing
                 </p>
                 <p className="mt-1.5">
-                  Full refund within 24h if the merchant doesn&apos;t fulfil. Disputes resolved in 3
-                  days.
+                  Your internet bill is confirmed by ICOLINK. Keep this reference for any billing
+                  query.
                 </p>
               </div>
             </aside>

@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Schedule;
 
 // Pay approved businesses yesterday's collections (T+1), each on its own
 // daily, weekly or monthly schedule.
-Schedule::command('triopay:settle')
+Schedule::command('icolink:settle')
     ->dailyAt('06:00')
     ->timezone('Africa/Nairobi')
     ->withoutOverlapping()
@@ -27,7 +27,7 @@ Schedule::command('triopay:settle')
 
 // Finish M-Pesa payments whose callback never came, and abandon checkouts
 // nobody paid within a day.
-Schedule::command('triopay:reconcile-payments')
+Schedule::command('icolink:reconcile-payments')
     ->everyFiveMinutes()
     ->withoutOverlapping()
     ->onOneServer();

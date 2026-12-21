@@ -1,6 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import type { LucideIcon } from "lucide-react";
-import { CircleArrowDown, CreditCard, House, LayoutGrid, Users } from "lucide-react";
+import { CreditCard, House, Layers, LayoutGrid, RefreshCw } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   Drawer,
@@ -30,9 +30,9 @@ export interface MobileNavGroup {
 
 const TABS: (MobileNavItem & { to: string })[] = [
   { to: "/dashboard", label: "Home", icon: House },
-  { to: "/dashboard/transactions", label: "Transactions", icon: CreditCard },
-  { to: "/dashboard/payouts", label: "Payouts", icon: CircleArrowDown },
-  { to: "/dashboard/customers", label: "Customers", icon: Users },
+  { to: "/dashboard/plans", label: "Plans", icon: Layers },
+  { to: "/dashboard/subscribers", label: "Subscribers", icon: RefreshCw },
+  { to: "/dashboard/transactions", label: "Bill payments", icon: CreditCard },
 ];
 
 function isActive(pathname: string, to?: string) {

@@ -16,7 +16,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
- * TrioPay's hosted checkout and payment links: public pages, no login. A
+ * ICOLINK's hosted checkout and payment links: public pages, no login. A
  * payment is found by its access code (the unguessable part of its
  * checkout URL), a link by its public id.
  */
@@ -54,7 +54,7 @@ class CheckoutController extends Controller
     }
 
     /**
-     * Test mode only: answer the prompt as the customer would (TrioPay has
+     * Test mode only: answer the prompt as the customer would (ICOLINK has
      * no real phone to ring in test mode).
      */
     public function simulate(Request $request, string $code, PaymentService $payments): JsonResponse

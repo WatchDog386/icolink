@@ -26,7 +26,6 @@ const STATUSES = {
   failed: { label: "Failed", match: ["FAILED"] },
   abandoned: { label: "Abandoned", match: ["EXPIRED", "CANCELLED", "CREATED"] },
   pending: { label: "Pending", match: ["PENDING", "PROCESSING"] },
-  reversed: { label: "Reversed", match: ["REFUNDED", "PARTIALLY_REFUNDED"] },
 } as const;
 type StatusKey = keyof typeof STATUSES;
 const isStatus = (s: unknown): s is StatusKey => typeof s === "string" && s in STATUSES;
@@ -36,16 +35,16 @@ export const Route = createFileRoute("/dashboard/transactions")({
     isStatus(search["status"]) ? { status: search["status"] } : {},
   head: () => ({
     meta: [
-      { title: "Transactions — ICOLINK" },
+      { title: "Bill payments — ICOLINK" },
       {
         name: "description",
         content:
-          "Every payment attempt on your business: successful, failed, abandoned and reversed.",
+          "Every bill payment attempt on your business: successful, failed, abandoned and pending.",
       },
-      { property: "og:title", content: "Transactions — ICOLINK" },
+      { property: "og:title", content: "Bill payments — ICOLINK" },
       {
         property: "og:description",
-        content: "Payment history for Kenyan merchants accepting M-Pesa, Airtel Money and cards.",
+        content: "Bill payment history for Kenyan internet providers accepting M-Pesa, Airtel Money and cards.",
       },
     ],
   }),
@@ -169,9 +168,9 @@ function Transactions() {
 
   return (
     <Page
-      title="Transactions"
+      title="Bill payments"
       count={rows.length}
-      help="Every payment attempt on your business. Select a transaction for its timeline, refunds and disputes."
+      help="Every bill payment attempt on your business. Select a payment to see its timeline."
       filters={
         <>
           <ToolbarSelect
@@ -241,7 +240,7 @@ function Transactions() {
       <DataTable
         columns={columns}
         rows={rows}
-        caption="Transactions"
+        caption="Bill payments"
         status={dotStatus}
         onRowClick={(p) => setSelectedId(p.id)}
         pageSize={10}

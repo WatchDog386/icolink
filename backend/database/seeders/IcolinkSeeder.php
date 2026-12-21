@@ -33,7 +33,7 @@ use Illuminate\Support\Facades\Hash;
  * Seeds a demo merchant whose data mirrors the dashboard fixtures in
  * the web app (src/lib/mock.ts) so every screen lights up on day one.
  */
-class TrioPaySeeder extends Seeder
+class IcolinkSeeder extends Seeder
 {
     public function run(): void
     {
@@ -49,7 +49,7 @@ class TrioPaySeeder extends Seeder
 
         $owner = User::factory()->create([
             'name' => 'Grace Wanjiru',
-            'email' => 'grace@triopay.io',
+            'email' => 'grace@icolink.co.ke',
             'password' => Hash::make('password'),
             'merchant_id' => $merchant->id,
             'role' => 'admin',

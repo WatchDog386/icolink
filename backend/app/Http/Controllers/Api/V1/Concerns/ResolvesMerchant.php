@@ -27,7 +27,7 @@ trait ResolvesMerchant
      * Whether this request works with live money or test money.
      *
      * An API key carries its own mode (sk_live_ / sk_test_). The dashboard
-     * sends the mode its switch is on in the X-TrioPay-Mode header, and is
+     * sends the mode its switch is on in the X-Icolink-Mode header, and is
      * live unless it says test. A business that isn't approved only ever
      * sees test mode in the dashboard.
      */
@@ -39,7 +39,7 @@ trait ResolvesMerchant
         }
 
         return $this->merchant($request)->status === 'active'
-            && strtolower((string) $request->header('X-TrioPay-Mode')) !== 'test';
+            && strtolower((string) $request->header('X-Icolink-Mode')) !== 'test';
     }
 
     /**

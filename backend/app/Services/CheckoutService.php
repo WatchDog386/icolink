@@ -15,7 +15,7 @@ use Illuminate\Validation\ValidationException;
 use Throwable;
 
 /**
- * TrioPay's hosted checkout: the page a customer pays on, for a payment a
+ * ICOLINK's hosted checkout: the page a customer pays on, for a payment a
  * business started without choosing how it's paid, or one made through a
  * payment link.
  *

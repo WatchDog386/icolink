@@ -50,9 +50,9 @@ class DispatchWebhook implements ShouldQueue
         try {
             $response = Http::timeout(15)
                 ->withHeaders([
-                    'X-TrioPay-Signature' => $dispatcher->sign($endpoint->secret, $body, $timestamp),
-                    'X-TrioPay-Timestamp' => (string) $timestamp,
-                    'X-TrioPay-Event' => $delivery->event,
+                    'X-Icolink-Signature' => $dispatcher->sign($endpoint->secret, $body, $timestamp),
+                    'X-Icolink-Timestamp' => (string) $timestamp,
+                    'X-Icolink-Event' => $delivery->event,
                     'Content-Type' => 'application/json',
                 ])
                 ->withBody($body, 'application/json')

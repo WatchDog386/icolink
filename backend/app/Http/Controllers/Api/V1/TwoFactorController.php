@@ -46,7 +46,7 @@ class TwoFactorController extends Controller
             'otpauth_url' => Totp::provisioningUri(
                 $secret,
                 $user->email,
-                config('app.name', 'TrioPay'),
+                config('app.name', 'ICOLINK'),
             ),
         ]);
     }

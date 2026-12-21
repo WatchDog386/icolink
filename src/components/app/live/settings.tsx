@@ -1,7 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
   Bell,
-  CircleArrowDown,
   CreditCard,
   KeyRound,
   Mail,
@@ -40,7 +39,7 @@ export const SETTINGS_GROUPS: { label: string; links: SettingsLink[] }[] = [
       {
         to: "/v2/settings/contact",
         label: "Contact",
-        description: "Where we send dispute notices and what customers see.",
+        description: "Where we send billing notices and what customers see.",
         icon: Mail,
       },
       {
@@ -58,14 +57,8 @@ export const SETTINGS_GROUPS: { label: string; links: SettingsLink[] }[] = [
         to: "/v2/settings/payments/collections",
         match: "/v2/settings/payments",
         label: "Payments",
-        description: "Payment channels, currencies and who pays fees.",
+        description: "Bill payment channels, currencies and who pays fees.",
         icon: CreditCard,
-      },
-      {
-        to: "/v2/settings/payouts",
-        label: "Payouts",
-        description: "Where your money goes and how often.",
-        icon: CircleArrowDown,
       },
       {
         to: "/v2/settings/system",
@@ -102,27 +95,27 @@ export const ROLES = [
   {
     value: "admin",
     label: "Admin",
-    description: "Full access, including team, payouts and settings.",
+    description: "Full access, including team, billing and settings.",
   },
   {
     value: "operations",
     label: "Operations",
-    description: "Runs day-to-day money: refunds, disputes, transfers.",
+    description: "Runs day-to-day billing: plans, subscribers and subscriptions.",
   },
   {
     value: "support",
     label: "Customer support",
-    description: "Looks up payments and customers, issues refunds.",
+    description: "Looks up bill payments, subscribers and clients.",
   },
   {
     value: "developer",
     label: "Developer",
-    description: "Manages API keys and webhooks; views transactions.",
+    description: "Views bill payments, plans and client records.",
   },
   {
     value: "viewer",
     label: "Viewer",
-    description: "Read-only access to transactions and reports.",
+    description: "Read-only access to bill payments and reports.",
   },
 ] as const;
 
@@ -131,14 +124,12 @@ export const roleLabel = (role: string) =>
 
 export const PERMISSIONS: { label: string; roles: string[] }[] = [
   {
-    label: "View transactions and customers",
+    label: "View bill payments and clients",
     roles: ["admin", "operations", "support", "developer", "viewer"],
   },
-  { label: "Issue refunds", roles: ["admin", "operations", "support"] },
-  { label: "Respond to disputes", roles: ["admin", "operations", "support"] },
-  { label: "Send transfers", roles: ["admin", "operations"] },
-  { label: "Change payout accounts", roles: ["admin"] },
-  { label: "Manage API keys and webhooks", roles: ["admin", "developer"] },
+  { label: "Manage internet plans", roles: ["admin", "operations"] },
+  { label: "Manage subscribers", roles: ["admin", "operations", "support"] },
+  { label: "Manage subscriptions", roles: ["admin", "operations"] },
   { label: "Manage team and roles", roles: ["admin"] },
   { label: "Change business settings", roles: ["admin"] },
 ];

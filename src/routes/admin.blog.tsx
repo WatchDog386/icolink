@@ -329,6 +329,7 @@ function AdminBlogPage() {
           }
           submitLabel={editing ? "Save changes" : "Create post"}
           initialValues={initialValues}
+          uploadImage={async (file) => (await adminApi.uploadImage(file)).data.url}
           fields={[
             { id: "title", label: "Title", placeholder: "How to choose a home internet plan" },
             {
@@ -347,9 +348,11 @@ function AdminBlogPage() {
             },
             {
               id: "image_url",
-              label: "Cover image URL",
+              label: "Cover image",
+              type: "image",
               required: false,
               placeholder: "https://example.com/cover.jpg",
+              hint: "Paste an image URL or upload a file.",
             },
             {
               id: "published_at",
@@ -380,6 +383,7 @@ function AdminBlogPage() {
               return false;
             }
             void savePost(values, editing?.id ?? null);
+            return true;
           }}
         />
       ) : null}

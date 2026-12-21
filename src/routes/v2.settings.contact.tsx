@@ -11,7 +11,7 @@ export const Route = createFileRoute("/v2/settings/contact")({
 });
 
 const DEFAULTS = {
-  disputeEmails: "",
+  billingEmails: "",
   supportEmail: "",
   supportPhone: "",
   generalEmail: "",
@@ -31,11 +31,11 @@ function ContactSettings() {
     setForm((prev) => ({ ...prev, [key]: e.target.value }));
 
   const submit = () => {
-    const disputes = form.disputeEmails
+    const billing = form.billingEmails
       .split(",")
       .map((s) => s.trim())
       .filter(Boolean);
-    const bad = [...disputes, form.supportEmail, form.generalEmail].find(
+    const bad = [...billing, form.supportEmail, form.generalEmail].find(
       (e) => e && !EMAIL.test(e.trim()),
     );
     if (bad) {
@@ -43,7 +43,7 @@ function ContactSettings() {
       return;
     }
     setSaving(true);
-    void save({ ...form, disputeEmails: disputes.join(", ") }, "Contact details saved").finally(
+    void save({ ...form, billingEmails: billing.join(", ") }, "Contact details saved").finally(
       () => setSaving(false),
     );
   };
@@ -53,15 +53,15 @@ function ContactSettings() {
   return (
     <>
       <SettingsBlock
-        title="Disputes"
-        description="When a customer disputes a payment, we email these addresses straight away. You usually have a few days to respond."
+        title="Billing notices"
+        description="When a bill payment needs attention or a customer needs support, we email these addresses straight away."
       >
-        <FieldRow label="Dispute emails" hint="Separate several addresses with commas.">
+        <FieldRow label="Billing emails" hint="Separate several addresses with commas.">
           <input
-            value={form.disputeEmails}
-            onChange={set("disputeEmails")}
-            placeholder="disputes@yourbusiness.co.ke, owner@yourbusiness.co.ke"
-            aria-label="Dispute emails"
+            value={form.billingEmails}
+            onChange={set("billingEmails")}
+            placeholder="billing@yourbusiness.co.ke, owner@yourbusiness.co.ke"
+            aria-label="Billing emails"
             className={field}
           />
         </FieldRow>
@@ -69,7 +69,7 @@ function ContactSettings() {
 
       <SettingsBlock
         title="Customer support"
-        description="Printed on receipts and payment pages so customers can reach you, not us."
+        description="Printed on receipts so customers can reach you, not us."
         footer={
           <LiveButton variant="primary" disabled={!dirty} busy={saving} onClick={submit}>
             Save changes
@@ -95,7 +95,7 @@ function ContactSettings() {
             className={field}
           />
         </FieldRow>
-        <FieldRow label="General email" hint="For anything that isn't support or disputes.">
+        <FieldRow label="General email" hint="For anything that isn't support or billing.">
           <input
             type="email"
             value={form.generalEmail}

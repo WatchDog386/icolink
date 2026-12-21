@@ -331,6 +331,7 @@ function AdminPortfolioPage() {
           }
           submitLabel={editing ? "Save changes" : "Create project"}
           initialValues={initialValues}
+          uploadImage={async (file) => (await adminApi.uploadImage(file)).data.url}
           fields={[
             { id: "title", label: "Project title", placeholder: "Fiber installation in Nakuru" },
             {
@@ -356,9 +357,11 @@ function AdminPortfolioPage() {
             },
             {
               id: "image_url",
-              label: "Project image URL",
+              label: "Project image",
+              type: "image",
               required: false,
               placeholder: "https://example.com/project.jpg",
+              hint: "Paste an image URL or upload a file.",
             },
             {
               id: "description",
@@ -375,6 +378,7 @@ function AdminPortfolioPage() {
               return false;
             }
             void saveItem(values, editing?.id ?? null);
+            return true;
           }}
         />
       ) : null}

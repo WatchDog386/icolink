@@ -290,8 +290,8 @@ class PaymentService
     /**
      * Ask the payment's provider to collect it and keep the provider's
      * reference. The checkout URL is the provider's own page when it has one
-     * (Pesapal's card page), TrioPay's hosted checkout otherwise; a payment
-     * already on TrioPay's checkout keeps it, and the customer goes on to
+     * (Pesapal's card page), ICOLINK's hosted checkout otherwise; a payment
+     * already on ICOLINK's checkout keeps it, and the customer goes on to
      * the provider's page from there. Throws when the provider can't be
      * reached.
      */

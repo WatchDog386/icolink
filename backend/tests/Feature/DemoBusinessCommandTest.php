@@ -38,7 +38,7 @@ class DemoBusinessCommandTest extends TestCase
     {
         $owner = $this->owner();
 
-        $this->artisan('triopay:demo-business', ['email' => $owner->email, '--name' => 'Wanjiru Organics', '--days' => 14])
+        $this->artisan('icolink:demo-business', ['email' => $owner->email, '--name' => 'Wanjiru Organics', '--days' => 14])
             ->assertSuccessful();
 
         $merchant = $owner->merchant()->first();
@@ -69,13 +69,13 @@ class DemoBusinessCommandTest extends TestCase
     public function test_it_refuses_to_overwrite_a_business_with_payments_unless_fresh(): void
     {
         $owner = $this->owner();
-        $this->artisan('triopay:demo-business', ['email' => $owner->email, '--days' => 7])->assertSuccessful();
+        $this->artisan('icolink:demo-business', ['email' => $owner->email, '--days' => 7])->assertSuccessful();
         $count = Payment::where('merchant_id', $owner->merchant_id)->count();
 
-        $this->artisan('triopay:demo-business', ['email' => $owner->email, '--days' => 7])->assertFailed();
+        $this->artisan('icolink:demo-business', ['email' => $owner->email, '--days' => 7])->assertFailed();
         $this->assertSame($count, Payment::where('merchant_id', $owner->merchant_id)->count());
 
-        $this->artisan('triopay:demo-business', ['email' => $owner->email, '--days' => 7, '--fresh' => true])
+        $this->artisan('icolink:demo-business', ['email' => $owner->email, '--days' => 7, '--fresh' => true])
             ->assertSuccessful();
         $this->assertSame(
             (int) JournalLine::where('merchant_id', $owner->merchant_id)->sum('debit'),
@@ -88,8 +88,8 @@ class DemoBusinessCommandTest extends TestCase
         $owner = $this->owner();
         $member = User::factory()->create(['merchant_id' => $owner->merchant_id, 'role' => 'support']);
 
-        $this->artisan('triopay:demo-business', ['email' => $member->email])->assertFailed();
-        $this->artisan('triopay:demo-business', ['email' => 'nobody@example.co.ke'])->assertFailed();
+        $this->artisan('icolink:demo-business', ['email' => $member->email])->assertFailed();
+        $this->artisan('icolink:demo-business', ['email' => 'nobody@example.co.ke'])->assertFailed();
         $this->assertSame(0, Payment::where('merchant_id', $owner->merchant_id)->count());
     }
 }

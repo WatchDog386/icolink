@@ -33,7 +33,7 @@ class PaymentDispatchTest extends TestCase
             'services.daraja.consumer_secret' => 'secret',
             'services.daraja.shortcode' => '174379',
             'services.daraja.passkey' => 'passkey',
-            'services.daraja.callback_url' => 'https://api.triopay.test/api/v1/callbacks/daraja',
+            'services.daraja.callback_url' => 'https://api.icolink.test/api/v1/callbacks/daraja',
         ]);
 
         Sanctum::actingAs(User::factory()->create(['merchant_id' => Merchant::factory()->create()->id]));

@@ -28,12 +28,10 @@ type Log = AuditEntry;
 
 /** Event-name prefixes the API records, grouped for the filter. */
 const AREAS: Record<string, string> = {
-  payment: "Payments",
-  refund: "Refunds",
-  dispute: "Disputes",
-  payout: "Payouts",
-  api_key: "API keys",
-  webhook: "Webhooks",
+  payment: "Bill payments",
+  plan: "Internet plans",
+  subscriber: "Subscribers",
+  subscription: "Subscriptions",
   settings: "Settings",
   compliance: "Compliance",
   business: "Businesses",

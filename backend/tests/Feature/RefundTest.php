@@ -129,7 +129,7 @@ class RefundTest extends TestCase
             'services.daraja.consumer_key' => 'key',
             'services.daraja.consumer_secret' => 'secret',
             'services.daraja.b2c_shortcode' => '600000',
-            'services.daraja.b2c_initiator' => 'triopay_api',
+            'services.daraja.b2c_initiator' => 'icolink_api',
             'services.daraja.b2c_security_credential' => 'cred',
         ]);
         Http::fake(['*' => Http::response(['access_token' => 'tok', 'ConversationID' => 'AG_9', 'ResponseCode' => '0'])]);
@@ -152,7 +152,7 @@ class RefundTest extends TestCase
     {
         $this->payment = $this->paidPayment(40_000, livemode: false);
 
-        $this->refund(['type' => 'full'], ['X-TrioPay-Mode' => 'test'])
+        $this->refund(['type' => 'full'], ['X-Icolink-Mode' => 'test'])
             ->assertCreated()
             ->assertJsonPath('data.status', 'success')
             ->assertJsonPath('data.livemode', false);

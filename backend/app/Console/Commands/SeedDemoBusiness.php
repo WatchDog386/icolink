@@ -47,12 +47,12 @@ use Illuminate\Support\Str;
  * already has payments unless --fresh is passed, which first clears that
  * business's records (never its users or audit history).
  *
- *   php artisan triopay:demo-business grace@triopay.io
- *   php artisan triopay:demo-business grace@triopay.io --name="Wanjiru Organics" --fresh
+ *   php artisan icolink:demo-business grace@icolink.co.ke
+ *   php artisan icolink:demo-business grace@icolink.co.ke --name="Wanjiru Organics" --fresh
  */
 class SeedDemoBusiness extends Command
 {
-    protected $signature = 'triopay:demo-business
+    protected $signature = 'icolink:demo-business
         {email : The business owner\'s sign-in email}
         {--name=Wanjiru Organics : Trading name for the business}
         {--days=60 : How many days of payment history to create}
@@ -257,7 +257,7 @@ class SeedDemoBusiness extends Command
     {
         $escape = fn (string $text): string => str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], $text);
         $stream = 'BT /F1 18 Tf 72 720 Td ('.$escape($title).') Tj /F1 11 Tf 0 -28 Td '
-            .'(Demo document created by triopay:demo-business. Not a real record.) Tj ET';
+            .'(Demo document created by icolink:demo-business. Not a real record.) Tj ET';
 
         $objects = [
             '<< /Type /Catalog /Pages 2 0 R >>',
@@ -760,7 +760,7 @@ class SeedDemoBusiness extends Command
 
         $endpoint = WebhookEndpoint::create([
             'merchant_id' => $merchant->id,
-            'url' => 'https://'.Str::slug($name, '').'.co.ke/api/triopay/webhooks',
+            'url' => 'https://'.Str::slug($name, '').'.co.ke/api/icolink/webhooks',
             'secret' => 'whsec_'.Str::random(32),
             'status' => 'active',
             'created_at' => now()->subDays(40),
@@ -795,7 +795,7 @@ class SeedDemoBusiness extends Command
 
         foreach ([
             ['compliance_submitted', $merchant->public_id, 3 * 24 * 60],
-            ['merchant_approved', $merchant->public_id, 2 * 24 * 60, 'operations@triopay.io'],
+            ['merchant_approved', $merchant->public_id, 2 * 24 * 60, 'operations@icolink.co.ke'],
             ['api_key_created', $key ? 'key_'.$key->id : null, 40 * 24 * 60],
             ['payment_link_created', $link?->public_id, 30 * 24 * 60],
             ['refund_created', $refund?->public_id, 26 * 60],

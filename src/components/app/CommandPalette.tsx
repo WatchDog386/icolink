@@ -1,15 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import {
-  ArrowRightLeft,
-  CreditCard,
-  FileBarChart,
-  KeyRound,
-  Link2,
-  Receipt,
-  Search,
-  Wallet,
-} from "lucide-react";
+import { CreditCard, Layers, Receipt, Search, UserPlus } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import {
   CommandDialog,
@@ -20,7 +11,7 @@ import {
   CommandList,
   CommandShortcut,
 } from "@/components/ui/command";
-import { bottomNav, extraPages, merchantNav } from "@/components/app/Shell";
+import { bottomNav, merchantNav } from "@/components/app/Shell";
 import { useEnvMode } from "@/components/app/EnvMode";
 import { toPayment } from "@/lib/classic-data";
 import { liveApi } from "@/lib/live-api";
@@ -29,43 +20,28 @@ import { StatusText } from "@/components/app/StatusPill";
 
 const ACTIONS = [
   {
-    id: "payout",
-    label: "Request a payout",
-    hint: "M-Pesa B2C or bank",
-    icon: Wallet,
-    to: "/dashboard/payouts",
+    id: "plan",
+    label: "Create an internet plan",
+    hint: "Fibre, wireless or hotspot",
+    icon: Layers,
+    to: "/dashboard/plans",
   },
   {
-    id: "link",
-    label: "Create a payment link",
-    hint: "No code needed",
-    icon: Link2,
-    to: "/dashboard/payment-links",
+    id: "subscriber",
+    label: "Add a subscriber",
+    hint: "Assign an internet plan",
+    icon: UserPlus,
+    to: "/dashboard/subscribers",
   },
   {
-    id: "keys",
-    label: "Copy a test secret key",
-    hint: "sk_test_…",
-    icon: KeyRound,
-    to: "/dashboard/developers",
-  },
-  {
-    id: "reports",
-    label: "Queue a settlement report",
-    hint: "CSV + PDF",
-    icon: FileBarChart,
-    to: "/dashboard/reports",
-  },
-  {
-    id: "convert",
-    label: "Convert currency",
-    hint: "Mid-market + 0.5%",
-    icon: ArrowRightLeft,
-    to: "/dashboard",
+    id: "payments",
+    label: "Review bill payments",
+    hint: "M-Pesa and bank",
+    icon: CreditCard,
+    to: "/dashboard/transactions",
   },
 ] as const;
-
-/** Stripe-style ⌘K palette: navigate, act, and jump to any payment. */
+/** ⌘K palette: navigate, add plans and subscribers, and jump to a bill payment. */
 export function CommandPalette() {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
@@ -115,14 +91,14 @@ export function CommandPalette() {
   });
   const payments = (recent.data?.data ?? []).map(toPayment);
 
-  // Everything in the sidebar, plus the pages Paystack's sidebar has no slot for.
-  const pages = [...merchantNav.flatMap((g) => g.items), ...bottomNav, ...extraPages];
+  // Everything in the sidebar, including account pages.
+  const pages = [...merchantNav.flatMap((g) => g.items), ...bottomNav];
 
   return (
     <CommandDialog open={open} onOpenChange={setOpen}>
-      <CommandInput placeholder="Search payments, customers, pages…" />
+      <CommandInput placeholder="Search plans, subscribers, bill payments…" />
       <CommandList>
-        <CommandEmpty>No results. Try a page name or a payment reference.</CommandEmpty>
+        <CommandEmpty>No results. Try a page name or a bill payment reference.</CommandEmpty>
 
         <CommandGroup heading="Actions">
           {ACTIONS.map((a) => (
@@ -154,7 +130,7 @@ export function CommandPalette() {
           ))}
         </CommandGroup>
 
-        <CommandGroup heading="Payments">
+        <CommandGroup heading="Bill payments">
           {payments.map((p) => (
             <CommandItem key={p.id} onSelect={() => openPayment(p.id)}>
               <CreditCard className="size-4 text-gray-400" />
@@ -172,7 +148,7 @@ export function CommandPalette() {
           ))}
           <CommandItem onSelect={() => go("/dashboard/transactions")}>
             <Search className="size-4 text-gray-400" />
-            <span className="font-medium">See all transactions…</span>
+            <span className="font-medium">See all bill payments…</span>
           </CommandItem>
         </CommandGroup>
       </CommandList>

@@ -52,7 +52,7 @@ function CollectionSettings() {
     <>
       <SettingsBlock
         title="Payment channels"
-        description="What customers can pay with at checkout and on your payment pages."
+        description="What customers can pay with at checkout and on your bill-payment checkout."
       >
         {CHANNELS.map((c) => (
           <ToggleRow
@@ -75,7 +75,7 @@ function CollectionSettings() {
         />
         <ToggleRow
           label="USD — US dollar"
-          description="Card payments only; settled to a USD account."
+          description="Card payments only."
           checked={s.usd}
           onChange={(next) => void save({ usd: next }, `USD payments ${next ? "on" : "off"}`)}
         />

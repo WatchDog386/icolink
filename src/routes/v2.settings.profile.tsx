@@ -157,7 +157,7 @@ function BusinessDetails() {
   return (
     <SettingsBlock
       title="Business details"
-      description="Shown to customers on receipts and payment pages."
+      description="Shown to customers on receipts and billing notices."
       footer={
         <LiveButton
           variant="primary"

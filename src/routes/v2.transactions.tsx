@@ -1,13 +1,12 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { Download, Undo2 } from "lucide-react";
+import { Download } from "lucide-react";
 import { useState } from "react";
 import {
   ChipSelect,
   DetailSheet,
   EmptyNote,
   errorText,
-  FormDialog,
   LiveButton,
   LivePage,
   LiveTable,
@@ -21,7 +20,6 @@ import {
   periodStart,
   PERIODS,
   SearchBox,
-  toMinor,
   useLiveQuery,
   type LiveColumn,
 } from "@/components/app/live/ui";
@@ -69,7 +67,7 @@ export const Route = createFileRoute("/v2/transactions")({
     if (Number.isInteger(page) && page > 1) out.page = page;
     return out;
   },
-  head: () => ({ meta: [{ title: "Transactions — ICOLINK" }] }),
+  head: () => ({ meta: [{ title: "Bill payments — ICOLINK" }] }),
   component: TransactionsPage,
 });
 
@@ -78,7 +76,6 @@ function TransactionsPage() {
   const navigate = Route.useNavigate();
   const queryClient = useQueryClient();
   const [selected, setSelected] = useState<LivePayment | null>(null);
-  const [refunding, setRefunding] = useState<LivePayment | null>(null);
 
   const period = periodOf(search.period);
   const page = search.page ?? 1;
@@ -166,7 +163,7 @@ function TransactionsPage() {
     <LivePage
       title={
         <>
-          Transactions
+          Bill payments
           {query.data ? (
             <span className="numeric ml-[8px] font-normal text-lv-muted">
               {query.data.meta.total.toLocaleString("en-KE")}
@@ -213,10 +210,10 @@ function TransactionsPage() {
         onRowClick={setSelected}
         empty={
           filtered || period.value !== "all" ? (
-            <EmptyNote title="No transactions">{noResults("transactions")}</EmptyNote>
+            <EmptyNote title="No bill payments">{noResults("transactions")}</EmptyNote>
           ) : (
-            <EmptyNote title="No transactions">
-              Payments your customers make will show up here.
+            <EmptyNote title="No bill payments">
+              Bill payments your customers make will show up here.
             </EmptyNote>
           )
         }
@@ -277,69 +274,8 @@ function TransactionsPage() {
             ))}
           </div>
         ) : null}
-        {selected?.status === "success" ? (
-          <LiveButton
-            icon={Undo2}
-            className="w-full"
-            onClick={() => {
-              setRefunding(selected);
-              setSelected(null);
-            }}
-          >
-            Refund this payment
-          </LiveButton>
-        ) : null}
       </DetailSheet>
 
-      <FormDialog
-        open={refunding !== null}
-        onOpenChange={(o) => !o && setRefunding(null)}
-        title="Refund payment"
-        description={
-          refunding
-            ? `${refunding.reference} · ${money(refunding.amount, refunding.currency)}`
-            : undefined
-        }
-        fields={[
-          {
-            id: "type",
-            label: "Refund type",
-            type: "select",
-            options: [
-              { value: "full", label: "Full refund" },
-              { value: "partial", label: "Partial refund" },
-            ],
-          },
-          {
-            id: "amount",
-            label: `Amount (${refunding?.currency ?? "KES"})`,
-            type: "money",
-            hint: "Only used for a partial refund.",
-            optional: true,
-          },
-          { id: "reason", label: "Reason", type: "textarea", optional: true },
-        ]}
-        initial={{ type: "full" }}
-        submitLabel="Refund"
-        onSubmit={async (v) => {
-          if (!refunding) return;
-          const partial = v["type"] === "partial";
-          const amount = partial ? toMinor(v["amount"]) : refunding.amount;
-          if (partial && !(amount >= 100 && amount <= refunding.amount)) {
-            throw new Error(
-              `Enter an amount between 1 and ${money(refunding.amount, refunding.currency)}.`,
-            );
-          }
-          await liveApi.createRefund({
-            payment: refunding.reference,
-            amount,
-            type: partial ? "partial" : "full",
-            ...(v["reason"] ? { reason: v["reason"] } : {}),
-          });
-          void queryClient.invalidateQueries({ queryKey: ["live", "refunds"] });
-          toast.success("Refund queued");
-        }}
-      />
     </LivePage>
   );
 }

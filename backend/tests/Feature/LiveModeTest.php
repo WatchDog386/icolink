@@ -69,7 +69,7 @@ class LiveModeTest extends TestCase
         $merchant = Merchant::factory()->create(['status' => 'pending']);
         Sanctum::actingAs(User::factory()->create(['merchant_id' => $merchant->id]));
 
-        $this->pay(['X-TrioPay-Mode' => 'live'], 'A')->assertCreated()->assertJsonPath('data.livemode', false);
+        $this->pay(['X-Icolink-Mode' => 'live'], 'A')->assertCreated()->assertJsonPath('data.livemode', false);
     }
 
     public function test_each_mode_sees_only_its_own_payments(): void
@@ -80,11 +80,11 @@ class LiveModeTest extends TestCase
         Sanctum::actingAs(User::factory()->create(['merchant_id' => $merchant->id]));
 
         $this->getJson('/api/v1/payments')->assertJsonPath('meta.total', 2);
-        $this->getJson('/api/v1/payments', ['X-TrioPay-Mode' => 'test'])->assertJsonPath('meta.total', 3);
+        $this->getJson('/api/v1/payments', ['X-Icolink-Mode' => 'test'])->assertJsonPath('meta.total', 3);
 
         $test = Payment::where('livemode', false)->first();
         $this->getJson("/api/v1/payments/{$test->reference}")->assertNotFound();
-        $this->getJson("/api/v1/payments/{$test->reference}", ['X-TrioPay-Mode' => 'test'])->assertOk();
+        $this->getJson("/api/v1/payments/{$test->reference}", ['X-Icolink-Mode' => 'test'])->assertOk();
     }
 
     public function test_api_keys_carry_their_own_mode(): void
@@ -170,7 +170,7 @@ class LiveModeTest extends TestCase
         Sanctum::actingAs(User::factory()->create(['merchant_id' => $merchant->id]));
 
         $this->getJson('/api/v1/dashboard')->assertJsonPath('gross', 70_000);
-        $this->getJson('/api/v1/dashboard', ['X-TrioPay-Mode' => 'test'])->assertJsonPath('gross', 5_000);
+        $this->getJson('/api/v1/dashboard', ['X-Icolink-Mode' => 'test'])->assertJsonPath('gross', 5_000);
     }
 
     public function test_operators_see_live_money_only(): void

@@ -16,7 +16,7 @@ use RuntimeException;
  * Card payments through Pesapal (API 3.0), a CBK-licensed processor.
  *
  * The customer enters their card on Pesapal's own page, so card numbers
- * never reach TrioPay or the business: we only see the outcome.
+ * never reach ICOLINK or the business: we only see the outcome.
  *
  * Credentials belong to one mode, as with M-Pesa: sandbox keys
  * (PESAPAL_ENV=sandbox) serve test-mode payments, production keys serve
@@ -53,7 +53,7 @@ class CardDriver
 
     /**
      * Open a Pesapal order and return the page the customer pays on. Pesapal
-     * sends them back to TrioPay's checkout afterwards.
+     * sends them back to ICOLINK's checkout afterwards.
      *
      * @return array{status: string, provider_reference: ?string, checkout_url: ?string}
      */

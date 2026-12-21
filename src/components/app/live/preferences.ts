@@ -14,16 +14,13 @@ const KEY = ["live", "preferences"];
 
 /** What a new business starts with; the same as the API's defaults. */
 export const PREFERENCE_DEFAULTS: BusinessPreferences = {
-  contact: { generalEmail: "", supportEmail: "", supportPhone: "", disputeEmails: "", website: "" },
+  contact: { generalEmail: "", supportEmail: "", supportPhone: "", billingEmails: "", website: "" },
   notifications: {
     successfulPayments: true,
     failedPayments: false,
-    payouts: true,
-    transfers: true,
-    refunds: true,
+    subscriptionRenewals: true,
     weeklySummary: true,
     customerReceipts: true,
-    customerRefunds: true,
     subscriptionReminders: true,
   },
   collections: {

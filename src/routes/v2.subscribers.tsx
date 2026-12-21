@@ -45,7 +45,7 @@ function SubscribersPage() {
   return (
     <LivePage
       title="Subscribers"
-      description="Customers on one of your plans."
+      description="Clients subscribed to one of your internet plans."
       footer={<Pager meta={query.data?.meta} onPage={setPage} />}
     >
       <LiveTable
@@ -58,7 +58,7 @@ function SubscribersPage() {
         empty={
           <EmptyNote title="No subscribers">
             <>
-              Customers appear here once they subscribe to one of your{" "}
+              Clients appear here once they subscribe to one of your{" "}
               <TextLink to="/v2/plans">plans</TextLink>.
             </>
           </EmptyNote>

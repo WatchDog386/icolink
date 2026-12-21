@@ -58,7 +58,7 @@ function AuditLogsPage() {
   return (
     <LivePage
       title="Audit logs"
-      description="Who did what on this business: sign-ins, refunds, key changes and settings updates."
+      description="Who did what on this business: sign-ins, plan changes, subscriber updates and settings changes."
       toolbar={
         <SearchBox
           value={action}
@@ -66,7 +66,7 @@ function AuditLogsPage() {
             setAction(v);
             setPage(1);
           }}
-          placeholder="Filter by event, e.g. refund"
+          placeholder="Filter by event, e.g. plan"
         />
       }
       footer={<Pager meta={query.data?.meta} onPage={setPage} />}

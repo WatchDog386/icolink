@@ -66,7 +66,7 @@ class MpesaDriver
                 'PhoneNumber' => $phone,
                 'CallBackURL' => $this->callbackUrl(),
                 'AccountReference' => $payment->reference,
-                'TransactionDesc' => "TrioPay {$payment->reference}",
+                'TransactionDesc' => "ICOLINK {$payment->reference}",
             ]);
 
         $response = $this->send($request);

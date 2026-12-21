@@ -28,6 +28,9 @@ php artisan migrate --force
 # Idempotent: creates or refreshes the fixed test admin/client accounts.
 php artisan db:seed --class=TestAccountsSeeder --force
 
+# Idempotent: creates the ICOLINK internet packages if they are missing.
+php artisan db:seed --class=InternetPackageSeeder --force
+
 # Keep a worker alive: --max-time recycles it hourly so memory stays flat.
 (
   while true; do

@@ -67,7 +67,7 @@ function SubscriptionsPage() {
   return (
     <LivePage
       title="Subscriptions"
-      description="Every subscription to your plans and when it next renews."
+      description="Every subscription to your internet plans and when it next renews."
       toolbar={
         <ChipSelect
           label="Status"

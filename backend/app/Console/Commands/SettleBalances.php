@@ -16,13 +16,13 @@ use Throwable;
  * the money stays in the balance until the business withdraws it).
  * Scheduled every morning in routes/console.php.
  *
- *   php artisan triopay:settle
- *   php artisan triopay:settle --at="2026-10-05 06:00"   (as if it were then)
+ *   php artisan icolink:settle
+ *   php artisan icolink:settle --at="2026-10-05 06:00"   (as if it were then)
  */
 class SettleBalances extends Command
 {
     /** @var string */
-    protected $signature = 'triopay:settle {--at= : Settle as if it were this Nairobi time}';
+    protected $signature = 'icolink:settle {--at= : Settle as if it were this Nairobi time}';
 
     /** @var string */
     protected $description = 'Pay approved businesses their collections, into their payout accounts';

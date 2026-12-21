@@ -44,15 +44,14 @@ const STEPS: TutorialStep[] = [
     description: "Check where customers leave checkout before completing a payment.",
   },
   {
-    target: "next-payout",
-    title: "Check your next payout",
-    description:
-      "See the amount currently waiting to settle and open Payouts for previous transfers.",
+    target: "internet-plans",
+    title: "Manage your internet plans",
+    description: "See how many internet packages you offer and open plans to update pricing.",
   },
   {
-    target: "available-balance",
-    title: "View your available balance",
-    description: "Check the balance available in your KES merchant account.",
+    target: "active-subscribers",
+    title: "Track active subscribers",
+    description: "See how many subscribers are active and open subscribers for the full list.",
   },
 ];
 

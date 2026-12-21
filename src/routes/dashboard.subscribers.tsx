@@ -15,12 +15,12 @@ export const Route = createFileRoute("/dashboard/subscribers")({
       { title: "Subscribers — ICOLINK" },
       {
         name: "description",
-        content: "Customers with a recurring subscription to one of your plans.",
+        content: "Clients with a recurring subscription to one of your internet plans.",
       },
       { property: "og:title", content: "Subscribers — ICOLINK" },
       {
         property: "og:description",
-        content: "Everyone on a recurring plan, and what they've paid.",
+        content: "Everyone on a recurring internet plan, and what they've paid.",
       },
     ],
   }),
@@ -115,7 +115,7 @@ function Subscribers() {
     <Page
       title="Subscribers"
       count={rows.length}
-      help="Customers who pay you on a schedule through one of your plans."
+      help="Clients who pay you on a schedule through one of your internet plans."
       filters={
         <>
           <FilterMenu
@@ -152,7 +152,7 @@ function Subscribers() {
         minWidth={820}
         loading={loading}
         emptyTitle={error ? "Couldn't load subscribers" : "No subscribers"}
-        emptyDescription="Customers who subscribe to one of your plans will appear here."
+        emptyDescription="Clients who subscribe to one of your internet plans will appear here."
       />
     </Page>
   );

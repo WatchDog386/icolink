@@ -39,13 +39,13 @@ export const Route = createFileRoute("/dashboard/compliance")({
       { title: "Compliance — ICOLINK" },
       {
         name: "description",
-        content: "Tell us about your business so we can activate live payments and payouts.",
+        content: "Tell us about your business so we can activate live bill payments.",
       },
       { property: "og:title", content: "Compliance — ICOLINK" },
       {
         property: "og:description",
         content:
-          "Business profile, contacts, owners, registration documents and payout account for activation.",
+          "Business profile, contacts, owners, registration documents and service details for activation.",
       },
     ],
   }),
@@ -247,7 +247,7 @@ function ComplianceForm() {
   return (
     <Page
       title="Compliance"
-      help="Complete every section so we can activate live payments and payouts for your business."
+      help="Complete every section so we can activate bill payments and customer services for your business."
     >
       {profile.status === "in_review" ? (
         <Notice tone="amber" icon={Clock} title="Your application is being reviewed">

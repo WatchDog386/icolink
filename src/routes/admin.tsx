@@ -7,8 +7,10 @@ import {
   Building2,
   FileText,
   Gauge,
+  Inbox,
   LogOut,
   Newspaper,
+  Package,
   Receipt,
   ScrollText,
   Settings,
@@ -75,6 +77,8 @@ const NAV: {
   {
     heading: "Content",
     items: [
+      { to: "/admin/packages", label: "Internet packages", icon: Package, exact: false },
+      { to: "/admin/requests", label: "Service requests", icon: Inbox, exact: false },
       { to: "/admin/blog", label: "Blog posts", icon: Newspaper, exact: false },
       { to: "/admin/portfolio", label: "Portfolio", icon: Briefcase, exact: false },
     ],

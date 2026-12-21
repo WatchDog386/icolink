@@ -38,7 +38,7 @@ export const Route = createFileRoute("/dashboard/subscriptions")({
       { title: "Subscriptions — ICOLINK" },
       {
         name: "description",
-        content: "Every recurring subscription to your plans, and whether its last charge worked.",
+        content: "Every recurring subscription to your internet plans, and whether its last charge worked.",
       },
       { property: "og:title", content: "Subscriptions — ICOLINK" },
       { property: "og:description", content: "Track and manage recurring subscriptions." },
@@ -179,7 +179,7 @@ function Subscriptions() {
     <Page
       title="Subscriptions"
       count={visible.length}
-      help="Each subscription charges a customer on their plan's schedule. 'Attention' means the last charge failed."
+      help="Each subscription bills a client on their internet plan's schedule. 'Attention' means the last charge failed."
       filters={
         <>
           <FilterMenu
@@ -271,7 +271,7 @@ function Subscriptions() {
         minWidth={860}
         loading={loading}
         emptyTitle={error ? "Couldn't load subscriptions" : "No subscriptions"}
-        emptyDescription="When customers subscribe to your plans, their subscriptions show up here."
+        emptyDescription="When clients subscribe to your internet plans, their subscriptions show up here."
       />
     </Page>
   );

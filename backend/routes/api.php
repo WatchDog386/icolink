@@ -63,7 +63,7 @@ Route::prefix('v1')->group(function (): void {
     Route::post('/auth/two-factor/challenge', [AuthController::class, 'twoFactorChallenge'])
         ->middleware('throttle:two-factor');
 
-    // TrioPay's hosted checkout and payment links: public, no login.
+    // ICOLINK's hosted checkout and payment links: public, no login.
     Route::middleware('throttle:checkout')->group(function (): void {
         Route::get('/checkout/{code}', [CheckoutController::class, 'show']);
         Route::get('/links/{id}', [CheckoutController::class, 'link']);

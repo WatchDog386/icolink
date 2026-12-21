@@ -66,7 +66,7 @@ class Payment extends Model
         return $this->belongsTo(PaymentLink::class);
     }
 
-    /** TrioPay's hosted checkout page for this payment. */
+    /** ICOLINK's hosted checkout page for this payment. */
     public function hostedCheckoutUrl(): string
     {
         return rtrim((string) config('app.frontend_url'), '/').'/pay/'.$this->access_code;

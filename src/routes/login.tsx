@@ -4,6 +4,7 @@ import { AuthButton, AuthLayout, TextField } from "@/components/app/AuthLayout";
 import { OtpInput } from "@/components/app/OtpInput";
 import { ApiError, authApi, type BusinessChoice } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { toast } from "@/lib/actions";
 
 export const Route = createFileRoute("/login")({
   head: () => ({
@@ -12,7 +13,7 @@ export const Route = createFileRoute("/login")({
       {
         name: "description",
         content:
-          "Sign in to your ICOLINK merchant dashboard to manage payments, payouts and API keys.",
+          "Sign in to your ICOLINK merchant dashboard to manage plans, subscribers and bill payments.",
       },
       { property: "og:title", content: "Sign in — ICOLINK" },
       { property: "og:description", content: "Sign in to your ICOLINK merchant dashboard." },

@@ -62,7 +62,7 @@ class TransferTest extends TestCase
             'services.daraja.consumer_key' => 'key',
             'services.daraja.consumer_secret' => 'secret',
             'services.daraja.b2c_shortcode' => '600000',
-            'services.daraja.b2c_initiator' => 'triopay_api',
+            'services.daraja.b2c_initiator' => 'icolink_api',
             'services.daraja.b2c_security_credential' => 'encrypted-credential',
             'services.daraja.callback_token' => 'cb-secret',
         ]);
@@ -205,7 +205,7 @@ class TransferTest extends TestCase
     {
         $this->fund(90_000, livemode: false);
 
-        $this->postJson('/api/v1/payouts', ['recipient' => $this->recipient('mpesa'), 'amount' => 50_000], ['X-TrioPay-Mode' => 'test'])
+        $this->postJson('/api/v1/payouts', ['recipient' => $this->recipient('mpesa'), 'amount' => 50_000], ['X-Icolink-Mode' => 'test'])
             ->assertCreated()
             ->assertJsonPath('data.status', 'success')
             ->assertJsonPath('data.livemode', false);

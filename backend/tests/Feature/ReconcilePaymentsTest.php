@@ -68,7 +68,7 @@ class ReconcilePaymentsTest extends TestCase
         ]);
         $payment = $this->pending('ORDER-1', 10);
 
-        $this->artisan('triopay:reconcile-payments')->assertSuccessful();
+        $this->artisan('icolink:reconcile-payments')->assertSuccessful();
 
         $this->assertSame('success', $payment->fresh()->status);
         $this->assertTrue($payment->fresh()->meta['reconciled']);
@@ -83,7 +83,7 @@ class ReconcilePaymentsTest extends TestCase
         ]);
         $payment = $this->pending('ORDER-1', 10);
 
-        $this->artisan('triopay:reconcile-payments')->assertSuccessful();
+        $this->artisan('icolink:reconcile-payments')->assertSuccessful();
 
         $this->assertSame('pending', $payment->fresh()->status);
     }
@@ -94,7 +94,7 @@ class ReconcilePaymentsTest extends TestCase
         $this->pending('ORDER-1', 10, 'sim_abc');
         $this->pending('ORDER-2', 1, 'ws_CO_2');
 
-        $this->artisan('triopay:reconcile-payments')->assertSuccessful();
+        $this->artisan('icolink:reconcile-payments')->assertSuccessful();
 
         Http::assertNothingSent();
     }
@@ -104,7 +104,7 @@ class ReconcilePaymentsTest extends TestCase
         Http::fake();
         $payment = $this->pending('ORDER-1', 60 * 25);
 
-        $this->artisan('triopay:reconcile-payments')->assertSuccessful();
+        $this->artisan('icolink:reconcile-payments')->assertSuccessful();
 
         $this->assertSame('abandoned', $payment->fresh()->status);
         $this->assertSame(0, app(LedgerService::class)->balance($this->merchant, 'mpesa_suspense'));

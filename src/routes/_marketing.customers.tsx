@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check, ChevronLeft, ChevronRight, Headset, Smartphone, Wifi, Zap } from "lucide-react";
 import type { ReactNode } from "react";
@@ -11,6 +12,7 @@ import {
   ActionPill,
   OutlinePill,
 } from "@/components/app/marketing/fx";
+import { publicApi } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_marketing/customers")({
@@ -701,6 +703,58 @@ function Testimonials() {
   );
 }
 
+/* ───────────────────────────────────── recent projects from the portfolio API */
+
+function Projects() {
+  const { data, isLoading } = useQuery({
+    queryKey: ["public", "portfolio"],
+    queryFn: () => publicApi.portfolio({ per_page: 6 }),
+  });
+  const items = data?.data ?? [];
+
+  return (
+    <section id="projects" className={cn(anchorCls, "bg-white")}>
+      <div className="page-container pb-[60px] lg:pb-[80px]">
+        <div className="mx-auto max-w-[760px] text-center">
+          <h2 className={cn(fxPageH2, "text-fx-navy")}>Recent projects</h2>
+          <p className={cn(copy, "mt-[16px]")}>
+            A look at installations completed by the ICOLINK team across our service areas.
+          </p>
+        </div>
+        {isLoading ? (
+          <p className="mt-[32px] text-center fs-14 text-black/60">Loading projects…</p>
+        ) : items.length > 0 ? (
+          <div className="mt-[40px] grid gap-[20px] sm:grid-cols-2 lg:grid-cols-3">
+            {items.map((item) => (
+              <article
+                key={item.id}
+                className="flex flex-col overflow-hidden rounded-[10px] border border-fx-line bg-white"
+              >
+                <img
+                  src={item.image_url ?? "/project1.jpg.jpeg"}
+                  alt={item.title}
+                  loading="lazy"
+                  className="aspect-[3/2] w-full object-cover"
+                />
+                <div className="flex flex-1 flex-col p-[24px]">
+                  <span className="fs-13 font-medium uppercase tracking-[0.04em] text-fx-blue">
+                    {item.category}
+                  </span>
+                  <h3 className={cn(cardTitle, "mt-[8px] text-fx-navy")}>{item.title}</h3>
+                  <p className={cn(copy, "mt-[8px] flex-1")}>{item.description}</p>
+                  <ArrowLink to="/contact" className="mt-[20px]">
+                    Ask about a similar setup
+                  </ArrowLink>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
 /* ──────────────────────── support as you grow: titled bullets, image left */
 
 const scaleBenefits: { title: string; body: ReactNode }[] = [
@@ -809,6 +863,7 @@ function CustomersPage() {
       <GetStarted />
       <Tutorials />
       <Testimonials />
+      <Projects />
       <ScalePromo />
       <Close />
     </>

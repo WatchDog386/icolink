@@ -12,7 +12,7 @@ export interface NewItemField {
   id: string;
   label: string;
   placeholder?: string;
-  type?: "text" | "email" | "number" | "date" | "password" | "textarea";
+  type?: "text" | "email" | "number" | "date" | "password" | "textarea" | "image";
   options?: { value: string; label: string }[];
   required?: boolean;
   hint?: string;
@@ -82,6 +82,7 @@ export function NewItemDialog({
   submitLabel,
   onSubmit,
   initialValues,
+  uploadImage,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -92,8 +93,11 @@ export function NewItemDialog({
   /** Return false to keep the dialog open, e.g. after a validation toast. */
   onSubmit: (values: Record<string, string>) => void | boolean;
   initialValues?: Record<string, string>;
+  /** Enables image uploads for fields with type "image". Returns a public URL. */
+  uploadImage?: (file: File) => Promise<string>;
 }) {
   const [values, setValues] = useState<Record<string, string>>(initialValues ?? {});
+  const [uploading, setUploading] = useState<string | null>(null);
 
   const set = (id: string, v: string) => setValues((prev) => ({ ...prev, [id]: v }));
 
@@ -158,6 +162,56 @@ export function NewItemDialog({
                   rows={f.rows ?? 3}
                   className={`${fieldCls} py-[10px] leading-[20px]`}
                 />
+              ) : f.type === "image" ? (
+                <div>
+                  <input
+                    type="text"
+                    value={values[f.id] ?? ""}
+                    onChange={(e) => set(f.id, e.target.value)}
+                    placeholder={f.placeholder}
+                    className={`${fieldCls} h-[40px]`}
+                  />
+                  <input
+                    type="file"
+                    accept="image/*"
+                    disabled={uploading === f.id}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      const input = e.currentTarget;
+                      if (!file) return;
+                      if (!uploadImage) {
+                        toast.error("Image uploads are not available.");
+                        return;
+                      }
+                      setUploading(f.id);
+                      void uploadImage(file)
+                        .then((url) => {
+                          set(f.id, url);
+                          toast.success("Image uploaded.");
+                        })
+                        .catch((err: unknown) => {
+                          toast.error(
+                            err instanceof Error ? err.message : "Could not upload image.",
+                          );
+                        })
+                        .finally(() => {
+                          setUploading(null);
+                          input.value = "";
+                        });
+                    }}
+                    className="mt-[8px] block w-full text-[13px] text-dash-muted file:mr-[10px] file:rounded-[4px] file:border-0 file:bg-[#f1f1f1] file:px-[12px] file:py-[7px] file:text-[13px] file:font-medium file:text-dash-text"
+                  />
+                  {uploading === f.id ? (
+                    <span className="mt-[6px] block text-[12px] text-dash-muted">Uploading…</span>
+                  ) : null}
+                  {values[f.id] ? (
+                    <img
+                      src={values[f.id]}
+                      alt=""
+                      className="mt-[8px] h-[96px] w-full rounded-[4px] border border-dash-line object-cover"
+                    />
+                  ) : null}
+                </div>
               ) : (
                 <input
                   type={f.type ?? "text"}

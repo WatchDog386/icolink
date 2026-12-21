@@ -11,12 +11,9 @@ export const Route = createFileRoute("/v2/settings/notifications")({
 const DEFAULTS = {
   successfulPayments: true,
   failedPayments: false,
-  payouts: true,
-  transfers: true,
-  refunds: true,
+  subscriptionRenewals: true,
   weeklySummary: true,
   customerReceipts: true,
-  customerRefunds: true,
   subscriptionReminders: true,
 };
 
@@ -25,25 +22,23 @@ type Key = keyof typeof DEFAULTS;
 const FOR_YOU: { key: Key; label: string; description: string }[] = [
   {
     key: "successfulPayments",
-    label: "Successful payments",
-    description: "An email for every payment you receive.",
+    label: "Successful bill payments",
+    description: "An email for every bill payment you receive.",
   },
   {
     key: "failedPayments",
-    label: "Failed payments",
-    description: "When a customer's payment doesn't go through.",
+    label: "Failed bill payments",
+    description: "When a customer's bill payment doesn't go through.",
   },
-  { key: "payouts", label: "Payouts", description: "When money is sent to your payout account." },
   {
-    key: "transfers",
-    label: "Transfers",
-    description: "When a transfer you sent succeeds or fails.",
+    key: "subscriptionRenewals",
+    label: "Subscription renewals",
+    description: "When subscribers renew, pause or fail to renew.",
   },
-  { key: "refunds", label: "Refunds", description: "When a refund is processed." },
   {
     key: "weeklySummary",
     label: "Weekly summary",
-    description: "Revenue, success rate and payouts every Monday.",
+    description: "Bill collections, active subscribers and failed payments every Monday.",
   },
 ];
 
@@ -51,17 +46,12 @@ const FOR_CUSTOMERS: { key: Key; label: string; description: string }[] = [
   {
     key: "customerReceipts",
     label: "Payment receipts",
-    description: "Email customers a receipt after they pay.",
-  },
-  {
-    key: "customerRefunds",
-    label: "Refund notices",
-    description: "Tell customers when a refund is on its way.",
+    description: "Email customers a receipt after they pay a bill.",
   },
   {
     key: "subscriptionReminders",
     label: "Subscription reminders",
-    description: "Remind subscribers three days before they're charged.",
+    description: "Remind subscribers three days before their internet plan renews.",
   },
 ];
 
@@ -75,14 +65,14 @@ function NotificationSettings() {
     <>
       <SettingsBlock
         title="Emails to you"
-        description="Sent to your account email. Disputes are always emailed to your dispute contacts."
+        description="Sent to your account email. Billing notices go to your billing contacts."
       >
         {FOR_YOU.map((n) => (
           <ToggleRow
             key={n.key}
             label={n.label}
             description={n.description}
-            checked={prefs[n.key]}
+            checked={prefs[n.key] ?? DEFAULTS[n.key]}
             onChange={toggle(n.key, n.label)}
           />
         ))}
@@ -96,7 +86,7 @@ function NotificationSettings() {
             key={n.key}
             label={n.label}
             description={n.description}
-            checked={prefs[n.key]}
+            checked={prefs[n.key] ?? DEFAULTS[n.key]}
             onChange={toggle(n.key, n.label)}
           />
         ))}

@@ -59,7 +59,7 @@ return [
     | Frontend URL
     |--------------------------------------------------------------------------
     |
-    | Where the dashboard and TrioPay's hosted pages (checkout, payment links,
+    | Where the dashboard and ICOLINK's hosted pages (checkout, payment links,
     | password reset, invitations) are served. Links in emails and API
     | responses point here.
     |

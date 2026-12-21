@@ -3,9 +3,9 @@ import {
   Check,
   ChevronDown,
   CircleAlert,
-  Flag,
-  Landmark,
+  Layers,
   RefreshCw,
+  Users,
   Wallet,
 } from "lucide-react";
 import type { ReactNode } from "react";
@@ -21,6 +21,7 @@ import {
   money,
   pageTitleCls,
   sectionTitleCls,
+  useLiveQuery,
 } from "@/components/app/live/ui";
 import {
   DropdownMenu,
@@ -28,7 +29,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import type { Insights } from "@/lib/live-api";
+import { liveApi, type Insights } from "@/lib/live-api";
 import { cn } from "@/lib/utils";
 
 /*
@@ -209,7 +210,7 @@ export function InsightsPanel({
   /** Shown as the panel's heading; left out where the page title is elsewhere. */
   title?: string;
   /** Where each stat card's "More info" goes, in this dashboard. */
-  links: { revenue: StatLink; pending: StatLink; disputes: StatLink; average: StatLink };
+  links: { revenue: StatLink; plans: StatLink; subscribers: StatLink; average: StatLink };
   insights: Insights | undefined;
   loading: boolean;
   error: unknown;
@@ -221,6 +222,8 @@ export function InsightsPanel({
   days: number;
   className?: string;
 }) {
+  const plans = useLiveQuery(["plans", "summary"], () => liveApi.plans({ per_page: 1 }));
+  const subscribers = useLiveQuery(["subscribers", "summary"], () => liveApi.subscribers({ per_page: 1 }));
   const currencies = i?.currencies.length ? i.currencies : [currency];
   const value = (v: ReactNode) => (loading && !i ? "…" : error && !i ? "—" : v);
   const noAttempts = !i || i.transactions === 0;
@@ -289,21 +292,17 @@ export function InsightsPanel({
           />
           <ColorStat
             tone="green"
-            icon={Landmark}
-            label="Pending settlements"
-            value={value(
-              i?.pending_settlements === null || i?.pending_settlements === undefined
-                ? "-"
-                : money(i.pending_settlements, currency),
-            )}
-            link={links.pending}
+            icon={Layers}
+            label="Internet plans"
+            value={plans.isLoading ? "…" : count(plans.data?.meta.total ?? 0)}
+            link={links.plans}
           />
           <ColorStat
             tone="yellow"
-            icon={Flag}
-            label="Open disputes"
-            value={value(count(i?.open_disputes ?? 0))}
-            link={links.disputes}
+            icon={Users}
+            label="Subscribers"
+            value={subscribers.isLoading ? "…" : count(subscribers.data?.meta.total ?? 0)}
+            link={links.subscribers}
           />
           <ColorStat
             tone="red"

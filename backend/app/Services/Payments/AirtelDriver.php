@@ -70,7 +70,7 @@ class AirtelDriver
         $id = 'TP'.strtoupper(Str::random(18));
 
         $this->send($this->request()->post($this->base().'/merchant/v1/payments/', [
-            'reference' => Str::limit("TrioPay {$payment->reference}", 64, ''),
+            'reference' => Str::limit("ICOLINK {$payment->reference}", 64, ''),
             // Airtel takes the number without the country code.
             'subscriber' => ['country' => 'KE', 'currency' => 'KES', 'msisdn' => substr($msisdn, 3)],
             'transaction' => [

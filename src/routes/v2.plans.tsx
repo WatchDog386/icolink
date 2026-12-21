@@ -20,7 +20,7 @@ import { liveApi, type LivePlan } from "@/lib/live-api";
 import { toast } from "@/lib/actions";
 
 export const Route = createFileRoute("/v2/plans")({
-  head: () => ({ meta: [{ title: "Plans — ICOLINK" }] }),
+  head: () => ({ meta: [{ title: "Internet plans — ICOLINK" }] }),
   component: PlansPage,
 });
 
@@ -59,11 +59,11 @@ function PlansPage() {
 
   return (
     <LivePage
-      title="Plans"
-      description="What you charge subscribers, and how often."
+      title="Internet plans"
+      description="Internet packages you sell to subscribers, and how often you bill them."
       actions={
         <LiveButton variant="primary" icon={Plus} onClick={() => setCreating(true)}>
-          Create plan
+          Create internet plan
         </LiveButton>
       }
       footer={<Pager meta={query.data?.meta} onPage={setPage} />}
@@ -77,14 +77,14 @@ function PlansPage() {
         onRetry={() => void query.refetch()}
         empty={
           <EmptyNote
-            title="No plans"
+            title="No internet plans"
             action={
               <LiveButton variant="primary" icon={Plus} onClick={() => setCreating(true)}>
-                Create plan
+                Create internet plan
               </LiveButton>
             }
           >
-            Create a plan to bill customers automatically — memberships, school fees, rent.
+            Create an internet package to bill subscribers automatically every month.
           </EmptyNote>
         }
       />
@@ -92,9 +92,9 @@ function PlansPage() {
       <FormDialog
         open={creating}
         onOpenChange={setCreating}
-        title="Create plan"
+        title="Create internet plan"
         fields={[
-          { id: "name", label: "Plan name", placeholder: "Gym membership" },
+          { id: "name", label: "Plan name", placeholder: "Home Fibre 10 Mbps" },
           { id: "amount", label: "Amount", type: "money", placeholder: "3500" },
           {
             id: "interval",
@@ -128,7 +128,7 @@ function PlansPage() {
             currency: v["currency"] ?? "KES",
           });
           void queryClient.invalidateQueries({ queryKey: ["live", "plans"] });
-          toast.success("Plan created");
+          toast.success("Internet plan created");
         }}
       />
     </LivePage>

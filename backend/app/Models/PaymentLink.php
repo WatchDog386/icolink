@@ -55,7 +55,7 @@ class PaymentLink extends Model
             && ($this->expires_at === null || ! $this->expires_at->endOfDay()->isPast());
     }
 
-    /** Where customers pay: TrioPay's hosted page for this link. */
+    /** Where customers pay: ICOLINK's hosted page for this link. */
     public function url(): string
     {
         return rtrim((string) config('app.frontend_url'), '/').'/pay/'.$this->public_id;

@@ -6,10 +6,9 @@ import { InsightsHealth } from "@/components/app/live/InsightsPanel";
 import { useLiveQuery } from "@/components/app/live/ui";
 import { Page } from "@/components/app/PageHeader";
 import { ToolbarSelect } from "@/components/app/Toolbar";
-import { useBalance, useSettlements } from "@/lib/classic-data";
+import { usePlans, useSubscribers } from "@/lib/classic-data";
 import { dayMonth } from "@/lib/format";
 import { liveApi } from "@/lib/live-api";
-import { formatMoney } from "@/lib/mock";
 
 export const Route = createFileRoute("/dashboard/")({
   head: () => ({
@@ -18,7 +17,7 @@ export const Route = createFileRoute("/dashboard/")({
       {
         name: "description",
         content:
-          "Internet bill collections, connection growth, payment issues and your next payout across M-Pesa, Airtel Money and cards.",
+          "Internet bill collections, internet plans, active subscribers and payment health across M-Pesa, Airtel Money and cards.",
       },
       { property: "og:title", content: "ICOLINK Dashboard" },
       {
@@ -55,8 +54,8 @@ function lastDays(days: number) {
 
 /**
  * The main dashboard's home: the day-by-day revenue chart in the middle,
- * then success rate, payment issues and abandonment, with the next payout
- * and balance on the right. All of it from the same API as the Command Center.
+ * then bill-payment health and collection trends, with your internet plans
+ * and subscriber counts on the right. All of it from the same API as the Command Center.
  */
 function Home() {
   const [period, setPeriod] = useState<Period>("30");
@@ -66,12 +65,9 @@ function Home() {
   const insights = useLiveQuery(["insights", days, "KES"], () =>
     liveApi.insights({ days, currency: "KES" }),
   );
-  const { balance, loading: balanceLoading } = useBalance("KES");
-  const settlements = useSettlements();
-  const pending = settlements.rows.filter(
-    (s) => s.currency === "KES" && (s.status === "PENDING" || s.status === "PROCESSING"),
-  );
-  const nextPayout = pending.reduce((sum, s) => sum + s.amount, 0);
+  const plans = usePlans();
+  const subscribers = useSubscribers();
+  const activeSubscribers = subscribers.rows.filter((s) => s.status === "ACTIVE").length;
 
   // Successful payments per day, every channel together.
   const daily = useMemo(() => {
@@ -116,30 +112,30 @@ function Home() {
       rail={
         <div className="flex flex-col">
           <div
-            data-merchant-tour="next-payout"
+            data-merchant-tour="internet-plans"
             className="border-b border-dash-line px-[20px] py-[40px] text-center"
           >
-            <p className="text-[15px] text-dash-text">Next Payout</p>
+            <p className="text-[15px] text-dash-text">Internet plans</p>
             <p className="numeric mt-[14px] text-[20px] font-semibold text-dash-text">
-              {settlements.loading ? "…" : formatMoney(nextPayout)}
+              {plans.loading ? "…" : plans.rows.length.toLocaleString("en-KE")}
             </p>
-            <p className="mt-[6px] text-[14px] text-dash-muted">
-              {settlements.loading
-                ? " "
-                : pending.length
-                  ? "Waiting to settle"
-                  : "Nothing scheduled"}
-            </p>
-            <ButtonLink to="/dashboard/payouts" variant="secondary" className="mt-[22px]">
-              View past payouts
+            <p className="mt-[6px] text-[14px] text-dash-muted">Available packages</p>
+            <ButtonLink to="/dashboard/plans" variant="secondary" className="mt-[22px]">
+              Manage plans
             </ButtonLink>
           </div>
-          <div data-merchant-tour="available-balance" className="px-[20px] py-[40px] text-center">
-            <p className="text-[15px] text-dash-text">Balance</p>
+          <div
+            data-merchant-tour="active-subscribers"
+            className="px-[20px] py-[40px] text-center"
+          >
+            <p className="text-[15px] text-dash-text">Active subscribers</p>
             <p className="numeric mt-[14px] text-[20px] font-semibold text-dash-text">
-              {balanceLoading ? "…" : formatMoney(balance)}
+              {subscribers.loading ? "…" : activeSubscribers.toLocaleString("en-KE")}
             </p>
-            <p className="mt-[6px] text-[14px] text-dash-muted">Available</p>
+            <p className="mt-[6px] text-[14px] text-dash-muted">Currently connected</p>
+            <ButtonLink to="/dashboard/subscribers" variant="secondary" className="mt-[22px]">
+              View subscribers
+            </ButtonLink>
           </div>
         </div>
       }

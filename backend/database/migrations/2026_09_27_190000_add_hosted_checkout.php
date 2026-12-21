@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
- * TrioPay's hosted checkout.
+ * ICOLINK's hosted checkout.
  *
  * - payments.access_code: the unguessable part of a payment's checkout URL
  *   (/pay/{access_code}). References are chosen by merchants, so they are

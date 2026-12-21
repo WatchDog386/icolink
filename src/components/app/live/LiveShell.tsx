@@ -8,23 +8,16 @@ import {
   ChevronDown,
   ChevronRight,
   ChevronsUpDown,
-  CircleArrowDown,
-  Code2,
   CreditCard,
-  Flag,
   KeyRound,
   LayoutDashboard,
   LogOut,
   PanelLeft,
   Plus,
   RefreshCw,
-  Send,
   Settings,
   ShieldCheck,
   Sparkle,
-  Split,
-  Store,
-  Undo2,
   User,
   Users,
   UsersRound,
@@ -90,22 +83,9 @@ const MAIN: NavItem[] = [
   },
   { to: "/v2/transactions", search: { period: "month" }, label: "Bill payments", icon: CreditCard },
   { to: "/v2/customers", label: "Clients", icon: Users },
-  { to: "/v2/refunds", label: "Refunds", icon: Undo2 },
-  { to: "/v2/disputes", label: "Disputes", icon: Flag },
-  { to: "/v2/payouts", label: "Payouts", icon: CircleArrowDown },
 ];
 
 const PRODUCTS: (NavItem | NavGroup)[] = [
-  { to: "/v2/payment-pages", label: "Payment links", icon: Store },
-  {
-    label: "Transfers",
-    icon: Send,
-    children: [
-      { to: "/v2/transfers/single", match: "/v2/transfers", label: "Transfers" },
-      { to: "/v2/transfer-recipients", label: "Recipients" },
-      { to: "/v2/balance/history", match: "/v2/balance", label: "Balance history" },
-    ],
-  },
   {
     label: "Internet plans",
     icon: RefreshCw,
@@ -115,21 +95,11 @@ const PRODUCTS: (NavItem | NavGroup)[] = [
       { to: "/v2/subscriptions", label: "Subscriptions" },
     ],
   },
-  {
-    label: "Split payments",
-    icon: Split,
-    children: [
-      { to: "/v2/transaction-splits", label: "Transaction splits" },
-      { to: "/v2/subaccounts", label: "Subaccounts" },
-    ],
-  },
 ];
 
 const FOOTER: NavItem[] = [
   { to: "/v2/audit-logs", label: "Audit logs", icon: ShieldCheck },
-  { to: "/v2/developers", label: "Developers", icon: Code2 },
 ];
-
 const isGroup = (item: NavItem | NavGroup): item is NavGroup => "children" in item;
 
 function isActive(pathname: string, item: LeafItem) {
@@ -454,7 +424,7 @@ function Rail({ pathname }: { pathname: string }) {
             <NavRow key={item.to} item={item} pathname={pathname} />
           ))}
         </div>
-        <p className="mb-[6px] mt-[22px] px-[10px] text-[13px] text-white/55">Products</p>
+        <p className="mb-[6px] mt-[22px] px-[10px] text-[13px] text-white/55">Internet services</p>
         <div className="space-y-[2px]">
           {PRODUCTS.map((item) =>
             isGroup(item) ? (
@@ -505,8 +475,8 @@ function TestModeStrip() {
   return (
     <div className="flex flex-wrap items-center justify-between gap-[8px] border-b border-[#f3d9a8] bg-lv-amber-soft px-[16px] py-[8px] text-[13px] text-lv-amber">
       <span>
-        <span className="font-semibold">Test mode.</span> Use your test keys (sk_test_…) to try
-        payments without moving real money.
+        <span className="font-semibold">Test mode.</span> Try bill payments and
+        subscriptions without moving real money.
       </span>
       <button
         type="button"

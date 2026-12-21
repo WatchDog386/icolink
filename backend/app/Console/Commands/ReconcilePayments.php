@@ -25,7 +25,7 @@ use Throwable;
 class ReconcilePayments extends Command
 {
     /** @var string */
-    protected $signature = 'triopay:reconcile-payments';
+    protected $signature = 'icolink:reconcile-payments';
 
     /** @var string */
     protected $description = 'Finish payments whose provider callback never arrived';

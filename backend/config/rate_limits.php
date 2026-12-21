@@ -55,7 +55,7 @@ return [
     // and replays.
     'heavy' => (int) env('RATE_LIMIT_HEAVY', 10),
 
-    // TrioPay's hosted checkout and payment links, open to anyone: page
+    // ICOLINK's hosted checkout and payment links, open to anyone: page
     // loads and status polls per IP per minute, and payment attempts (each
     // one prompts a phone) per IP per minute.
     'checkout' => [

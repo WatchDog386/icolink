@@ -1,6 +1,6 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { ChevronDown, Info, Plus, Trash2 } from "lucide-react";
+import { ChevronDown, Info, Plus } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/app/Button";
 import { DataTable, type Column } from "@/components/app/DataTable";
@@ -9,15 +9,8 @@ import { Card, Page, Toggle } from "@/components/app/PageHeader";
 import { SettingsTabs, type SettingsTab } from "@/components/app/SettingsTabs";
 import { StatusText } from "@/components/app/StatusPill";
 import { TwoFactorSetup } from "@/components/app/TwoFactorSetup";
-import {
-  describeAccount,
-  usePayoutAccounts,
-  type PayoutAccount,
-} from "@/components/app/live/payout-accounts";
 import { usePreferences } from "@/components/app/live/preferences";
-import { toMsisdn } from "@/components/app/live/recipients";
 import { ROLES, roleLabel } from "@/components/app/live/settings";
-import { errorText } from "@/components/app/live/ui";
 import { ApiError, authApi } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { liveApi, type TeamMember } from "@/lib/live-api";
@@ -25,7 +18,7 @@ import { shortDate } from "@/lib/format";
 import { toast } from "@/lib/actions";
 import { cn } from "@/lib/utils";
 
-const TABS = ["profile", "contact", "accounts", "preferences", "team"] as const;
+const TABS = ["profile", "contact", "preferences", "team"] as const;
 type Tab = (typeof TABS)[number];
 
 export const Route = createFileRoute("/dashboard/settings")({
@@ -38,10 +31,10 @@ export const Route = createFileRoute("/dashboard/settings")({
       { title: "Settings — ICOLINK" },
       {
         name: "description",
-        content: "Your profile, business contacts, payout accounts, preferences and team.",
+        content: "Your profile, business contacts, preferences and team.",
       },
       { property: "og:title", content: "Settings — ICOLINK" },
-      { property: "og:description", content: "Profile, payout, preference and team settings." },
+      { property: "og:description", content: "Profile, contact, preference and team settings." },
     ],
   }),
   component: Settings,
@@ -49,23 +42,20 @@ export const Route = createFileRoute("/dashboard/settings")({
 
 const SETTINGS_KEY = "pf-settings";
 
-type ContactKey = "disputeEmails" | "supportEmail" | "generalEmail";
+type ContactKey = "billingEmails" | "supportEmail" | "generalEmail";
 
 /** A team member keyed by a string id, as the table expects. */
 type Member = Omit<TeamMember, "id"> & { id: string };
 
 /**
  * This browser's display preferences. The business's own settings (payment
- * channels, receipts, payout schedule, currency, contacts) are kept by the
- * API and shared with the Command Center's settings.
+ * channels, receipts, currency, contacts) are kept by the API and shared with
+ * the Command Center's settings.
  */
 type Settings = Record<string, string | boolean>;
 
 const defaults: Settings = {
   phone: "",
-  developer: false,
-  international: false,
-  ipAllowlist: false,
   sessionTimeout: true,
   loginAlerts: true,
   pagination: "single",
@@ -195,34 +185,17 @@ function Settings() {
   const [contact, saveContact] = usePreferences("contact");
   const [collections, saveCollections] = usePreferences("collections");
   const [notifications, saveNotifications] = usePreferences("notifications");
-  const [payoutPrefs, savePayoutPrefs] = usePreferences("payouts");
   const [system, saveSystem] = usePreferences("system");
   const [contactDraft, setContactDraft] = useState(contact);
   useEffect(() => setContactDraft(contact), [contact]);
   const [savingProfile, setSavingProfile] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [inviteOpen, setInviteOpen] = useState(false);
-  const [accountOpen, setAccountOpen] = useState(false);
   const teamQuery = useQuery({
     queryKey: ["live", "team", "classic"],
     queryFn: () => liveApi.team(),
   });
   const team: Member[] = (teamQuery.data?.data ?? []).map((m) => ({ ...m, id: String(m.id) }));
-  // Shared with the Command Center's payout settings and the withdraw dialog.
-  const queryClient = useQueryClient();
-  const accountsQuery = usePayoutAccounts();
-  const accounts = accountsQuery.data?.data ?? [];
-  const accountAction = async (run: () => Promise<unknown>, done: string) => {
-    try {
-      await run();
-      await queryClient.invalidateQueries({ queryKey: ["live", "payout-accounts"] });
-      toast.success(done);
-      return true;
-    } catch (err) {
-      toast.error(errorText(err, "That didn't save. Try again."));
-      return false;
-    }
-  };
   const business = user?.merchant?.trading_name ?? "your business";
 
   const [first = "", ...rest] = (user?.name ?? "").split(" ");
@@ -307,7 +280,7 @@ function Settings() {
   return (
     <Page
       title="Settings"
-      help="Your profile and how this business takes payments, gets paid and notifies people."
+      help="Your profile and how this business collects bill payments and notifies people."
       tabs={<SettingsTabs value={tab} />}
     >
       {tab === "profile" ? (
@@ -360,13 +333,6 @@ function Settings() {
                 className={cn(fieldCls, "mt-0 h-[40px] min-w-0 flex-1")}
               />
             </Row>
-            <Row label="Technical Skill">
-              <Check
-                label="I am a developer"
-                checked={bool("developer")}
-                onChange={(v) => set("developer", v)}
-              />
-            </Row>
             <Row label="Password">
               <Button variant="secondary" size="lg" onClick={() => setPasswordOpen(true)}>
                 Change Password
@@ -389,13 +355,12 @@ function Settings() {
         <Card className="mx-auto w-full max-w-[1000px] sm:px-[40px]">
           <h2 className="text-center text-[20px] text-dash-muted">Contact</h2>
           <p className="mx-auto mt-[10px] max-w-[560px] text-center text-[14px] leading-[21px] text-dash-text">
-            As soon as a dispute (chargeback or fraud claim) is raised for a transaction or more
-            support is needed from your team, ICOLINK will notify you at the email addresses you
-            specify below.
+            When a bill payment fails or a subscriber needs help, ICOLINK will notify you at
+            the email addresses you specify below.
           </p>
           <div className="mx-auto mt-[20px] max-w-[760px]">
-            <Row label="Dispute emails">
-              {contactField("disputeEmails", "Enter emails, separated by commas")}
+            <Row label="Billing emails">
+              {contactField("billingEmails", "Enter emails, separated by commas")}
             </Row>
             <Row label="Support email">
               {contactField("supportEmail", "support@yourbusiness.co.ke")}
@@ -414,112 +379,6 @@ function Settings() {
             </div>
           </div>
         </Card>
-      ) : tab === "accounts" ? (
-        <div className="mx-auto flex w-full max-w-[1000px] flex-col gap-[30px]">
-          <Section title="Payout Accounts" info="Where we send your money">
-            <ul>
-              {accountsQuery.isLoading ? (
-                <li className="py-[6px] text-[14px] text-dash-muted">Loading…</li>
-              ) : accountsQuery.error ? (
-                <li className="py-[6px] text-[14px] text-dash-red">
-                  {errorText(accountsQuery.error, "Couldn't load your payout accounts")}
-                </li>
-              ) : accounts.length === 0 ? (
-                <li className="py-[6px] text-[14px] text-dash-muted">
-                  No payout accounts yet. Add the bank account or M-Pesa number you want to be paid
-                  into.
-                </li>
-              ) : null}
-              {accounts.map((a) => (
-                <li
-                  key={a.id}
-                  className="flex items-center justify-between gap-4 border-b border-dash-row py-[14px] first:pt-0 last:border-0"
-                >
-                  <span>
-                    <span className="flex items-center gap-[8px] text-[15px] font-medium text-dash-text">
-                      {a.provider}
-                      {a.primary ? (
-                        <span className="rounded-full bg-dash-green-soft px-[8px] py-[1px] text-[12px] text-dash-green">
-                          Primary
-                        </span>
-                      ) : null}
-                    </span>
-                    <span className="numeric block text-[14px] text-dash-muted">
-                      {describeAccount(a)} · {a.name}
-                    </span>
-                  </span>
-                  {a.primary ? null : (
-                    <span className="flex gap-[16px] text-[14px]">
-                      <button
-                        onClick={() =>
-                          void accountAction(
-                            () => liveApi.makePrimaryPayoutAccount(a.id),
-                            `${a.provider} is now your primary payout account`,
-                          )
-                        }
-                        className="text-dash-blue hover:underline"
-                      >
-                        Make primary
-                      </button>
-                      <button
-                        onClick={() =>
-                          void accountAction(
-                            () => liveApi.removePayoutAccount(a.id),
-                            `${a.provider} removed`,
-                          )
-                        }
-                        aria-label={`Remove ${a.provider}`}
-                        className="text-dash-faint hover:text-dash-red"
-                      >
-                        <Trash2 size={16} />
-                      </button>
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ul>
-            <Button
-              variant="secondary"
-              icon={Plus}
-              className="mt-[18px]"
-              onClick={() => setAccountOpen(true)}
-            >
-              Add payout account
-            </Button>
-          </Section>
-          <Section title="Payout Schedule">
-            <div className="space-y-[12px]">
-              {(
-                [
-                  [
-                    "daily",
-                    "Automatic — paid out every business day (T+1)",
-                    "Payouts will be automatic, every business day",
-                  ],
-                  ["weekly", "Weekly — paid out every Monday", "Payouts will be sent every Monday"],
-                  [
-                    "monthly",
-                    "Monthly — paid out on the first business day",
-                    "Payouts will be sent monthly",
-                  ],
-                  [
-                    "manual",
-                    "Settle to balance — I'll withdraw manually",
-                    "Payouts will wait in your balance",
-                  ],
-                ] as const
-              ).map(([value, label, done]) => (
-                <Radio
-                  key={value}
-                  name="schedule"
-                  label={label}
-                  checked={payoutPrefs.schedule === value}
-                  onChange={() => void savePayoutPrefs({ schedule: value }, done)}
-                />
-              ))}
-            </div>
-          </Section>
-        </div>
       ) : tab === "preferences" ? (
         <div className="mx-auto flex w-full max-w-[1000px] flex-col gap-[30px]">
           <Section title="Payments">
@@ -582,28 +441,6 @@ function Settings() {
                 }
               />
             </PrefRow>
-            <PrefRow label="International payments">
-              <Check
-                label="Accept international payments"
-                hint="Cards issued outside Kenya. They carry a higher fraud risk, so we hold them for review."
-                checked={bool("international")}
-                onChange={(v) =>
-                  setAndSave("international", v, "International payments preference saved")
-                }
-              />
-            </PrefRow>
-          </Section>
-
-          <Section title="Transfers">
-            <PrefRow label="Payout receipts">
-              <Check
-                label="Send to me"
-                checked={payoutPrefs.receipts}
-                onChange={(v) =>
-                  void savePayoutPrefs({ receipts: v }, "Payout receipt preference saved")
-                }
-              />
-            </PrefRow>
           </Section>
 
           <Section title="Fees" info="Your current pricing">
@@ -612,7 +449,6 @@ function Settings() {
                 ["M-Pesa collection", "1.5% + KES 10.00"],
                 ["Airtel Money collection", "1.6% + KES 10.00"],
                 ["Card (local)", "2.9% + KES 15.00"],
-                ["Payout to M-Pesa", "KES 30.00 flat"],
               ].map(([k, v]) => (
                 <li
                   key={k}
@@ -628,11 +464,6 @@ function Settings() {
           <Section title="Security">
             {(
               [
-                [
-                  "ipAllowlist",
-                  "IP allowlist for live keys",
-                  "Only accept live secret keys from your servers",
-                ],
                 ["sessionTimeout", "Session timeout", "Sign out after 30 minutes of inactivity"],
                 ["loginAlerts", "Login alerts", "Email me when someone signs in from a new device"],
               ] as const
@@ -802,62 +633,6 @@ function Settings() {
         }}
       />
 
-      <NewItemDialog
-        open={accountOpen}
-        onOpenChange={setAccountOpen}
-        title="Add payout account"
-        description="Where your settlements and withdrawals are paid."
-        fields={[
-          {
-            id: "provider",
-            label: "Bank or wallet",
-            placeholder: "Choose one",
-            options: [
-              "Equity Bank",
-              "KCB",
-              "Co-operative Bank",
-              "NCBA",
-              "ABSA",
-              "Stanbic",
-              "M-Pesa",
-              "M-Pesa Paybill",
-              "M-Pesa Till",
-            ].map((b) => ({ value: b, label: b })),
-          },
-          {
-            id: "number",
-            label: "Account, phone, Paybill or Till number",
-            placeholder: "0123456789012",
-          },
-          { id: "name", label: "Account name", placeholder: business },
-        ]}
-        submitLabel="Add account"
-        onSubmit={(v) => {
-          const provider = v["provider"] ?? "";
-          let number = (v["number"] ?? "").replace(/\s+/g, "");
-          if (provider === "M-Pesa") {
-            const msisdn = toMsisdn(number);
-            if (!msisdn) {
-              toast.error("Enter a Kenyan mobile number, like 0712 345 678");
-              return false;
-            }
-            number = msisdn;
-          } else if (!/^\d{5,20}$/.test(number)) {
-            toast.error("Use digits only for the account number");
-            return false;
-          }
-          const account: Omit<PayoutAccount, "id" | "primary" | "branch" | "currency"> = {
-            kind: provider.startsWith("M-Pesa") ? "mpesa" : "bank",
-            provider,
-            name: (v["name"] ?? "").trim(),
-            number,
-          };
-          void accountAction(() => liveApi.createPayoutAccount(account), `${provider} added`).then(
-            (saved) => saved && setAccountOpen(false),
-          );
-          return false;
-        }}
-      />
     </Page>
   );
 }

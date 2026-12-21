@@ -74,7 +74,7 @@ class SettlementTest extends TestCase
         $yesterday = $this->paid(50_000, '2026-10-05 14:00');
         $today = $this->paid(20_000, '2026-10-06 01:00');
 
-        $this->artisan('triopay:settle')->assertSuccessful();
+        $this->artisan('icolink:settle')->assertSuccessful();
 
         $settlement = Settlement::sole();
         $this->assertSame('2026-10-05', $settlement->period->toDateString());
@@ -88,7 +88,7 @@ class SettlementTest extends TestCase
         $this->assertSame(20_000, $this->balance());
 
         // Running again settles nothing twice.
-        $this->artisan('triopay:settle')->assertSuccessful();
+        $this->artisan('icolink:settle')->assertSuccessful();
         $this->assertSame(1, Settlement::count());
     }
 
@@ -101,7 +101,7 @@ class SettlementTest extends TestCase
             ['account' => 'transfers_out', 'credit' => 30_000],
         ], livemode: true);
 
-        $this->artisan('triopay:settle')->assertSuccessful();
+        $this->artisan('icolink:settle')->assertSuccessful();
 
         $settlement = Settlement::sole();
         $this->assertSame(20_000, $settlement->net);
@@ -112,7 +112,7 @@ class SettlementTest extends TestCase
     public function test_the_operator_confirms_the_payout_and_a_failure_is_settled_again_later(): void
     {
         $payment = $this->paid(50_000, '2026-10-05 14:00');
-        $this->artisan('triopay:settle')->assertSuccessful();
+        $this->artisan('icolink:settle')->assertSuccessful();
         $settlement = Settlement::sole();
 
         Sanctum::actingAs(User::factory()->create(['is_platform_admin' => true]));
@@ -126,7 +126,7 @@ class SettlementTest extends TestCase
         $this->assertNull($payment->fresh()->settlement_id);
         $this->assertSame(50_000, $this->balance());
 
-        $this->artisan('triopay:settle')->assertSuccessful();
+        $this->artisan('icolink:settle')->assertSuccessful();
         $second = Settlement::where('status', 'processing')->sole();
         $this->postJson("/api/v1/admin/disbursements/settlement/{$second->public_id}", ['outcome' => 'success', 'reference' => 'EQ-20261006-77'])
             ->assertOk();
@@ -138,7 +138,7 @@ class SettlementTest extends TestCase
     {
         $this->paid(50_000, '2026-10-05 14:00', livemode: false);
 
-        $this->artisan('triopay:settle')->assertSuccessful();
+        $this->artisan('icolink:settle')->assertSuccessful();
 
         $this->assertSame(0, Settlement::count());
     }
@@ -148,7 +148,7 @@ class SettlementTest extends TestCase
         PayoutAccount::query()->delete();
         $this->paid(50_000, '2026-10-05 14:00');
 
-        $this->artisan('triopay:settle')->assertSuccessful();
+        $this->artisan('icolink:settle')->assertSuccessful();
 
         $this->assertSame(0, Settlement::count());
     }
@@ -158,10 +158,10 @@ class SettlementTest extends TestCase
         $this->merchant->update(['settings' => ['payouts' => ['schedule' => 'weekly']]]);
         $this->paid(50_000, '2026-10-05 14:00');
 
-        $this->artisan('triopay:settle')->assertSuccessful();
+        $this->artisan('icolink:settle')->assertSuccessful();
         $this->assertSame(0, Settlement::count());
 
-        $this->artisan('triopay:settle', ['--at' => '2026-10-12 06:00'])->assertSuccessful();
+        $this->artisan('icolink:settle', ['--at' => '2026-10-12 06:00'])->assertSuccessful();
         $this->assertSame(1, Settlement::count());
     }
 
@@ -171,11 +171,11 @@ class SettlementTest extends TestCase
         $this->paid(50_000, '2026-10-30 14:00');
 
         // 1 November 2026 is a Sunday, so the month's payout waits for Monday the 2nd.
-        $this->artisan('triopay:settle', ['--at' => '2026-11-01 06:00'])->assertSuccessful();
+        $this->artisan('icolink:settle', ['--at' => '2026-11-01 06:00'])->assertSuccessful();
         $this->assertSame(0, Settlement::count());
-        $this->artisan('triopay:settle', ['--at' => '2026-11-02 06:00'])->assertSuccessful();
+        $this->artisan('icolink:settle', ['--at' => '2026-11-02 06:00'])->assertSuccessful();
         $this->assertSame(1, Settlement::count());
-        $this->artisan('triopay:settle', ['--at' => '2026-11-03 06:00'])->assertSuccessful();
+        $this->artisan('icolink:settle', ['--at' => '2026-11-03 06:00'])->assertSuccessful();
         $this->assertSame(1, Settlement::count());
     }
 
@@ -184,8 +184,8 @@ class SettlementTest extends TestCase
         $this->merchant->update(['settings' => ['payouts' => ['schedule' => 'manual']]]);
         $this->paid(50_000, '2026-10-05 14:00');
 
-        $this->artisan('triopay:settle', ['--at' => '2026-10-12 06:00'])->assertSuccessful();
-        $this->artisan('triopay:settle', ['--at' => '2026-11-02 06:00'])->assertSuccessful();
+        $this->artisan('icolink:settle', ['--at' => '2026-10-12 06:00'])->assertSuccessful();
+        $this->artisan('icolink:settle', ['--at' => '2026-11-02 06:00'])->assertSuccessful();
 
         $this->assertSame(0, Settlement::count());
         $this->assertSame(50_000, $this->balance());
@@ -195,10 +195,10 @@ class SettlementTest extends TestCase
     {
         $this->paid(50_000, '2026-10-09 14:00');
 
-        $this->artisan('triopay:settle', ['--at' => '2026-10-10 06:00'])->assertSuccessful();
+        $this->artisan('icolink:settle', ['--at' => '2026-10-10 06:00'])->assertSuccessful();
         $this->assertSame(0, Settlement::count());
 
-        $this->artisan('triopay:settle', ['--at' => '2026-10-12 06:00'])->assertSuccessful();
+        $this->artisan('icolink:settle', ['--at' => '2026-10-12 06:00'])->assertSuccessful();
         $this->assertSame(1, Settlement::count());
     }
 
@@ -242,7 +242,7 @@ class SettlementTest extends TestCase
         $this->assertSame(30_000, $this->balance());
 
         // Test mode has no real money to withdraw.
-        $this->postJson('/api/v1/withdrawals', ['amount' => 1_000], ['X-TrioPay-Mode' => 'test'])->assertUnprocessable();
+        $this->postJson('/api/v1/withdrawals', ['amount' => 1_000], ['X-Icolink-Mode' => 'test'])->assertUnprocessable();
     }
 
     public function test_the_next_settlement_deducts_a_withdrawal(): void
@@ -250,7 +250,7 @@ class SettlementTest extends TestCase
         $this->paid(80_000, '2026-10-05 14:00');
         app(SettlementService::class)->withdraw($this->merchant, 50_000, 'KES');
 
-        $this->artisan('triopay:settle')->assertSuccessful();
+        $this->artisan('icolink:settle')->assertSuccessful();
 
         $settlement = Settlement::where('kind', 'settlement')->sole();
         $this->assertSame(30_000, $settlement->net);

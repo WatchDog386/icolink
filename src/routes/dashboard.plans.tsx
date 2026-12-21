@@ -29,15 +29,15 @@ export const Route = createFileRoute("/dashboard/plans")({
       : {},
   head: () => ({
     meta: [
-      { title: "Plans — ICOLINK" },
+      { title: "Internet plans — ICOLINK" },
       {
         name: "description",
-        content: "Recurring plans your customers subscribe to: amount, interval and subscribers.",
+        content: "Internet packages your subscribers pay for: price, billing interval and subscriber count.",
       },
-      { property: "og:title", content: "Plans — ICOLINK" },
+      { property: "og:title", content: "Internet plans — ICOLINK" },
       {
         property: "og:description",
-        content: "Set up schedules for collecting recurring payments.",
+        content: "Set up internet packages and recurring billing schedules.",
       },
     ],
   }),
@@ -97,9 +97,9 @@ function Plans() {
 
   return (
     <Page
-      title="Plans"
+      title="Internet plans"
       count={visible.length}
-      help="Plans set the amount and schedule for recurring payments. Customers subscribe through a subscription payment page."
+      help="Internet plans set the price and billing schedule for your packages. Subscribers are billed automatically on each cycle."
       filters={
         <>
           <FilterMenu
@@ -108,7 +108,7 @@ function Plans() {
                 id: "status",
                 label: "Status",
                 options: [
-                  { value: "", label: "All plans" },
+                  { value: "", label: "All internet plans" },
                   { value: "active", label: "Active" },
                   { value: "inactive", label: "Inactive" },
                 ],
@@ -121,7 +121,7 @@ function Plans() {
           <SearchField
             value={query}
             onChange={setQuery}
-            placeholder="Search plans"
+            placeholder="Search internet plans"
             className="sm:w-[200px]"
           />
         </>
@@ -137,13 +137,13 @@ function Plans() {
       <DataTable
         columns={columns}
         rows={visible}
-        caption="Plans"
+        caption="Internet plans"
         status={(p) => p.status}
         pageSize={10}
-        noun="plans"
+        noun="internet plans"
         minWidth={720}
         loading={loading}
-        emptyTitle={error ? "Couldn't load plans" : "Plans"}
+        emptyTitle={error ? "Couldn't load internet plans" : "Internet plans"}
         emptyDescription={
           error
             ? "Check your connection and try again."
@@ -155,8 +155,8 @@ function Plans() {
       <NewItemDialog
         open={dialogOpen}
         onOpenChange={setDialogOpen}
-        title="New Plan"
-        description="Customers on this plan are charged automatically on the interval you choose."
+        title="New internet plan"
+        description="Subscribers on this plan are billed automatically on the interval you choose."
         fields={[
           { id: "name", label: "Plan name", placeholder: "Home Fibre 8 Mbps" },
           { id: "amount", label: "Amount (KES)", type: "number", placeholder: "1500" },

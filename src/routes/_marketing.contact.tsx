@@ -11,6 +11,7 @@ import {
   pillBase,
 } from "@/components/app/marketing/fx";
 import { ArrowedLinkList, FaqCategoryTiles } from "@/components/app/marketing/support";
+import { ApiError, publicApi } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { toast } from "@/lib/actions";
 
@@ -311,14 +312,34 @@ function RequestForm() {
             </div>
           ) : (
             <form
-              onSubmit={(e) => {
+              onSubmit={async (e) => {
                 e.preventDefault();
+                const form = new FormData(e.currentTarget);
+                const first = String(form.get("first_name") ?? "").trim();
+                const last = String(form.get("last_name") ?? "").trim();
+                const email = String(form.get("email") ?? "").trim();
+                const dial = String(form.get("dial_code") ?? "").trim();
+                const phone = String(form.get("phone") ?? "").trim();
                 setSubmitting(true);
-                setTimeout(() => {
-                  setSubmitting(false);
+                try {
+                  await publicApi.submitServiceRequest({
+                    source: "contact_form",
+                    name: `${first} ${last}`.trim(),
+                    phone: `${dial} ${phone}`.trim(),
+                    email: email || null,
+                    reason: reason || null,
+                    topic: topic || null,
+                    message,
+                  });
                   setSent(true);
                   toast.success("Request sent — we'll reply within one business day.");
-                }, 600);
+                } catch (err) {
+                  toast.error(
+                    err instanceof ApiError ? err.message : "Couldn't send your request. Try again.",
+                  );
+                } finally {
+                  setSubmitting(false);
+                }
               }}
             >
               <h3 className={cn(fxPageH3, "text-fx-navy")}>Contact us</h3>
@@ -377,6 +398,7 @@ function RequestForm() {
                   type="tel"
                   name="phone"
                   autoComplete="tel-national"
+                  required
                   className="flex-1"
                 />
               </div>

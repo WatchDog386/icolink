@@ -78,8 +78,8 @@ function CommandCenter() {
           title="Command Center"
           links={{
             revenue: { to: "/v2/transactions", search: { period: period.value } },
-            pending: { to: "/v2/payouts" },
-            disputes: { to: "/v2/disputes" },
+            plans: { to: "/v2/plans" },
+            subscribers: { to: "/v2/subscribers" },
             average: { to: "/v2/transactions", search: { period: period.value } },
           }}
           className={cn(view === "chat" && "hidden xl:flex")}

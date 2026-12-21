@@ -2,46 +2,30 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import type { LucideIcon } from "lucide-react";
 import {
-  ArrowLeftRight,
-  BarChart3,
   Bell,
-  Calculator,
   Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  CircleArrowDown,
   CircleHelp,
   CircleUserRound,
   ClipboardCheck,
-  Code2,
   CreditCard,
   Eye,
   Flag,
   House,
-  KeyRound,
   Layers,
-  LayoutTemplate,
   LogOut,
   Menu,
-  Package,
   Plus,
-  ReceiptText,
   RefreshCw,
-  RotateCcw,
   Search,
   Settings,
-  ShoppingCart,
   Sparkles,
-  Split,
   SquareStack,
-  Store,
-  Tablet,
   TriangleAlert,
   User,
   Users,
-  Wallet,
-  Webhook,
   X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -90,34 +74,18 @@ export const merchantNav: NavGroup[] = [
     ],
   },
   {
-    label: "Billing",
-    items: [
-      { to: "/dashboard/transactions", label: "Bill payments", icon: CreditCard },
-      { to: "/dashboard/customers", label: "Clients", icon: Users },
-      { to: "/dashboard/refunds", label: "Refunds", icon: RotateCcw },
-      { to: "/dashboard/payouts", label: "Payouts", icon: CircleArrowDown },
-      { to: "/dashboard/disputes", label: "Disputes", icon: Flag },
-      { to: "/dashboard/transaction-splits", label: "Transaction Splits", icon: Split },
-      { to: "/dashboard/subaccounts", label: "Subaccounts", icon: Tablet },
-      { to: "/dashboard/terminals", label: "Terminals", icon: Calculator },
-    ],
-  },
-  {
     label: "Internet services",
     items: [
-      { to: "/dashboard/subscribers", label: "Subscribers", icon: RefreshCw },
       { to: "/dashboard/plans", label: "Internet plans", icon: Layers },
+      { to: "/dashboard/subscribers", label: "Subscribers", icon: RefreshCw },
       { to: "/dashboard/subscriptions", label: "Subscriptions", icon: SquareStack },
     ],
   },
   {
-    label: "Shop & billing",
+    label: "Billing",
     items: [
-      { to: "/dashboard/payment-links", label: "Payment Pages", icon: LayoutTemplate },
-      { to: "/dashboard/products", label: "Equipment & add-ons", icon: Package },
-      { to: "/dashboard/storefronts", label: "Storefronts", icon: Store },
-      { to: "/dashboard/orders", label: "Orders", icon: ShoppingCart },
-      { to: "/dashboard/invoices", label: "Invoices", icon: ReceiptText },
+      { to: "/dashboard/transactions", label: "Bill payments", icon: CreditCard },
+      { to: "/dashboard/customers", label: "Clients", icon: Users },
     ],
   },
 ];
@@ -133,18 +101,6 @@ const commandCenterItem: NavItem = {
   label: "Command Center",
   icon: Sparkles,
 };
-
-/**
- * Pages Paystack's sidebar has no slot for. They stay reachable: API keys and
- * webhooks as a Settings tab, the rest through the ⌘K palette.
- */
-export const extraPages: NavItem[] = [
-  { to: "/dashboard/developers", label: "API Keys & Webhooks", icon: Code2 },
-  { to: "/dashboard/webhooks", label: "Webhook deliveries", icon: Webhook },
-  { to: "/dashboard/payments", label: "Payments explorer", icon: Wallet },
-  { to: "/dashboard/settlements", label: "Settlements", icon: ArrowLeftRight },
-  { to: "/dashboard/reports", label: "Reports", icon: BarChart3 },
-];
 
 function isActive(pathname: string, to?: string) {
   if (!to) return false;
@@ -433,24 +389,24 @@ function EnvSwitch() {
 const notificationsSeed = [
   {
     id: "n1",
-    title: "Payout po_01J9TT failed",
-    detail: "KES 21,000.00 · M-Pesa B2C · retry available",
+    title: "New subscriber on Home Fibre",
+    detail: "Grace Wanjiku · KES 2,500/month",
     time: "12 min ago",
-    to: "/dashboard/payouts",
+    to: "/dashboard/subscribers",
   },
   {
     id: "n2",
-    title: "1 dispute needs a response",
-    detail: "ORDER-10240 · respond before Sep 24",
+    title: "Bill payment received",
+    detail: "INV-1042 · KES 3,200.00 via M-Pesa",
     time: "44 min ago",
-    to: "/dashboard/disputes",
+    to: "/dashboard/transactions",
   },
   {
     id: "n3",
-    title: "Refund rfd_77N4 needs attention",
-    detail: "Customer's M-Pesa number is no longer active",
+    title: "Subscription renewal due tomorrow",
+    detail: "4 subscribers renew on their internet plans",
     time: "2 h ago",
-    to: "/dashboard/refunds",
+    to: "/dashboard/subscriptions",
   },
 ];
 
@@ -525,7 +481,7 @@ function NotificationsButton() {
 const accountMenuItems = [
   { to: "/dashboard/settings", label: "Profile", icon: User },
   { to: "/dashboard/compliance", label: "Compliance", icon: ClipboardCheck },
-  { to: "/dashboard/developers", label: "API Keys & Webhooks", icon: KeyRound },
+
   { to: "/dashboard/audit-logs", label: "Audit Logs", icon: Eye },
 ];
 
@@ -907,7 +863,6 @@ function ShellInner({ groups, account }: { groups: NavGroup[]; account: string }
   const morePages = [
     ...(canUseCommandCenter ? [commandCenterItem] : []),
     ...bottomNav,
-    { to: "/dashboard/developers", label: "API Keys", icon: KeyRound },
   ];
 
   return (

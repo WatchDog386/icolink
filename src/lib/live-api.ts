@@ -166,18 +166,15 @@ export interface BusinessPreferences {
     generalEmail: string;
     supportEmail: string;
     supportPhone: string;
-    disputeEmails: string;
+    billingEmails: string;
     website: string;
   };
   notifications: Record<
     | "successfulPayments"
     | "failedPayments"
-    | "payouts"
-    | "transfers"
-    | "refunds"
+    | "subscriptionRenewals"
     | "weeklySummary"
     | "customerReceipts"
-    | "customerRefunds"
     | "subscriptionReminders",
     boolean
   >;

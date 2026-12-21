@@ -50,10 +50,12 @@ import { Route as AdminAuditRouteImport } from './routes/admin.audit'
 import { Route as AdminBlogRouteImport } from './routes/admin.blog'
 import { Route as AdminHealthRouteImport } from './routes/admin.health'
 import { Route as AdminInvoicesRouteImport } from './routes/admin.invoices'
+import { Route as AdminPackagesRouteImport } from './routes/admin.packages'
 import { Route as AdminPayoutsRouteImport } from './routes/admin.payouts'
 import { Route as AdminPortfolioRouteImport } from './routes/admin.portfolio'
 import { Route as AdminProfileRouteImport } from './routes/admin.profile'
 import { Route as AdminReceiptsRouteImport } from './routes/admin.receipts'
+import { Route as AdminRequestsRouteImport } from './routes/admin.requests'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminTransactionsRouteImport } from './routes/admin.transactions'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
@@ -62,62 +64,35 @@ import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
 import { Route as DashboardAuditLogsRouteImport } from './routes/dashboard.audit-logs'
 import { Route as DashboardComplianceRouteImport } from './routes/dashboard.compliance'
 import { Route as DashboardCustomersRouteImport } from './routes/dashboard.customers'
-import { Route as DashboardDevelopersRouteImport } from './routes/dashboard.developers'
-import { Route as DashboardDisputesRouteImport } from './routes/dashboard.disputes'
-import { Route as DashboardInvoicesRouteImport } from './routes/dashboard.invoices'
-import { Route as DashboardOrdersRouteImport } from './routes/dashboard.orders'
-import { Route as DashboardPaymentLinksRouteImport } from './routes/dashboard.payment-links'
-import { Route as DashboardPaymentsRouteImport } from './routes/dashboard.payments'
-import { Route as DashboardPayoutsRouteImport } from './routes/dashboard.payouts'
 import { Route as DashboardPlansRouteImport } from './routes/dashboard.plans'
-import { Route as DashboardProductsRouteImport } from './routes/dashboard.products'
-import { Route as DashboardRefundsRouteImport } from './routes/dashboard.refunds'
-import { Route as DashboardReportsRouteImport } from './routes/dashboard.reports'
 import { Route as DashboardSettingsRouteImport } from './routes/dashboard.settings'
-import { Route as DashboardSettlementsRouteImport } from './routes/dashboard.settlements'
-import { Route as DashboardStorefrontsRouteImport } from './routes/dashboard.storefronts'
-import { Route as DashboardSubaccountsRouteImport } from './routes/dashboard.subaccounts'
 import { Route as DashboardSubscribersRouteImport } from './routes/dashboard.subscribers'
 import { Route as DashboardSubscriptionsRouteImport } from './routes/dashboard.subscriptions'
-import { Route as DashboardTerminalsRouteImport } from './routes/dashboard.terminals'
-import { Route as DashboardTransactionSplitsRouteImport } from './routes/dashboard.transaction-splits'
 import { Route as DashboardTransactionsRouteImport } from './routes/dashboard.transactions'
-import { Route as DashboardWebhooksRouteImport } from './routes/dashboard.webhooks'
 import { Route as PayReferenceRouteImport } from './routes/pay.$reference'
 import { Route as V2IndexRouteImport } from './routes/v2.index'
 import { Route as V2AuditLogsRouteImport } from './routes/v2.audit-logs'
 import { Route as V2CustomersRouteImport } from './routes/v2.customers'
-import { Route as V2DevelopersRouteImport } from './routes/v2.developers'
-import { Route as V2DisputesRouteImport } from './routes/v2.disputes'
-import { Route as V2PaymentPagesRouteImport } from './routes/v2.payment-pages'
-import { Route as V2PayoutsRouteImport } from './routes/v2.payouts'
 import { Route as V2PlansRouteImport } from './routes/v2.plans'
-import { Route as V2RefundsRouteImport } from './routes/v2.refunds'
 import { Route as V2SettingsRouteImport } from './routes/v2.settings'
-import { Route as V2SubaccountsRouteImport } from './routes/v2.subaccounts'
 import { Route as V2SubscribersRouteImport } from './routes/v2.subscribers'
 import { Route as V2SubscriptionsRouteImport } from './routes/v2.subscriptions'
-import { Route as V2TransactionSplitsRouteImport } from './routes/v2.transaction-splits'
 import { Route as V2TransactionsRouteImport } from './routes/v2.transactions'
-import { Route as V2TransferRecipientsRouteImport } from './routes/v2.transfer-recipients'
+import { Route as MarketingBlogSlugRouteImport } from './routes/_marketing.blog.$slug'
 import { Route as MarketingDocsIndexRouteImport } from './routes/_marketing.docs.index'
 import { Route as MarketingDocsApiRouteImport } from './routes/_marketing.docs.api'
 import { Route as AdminMerchantsIndexRouteImport } from './routes/admin.merchants.index'
 import { Route as AdminMerchantsIdRouteImport } from './routes/admin.merchants.$id'
-import { Route as V2BalanceHistoryRouteImport } from './routes/v2.balance.history'
 import { Route as V2CommandCenterIndexRouteImport } from './routes/v2.command-center.index'
 import { Route as V2CommandCenterConversationsRouteImport } from './routes/v2.command-center.conversations'
 import { Route as V2SettingsIndexRouteImport } from './routes/v2.settings.index'
 import { Route as V2SettingsAuthenticationRouteImport } from './routes/v2.settings.authentication'
 import { Route as V2SettingsContactRouteImport } from './routes/v2.settings.contact'
 import { Route as V2SettingsNotificationsRouteImport } from './routes/v2.settings.notifications'
-import { Route as V2SettingsPayoutsRouteImport } from './routes/v2.settings.payouts'
 import { Route as V2SettingsProfileRouteImport } from './routes/v2.settings.profile'
 import { Route as V2SettingsRolesRouteImport } from './routes/v2.settings.roles'
 import { Route as V2SettingsSystemRouteImport } from './routes/v2.settings.system'
 import { Route as V2SettingsTeamRouteImport } from './routes/v2.settings.team'
-import { Route as V2TransfersIndexRouteImport } from './routes/v2.transfers.index'
-import { Route as V2TransfersSingleRouteImport } from './routes/v2.transfers.single'
 import { Route as V2SettingsPaymentsIndexRouteImport } from './routes/v2.settings.payments.index'
 import { Route as V2SettingsPaymentsCollectionsRouteImport } from './routes/v2.settings.payments.collections'
 
@@ -325,6 +300,11 @@ const AdminInvoicesRoute = AdminInvoicesRouteImport.update({
   path: '/invoices',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminPackagesRoute = AdminPackagesRouteImport.update({
+  id: '/packages',
+  path: '/packages',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminPayoutsRoute = AdminPayoutsRouteImport.update({
   id: '/payouts',
   path: '/payouts',
@@ -343,6 +323,11 @@ const AdminProfileRoute = AdminProfileRouteImport.update({
 const AdminReceiptsRoute = AdminReceiptsRouteImport.update({
   id: '/receipts',
   path: '/receipts',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminRequestsRoute = AdminRequestsRouteImport.update({
+  id: '/requests',
+  path: '/requests',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminSettingsRoute = AdminSettingsRouteImport.update({
@@ -385,79 +370,14 @@ const DashboardCustomersRoute = DashboardCustomersRouteImport.update({
   path: '/customers',
   getParentRoute: () => DashboardRoute,
 } as any)
-const DashboardDevelopersRoute = DashboardDevelopersRouteImport.update({
-  id: '/developers',
-  path: '/developers',
-  getParentRoute: () => DashboardRoute,
-} as any)
-const DashboardDisputesRoute = DashboardDisputesRouteImport.update({
-  id: '/disputes',
-  path: '/disputes',
-  getParentRoute: () => DashboardRoute,
-} as any)
-const DashboardInvoicesRoute = DashboardInvoicesRouteImport.update({
-  id: '/invoices',
-  path: '/invoices',
-  getParentRoute: () => DashboardRoute,
-} as any)
-const DashboardOrdersRoute = DashboardOrdersRouteImport.update({
-  id: '/orders',
-  path: '/orders',
-  getParentRoute: () => DashboardRoute,
-} as any)
-const DashboardPaymentLinksRoute = DashboardPaymentLinksRouteImport.update({
-  id: '/payment-links',
-  path: '/payment-links',
-  getParentRoute: () => DashboardRoute,
-} as any)
-const DashboardPaymentsRoute = DashboardPaymentsRouteImport.update({
-  id: '/payments',
-  path: '/payments',
-  getParentRoute: () => DashboardRoute,
-} as any)
-const DashboardPayoutsRoute = DashboardPayoutsRouteImport.update({
-  id: '/payouts',
-  path: '/payouts',
-  getParentRoute: () => DashboardRoute,
-} as any)
 const DashboardPlansRoute = DashboardPlansRouteImport.update({
   id: '/plans',
   path: '/plans',
   getParentRoute: () => DashboardRoute,
 } as any)
-const DashboardProductsRoute = DashboardProductsRouteImport.update({
-  id: '/products',
-  path: '/products',
-  getParentRoute: () => DashboardRoute,
-} as any)
-const DashboardRefundsRoute = DashboardRefundsRouteImport.update({
-  id: '/refunds',
-  path: '/refunds',
-  getParentRoute: () => DashboardRoute,
-} as any)
-const DashboardReportsRoute = DashboardReportsRouteImport.update({
-  id: '/reports',
-  path: '/reports',
-  getParentRoute: () => DashboardRoute,
-} as any)
 const DashboardSettingsRoute = DashboardSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
-  getParentRoute: () => DashboardRoute,
-} as any)
-const DashboardSettlementsRoute = DashboardSettlementsRouteImport.update({
-  id: '/settlements',
-  path: '/settlements',
-  getParentRoute: () => DashboardRoute,
-} as any)
-const DashboardStorefrontsRoute = DashboardStorefrontsRouteImport.update({
-  id: '/storefronts',
-  path: '/storefronts',
-  getParentRoute: () => DashboardRoute,
-} as any)
-const DashboardSubaccountsRoute = DashboardSubaccountsRouteImport.update({
-  id: '/subaccounts',
-  path: '/subaccounts',
   getParentRoute: () => DashboardRoute,
 } as any)
 const DashboardSubscribersRoute = DashboardSubscribersRouteImport.update({
@@ -470,25 +390,9 @@ const DashboardSubscriptionsRoute = DashboardSubscriptionsRouteImport.update({
   path: '/subscriptions',
   getParentRoute: () => DashboardRoute,
 } as any)
-const DashboardTerminalsRoute = DashboardTerminalsRouteImport.update({
-  id: '/terminals',
-  path: '/terminals',
-  getParentRoute: () => DashboardRoute,
-} as any)
-const DashboardTransactionSplitsRoute =
-  DashboardTransactionSplitsRouteImport.update({
-    id: '/transaction-splits',
-    path: '/transaction-splits',
-    getParentRoute: () => DashboardRoute,
-  } as any)
 const DashboardTransactionsRoute = DashboardTransactionsRouteImport.update({
   id: '/transactions',
   path: '/transactions',
-  getParentRoute: () => DashboardRoute,
-} as any)
-const DashboardWebhooksRoute = DashboardWebhooksRouteImport.update({
-  id: '/webhooks',
-  path: '/webhooks',
   getParentRoute: () => DashboardRoute,
 } as any)
 const PayReferenceRoute = PayReferenceRouteImport.update({
@@ -511,44 +415,14 @@ const V2CustomersRoute = V2CustomersRouteImport.update({
   path: '/customers',
   getParentRoute: () => V2Route,
 } as any)
-const V2DevelopersRoute = V2DevelopersRouteImport.update({
-  id: '/developers',
-  path: '/developers',
-  getParentRoute: () => V2Route,
-} as any)
-const V2DisputesRoute = V2DisputesRouteImport.update({
-  id: '/disputes',
-  path: '/disputes',
-  getParentRoute: () => V2Route,
-} as any)
-const V2PaymentPagesRoute = V2PaymentPagesRouteImport.update({
-  id: '/payment-pages',
-  path: '/payment-pages',
-  getParentRoute: () => V2Route,
-} as any)
-const V2PayoutsRoute = V2PayoutsRouteImport.update({
-  id: '/payouts',
-  path: '/payouts',
-  getParentRoute: () => V2Route,
-} as any)
 const V2PlansRoute = V2PlansRouteImport.update({
   id: '/plans',
   path: '/plans',
   getParentRoute: () => V2Route,
 } as any)
-const V2RefundsRoute = V2RefundsRouteImport.update({
-  id: '/refunds',
-  path: '/refunds',
-  getParentRoute: () => V2Route,
-} as any)
 const V2SettingsRoute = V2SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
-  getParentRoute: () => V2Route,
-} as any)
-const V2SubaccountsRoute = V2SubaccountsRouteImport.update({
-  id: '/subaccounts',
-  path: '/subaccounts',
   getParentRoute: () => V2Route,
 } as any)
 const V2SubscribersRoute = V2SubscribersRouteImport.update({
@@ -561,20 +435,15 @@ const V2SubscriptionsRoute = V2SubscriptionsRouteImport.update({
   path: '/subscriptions',
   getParentRoute: () => V2Route,
 } as any)
-const V2TransactionSplitsRoute = V2TransactionSplitsRouteImport.update({
-  id: '/transaction-splits',
-  path: '/transaction-splits',
-  getParentRoute: () => V2Route,
-} as any)
 const V2TransactionsRoute = V2TransactionsRouteImport.update({
   id: '/transactions',
   path: '/transactions',
   getParentRoute: () => V2Route,
 } as any)
-const V2TransferRecipientsRoute = V2TransferRecipientsRouteImport.update({
-  id: '/transfer-recipients',
-  path: '/transfer-recipients',
-  getParentRoute: () => V2Route,
+const MarketingBlogSlugRoute = MarketingBlogSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => MarketingBlogRoute,
 } as any)
 const MarketingDocsIndexRoute = MarketingDocsIndexRouteImport.update({
   id: '/',
@@ -595,11 +464,6 @@ const AdminMerchantsIdRoute = AdminMerchantsIdRouteImport.update({
   id: '/merchants/$id',
   path: '/merchants/$id',
   getParentRoute: () => AdminRoute,
-} as any)
-const V2BalanceHistoryRoute = V2BalanceHistoryRouteImport.update({
-  id: '/balance/history',
-  path: '/balance/history',
-  getParentRoute: () => V2Route,
 } as any)
 const V2CommandCenterIndexRoute = V2CommandCenterIndexRouteImport.update({
   id: '/command-center/',
@@ -633,11 +497,6 @@ const V2SettingsNotificationsRoute = V2SettingsNotificationsRouteImport.update({
   path: '/notifications',
   getParentRoute: () => V2SettingsRoute,
 } as any)
-const V2SettingsPayoutsRoute = V2SettingsPayoutsRouteImport.update({
-  id: '/payouts',
-  path: '/payouts',
-  getParentRoute: () => V2SettingsRoute,
-} as any)
 const V2SettingsProfileRoute = V2SettingsProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
@@ -657,16 +516,6 @@ const V2SettingsTeamRoute = V2SettingsTeamRouteImport.update({
   id: '/team',
   path: '/team',
   getParentRoute: () => V2SettingsRoute,
-} as any)
-const V2TransfersIndexRoute = V2TransfersIndexRouteImport.update({
-  id: '/transfers/',
-  path: '/transfers/',
-  getParentRoute: () => V2Route,
-} as any)
-const V2TransfersSingleRoute = V2TransfersSingleRouteImport.update({
-  id: '/transfers/single',
-  path: '/transfers/single',
-  getParentRoute: () => V2Route,
 } as any)
 const V2SettingsPaymentsIndexRoute = V2SettingsPaymentsIndexRouteImport.update({
   id: '/payments/',
@@ -692,7 +541,7 @@ export interface FileRoutesByFullPath {
   '/v2': typeof V2RouteWithChildren
   '/about': typeof MarketingAboutRoute
   '/aml': typeof MarketingAmlRoute
-  '/blog': typeof MarketingBlogRoute
+  '/blog': typeof MarketingBlogRouteWithChildren
   '/careers': typeof MarketingCareersRoute
   '/changelog': typeof MarketingChangelogRoute
   '/coming-soon': typeof MarketingComingSoonRoute
@@ -720,10 +569,12 @@ export interface FileRoutesByFullPath {
   '/admin/blog': typeof AdminBlogRoute
   '/admin/health': typeof AdminHealthRoute
   '/admin/invoices': typeof AdminInvoicesRoute
+  '/admin/packages': typeof AdminPackagesRoute
   '/admin/payouts': typeof AdminPayoutsRoute
   '/admin/portfolio': typeof AdminPortfolioRoute
   '/admin/profile': typeof AdminProfileRoute
   '/admin/receipts': typeof AdminReceiptsRoute
+  '/admin/requests': typeof AdminRequestsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/transactions': typeof AdminTransactionsRoute
   '/admin/users': typeof AdminUsersRoute
@@ -731,64 +582,37 @@ export interface FileRoutesByFullPath {
   '/dashboard/audit-logs': typeof DashboardAuditLogsRoute
   '/dashboard/compliance': typeof DashboardComplianceRoute
   '/dashboard/customers': typeof DashboardCustomersRoute
-  '/dashboard/developers': typeof DashboardDevelopersRoute
-  '/dashboard/disputes': typeof DashboardDisputesRoute
-  '/dashboard/invoices': typeof DashboardInvoicesRoute
-  '/dashboard/orders': typeof DashboardOrdersRoute
-  '/dashboard/payment-links': typeof DashboardPaymentLinksRoute
-  '/dashboard/payments': typeof DashboardPaymentsRoute
-  '/dashboard/payouts': typeof DashboardPayoutsRoute
   '/dashboard/plans': typeof DashboardPlansRoute
-  '/dashboard/products': typeof DashboardProductsRoute
-  '/dashboard/refunds': typeof DashboardRefundsRoute
-  '/dashboard/reports': typeof DashboardReportsRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
-  '/dashboard/settlements': typeof DashboardSettlementsRoute
-  '/dashboard/storefronts': typeof DashboardStorefrontsRoute
-  '/dashboard/subaccounts': typeof DashboardSubaccountsRoute
   '/dashboard/subscribers': typeof DashboardSubscribersRoute
   '/dashboard/subscriptions': typeof DashboardSubscriptionsRoute
-  '/dashboard/terminals': typeof DashboardTerminalsRoute
-  '/dashboard/transaction-splits': typeof DashboardTransactionSplitsRoute
   '/dashboard/transactions': typeof DashboardTransactionsRoute
-  '/dashboard/webhooks': typeof DashboardWebhooksRoute
   '/pay/$reference': typeof PayReferenceRoute
   '/v2/audit-logs': typeof V2AuditLogsRoute
   '/v2/customers': typeof V2CustomersRoute
-  '/v2/developers': typeof V2DevelopersRoute
-  '/v2/disputes': typeof V2DisputesRoute
-  '/v2/payment-pages': typeof V2PaymentPagesRoute
-  '/v2/payouts': typeof V2PayoutsRoute
   '/v2/plans': typeof V2PlansRoute
-  '/v2/refunds': typeof V2RefundsRoute
   '/v2/settings': typeof V2SettingsRouteWithChildren
-  '/v2/subaccounts': typeof V2SubaccountsRoute
   '/v2/subscribers': typeof V2SubscribersRoute
   '/v2/subscriptions': typeof V2SubscriptionsRoute
-  '/v2/transaction-splits': typeof V2TransactionSplitsRoute
   '/v2/transactions': typeof V2TransactionsRoute
-  '/v2/transfer-recipients': typeof V2TransferRecipientsRoute
   '/admin/': typeof AdminIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/v2/': typeof V2IndexRoute
+  '/blog/$slug': typeof MarketingBlogSlugRoute
   '/docs/api': typeof MarketingDocsApiRoute
   '/admin/merchants/$id': typeof AdminMerchantsIdRoute
-  '/v2/balance/history': typeof V2BalanceHistoryRoute
   '/v2/command-center/conversations': typeof V2CommandCenterConversationsRoute
   '/v2/settings/authentication': typeof V2SettingsAuthenticationRoute
   '/v2/settings/contact': typeof V2SettingsContactRoute
   '/v2/settings/notifications': typeof V2SettingsNotificationsRoute
-  '/v2/settings/payouts': typeof V2SettingsPayoutsRoute
   '/v2/settings/profile': typeof V2SettingsProfileRoute
   '/v2/settings/roles': typeof V2SettingsRolesRoute
   '/v2/settings/system': typeof V2SettingsSystemRoute
   '/v2/settings/team': typeof V2SettingsTeamRoute
-  '/v2/transfers/single': typeof V2TransfersSingleRoute
   '/docs/': typeof MarketingDocsIndexRoute
   '/admin/merchants/': typeof AdminMerchantsIndexRoute
   '/v2/command-center/': typeof V2CommandCenterIndexRoute
   '/v2/settings/': typeof V2SettingsIndexRoute
-  '/v2/transfers/': typeof V2TransfersIndexRoute
   '/v2/settings/payments/collections': typeof V2SettingsPaymentsCollectionsRoute
   '/v2/settings/payments/': typeof V2SettingsPaymentsIndexRoute
 }
@@ -800,7 +624,7 @@ export interface FileRoutesByTo {
   '/success': typeof SuccessRoute
   '/about': typeof MarketingAboutRoute
   '/aml': typeof MarketingAmlRoute
-  '/blog': typeof MarketingBlogRoute
+  '/blog': typeof MarketingBlogRouteWithChildren
   '/careers': typeof MarketingCareersRoute
   '/changelog': typeof MarketingChangelogRoute
   '/coming-soon': typeof MarketingComingSoonRoute
@@ -827,10 +651,12 @@ export interface FileRoutesByTo {
   '/admin/blog': typeof AdminBlogRoute
   '/admin/health': typeof AdminHealthRoute
   '/admin/invoices': typeof AdminInvoicesRoute
+  '/admin/packages': typeof AdminPackagesRoute
   '/admin/payouts': typeof AdminPayoutsRoute
   '/admin/portfolio': typeof AdminPortfolioRoute
   '/admin/profile': typeof AdminProfileRoute
   '/admin/receipts': typeof AdminReceiptsRoute
+  '/admin/requests': typeof AdminRequestsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/transactions': typeof AdminTransactionsRoute
   '/admin/users': typeof AdminUsersRoute
@@ -838,64 +664,37 @@ export interface FileRoutesByTo {
   '/dashboard/audit-logs': typeof DashboardAuditLogsRoute
   '/dashboard/compliance': typeof DashboardComplianceRoute
   '/dashboard/customers': typeof DashboardCustomersRoute
-  '/dashboard/developers': typeof DashboardDevelopersRoute
-  '/dashboard/disputes': typeof DashboardDisputesRoute
-  '/dashboard/invoices': typeof DashboardInvoicesRoute
-  '/dashboard/orders': typeof DashboardOrdersRoute
-  '/dashboard/payment-links': typeof DashboardPaymentLinksRoute
-  '/dashboard/payments': typeof DashboardPaymentsRoute
-  '/dashboard/payouts': typeof DashboardPayoutsRoute
   '/dashboard/plans': typeof DashboardPlansRoute
-  '/dashboard/products': typeof DashboardProductsRoute
-  '/dashboard/refunds': typeof DashboardRefundsRoute
-  '/dashboard/reports': typeof DashboardReportsRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
-  '/dashboard/settlements': typeof DashboardSettlementsRoute
-  '/dashboard/storefronts': typeof DashboardStorefrontsRoute
-  '/dashboard/subaccounts': typeof DashboardSubaccountsRoute
   '/dashboard/subscribers': typeof DashboardSubscribersRoute
   '/dashboard/subscriptions': typeof DashboardSubscriptionsRoute
-  '/dashboard/terminals': typeof DashboardTerminalsRoute
-  '/dashboard/transaction-splits': typeof DashboardTransactionSplitsRoute
   '/dashboard/transactions': typeof DashboardTransactionsRoute
-  '/dashboard/webhooks': typeof DashboardWebhooksRoute
   '/pay/$reference': typeof PayReferenceRoute
   '/v2/audit-logs': typeof V2AuditLogsRoute
   '/v2/customers': typeof V2CustomersRoute
-  '/v2/developers': typeof V2DevelopersRoute
-  '/v2/disputes': typeof V2DisputesRoute
-  '/v2/payment-pages': typeof V2PaymentPagesRoute
-  '/v2/payouts': typeof V2PayoutsRoute
   '/v2/plans': typeof V2PlansRoute
-  '/v2/refunds': typeof V2RefundsRoute
-  '/v2/subaccounts': typeof V2SubaccountsRoute
   '/v2/subscribers': typeof V2SubscribersRoute
   '/v2/subscriptions': typeof V2SubscriptionsRoute
-  '/v2/transaction-splits': typeof V2TransactionSplitsRoute
   '/v2/transactions': typeof V2TransactionsRoute
-  '/v2/transfer-recipients': typeof V2TransferRecipientsRoute
   '/': typeof MarketingIndexRoute
   '/admin': typeof AdminIndexRoute
   '/dashboard': typeof DashboardIndexRoute
   '/v2': typeof V2IndexRoute
+  '/blog/$slug': typeof MarketingBlogSlugRoute
   '/docs/api': typeof MarketingDocsApiRoute
   '/admin/merchants/$id': typeof AdminMerchantsIdRoute
-  '/v2/balance/history': typeof V2BalanceHistoryRoute
   '/v2/command-center/conversations': typeof V2CommandCenterConversationsRoute
   '/v2/settings/authentication': typeof V2SettingsAuthenticationRoute
   '/v2/settings/contact': typeof V2SettingsContactRoute
   '/v2/settings/notifications': typeof V2SettingsNotificationsRoute
-  '/v2/settings/payouts': typeof V2SettingsPayoutsRoute
   '/v2/settings/profile': typeof V2SettingsProfileRoute
   '/v2/settings/roles': typeof V2SettingsRolesRoute
   '/v2/settings/system': typeof V2SettingsSystemRoute
   '/v2/settings/team': typeof V2SettingsTeamRoute
-  '/v2/transfers/single': typeof V2TransfersSingleRoute
   '/docs': typeof MarketingDocsIndexRoute
   '/admin/merchants': typeof AdminMerchantsIndexRoute
   '/v2/command-center': typeof V2CommandCenterIndexRoute
   '/v2/settings': typeof V2SettingsIndexRoute
-  '/v2/transfers': typeof V2TransfersIndexRoute
   '/v2/settings/payments/collections': typeof V2SettingsPaymentsCollectionsRoute
   '/v2/settings/payments': typeof V2SettingsPaymentsIndexRoute
 }
@@ -912,7 +711,7 @@ export interface FileRoutesById {
   '/v2': typeof V2RouteWithChildren
   '/_marketing/about': typeof MarketingAboutRoute
   '/_marketing/aml': typeof MarketingAmlRoute
-  '/_marketing/blog': typeof MarketingBlogRoute
+  '/_marketing/blog': typeof MarketingBlogRouteWithChildren
   '/_marketing/careers': typeof MarketingCareersRoute
   '/_marketing/changelog': typeof MarketingChangelogRoute
   '/_marketing/coming-soon': typeof MarketingComingSoonRoute
@@ -940,10 +739,12 @@ export interface FileRoutesById {
   '/admin/blog': typeof AdminBlogRoute
   '/admin/health': typeof AdminHealthRoute
   '/admin/invoices': typeof AdminInvoicesRoute
+  '/admin/packages': typeof AdminPackagesRoute
   '/admin/payouts': typeof AdminPayoutsRoute
   '/admin/portfolio': typeof AdminPortfolioRoute
   '/admin/profile': typeof AdminProfileRoute
   '/admin/receipts': typeof AdminReceiptsRoute
+  '/admin/requests': typeof AdminRequestsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/transactions': typeof AdminTransactionsRoute
   '/admin/users': typeof AdminUsersRoute
@@ -951,65 +752,38 @@ export interface FileRoutesById {
   '/dashboard/audit-logs': typeof DashboardAuditLogsRoute
   '/dashboard/compliance': typeof DashboardComplianceRoute
   '/dashboard/customers': typeof DashboardCustomersRoute
-  '/dashboard/developers': typeof DashboardDevelopersRoute
-  '/dashboard/disputes': typeof DashboardDisputesRoute
-  '/dashboard/invoices': typeof DashboardInvoicesRoute
-  '/dashboard/orders': typeof DashboardOrdersRoute
-  '/dashboard/payment-links': typeof DashboardPaymentLinksRoute
-  '/dashboard/payments': typeof DashboardPaymentsRoute
-  '/dashboard/payouts': typeof DashboardPayoutsRoute
   '/dashboard/plans': typeof DashboardPlansRoute
-  '/dashboard/products': typeof DashboardProductsRoute
-  '/dashboard/refunds': typeof DashboardRefundsRoute
-  '/dashboard/reports': typeof DashboardReportsRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
-  '/dashboard/settlements': typeof DashboardSettlementsRoute
-  '/dashboard/storefronts': typeof DashboardStorefrontsRoute
-  '/dashboard/subaccounts': typeof DashboardSubaccountsRoute
   '/dashboard/subscribers': typeof DashboardSubscribersRoute
   '/dashboard/subscriptions': typeof DashboardSubscriptionsRoute
-  '/dashboard/terminals': typeof DashboardTerminalsRoute
-  '/dashboard/transaction-splits': typeof DashboardTransactionSplitsRoute
   '/dashboard/transactions': typeof DashboardTransactionsRoute
-  '/dashboard/webhooks': typeof DashboardWebhooksRoute
   '/pay/$reference': typeof PayReferenceRoute
   '/v2/audit-logs': typeof V2AuditLogsRoute
   '/v2/customers': typeof V2CustomersRoute
-  '/v2/developers': typeof V2DevelopersRoute
-  '/v2/disputes': typeof V2DisputesRoute
-  '/v2/payment-pages': typeof V2PaymentPagesRoute
-  '/v2/payouts': typeof V2PayoutsRoute
   '/v2/plans': typeof V2PlansRoute
-  '/v2/refunds': typeof V2RefundsRoute
   '/v2/settings': typeof V2SettingsRouteWithChildren
-  '/v2/subaccounts': typeof V2SubaccountsRoute
   '/v2/subscribers': typeof V2SubscribersRoute
   '/v2/subscriptions': typeof V2SubscriptionsRoute
-  '/v2/transaction-splits': typeof V2TransactionSplitsRoute
   '/v2/transactions': typeof V2TransactionsRoute
-  '/v2/transfer-recipients': typeof V2TransferRecipientsRoute
   '/_marketing/': typeof MarketingIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/v2/': typeof V2IndexRoute
+  '/_marketing/blog/$slug': typeof MarketingBlogSlugRoute
   '/_marketing/docs/api': typeof MarketingDocsApiRoute
   '/admin/merchants/$id': typeof AdminMerchantsIdRoute
-  '/v2/balance/history': typeof V2BalanceHistoryRoute
   '/v2/command-center/conversations': typeof V2CommandCenterConversationsRoute
   '/v2/settings/authentication': typeof V2SettingsAuthenticationRoute
   '/v2/settings/contact': typeof V2SettingsContactRoute
   '/v2/settings/notifications': typeof V2SettingsNotificationsRoute
-  '/v2/settings/payouts': typeof V2SettingsPayoutsRoute
   '/v2/settings/profile': typeof V2SettingsProfileRoute
   '/v2/settings/roles': typeof V2SettingsRolesRoute
   '/v2/settings/system': typeof V2SettingsSystemRoute
   '/v2/settings/team': typeof V2SettingsTeamRoute
-  '/v2/transfers/single': typeof V2TransfersSingleRoute
   '/_marketing/docs/': typeof MarketingDocsIndexRoute
   '/admin/merchants/': typeof AdminMerchantsIndexRoute
   '/v2/command-center/': typeof V2CommandCenterIndexRoute
   '/v2/settings/': typeof V2SettingsIndexRoute
-  '/v2/transfers/': typeof V2TransfersIndexRoute
   '/v2/settings/payments/collections': typeof V2SettingsPaymentsCollectionsRoute
   '/v2/settings/payments/': typeof V2SettingsPaymentsIndexRoute
 }
@@ -1055,10 +829,12 @@ export interface FileRouteTypes {
     | '/admin/blog'
     | '/admin/health'
     | '/admin/invoices'
+    | '/admin/packages'
     | '/admin/payouts'
     | '/admin/portfolio'
     | '/admin/profile'
     | '/admin/receipts'
+    | '/admin/requests'
     | '/admin/settings'
     | '/admin/transactions'
     | '/admin/users'
@@ -1066,64 +842,37 @@ export interface FileRouteTypes {
     | '/dashboard/audit-logs'
     | '/dashboard/compliance'
     | '/dashboard/customers'
-    | '/dashboard/developers'
-    | '/dashboard/disputes'
-    | '/dashboard/invoices'
-    | '/dashboard/orders'
-    | '/dashboard/payment-links'
-    | '/dashboard/payments'
-    | '/dashboard/payouts'
     | '/dashboard/plans'
-    | '/dashboard/products'
-    | '/dashboard/refunds'
-    | '/dashboard/reports'
     | '/dashboard/settings'
-    | '/dashboard/settlements'
-    | '/dashboard/storefronts'
-    | '/dashboard/subaccounts'
     | '/dashboard/subscribers'
     | '/dashboard/subscriptions'
-    | '/dashboard/terminals'
-    | '/dashboard/transaction-splits'
     | '/dashboard/transactions'
-    | '/dashboard/webhooks'
     | '/pay/$reference'
     | '/v2/audit-logs'
     | '/v2/customers'
-    | '/v2/developers'
-    | '/v2/disputes'
-    | '/v2/payment-pages'
-    | '/v2/payouts'
     | '/v2/plans'
-    | '/v2/refunds'
     | '/v2/settings'
-    | '/v2/subaccounts'
     | '/v2/subscribers'
     | '/v2/subscriptions'
-    | '/v2/transaction-splits'
     | '/v2/transactions'
-    | '/v2/transfer-recipients'
     | '/admin/'
     | '/dashboard/'
     | '/v2/'
+    | '/blog/$slug'
     | '/docs/api'
     | '/admin/merchants/$id'
-    | '/v2/balance/history'
     | '/v2/command-center/conversations'
     | '/v2/settings/authentication'
     | '/v2/settings/contact'
     | '/v2/settings/notifications'
-    | '/v2/settings/payouts'
     | '/v2/settings/profile'
     | '/v2/settings/roles'
     | '/v2/settings/system'
     | '/v2/settings/team'
-    | '/v2/transfers/single'
     | '/docs/'
     | '/admin/merchants/'
     | '/v2/command-center/'
     | '/v2/settings/'
-    | '/v2/transfers/'
     | '/v2/settings/payments/collections'
     | '/v2/settings/payments/'
   fileRoutesByTo: FileRoutesByTo
@@ -1162,10 +911,12 @@ export interface FileRouteTypes {
     | '/admin/blog'
     | '/admin/health'
     | '/admin/invoices'
+    | '/admin/packages'
     | '/admin/payouts'
     | '/admin/portfolio'
     | '/admin/profile'
     | '/admin/receipts'
+    | '/admin/requests'
     | '/admin/settings'
     | '/admin/transactions'
     | '/admin/users'
@@ -1173,64 +924,37 @@ export interface FileRouteTypes {
     | '/dashboard/audit-logs'
     | '/dashboard/compliance'
     | '/dashboard/customers'
-    | '/dashboard/developers'
-    | '/dashboard/disputes'
-    | '/dashboard/invoices'
-    | '/dashboard/orders'
-    | '/dashboard/payment-links'
-    | '/dashboard/payments'
-    | '/dashboard/payouts'
     | '/dashboard/plans'
-    | '/dashboard/products'
-    | '/dashboard/refunds'
-    | '/dashboard/reports'
     | '/dashboard/settings'
-    | '/dashboard/settlements'
-    | '/dashboard/storefronts'
-    | '/dashboard/subaccounts'
     | '/dashboard/subscribers'
     | '/dashboard/subscriptions'
-    | '/dashboard/terminals'
-    | '/dashboard/transaction-splits'
     | '/dashboard/transactions'
-    | '/dashboard/webhooks'
     | '/pay/$reference'
     | '/v2/audit-logs'
     | '/v2/customers'
-    | '/v2/developers'
-    | '/v2/disputes'
-    | '/v2/payment-pages'
-    | '/v2/payouts'
     | '/v2/plans'
-    | '/v2/refunds'
-    | '/v2/subaccounts'
     | '/v2/subscribers'
     | '/v2/subscriptions'
-    | '/v2/transaction-splits'
     | '/v2/transactions'
-    | '/v2/transfer-recipients'
     | '/'
     | '/admin'
     | '/dashboard'
     | '/v2'
+    | '/blog/$slug'
     | '/docs/api'
     | '/admin/merchants/$id'
-    | '/v2/balance/history'
     | '/v2/command-center/conversations'
     | '/v2/settings/authentication'
     | '/v2/settings/contact'
     | '/v2/settings/notifications'
-    | '/v2/settings/payouts'
     | '/v2/settings/profile'
     | '/v2/settings/roles'
     | '/v2/settings/system'
     | '/v2/settings/team'
-    | '/v2/transfers/single'
     | '/docs'
     | '/admin/merchants'
     | '/v2/command-center'
     | '/v2/settings'
-    | '/v2/transfers'
     | '/v2/settings/payments/collections'
     | '/v2/settings/payments'
   id:
@@ -1274,10 +998,12 @@ export interface FileRouteTypes {
     | '/admin/blog'
     | '/admin/health'
     | '/admin/invoices'
+    | '/admin/packages'
     | '/admin/payouts'
     | '/admin/portfolio'
     | '/admin/profile'
     | '/admin/receipts'
+    | '/admin/requests'
     | '/admin/settings'
     | '/admin/transactions'
     | '/admin/users'
@@ -1285,65 +1011,38 @@ export interface FileRouteTypes {
     | '/dashboard/audit-logs'
     | '/dashboard/compliance'
     | '/dashboard/customers'
-    | '/dashboard/developers'
-    | '/dashboard/disputes'
-    | '/dashboard/invoices'
-    | '/dashboard/orders'
-    | '/dashboard/payment-links'
-    | '/dashboard/payments'
-    | '/dashboard/payouts'
     | '/dashboard/plans'
-    | '/dashboard/products'
-    | '/dashboard/refunds'
-    | '/dashboard/reports'
     | '/dashboard/settings'
-    | '/dashboard/settlements'
-    | '/dashboard/storefronts'
-    | '/dashboard/subaccounts'
     | '/dashboard/subscribers'
     | '/dashboard/subscriptions'
-    | '/dashboard/terminals'
-    | '/dashboard/transaction-splits'
     | '/dashboard/transactions'
-    | '/dashboard/webhooks'
     | '/pay/$reference'
     | '/v2/audit-logs'
     | '/v2/customers'
-    | '/v2/developers'
-    | '/v2/disputes'
-    | '/v2/payment-pages'
-    | '/v2/payouts'
     | '/v2/plans'
-    | '/v2/refunds'
     | '/v2/settings'
-    | '/v2/subaccounts'
     | '/v2/subscribers'
     | '/v2/subscriptions'
-    | '/v2/transaction-splits'
     | '/v2/transactions'
-    | '/v2/transfer-recipients'
     | '/_marketing/'
     | '/admin/'
     | '/dashboard/'
     | '/v2/'
+    | '/_marketing/blog/$slug'
     | '/_marketing/docs/api'
     | '/admin/merchants/$id'
-    | '/v2/balance/history'
     | '/v2/command-center/conversations'
     | '/v2/settings/authentication'
     | '/v2/settings/contact'
     | '/v2/settings/notifications'
-    | '/v2/settings/payouts'
     | '/v2/settings/profile'
     | '/v2/settings/roles'
     | '/v2/settings/system'
     | '/v2/settings/team'
-    | '/v2/transfers/single'
     | '/_marketing/docs/'
     | '/admin/merchants/'
     | '/v2/command-center/'
     | '/v2/settings/'
-    | '/v2/transfers/'
     | '/v2/settings/payments/collections'
     | '/v2/settings/payments/'
   fileRoutesById: FileRoutesById
@@ -1651,6 +1350,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminInvoicesRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/packages': {
+      id: '/admin/packages'
+      path: '/packages'
+      fullPath: '/admin/packages'
+      preLoaderRoute: typeof AdminPackagesRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/payouts': {
       id: '/admin/payouts'
       path: '/payouts'
@@ -1677,6 +1383,13 @@ declare module '@tanstack/react-router' {
       path: '/receipts'
       fullPath: '/admin/receipts'
       preLoaderRoute: typeof AdminReceiptsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/requests': {
+      id: '/admin/requests'
+      path: '/requests'
+      fullPath: '/admin/requests'
+      preLoaderRoute: typeof AdminRequestsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/settings': {
@@ -1735,55 +1448,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardCustomersRouteImport
       parentRoute: typeof DashboardRoute
     }
-    '/dashboard/developers': {
-      id: '/dashboard/developers'
-      path: '/developers'
-      fullPath: '/dashboard/developers'
-      preLoaderRoute: typeof DashboardDevelopersRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/dashboard/disputes': {
-      id: '/dashboard/disputes'
-      path: '/disputes'
-      fullPath: '/dashboard/disputes'
-      preLoaderRoute: typeof DashboardDisputesRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/dashboard/invoices': {
-      id: '/dashboard/invoices'
-      path: '/invoices'
-      fullPath: '/dashboard/invoices'
-      preLoaderRoute: typeof DashboardInvoicesRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/dashboard/orders': {
-      id: '/dashboard/orders'
-      path: '/orders'
-      fullPath: '/dashboard/orders'
-      preLoaderRoute: typeof DashboardOrdersRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/dashboard/payment-links': {
-      id: '/dashboard/payment-links'
-      path: '/payment-links'
-      fullPath: '/dashboard/payment-links'
-      preLoaderRoute: typeof DashboardPaymentLinksRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/dashboard/payments': {
-      id: '/dashboard/payments'
-      path: '/payments'
-      fullPath: '/dashboard/payments'
-      preLoaderRoute: typeof DashboardPaymentsRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/dashboard/payouts': {
-      id: '/dashboard/payouts'
-      path: '/payouts'
-      fullPath: '/dashboard/payouts'
-      preLoaderRoute: typeof DashboardPayoutsRouteImport
-      parentRoute: typeof DashboardRoute
-    }
     '/dashboard/plans': {
       id: '/dashboard/plans'
       path: '/plans'
@@ -1791,53 +1455,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardPlansRouteImport
       parentRoute: typeof DashboardRoute
     }
-    '/dashboard/products': {
-      id: '/dashboard/products'
-      path: '/products'
-      fullPath: '/dashboard/products'
-      preLoaderRoute: typeof DashboardProductsRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/dashboard/refunds': {
-      id: '/dashboard/refunds'
-      path: '/refunds'
-      fullPath: '/dashboard/refunds'
-      preLoaderRoute: typeof DashboardRefundsRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/dashboard/reports': {
-      id: '/dashboard/reports'
-      path: '/reports'
-      fullPath: '/dashboard/reports'
-      preLoaderRoute: typeof DashboardReportsRouteImport
-      parentRoute: typeof DashboardRoute
-    }
     '/dashboard/settings': {
       id: '/dashboard/settings'
       path: '/settings'
       fullPath: '/dashboard/settings'
       preLoaderRoute: typeof DashboardSettingsRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/dashboard/settlements': {
-      id: '/dashboard/settlements'
-      path: '/settlements'
-      fullPath: '/dashboard/settlements'
-      preLoaderRoute: typeof DashboardSettlementsRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/dashboard/storefronts': {
-      id: '/dashboard/storefronts'
-      path: '/storefronts'
-      fullPath: '/dashboard/storefronts'
-      preLoaderRoute: typeof DashboardStorefrontsRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/dashboard/subaccounts': {
-      id: '/dashboard/subaccounts'
-      path: '/subaccounts'
-      fullPath: '/dashboard/subaccounts'
-      preLoaderRoute: typeof DashboardSubaccountsRouteImport
       parentRoute: typeof DashboardRoute
     }
     '/dashboard/subscribers': {
@@ -1854,32 +1476,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardSubscriptionsRouteImport
       parentRoute: typeof DashboardRoute
     }
-    '/dashboard/terminals': {
-      id: '/dashboard/terminals'
-      path: '/terminals'
-      fullPath: '/dashboard/terminals'
-      preLoaderRoute: typeof DashboardTerminalsRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/dashboard/transaction-splits': {
-      id: '/dashboard/transaction-splits'
-      path: '/transaction-splits'
-      fullPath: '/dashboard/transaction-splits'
-      preLoaderRoute: typeof DashboardTransactionSplitsRouteImport
-      parentRoute: typeof DashboardRoute
-    }
     '/dashboard/transactions': {
       id: '/dashboard/transactions'
       path: '/transactions'
       fullPath: '/dashboard/transactions'
       preLoaderRoute: typeof DashboardTransactionsRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/dashboard/webhooks': {
-      id: '/dashboard/webhooks'
-      path: '/webhooks'
-      fullPath: '/dashboard/webhooks'
-      preLoaderRoute: typeof DashboardWebhooksRouteImport
       parentRoute: typeof DashboardRoute
     }
     '/pay/$reference': {
@@ -1910,34 +1511,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof V2CustomersRouteImport
       parentRoute: typeof V2Route
     }
-    '/v2/developers': {
-      id: '/v2/developers'
-      path: '/developers'
-      fullPath: '/v2/developers'
-      preLoaderRoute: typeof V2DevelopersRouteImport
-      parentRoute: typeof V2Route
-    }
-    '/v2/disputes': {
-      id: '/v2/disputes'
-      path: '/disputes'
-      fullPath: '/v2/disputes'
-      preLoaderRoute: typeof V2DisputesRouteImport
-      parentRoute: typeof V2Route
-    }
-    '/v2/payment-pages': {
-      id: '/v2/payment-pages'
-      path: '/payment-pages'
-      fullPath: '/v2/payment-pages'
-      preLoaderRoute: typeof V2PaymentPagesRouteImport
-      parentRoute: typeof V2Route
-    }
-    '/v2/payouts': {
-      id: '/v2/payouts'
-      path: '/payouts'
-      fullPath: '/v2/payouts'
-      preLoaderRoute: typeof V2PayoutsRouteImport
-      parentRoute: typeof V2Route
-    }
     '/v2/plans': {
       id: '/v2/plans'
       path: '/plans'
@@ -1945,25 +1518,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof V2PlansRouteImport
       parentRoute: typeof V2Route
     }
-    '/v2/refunds': {
-      id: '/v2/refunds'
-      path: '/refunds'
-      fullPath: '/v2/refunds'
-      preLoaderRoute: typeof V2RefundsRouteImport
-      parentRoute: typeof V2Route
-    }
     '/v2/settings': {
       id: '/v2/settings'
       path: '/settings'
       fullPath: '/v2/settings'
       preLoaderRoute: typeof V2SettingsRouteImport
-      parentRoute: typeof V2Route
-    }
-    '/v2/subaccounts': {
-      id: '/v2/subaccounts'
-      path: '/subaccounts'
-      fullPath: '/v2/subaccounts'
-      preLoaderRoute: typeof V2SubaccountsRouteImport
       parentRoute: typeof V2Route
     }
     '/v2/subscribers': {
@@ -1980,13 +1539,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof V2SubscriptionsRouteImport
       parentRoute: typeof V2Route
     }
-    '/v2/transaction-splits': {
-      id: '/v2/transaction-splits'
-      path: '/transaction-splits'
-      fullPath: '/v2/transaction-splits'
-      preLoaderRoute: typeof V2TransactionSplitsRouteImport
-      parentRoute: typeof V2Route
-    }
     '/v2/transactions': {
       id: '/v2/transactions'
       path: '/transactions'
@@ -1994,12 +1546,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof V2TransactionsRouteImport
       parentRoute: typeof V2Route
     }
-    '/v2/transfer-recipients': {
-      id: '/v2/transfer-recipients'
-      path: '/transfer-recipients'
-      fullPath: '/v2/transfer-recipients'
-      preLoaderRoute: typeof V2TransferRecipientsRouteImport
-      parentRoute: typeof V2Route
+    '/_marketing/blog/$slug': {
+      id: '/_marketing/blog/$slug'
+      path: '/$slug'
+      fullPath: '/blog/$slug'
+      preLoaderRoute: typeof MarketingBlogSlugRouteImport
+      parentRoute: typeof MarketingBlogRoute
     }
     '/_marketing/docs/': {
       id: '/_marketing/docs/'
@@ -2028,13 +1580,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/merchants/$id'
       preLoaderRoute: typeof AdminMerchantsIdRouteImport
       parentRoute: typeof AdminRoute
-    }
-    '/v2/balance/history': {
-      id: '/v2/balance/history'
-      path: '/balance/history'
-      fullPath: '/v2/balance/history'
-      preLoaderRoute: typeof V2BalanceHistoryRouteImport
-      parentRoute: typeof V2Route
     }
     '/v2/command-center/': {
       id: '/v2/command-center/'
@@ -2078,13 +1623,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof V2SettingsNotificationsRouteImport
       parentRoute: typeof V2SettingsRoute
     }
-    '/v2/settings/payouts': {
-      id: '/v2/settings/payouts'
-      path: '/payouts'
-      fullPath: '/v2/settings/payouts'
-      preLoaderRoute: typeof V2SettingsPayoutsRouteImport
-      parentRoute: typeof V2SettingsRoute
-    }
     '/v2/settings/profile': {
       id: '/v2/settings/profile'
       path: '/profile'
@@ -2113,20 +1651,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof V2SettingsTeamRouteImport
       parentRoute: typeof V2SettingsRoute
     }
-    '/v2/transfers/': {
-      id: '/v2/transfers/'
-      path: '/transfers'
-      fullPath: '/v2/transfers/'
-      preLoaderRoute: typeof V2TransfersIndexRouteImport
-      parentRoute: typeof V2Route
-    }
-    '/v2/transfers/single': {
-      id: '/v2/transfers/single'
-      path: '/transfers/single'
-      fullPath: '/v2/transfers/single'
-      preLoaderRoute: typeof V2TransfersSingleRouteImport
-      parentRoute: typeof V2Route
-    }
     '/v2/settings/payments/': {
       id: '/v2/settings/payments/'
       path: '/payments'
@@ -2143,6 +1667,18 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface MarketingBlogRouteChildren {
+  MarketingBlogSlugRoute: typeof MarketingBlogSlugRoute
+}
+
+const MarketingBlogRouteChildren: MarketingBlogRouteChildren = {
+  MarketingBlogSlugRoute: MarketingBlogSlugRoute,
+}
+
+const MarketingBlogRouteWithChildren = MarketingBlogRoute._addFileChildren(
+  MarketingBlogRouteChildren,
+)
 
 interface MarketingDocsRouteChildren {
   MarketingDocsApiRoute: typeof MarketingDocsApiRoute
@@ -2161,7 +1697,7 @@ const MarketingDocsRouteWithChildren = MarketingDocsRoute._addFileChildren(
 interface MarketingRouteChildren {
   MarketingAboutRoute: typeof MarketingAboutRoute
   MarketingAmlRoute: typeof MarketingAmlRoute
-  MarketingBlogRoute: typeof MarketingBlogRoute
+  MarketingBlogRoute: typeof MarketingBlogRouteWithChildren
   MarketingCareersRoute: typeof MarketingCareersRoute
   MarketingChangelogRoute: typeof MarketingChangelogRoute
   MarketingComingSoonRoute: typeof MarketingComingSoonRoute
@@ -2191,7 +1727,7 @@ interface MarketingRouteChildren {
 const MarketingRouteChildren: MarketingRouteChildren = {
   MarketingAboutRoute: MarketingAboutRoute,
   MarketingAmlRoute: MarketingAmlRoute,
-  MarketingBlogRoute: MarketingBlogRoute,
+  MarketingBlogRoute: MarketingBlogRouteWithChildren,
   MarketingCareersRoute: MarketingCareersRoute,
   MarketingChangelogRoute: MarketingChangelogRoute,
   MarketingComingSoonRoute: MarketingComingSoonRoute,
@@ -2227,10 +1763,12 @@ interface AdminRouteChildren {
   AdminBlogRoute: typeof AdminBlogRoute
   AdminHealthRoute: typeof AdminHealthRoute
   AdminInvoicesRoute: typeof AdminInvoicesRoute
+  AdminPackagesRoute: typeof AdminPackagesRoute
   AdminPayoutsRoute: typeof AdminPayoutsRoute
   AdminPortfolioRoute: typeof AdminPortfolioRoute
   AdminProfileRoute: typeof AdminProfileRoute
   AdminReceiptsRoute: typeof AdminReceiptsRoute
+  AdminRequestsRoute: typeof AdminRequestsRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminTransactionsRoute: typeof AdminTransactionsRoute
   AdminUsersRoute: typeof AdminUsersRoute
@@ -2244,10 +1782,12 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminBlogRoute: AdminBlogRoute,
   AdminHealthRoute: AdminHealthRoute,
   AdminInvoicesRoute: AdminInvoicesRoute,
+  AdminPackagesRoute: AdminPackagesRoute,
   AdminPayoutsRoute: AdminPayoutsRoute,
   AdminPortfolioRoute: AdminPortfolioRoute,
   AdminProfileRoute: AdminProfileRoute,
   AdminReceiptsRoute: AdminReceiptsRoute,
+  AdminRequestsRoute: AdminRequestsRoute,
   AdminSettingsRoute: AdminSettingsRoute,
   AdminTransactionsRoute: AdminTransactionsRoute,
   AdminUsersRoute: AdminUsersRoute,
@@ -2262,27 +1802,11 @@ interface DashboardRouteChildren {
   DashboardAuditLogsRoute: typeof DashboardAuditLogsRoute
   DashboardComplianceRoute: typeof DashboardComplianceRoute
   DashboardCustomersRoute: typeof DashboardCustomersRoute
-  DashboardDevelopersRoute: typeof DashboardDevelopersRoute
-  DashboardDisputesRoute: typeof DashboardDisputesRoute
-  DashboardInvoicesRoute: typeof DashboardInvoicesRoute
-  DashboardOrdersRoute: typeof DashboardOrdersRoute
-  DashboardPaymentLinksRoute: typeof DashboardPaymentLinksRoute
-  DashboardPaymentsRoute: typeof DashboardPaymentsRoute
-  DashboardPayoutsRoute: typeof DashboardPayoutsRoute
   DashboardPlansRoute: typeof DashboardPlansRoute
-  DashboardProductsRoute: typeof DashboardProductsRoute
-  DashboardRefundsRoute: typeof DashboardRefundsRoute
-  DashboardReportsRoute: typeof DashboardReportsRoute
   DashboardSettingsRoute: typeof DashboardSettingsRoute
-  DashboardSettlementsRoute: typeof DashboardSettlementsRoute
-  DashboardStorefrontsRoute: typeof DashboardStorefrontsRoute
-  DashboardSubaccountsRoute: typeof DashboardSubaccountsRoute
   DashboardSubscribersRoute: typeof DashboardSubscribersRoute
   DashboardSubscriptionsRoute: typeof DashboardSubscriptionsRoute
-  DashboardTerminalsRoute: typeof DashboardTerminalsRoute
-  DashboardTransactionSplitsRoute: typeof DashboardTransactionSplitsRoute
   DashboardTransactionsRoute: typeof DashboardTransactionsRoute
-  DashboardWebhooksRoute: typeof DashboardWebhooksRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
 }
 
@@ -2290,27 +1814,11 @@ const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardAuditLogsRoute: DashboardAuditLogsRoute,
   DashboardComplianceRoute: DashboardComplianceRoute,
   DashboardCustomersRoute: DashboardCustomersRoute,
-  DashboardDevelopersRoute: DashboardDevelopersRoute,
-  DashboardDisputesRoute: DashboardDisputesRoute,
-  DashboardInvoicesRoute: DashboardInvoicesRoute,
-  DashboardOrdersRoute: DashboardOrdersRoute,
-  DashboardPaymentLinksRoute: DashboardPaymentLinksRoute,
-  DashboardPaymentsRoute: DashboardPaymentsRoute,
-  DashboardPayoutsRoute: DashboardPayoutsRoute,
   DashboardPlansRoute: DashboardPlansRoute,
-  DashboardProductsRoute: DashboardProductsRoute,
-  DashboardRefundsRoute: DashboardRefundsRoute,
-  DashboardReportsRoute: DashboardReportsRoute,
   DashboardSettingsRoute: DashboardSettingsRoute,
-  DashboardSettlementsRoute: DashboardSettlementsRoute,
-  DashboardStorefrontsRoute: DashboardStorefrontsRoute,
-  DashboardSubaccountsRoute: DashboardSubaccountsRoute,
   DashboardSubscribersRoute: DashboardSubscribersRoute,
   DashboardSubscriptionsRoute: DashboardSubscriptionsRoute,
-  DashboardTerminalsRoute: DashboardTerminalsRoute,
-  DashboardTransactionSplitsRoute: DashboardTransactionSplitsRoute,
   DashboardTransactionsRoute: DashboardTransactionsRoute,
-  DashboardWebhooksRoute: DashboardWebhooksRoute,
   DashboardIndexRoute: DashboardIndexRoute,
 }
 
@@ -2322,7 +1830,6 @@ interface V2SettingsRouteChildren {
   V2SettingsAuthenticationRoute: typeof V2SettingsAuthenticationRoute
   V2SettingsContactRoute: typeof V2SettingsContactRoute
   V2SettingsNotificationsRoute: typeof V2SettingsNotificationsRoute
-  V2SettingsPayoutsRoute: typeof V2SettingsPayoutsRoute
   V2SettingsProfileRoute: typeof V2SettingsProfileRoute
   V2SettingsRolesRoute: typeof V2SettingsRolesRoute
   V2SettingsSystemRoute: typeof V2SettingsSystemRoute
@@ -2336,7 +1843,6 @@ const V2SettingsRouteChildren: V2SettingsRouteChildren = {
   V2SettingsAuthenticationRoute: V2SettingsAuthenticationRoute,
   V2SettingsContactRoute: V2SettingsContactRoute,
   V2SettingsNotificationsRoute: V2SettingsNotificationsRoute,
-  V2SettingsPayoutsRoute: V2SettingsPayoutsRoute,
   V2SettingsProfileRoute: V2SettingsProfileRoute,
   V2SettingsRolesRoute: V2SettingsRolesRoute,
   V2SettingsSystemRoute: V2SettingsSystemRoute,
@@ -2353,49 +1859,27 @@ const V2SettingsRouteWithChildren = V2SettingsRoute._addFileChildren(
 interface V2RouteChildren {
   V2AuditLogsRoute: typeof V2AuditLogsRoute
   V2CustomersRoute: typeof V2CustomersRoute
-  V2DevelopersRoute: typeof V2DevelopersRoute
-  V2DisputesRoute: typeof V2DisputesRoute
-  V2PaymentPagesRoute: typeof V2PaymentPagesRoute
-  V2PayoutsRoute: typeof V2PayoutsRoute
   V2PlansRoute: typeof V2PlansRoute
-  V2RefundsRoute: typeof V2RefundsRoute
   V2SettingsRoute: typeof V2SettingsRouteWithChildren
-  V2SubaccountsRoute: typeof V2SubaccountsRoute
   V2SubscribersRoute: typeof V2SubscribersRoute
   V2SubscriptionsRoute: typeof V2SubscriptionsRoute
-  V2TransactionSplitsRoute: typeof V2TransactionSplitsRoute
   V2TransactionsRoute: typeof V2TransactionsRoute
-  V2TransferRecipientsRoute: typeof V2TransferRecipientsRoute
   V2IndexRoute: typeof V2IndexRoute
-  V2BalanceHistoryRoute: typeof V2BalanceHistoryRoute
   V2CommandCenterConversationsRoute: typeof V2CommandCenterConversationsRoute
-  V2TransfersSingleRoute: typeof V2TransfersSingleRoute
   V2CommandCenterIndexRoute: typeof V2CommandCenterIndexRoute
-  V2TransfersIndexRoute: typeof V2TransfersIndexRoute
 }
 
 const V2RouteChildren: V2RouteChildren = {
   V2AuditLogsRoute: V2AuditLogsRoute,
   V2CustomersRoute: V2CustomersRoute,
-  V2DevelopersRoute: V2DevelopersRoute,
-  V2DisputesRoute: V2DisputesRoute,
-  V2PaymentPagesRoute: V2PaymentPagesRoute,
-  V2PayoutsRoute: V2PayoutsRoute,
   V2PlansRoute: V2PlansRoute,
-  V2RefundsRoute: V2RefundsRoute,
   V2SettingsRoute: V2SettingsRouteWithChildren,
-  V2SubaccountsRoute: V2SubaccountsRoute,
   V2SubscribersRoute: V2SubscribersRoute,
   V2SubscriptionsRoute: V2SubscriptionsRoute,
-  V2TransactionSplitsRoute: V2TransactionSplitsRoute,
   V2TransactionsRoute: V2TransactionsRoute,
-  V2TransferRecipientsRoute: V2TransferRecipientsRoute,
   V2IndexRoute: V2IndexRoute,
-  V2BalanceHistoryRoute: V2BalanceHistoryRoute,
   V2CommandCenterConversationsRoute: V2CommandCenterConversationsRoute,
-  V2TransfersSingleRoute: V2TransfersSingleRoute,
   V2CommandCenterIndexRoute: V2CommandCenterIndexRoute,
-  V2TransfersIndexRoute: V2TransfersIndexRoute,
 }
 
 const V2RouteWithChildren = V2Route._addFileChildren(V2RouteChildren)
