@@ -30,7 +30,7 @@ export function TopBanner() {
             className="inline-flex items-center gap-2 bg-hp-green px-[25px] py-[6px] text-[13px] uppercase leading-[1.4] text-white transition-colors hover:bg-white hover:text-[#242424]"
           >
             <Lock className="size-[14px]" aria-hidden />
-            Client Login
+            Get Started
           </Link>
         </div>
       </div>

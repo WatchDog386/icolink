@@ -135,7 +135,7 @@ class PublicSiteController extends Controller
     public function storeRequest(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'source' => ['required', 'string', Rule::in(['contact_form', 'package_request'])],
+            'source' => ['required', 'string', Rule::in(['contact_form', 'package_request', 'testimonial'])],
             'name' => ['required', 'string', 'max:160'],
             'phone' => ['required', 'string', 'max:40'],
             'email' => ['sometimes', 'nullable', 'email', 'max:190'],

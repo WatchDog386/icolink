@@ -90,7 +90,7 @@ export function SiteHeader() {
               className="flex items-center justify-center gap-2 bg-hp-navy px-4 py-3 text-[14px] uppercase text-white transition-colors hover:bg-hp-green"
             >
               <Lock className="size-4" aria-hidden />
-              Client Login
+              Get Started
             </Link>
           </div>
         </div>

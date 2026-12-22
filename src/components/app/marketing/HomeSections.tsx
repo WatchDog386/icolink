@@ -613,6 +613,70 @@ export function CustomerStories() {
   );
 }
 
+/* ────────────────────────────────────────────── 7. testimonials */
+const testimonials = [
+  {
+    company: "ICOLINK · Home User",
+    headline: "Reliable connection since day one",
+    quote:
+      "ICOLINK has provided our home with fast, stable internet. No downtime, great speeds, and the team was helpful during installation.",
+    person: "James M.",
+  },
+  {
+    company: "ICOLINK · Business Owner",
+    headline: "Our business is always online",
+    quote:
+      "Switching to ICOLINK was the best decision for our growing business. Stable connectivity and excellent local support.",
+    person: "Mercy W.",
+  },
+  {
+    company: "ICOLINK · CCTV Client",
+    headline: "Peace of mind with CCTV installation",
+    quote:
+      "Professional CCTV installation and reliable internet. The team knows exactly what we needed for our premises.",
+    person: "Peter O.",
+  },
+];
+
+export function Testimonials() {
+  return (
+    <section className="bg-white">
+      <div className={cn("page-container", fxPad)}>
+        <h2 className={cn(fxH2, "text-center text-fx-navy")}>What our customers say</h2>
+        <div className="mt-[34px] grid gap-[24px] md:grid-cols-3">
+          {testimonials.map((t) => (
+            <article key={t.company} className="overflow-hidden rounded-none bg-[#f1f1f3]">
+              <img
+                src="/placeholder-testimonial.jpg"
+                alt={t.company}
+                loading="lazy"
+                className="h-[230px] w-full object-cover"
+              />
+              <div className="px-[22px] py-[22px]">
+                <p className="fs-14 uppercase tracking-[0.04em] text-fx-navy/70">{t.company}</p>
+                <h3 className="mt-[10px] fs-17 font-bold lh-24 text-fx-navy">{t.headline}</h3>
+                <p className="mt-[10px] fs-16 lh-22 text-fx-navy">{t.quote}</p>
+                <p className="mt-[12px] fs-14 text-fx-navy/70">{t.person}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+        <div className="mt-[34px] flex justify-center">
+          <button
+            id="shareStoryBtn"
+            className="relative inline-flex items-center gap-2 px-8 py-3 rounded uppercase text-sm font-medium text-fx-navy border border-hp-green hover:bg-hp-green hover:text-white transition-colors"
+          >
+            Share your story
+            <svg class="size-[14px]" aria-hidden>
+              <use href="/assets/icons.svg#arrow-right" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /* ────────────────────────────────────────────── 6. platforms + device shot */
 
 const platforms = [

@@ -16,7 +16,7 @@ const TOKEN_KEY = "pf-auth-token";
 /** Set VITE_API_URL in .env to point at a non-default backend. */
 const CONFIGURED_API_URL: string =
   (import.meta.env["VITE_API_URL"] as string | undefined)?.replace(/\/$/, "") ??
-  "http://localhost:8000";
+  "https://icolinktechnologiesltd.co.ke";
 
 const LOOPBACK_URL = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
 const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);

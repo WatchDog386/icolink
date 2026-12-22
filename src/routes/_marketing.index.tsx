@@ -15,6 +15,7 @@ import {
   StartQuestions,
   StatsPanel,
   TailoredContent,
+  Testimonials,
   TrustSection,
   WhyICOLINK,
   WithoutCompromise,
@@ -153,6 +154,7 @@ function Home() {
       <PricingFeature />
       <PackagesSection />
       <CustomerStories />
+      <Testimonials />
       <StatsPanel />
       <TailoredContent />
       <CtaBanner

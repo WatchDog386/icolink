@@ -10,7 +10,7 @@ import { loadEnv } from "vite";
 /** The Laravel API, from .env (VITE_API_URL). */
 const apiTarget =
   loadEnv("development", process.cwd(), "VITE_")["VITE_API_URL"]?.replace(/\/$/, "") ??
-  "http://localhost:8000";
+  "https://icolinktechnologiesltd.co.ke";
 
 export default defineConfig({
   tanstackStart: {
@@ -20,7 +20,7 @@ export default defineConfig({
   },
   vite: {
     server: {
-      // A phone on the Wi-Fi can't reach "localhost:8000" (that's the phone), so off this
+      // A phone on the Wi-Fi can't reach "icolinktechnologiesltd.co.ke" (that's the phone), so off this
       // machine the site calls /api on the dev server, which forwards it here (see src/lib/api.ts).
       proxy: {
         "/api": { target: apiTarget, changeOrigin: true },
